@@ -1,5 +1,7 @@
 # Sharia Screener
 
+[![CI](https://github.com/iyhasan/Sharia-Screening/actions/workflows/ci.yml/badge.svg)](https://github.com/iyhasan/Sharia-Screening/actions/workflows/ci.yml)
+
 AAOIFI-based Sharia compliance screening tool. Provides a CLI and a Python library for evaluating tickers against AAOIFI Shari’ah Standard No. 21 criteria.
 
 ## Features
