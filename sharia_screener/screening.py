@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Optional
 
@@ -64,6 +65,19 @@ ALLOWED_KEYWORDS = {
     "shariah compliant",
     "islamic finance",
 }
+
+# Whole words only, so "ham" no longer hits "Graham". The optional suffixes keep
+# inflections that substring matching caught ("casinos", "banking", "alcoholic");
+# every match here was also a substring match, so this only narrows matching.
+_KEYWORD_SUFFIX = r"(?:s|es|ing|ers?|ic)?"
+
+
+def matches_keyword(text: str, keywords) -> bool:
+    text = text.lower()
+    return any(
+        re.search(rf"\b{re.escape(keyword.lower())}{_KEYWORD_SUFFIX}\b", text)
+        for keyword in keywords
+    )
 
 
 class ScreenEngine:
@@ -161,10 +175,10 @@ class ScreenEngine:
             profile.sector.lower(),
             profile.industry.lower(),
         ])
-        if any(keyword in profile_text for keyword in ALLOWED_KEYWORDS):
+        if matches_keyword(profile_text, ALLOWED_KEYWORDS):
             pass
-        elif any(keyword in prohibited for keyword in PROHIBITED_KEYWORDS) or any(
-            keyword in profile_text for keyword in PROHIBITED_KEYWORDS
+        elif any(keyword in prohibited for keyword in PROHIBITED_KEYWORDS) or matches_keyword(
+            profile_text, PROHIBITED_KEYWORDS
         ):
             result = ScreeningResult(
                 ticker=ticker,
