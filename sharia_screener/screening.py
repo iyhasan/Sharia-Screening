@@ -71,19 +71,54 @@ class ScreenEngine:
         self.provider = provider
         self.thresholds = {**DEFAULT_THRESHOLDS, **(thresholds or {})}
 
-    def _ratio(self, numerator: Decimal, denominator: Decimal) -> Optional[Decimal]:
+    def _exact_ratio(self, numerator: Decimal, denominator: Decimal) -> Optional[Decimal]:
         try:
             if denominator == 0:
                 return None
-            return (numerator / denominator).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+            return numerator / denominator
         except (InvalidOperation, ZeroDivisionError):
             return None
+
+    def _round_ratio(self, ratio: Optional[Decimal]) -> Optional[Decimal]:
+        if ratio is None:
+            return None
+        return ratio.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+
+    def _ratio(self, numerator: Decimal, denominator: Decimal) -> Optional[Decimal]:
+        return self._round_ratio(self._exact_ratio(numerator, denominator))
 
     def _pct(self, numerator: Decimal, denominator: Decimal) -> Optional[Decimal]:
         ratio = self._ratio(numerator, denominator)
         if ratio is None:
             return None
         return (ratio * Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+    def _invalid_financials(self, financials) -> list[str]:
+        amounts = {
+            name: getattr(financials, name)
+            for name in (
+                "market_cap",
+                "interest_bearing_debt",
+                "interest_bearing_deposits",
+                "total_income",
+                "non_permissible_income",
+                "total_assets",
+                "tangible_assets",
+                "outstanding_shares",
+            )
+        }
+        problems = [f"{name} is not finite" for name, value in amounts.items() if not value.is_finite()]
+        if problems:
+            return problems
+        problems = [f"{name} is negative" for name, value in amounts.items() if value < 0]
+        for name in ("market_cap", "total_assets", "total_income", "outstanding_shares"):
+            if amounts[name] == 0:
+                problems.append(f"{name} is zero")
+        if amounts["tangible_assets"] > amounts["total_assets"]:
+            problems.append("tangible_assets exceed total_assets")
+        if amounts["non_permissible_income"] > amounts["total_income"]:
+            problems.append("non_permissible_income exceeds total_income")
+        return problems
 
     def _report(self, result: ScreeningResult) -> str:
         if result.status == "insufficient_data":
@@ -186,29 +221,40 @@ class ScreenEngine:
             result.report = self._report(result)
             return result
 
-        debt_ratio_market = self._ratio(
+        problems = self._invalid_financials(financials)
+        if problems:
+            if fail_on_insufficient_data:
+                raise ValidationError(f"Invalid financial data for {ticker}: {'; '.join(problems)}")
+            return self._insufficient_data_result(
+                ticker,
+                "invalid_financial_data",
+                estimation_notes=getattr(financials, "estimation_notes", []),
+            )
+
+        # Compare unrounded ratios: rounding first would let 0.30004 pass the 30% limit.
+        debt_ratio_market = self._exact_ratio(
             financials.interest_bearing_debt, financials.market_cap
         )
-        debt_ratio_assets = self._ratio(
+        debt_ratio_assets = self._exact_ratio(
             financials.interest_bearing_debt, financials.total_assets
         )
-        deposits_ratio_market = self._ratio(
+        deposits_ratio_market = self._exact_ratio(
             financials.interest_bearing_deposits, financials.market_cap
         )
-        deposits_ratio_assets = self._ratio(
+        deposits_ratio_assets = self._exact_ratio(
             financials.interest_bearing_deposits, financials.total_assets
         )
-        non_perm_income_ratio = self._ratio(
+        non_perm_income_ratio = self._exact_ratio(
             financials.non_permissible_income, financials.total_income
         )
-        tangible_assets_ratio_assets = self._ratio(
+        tangible_assets_ratio_assets = self._exact_ratio(
             financials.tangible_assets, financials.total_assets
         )
         ratios = {
-            "debt_to_market_cap": debt_ratio_market,
-            "interest_deposits_to_market_cap": deposits_ratio_market,
-            "debt_to_total_assets": debt_ratio_assets,
-            "interest_deposits_to_total_assets": deposits_ratio_assets,
+            "debt_to_market_cap": self._round_ratio(debt_ratio_market),
+            "interest_deposits_to_market_cap": self._round_ratio(deposits_ratio_market),
+            "debt_to_total_assets": self._round_ratio(debt_ratio_assets),
+            "interest_deposits_to_total_assets": self._round_ratio(deposits_ratio_assets),
             "non_permissible_income_pct": self._pct(
                 financials.non_permissible_income, financials.total_income
             ),
