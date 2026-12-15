@@ -63,12 +63,14 @@ class SecXbrlSource:
         return self._fetch_json(self.FACTS_URL.format(cik=cik))
 
     def get_profile(self, ticker: str) -> Optional[dict]:
-        facts = self.get_company_facts(ticker)
-        if not facts:
+        cik = self._get_cik(ticker)
+        if not cik:
             return None
+        # The SIC classification is only in the submissions payload, not in companyfacts.
+        submissions = self._fetch_json(self.SUBMISSIONS_URL.format(cik=cik))
         return {
-            "name": facts.get("entityName") or "",
-            "industry": facts.get("sicDescription") or "",
+            "name": submissions.get("name") or "",
+            "industry": submissions.get("sicDescription") or "",
             "sector": "",
         }
 
