@@ -135,3 +135,12 @@ def test_prohibited_segment_revenue_still_counts_without_interest_income():
     unified = build(FakeSec(sec_financials(interest_income=None), segments))
 
     assert unified.get_financials("TEST").non_permissible_income == Decimal("20")
+
+
+def test_missing_non_permissible_income_screens_as_insufficient_data():
+    unified = build(FakeSec(sec_financials(interest_income=None)))
+
+    result = ScreenEngine(unified).screen("TEST", fail_on_insufficient_data=False)
+
+    assert result.status == "insufficient_data"
+    assert result.missing_inputs == ["non_permissible_income"]
