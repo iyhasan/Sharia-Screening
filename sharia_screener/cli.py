@@ -12,6 +12,13 @@ from sharia_screener.providers.unified_provider import UnifiedProvider
 from sharia_screener.screening import ScreenEngine
 
 
+def _decimal_to_str(value: object) -> str:
+    # Strings, not floats, so money and ratios keep their exact Decimal value.
+    if isinstance(value, Decimal):
+        return str(value)
+    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
+
+
 def parse_holdings(value: str) -> Dict[str, Decimal]:
     try:
         payload = json.loads(value)
@@ -111,16 +118,10 @@ def main() -> None:
                     "compliant": result.compliant,
                     "status": result.status,
                     "reason_codes": result.reason_codes,
-                    "ratios": {k: (str(v) if v is not None else None) for k, v in result.ratios.items()},
-                    "wash_percentage": str(result.wash_percentage)
-                    if result.wash_percentage is not None
-                    else None,
-                    "wash_amount_per_share": str(result.wash_amount_per_share)
-                    if result.wash_amount_per_share is not None
-                    else None,
-                    "investor_wash_amount": str(result.investor_wash_amount)
-                    if result.investor_wash_amount is not None
-                    else None,
+                    "ratios": result.ratios,
+                    "wash_percentage": result.wash_percentage,
+                    "wash_amount_per_share": result.wash_amount_per_share,
+                    "investor_wash_amount": result.investor_wash_amount,
                     "citations": result.citations,
                     "report": result.report,
                     "estimation_notes": result.estimation_notes,
@@ -128,7 +129,7 @@ def main() -> None:
                 }
             )
 
-        print(json.dumps({"results": results}, indent=2))
+        print(json.dumps({"results": results}, indent=2, default=_decimal_to_str))
     except ScreeningError as exc:
         raise SystemExit(f"Screening failed: {exc}") from exc
 
