@@ -118,8 +118,9 @@ def test_missing_cash_makes_deposits_missing_not_zero():
 def test_no_interest_or_segment_signal_leaves_non_permissible_income_missing(summary):
     unified = build(FakeSec(sec_financials(interest_income=None)), FakeYahoo(summary=summary))
 
-    with pytest.raises(UpstreamDataError, match=r"Missing required unified provider data for TEST: non_permissible_income$"):
+    with pytest.raises(UpstreamDataError, match=r"Missing required unified provider data for TEST: non_permissible_income$") as excinfo:
         unified.get_financials("TEST")
+    assert excinfo.value.missing_inputs == ["non_permissible_income"]
 
 
 def test_reported_interest_income_still_screens():

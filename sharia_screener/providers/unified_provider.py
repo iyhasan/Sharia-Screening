@@ -31,7 +31,7 @@ class UnifiedProvider(DataProvider):
 
         name = sec_profile.get("name") or yf_profile.get("name") or ""
         if not name:
-            raise UpstreamDataError(f"No profile data found for {ticker.upper()}")
+            raise UpstreamDataError(f"No profile data found for {ticker.upper()}", missing_inputs=["name"])
 
         # SEC SIC codes and Yahoo industries each miss some prohibited businesses
         # (a casino operator can be filed under SIC "Hotels & Motels"), so screen both.
@@ -43,7 +43,8 @@ class UnifiedProvider(DataProvider):
         if not sector and not industries:
             raise UpstreamDataError(
                 f"No sector or industry classification for {ticker.upper()}; "
-                "the prohibited activity screen cannot be applied"
+                "the prohibited activity screen cannot be applied",
+                missing_inputs=["sector", "industry"],
             )
 
         return CompanyProfile(
@@ -155,7 +156,8 @@ class UnifiedProvider(DataProvider):
         missing = [k for k, v in required.items() if v is None]
         if missing:
             raise UpstreamDataError(
-                f"Missing required unified provider data for {ticker.upper()}: {', '.join(missing)}"
+                f"Missing required unified provider data for {ticker.upper()}: {', '.join(missing)}",
+                missing_inputs=missing,
             )
 
         try:
