@@ -90,3 +90,9 @@ def test_interest_income_uses_most_inclusive_tag_for_the_annual_period():
         InvestmentIncomeInterest=[annual("2024-07-01", "2025-06-30", 60)],
     )
     assert financials_for(payload)["interest_income"] == Decimal("100")
+
+
+def test_shares_outstanding_read_from_dei():
+    # Cover page of MSFT's 10-Q for the quarter to 2026-09-30.
+    assert financials_for(fixture("msft"))["shares_outstanding"] == Decimal("7426194552")
+    assert financials_for(fixture("aapl"))["shares_outstanding"] == Decimal("14532182000")

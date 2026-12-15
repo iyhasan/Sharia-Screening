@@ -38,6 +38,7 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 **Periods:**
 - **Income items** (revenue, interest income) come from the latest **annual** entry: a 10-K (or 10-K/A, 10-KT) fact with `fp = FY` and a 350–380 day duration. Quarterly and year-to-date 10-Q figures are never used. Interest income must cover exactly the same period as revenue.
 - **Balance-sheet items** (assets, debt, cash, tangible-asset components) are instants, all read at **one date**: the latest `Assets` instant on or after the annual period's end. A tag not reported at that date is treated as missing; an older value is never used.
+- **Shares outstanding** come from the `dei` cover-page fact `EntityCommonStockSharesOutstanding` dated on or after the balance-sheet date.
 - `as_of` names both periods, e.g. `balance sheet 2026-09-30; income FY 2025-07-01 to 2026-06-30`.
 - On an equal date, a later filing (restatement) wins. Differing values for the same tag, date and filing date make the figure undetermined (`None`).
 

@@ -199,8 +199,12 @@ class SecXbrlSource:
 
         interest_bearing_debt = self._interest_bearing_debt(facts, balance_date)
 
+        # A cover-page fact: in the dei taxonomy, dated after the balance sheet.
         shares = self._select(
-            facts, ["EntityCommonStockSharesOutstanding"], lambda e: not e.get("start"), unit="shares"
+            facts_payload.get("facts", {}).get("dei", {}),
+            ["EntityCommonStockSharesOutstanding"],
+            lambda e: not e.get("start") and (balance_date is None or e["end"] >= balance_date),
+            unit="shares",
         )
         shares_outstanding = Decimal(str(shares["val"])) if shares else None
 
