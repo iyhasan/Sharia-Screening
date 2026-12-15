@@ -84,3 +84,23 @@ def test_nan_never_reaches_financials(monkeypatch):
     monkeypatch.setattr(provider.sec, "get_revenue_segments", lambda t: [])
     with pytest.raises(UpstreamDataError, match="total_assets"):
         provider.get_financials("abc")
+
+
+def _debt(monkeypatch, rows: dict):
+    _patch(monkeypatch, FakeTicker(balance_sheet=_frame(rows)))
+    return YFinanceSource().get_financials("abc")["interest_bearing_debt"]
+
+
+def test_debt_adds_current_debt_row(monkeypatch):
+    # Row names as current yfinance reports them (MSFT, FY 2026, in $m).
+    assert _debt(monkeypatch, {"Current Debt": 9227.0, "Long Term Debt": 31067.0}) == Decimal("40294.0")
+
+
+def test_debt_with_one_part_missing_is_missing(monkeypatch):
+    assert _debt(monkeypatch, {"Long Term Debt": 31067.0}) is None
+    assert _debt(monkeypatch, {"Current Debt": 9227.0}) is None
+
+
+def test_reported_zero_debt_part_is_kept(monkeypatch):
+    rows = {"Current Debt": 0.0, "Short Term Debt": 50.0, "Long Term Debt": 100.0}
+    assert _debt(monkeypatch, rows) == Decimal("100.0")

@@ -69,15 +69,21 @@ class YFinanceSource:
             balance_sheet, "Cash And Cash Equivalents At Carrying Value"
         )
 
-        short_term_debt = _latest_value(balance_sheet, "Short Long Term Debt") or _latest_value(
-            balance_sheet, "Short Term Debt"
-        )
-        long_term_debt = _latest_value(balance_sheet, "Long Term Debt") or _latest_value(
-            balance_sheet, "Long Term Debt And Capital Lease Obligation"
-        )
+        def _first_reported(*keys: str) -> Optional[Decimal]:
+            # A reported 0 is a real value, so only a missing row falls through to the next name.
+            for key in keys:
+                value = _latest_value(balance_sheet, key)
+                if value is not None:
+                    return value
+            return None
+
+        # Current yfinance names the short-term row "Current Debt"; the other two are older names.
+        short_term_debt = _first_reported("Current Debt", "Short Long Term Debt", "Short Term Debt")
+        long_term_debt = _first_reported("Long Term Debt", "Long Term Debt And Capital Lease Obligation")
+        # A missing part is unknown, not zero: summing only one part would understate debt.
         interest_bearing_debt = None
-        if short_term_debt is not None or long_term_debt is not None:
-            interest_bearing_debt = (short_term_debt or Decimal("0")) + (long_term_debt or Decimal("0"))
+        if short_term_debt is not None and long_term_debt is not None:
+            interest_bearing_debt = short_term_debt + long_term_debt
 
         return {
             "total_income": total_income,
