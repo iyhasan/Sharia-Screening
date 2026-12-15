@@ -93,6 +93,33 @@ class ScreenEngine:
             return None
         return (ratio * Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
+    def _invalid_financials(self, financials) -> list[str]:
+        amounts = {
+            name: getattr(financials, name)
+            for name in (
+                "market_cap",
+                "interest_bearing_debt",
+                "interest_bearing_deposits",
+                "total_income",
+                "non_permissible_income",
+                "total_assets",
+                "tangible_assets",
+                "outstanding_shares",
+            )
+        }
+        problems = [f"{name} is not finite" for name, value in amounts.items() if not value.is_finite()]
+        if problems:
+            return problems
+        problems = [f"{name} is negative" for name, value in amounts.items() if value < 0]
+        for name in ("market_cap", "total_assets", "total_income", "outstanding_shares"):
+            if amounts[name] == 0:
+                problems.append(f"{name} is zero")
+        if amounts["tangible_assets"] > amounts["total_assets"]:
+            problems.append("tangible_assets exceed total_assets")
+        if amounts["non_permissible_income"] > amounts["total_income"]:
+            problems.append("non_permissible_income exceeds total_income")
+        return problems
+
     def _report(self, result: ScreeningResult) -> str:
         if result.status == "insufficient_data":
             return f"{result.ticker}: insufficient data to evaluate."
@@ -193,6 +220,16 @@ class ScreenEngine:
             )
             result.report = self._report(result)
             return result
+
+        problems = self._invalid_financials(financials)
+        if problems:
+            if fail_on_insufficient_data:
+                raise ValidationError(f"Invalid financial data for {ticker}: {'; '.join(problems)}")
+            return self._insufficient_data_result(
+                ticker,
+                "invalid_financial_data",
+                estimation_notes=getattr(financials, "estimation_notes", []),
+            )
 
         # Compare unrounded ratios: rounding first would let 0.30004 pass the 30% limit.
         debt_ratio_market = self._exact_ratio(
