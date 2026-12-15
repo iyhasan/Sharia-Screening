@@ -1,0 +1,74 @@
+{
+ "info": {
+  "shortName": "NVIDIA Corporation",
+  "longName": "NVIDIA Corporation",
+  "sector": "Technology",
+  "industry": "Semiconductors",
+  "longBusinessSummary": "NVIDIA Corporation operates as a data center scale AI infrastructure company in the United States, Taiwan, China, Hong Kong, Europe, and internationally. It operates through Compute & Networking, and Graphics segments. The Compute & Networking segment provides data center accelerated computing and networking platforms and artificial intelligence solutions and software, and automotive platforms and autonomous and electric vehicle solutions, including software. The Graphics segment offers GeForce GPUs for gaming and PCs; Quadro/NVIDIA RTX GPUs for enterprise workstation graphics. The company's products are used in gaming, professional visualization, data center, and automotive markets. It sells its products to original equipment manufacturers, original device manufacturers, system integrators and distributors, independent software vendors, cloud service providers, add-in board manufacturers, distributors, automotive manufacturers and tier-1 automotive suppliers, and other ecosystem participants. It has a collaboration with Cisco to develop Ultra-Dense Small Form Factor Pluggable (USFP), a high-density optical module pluggable transceiver. It has a collaboration with ChipAgents to develop Build-A-Chip-Bench, a benchmark for AI agents carrying chip design tasks and The Company has a strategic alliance with MediaTek to build the next generations of AI computing platforms. NVIDIA Corporation was incorporated in 1993 and is headquartered in Santa Clara, California.",
+  "marketCap": 2966879993856,
+  "sharesOutstanding": 24000000000
+ },
+ "balance_sheet": {
+  "columns": [
+   "2026-01-31",
+   "2025-01-31",
+   "2024-01-31",
+   "2023-01-31",
+   "2022-01-31"
+  ],
+  "rows": {
+   "Total Assets": [
+    206803000000.0,
+    111601000000.0,
+    65728000000.0,
+    41182000000.0,
+    null
+   ],
+   "Net Tangible Assets": [
+    133155000000.0,
+    73332000000.0,
+    37436000000.0,
+    16053000000.0,
+    null
+   ],
+   "Cash And Cash Equivalents": [
+    10605000000.0,
+    8589000000.0,
+    7280000000.0,
+    3389000000.0,
+    null
+   ],
+   "Current Debt": [
+    999000000.0,
+    null,
+    1250000000.0,
+    1250000000.0,
+    null
+   ],
+   "Long Term Debt": [
+    7469000000.0,
+    8463000000.0,
+    8459000000.0,
+    9703000000.0,
+    null
+   ],
+   "Long Term Debt And Capital Lease Obligation": [
+    10041000000.0,
+    9982000000.0,
+    9578000000.0,
+    10605000000.0,
+    null
+   ]
+  }
+ },
+ "financials": {
+  "columns": [
+   "2026-01-31",
+   "2025-01-31",
+   "2024-01-31",
+   "2023-01-31",
+   "2022-01-31"
+  ],
+  "rows": {}
+ }
+}
