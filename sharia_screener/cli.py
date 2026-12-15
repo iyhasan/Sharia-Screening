@@ -3,13 +3,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
+from dataclasses import asdict
 from decimal import Decimal
 from typing import Dict
 
+from sharia_screener.api import screen_many
 from sharia_screener.exceptions import ConfigurationError, ScreeningError, ValidationError
 from sharia_screener.providers.local_json import LocalJsonProvider
 from sharia_screener.providers.unified_provider import UnifiedProvider
-from sharia_screener.screening import ScreenEngine
+
+INSUFFICIENT_DATA_EXIT_CODE = 3
 
 
 def _decimal_to_str(value: object) -> str:
@@ -106,32 +109,14 @@ def main() -> None:
             segment_rules = load_json_file(args.segment_rules)
             provider = UnifiedProvider(sec_user_agent=args.sec_user_agent, segment_rules=segment_rules)
 
-        engine = ScreenEngine(provider=provider)
-
-        results = []
-        for ticker in tickers:
-            shares = holdings.get(ticker.upper())
-            result = engine.screen(ticker, shares_held=shares, fail_on_insufficient_data=True)
-            results.append(
-                {
-                    "ticker": result.ticker,
-                    "compliant": result.compliant,
-                    "status": result.status,
-                    "reason_codes": result.reason_codes,
-                    "ratios": result.ratios,
-                    "wash_percentage": result.wash_percentage,
-                    "wash_amount_per_share": result.wash_amount_per_share,
-                    "investor_wash_amount": result.investor_wash_amount,
-                    "citations": result.citations,
-                    "report": result.report,
-                    "estimation_notes": result.estimation_notes,
-                    "methodologies": result.methodologies,
-                }
-            )
-
-        print(json.dumps({"results": results}, indent=2, default=_decimal_to_str))
+        results = screen_many(tickers, provider, holdings=holdings, fail_on_insufficient_data=False)
+        print(json.dumps({"results": [asdict(r) for r in results]}, indent=2, default=_decimal_to_str))
     except ScreeningError as exc:
         raise SystemExit(f"Screening failed: {exc}") from exc
+    # Every ticker is printed first; a non-zero code then tells scripts that some
+    # ticker got no verdict. 3 keeps it apart from argparse's 2 and errors' 1.
+    if any(r.status == "insufficient_data" for r in results):
+        raise SystemExit(INSUFFICIENT_DATA_EXIT_CODE)
 
 
 if __name__ == "__main__":

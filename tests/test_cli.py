@@ -1,6 +1,8 @@
 import json
 import sys
 
+import pytest
+
 from sharia_screener.cli import main
 
 COMPLIANT_PAYLOAD = {
@@ -54,3 +56,31 @@ def test_cli_prints_decimals_as_exact_strings(monkeypatch, capsys):
     assert result["wash_amount_per_share"] == "0.1000"
     assert result["investor_wash_amount"] == "0.3000"
     assert result["methodologies"]["market_cap_method"]["ratios"]["non_permissible_income_pct"] == "1.00"
+
+
+def test_cli_prints_every_ticker_and_exits_3_when_one_lacks_data(monkeypatch, capsys):
+    payload = json.dumps(COMPLIANT_PAYLOAD)
+    monkeypatch.setattr(
+        sys, "argv", ["sharia-screener", "--tickers", "MISSING,CLEAN", "--provider", "local", "--json", payload]
+    )
+
+    with pytest.raises(SystemExit) as excinfo:
+        main()
+
+    assert excinfo.value.code == 3
+    results = json.loads(capsys.readouterr().out)["results"]
+    assert [(r["ticker"], r["status"]) for r in results] == [
+        ("MISSING", "insufficient_data"),
+        ("CLEAN", "compliant"),
+    ]
+    assert results[0]["compliant"] is False
+    assert results[0]["reason_codes"] == ["data_source_error"]
+    assert results[0]["missing_inputs"] == []
+
+
+def test_cli_setup_error_stops_the_run_with_a_message(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["sharia-screener", "--ticker", "CLEAN", "--provider", "local"])
+
+    with pytest.raises(SystemExit, match="--data is required"):
+        main()
+    assert capsys.readouterr().out == ""
