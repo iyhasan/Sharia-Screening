@@ -6,22 +6,20 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 **Goal:** Estimate interest‑bearing deposits for the AAOIFI ratio screen.
 
 **Heuristic:**
-- Use **cash and cash equivalents** from yfinance balance sheet when available.
-- If cash is not available, assume **0**.
+- Use **cash and cash equivalents** (SEC, else Yahoo Finance; see §5) as the deposits figure, flagged in `estimation_notes`.
+- If no cash figure is available, deposits are missing and the screen ends in `insufficient_data` naming `interest_bearing_deposits`. They are never assumed to be 0.
 
-**Rationale:** Public filings don’t provide a clean “interest‑bearing deposits” tag for non‑financial companies. Cash equivalents are the closest observable proxy. If missing, we avoid guessing and default to 0 (flagged).
+**Rationale:** Public filings don’t provide a clean “interest‑bearing deposits” tag for non‑financial companies. Cash equivalents are the closest observable proxy. Without it there is nothing to estimate from, and a 0 would pass the deposits screen on no data.
 
 ## 2) Non‑permissible income
 **Goal:** Estimate non‑permissible income for purification and the 5% screen.
 
-**Heuristic (priority order):**
+**Sources (added together when both exist):**
 1. **Interest income from SEC** (interest‑specific tags only) → treated as non‑permissible.
 2. **Segment revenues** from SEC XBRL → prohibited segments summed and added.
-3. If neither exists, fall back to **business summary keyword** estimate:
-   - Prohibited keyword match → **5% of total income**
-   - No match → **0%**
+3. If neither exists, non‑permissible income is **unknown**: the screen ends in `insufficient_data` naming `non_permissible_income`. It is never guessed from business‑summary keywords.
 
-**Rationale:** Interest income is explicitly reported in filings and is a legitimate non‑permissible component. Segment-level revenue provides a more precise split when available; otherwise, the keyword fallback is a conservative proxy.
+**Rationale:** Interest income is explicitly reported in filings and is a legitimate non‑permissible component. Segment-level revenue provides a more precise split when available. A keyword guess (formerly 5% on a match, else 0%) put an unmeasured figure exactly on, or far under, the 5% threshold, so it decided the screen and the wash amount without data.
 
 ## 3) Tangible assets
 **Goal:** Determine tangible assets for the 33.33% asset‑composition screen.
@@ -50,6 +48,16 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 
 **Rationale:** Taking each tag's latest value independently mixed quarters with years and added overlapping totals (e.g. `LongTermDebt` + `LongTermDebtCurrent`). When a figure can't be determined consistently, the SEC source returns `None` rather than a guess.
 
+## 5) Yahoo fallback for missing SEC figures
+**Goal:** Use SEC figures wherever SEC reports them, and show when another source filled a gap.
+
+**Rule:**
+- A figure SEC reports is always used, **including 0** (e.g. a company with no debt).
+- Only when SEC has no figure (`None`) does the provider take Yahoo Finance's value for debt, total income, total assets, tangible assets, cash, or shares outstanding. Each such field is named in `estimation_notes`, e.g. `total_assets taken from Yahoo Finance (no SEC figure); its period may differ from as_of`.
+- If neither source has the figure, the screen ends in `insufficient_data`, naming the field.
+
+**Limitation:** Yahoo's statements carry no period we can match against the SEC `as_of`, so a fallback figure may come from a different year or quarter. It is not period-checked; the note is the only signal.
+
 ---
 
 ### Output Transparency
@@ -58,6 +66,6 @@ All estimates are explicitly noted in the output under `estimation_notes`, for e
 ```json
 "estimation_notes": [
   "interest_bearing_deposits estimated from cash and cash equivalents",
-  "non_permissible_income estimated at 0% (no prohibited keywords found)"
+  "non_permissible_income includes SEC-reported interest income"
 ]
 ```

@@ -1,0 +1,136 @@
+from decimal import Decimal
+
+import pytest
+
+from sharia_screener import ScreenEngine, UnifiedProvider
+from sharia_screener.exceptions import UpstreamDataError
+
+
+def sec_financials(**overrides):
+    figures = {
+        "interest_bearing_debt": Decimal("100"),
+        "total_income": Decimal("1000"),
+        "total_assets": Decimal("2000"),
+        "tangible_assets": Decimal("1500"),
+        "cash_equivalents": Decimal("50"),
+        "shares_outstanding": Decimal("10"),
+        "interest_income": Decimal("5"),
+        "as_of": "balance sheet 2026-09-30; income FY 2025-10-01 to 2026-09-30",
+    }
+    figures.update(overrides)
+    return figures
+
+
+# Yahoo figures differ from SEC's so a test can tell which source was used.
+YAHOO_FINANCIALS = {
+    "interest_bearing_debt": Decimal("900"),
+    "total_income": Decimal("9000"),
+    "total_assets": Decimal("9100"),
+    "tangible_assets": Decimal("9200"),
+    "cash_equivalents": Decimal("930"),
+}
+YAHOO_MARKET = {"market_cap": Decimal("50000"), "shares_outstanding": Decimal("94")}
+
+
+class FakeSec:
+    def __init__(self, financials, segments=()):
+        self.financials = financials
+        self.segments = list(segments)
+
+    def get_profile(self, ticker):
+        return {"name": "TEST CO", "industry": "Services-Prepackaged Software", "sector": ""}
+
+    def get_financials(self, ticker):
+        return self.financials
+
+    def get_revenue_segments(self, ticker):
+        return self.segments
+
+
+class FakeYahoo:
+    def __init__(self, financials=None, market=None, summary=""):
+        self.financials = YAHOO_FINANCIALS if financials is None else financials
+        self.market = YAHOO_MARKET if market is None else market
+        self.summary = summary
+
+    def get_financials(self, ticker):
+        return self.financials
+
+    def get_market_data(self, ticker):
+        return self.market
+
+    def get_profile(self, ticker):
+        return {"name": "Test Co", "sector": "Technology", "industry": "Software", "business_summary": self.summary}
+
+
+def build(sec, yahoo=None):
+    unified = UnifiedProvider(sec_user_agent="sharia-screener-tests")
+    unified.sec = sec
+    unified.yf = yahoo or FakeYahoo()
+    return unified
+
+
+def yahoo_notes(financials):
+    return [n for n in financials.estimation_notes if "Yahoo" in n]
+
+
+@pytest.mark.parametrize(
+    "sec_field, result_field",
+    [("interest_bearing_debt", "interest_bearing_debt"), ("cash_equivalents", "interest_bearing_deposits")],
+)
+def test_reported_sec_zero_is_kept_not_replaced_by_yahoo(sec_field, result_field):
+    financials = build(FakeSec(sec_financials(**{sec_field: Decimal("0")}))).get_financials("TEST")
+
+    assert getattr(financials, result_field) == Decimal("0")
+    assert yahoo_notes(financials) == []
+
+
+@pytest.mark.parametrize(
+    "sec_field, result_field, yahoo_value",
+    [
+        ("interest_bearing_debt", "interest_bearing_debt", Decimal("900")),
+        ("total_income", "total_income", Decimal("9000")),
+        ("total_assets", "total_assets", Decimal("9100")),
+        ("tangible_assets", "tangible_assets", Decimal("9200")),
+        ("cash_equivalents", "interest_bearing_deposits", Decimal("930")),
+        ("shares_outstanding", "outstanding_shares", Decimal("94")),
+    ],
+)
+def test_missing_sec_figure_falls_back_to_yahoo_with_a_note(sec_field, result_field, yahoo_value):
+    financials = build(FakeSec(sec_financials(**{sec_field: None}))).get_financials("TEST")
+
+    assert getattr(financials, result_field) == yahoo_value
+    assert yahoo_notes(financials) == [
+        f"{sec_field} taken from Yahoo Finance (no SEC figure); its period may differ from as_of"
+    ]
+
+
+def test_missing_cash_makes_deposits_missing_not_zero():
+    unified = build(FakeSec(sec_financials(cash_equivalents=None)), FakeYahoo(financials={}))
+
+    with pytest.raises(UpstreamDataError, match=r"Missing required unified provider data for TEST: interest_bearing_deposits$"):
+        unified.get_financials("TEST")
+
+
+@pytest.mark.parametrize(
+    "summary", ["Brewery and winery operator.", "Designs software.", "Shariah compliant fund manager."]
+)
+def test_no_interest_or_segment_signal_leaves_non_permissible_income_missing(summary):
+    unified = build(FakeSec(sec_financials(interest_income=None)), FakeYahoo(summary=summary))
+
+    with pytest.raises(UpstreamDataError, match=r"Missing required unified provider data for TEST: non_permissible_income$"):
+        unified.get_financials("TEST")
+
+
+def test_reported_interest_income_still_screens():
+    result = ScreenEngine(build(FakeSec(sec_financials()))).screen("TEST")
+
+    assert result.status == "compliant"
+    assert result.ratios["non_permissible_income_pct"] == Decimal("0.50")
+
+
+def test_prohibited_segment_revenue_still_counts_without_interest_income():
+    segments = [{"name": "Brewery", "revenue": Decimal("20")}, {"name": "Software", "revenue": Decimal("980")}]
+    unified = build(FakeSec(sec_financials(interest_income=None), segments))
+
+    assert unified.get_financials("TEST").non_permissible_income == Decimal("20")

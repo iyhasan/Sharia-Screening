@@ -85,39 +85,46 @@ class UnifiedProvider(DataProvider):
 
         yf_fin = self.yf.get_financials(ticker)
         yf_market = self.yf.get_market_data(ticker)
-        yf_profile = self.yf.get_profile(ticker)
-
-        market_cap = yf_market.get("market_cap")
-        interest_bearing_debt = sec_fin.get("interest_bearing_debt") or yf_fin.get(
-            "interest_bearing_debt"
-        )
-        total_income = sec_fin.get("total_income") or yf_fin.get("total_income")
-        total_assets = sec_fin.get("total_assets") or yf_fin.get("total_assets")
-        tangible_assets = sec_fin.get("tangible_assets") or yf_fin.get("tangible_assets")
-        outstanding_shares = sec_fin.get("shares_outstanding") or yf_market.get("shares_outstanding")
-        as_of = sec_fin.get("as_of")
 
         estimation_notes = []
+
+        # A reported SEC 0 is a real figure, so fall back only on None, and say so:
+        # Yahoo's latest statement may cover a different period than the SEC as_of.
+        def sec_or_yahoo(field, yahoo):
+            value = sec_fin.get(field)
+            if value is not None:
+                return value
+            value = yahoo.get(field)
+            if value is not None:
+                estimation_notes.append(
+                    f"{field} taken from Yahoo Finance (no SEC figure); its period may differ from as_of"
+                )
+            return value
+
+        market_cap = yf_market.get("market_cap")
+        interest_bearing_debt = sec_or_yahoo("interest_bearing_debt", yf_fin)
+        total_income = sec_or_yahoo("total_income", yf_fin)
+        total_assets = sec_or_yahoo("total_assets", yf_fin)
+        tangible_assets = sec_or_yahoo("tangible_assets", yf_fin)
+        outstanding_shares = sec_or_yahoo("shares_outstanding", yf_market)
+        as_of = sec_fin.get("as_of")
+
         if market_cap is not None and as_of:
             estimation_notes.append(f"market cap is current; financials as of {as_of}")
 
         # Estimate interest-bearing deposits using cash equivalents
-        cash_equivalents = sec_fin.get("cash_equivalents") or yf_fin.get("cash_equivalents")
+        cash_equivalents = sec_or_yahoo("cash_equivalents", yf_fin)
+        interest_bearing_deposits = cash_equivalents
         if cash_equivalents is not None:
-            interest_bearing_deposits = cash_equivalents
             estimation_notes.append("interest_bearing_deposits estimated from cash and cash equivalents")
-        else:
-            interest_bearing_deposits = Decimal("0")
-            estimation_notes.append("interest_bearing_deposits assumed 0 due to missing cash data")
 
-        # Estimate non-permissible income
-        non_permissible_income = Decimal("0")
-        has_non_perm_signal = False
+        # Without an SEC interest figure or segment revenue there is nothing to measure
+        # non-permissible income from, so it stays None and the screen reports it missing.
+        non_permissible_income = None
 
         interest_income = sec_fin.get("interest_income")
         if interest_income is not None:
-            non_permissible_income += interest_income
-            has_non_perm_signal = True
+            non_permissible_income = interest_income
             estimation_notes.append("non_permissible_income includes SEC-reported interest income")
 
         try:
@@ -127,22 +134,11 @@ class UnifiedProvider(DataProvider):
 
         segment_estimate = self._estimate_non_permissible_from_segments(segments)
         if segment_estimate is not None:
-            non_permissible_income += segment_estimate
-            has_non_perm_signal = True
-            estimation_notes.append("non_permissible_income includes prohibited SEC segment revenues")
-
-        if not has_non_perm_signal and total_income is not None:
-            summary = (yf_profile.get("business_summary") or "").lower()
-            prohibited, allowed = self._segment_rules()
-            if matches_keyword(summary, allowed):
-                non_permissible_income = Decimal("0")
-                estimation_notes.append("non_permissible_income estimated at 0% (allowed keyword match)")
-            elif matches_keyword(summary, prohibited):
-                non_permissible_income = (total_income * Decimal("0.05")).quantize(Decimal("0.0001"))
-                estimation_notes.append("non_permissible_income estimated at 5% of total income (keyword match)")
+            if non_permissible_income is None:
+                non_permissible_income = segment_estimate
             else:
-                non_permissible_income = Decimal("0")
-                estimation_notes.append("non_permissible_income estimated at 0% (no prohibited keywords found)")
+                non_permissible_income += segment_estimate
+            estimation_notes.append("non_permissible_income includes prohibited SEC segment revenues")
 
         required = {
             "market_cap": market_cap,
