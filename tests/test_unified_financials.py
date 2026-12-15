@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import pytest
 
-from sharia_screener import UnifiedProvider
+from sharia_screener import ScreenEngine, UnifiedProvider
 from sharia_screener.exceptions import UpstreamDataError
 
 
@@ -36,6 +36,9 @@ class FakeSec:
     def __init__(self, financials, segments=()):
         self.financials = financials
         self.segments = list(segments)
+
+    def get_profile(self, ticker):
+        return {"name": "TEST CO", "industry": "Services-Prepackaged Software", "sector": ""}
 
     def get_financials(self, ticker):
         return self.financials
@@ -107,3 +110,27 @@ def test_missing_cash_makes_deposits_missing_not_zero():
 
     with pytest.raises(UpstreamDataError, match=r"Missing required unified provider data for TEST: interest_bearing_deposits$"):
         unified.get_financials("TEST")
+
+
+@pytest.mark.parametrize(
+    "summary", ["Brewery and winery operator.", "Designs software.", "Shariah compliant fund manager."]
+)
+def test_no_interest_or_segment_signal_leaves_non_permissible_income_missing(summary):
+    unified = build(FakeSec(sec_financials(interest_income=None)), FakeYahoo(summary=summary))
+
+    with pytest.raises(UpstreamDataError, match=r"Missing required unified provider data for TEST: non_permissible_income$"):
+        unified.get_financials("TEST")
+
+
+def test_reported_interest_income_still_screens():
+    result = ScreenEngine(build(FakeSec(sec_financials()))).screen("TEST")
+
+    assert result.status == "compliant"
+    assert result.ratios["non_permissible_income_pct"] == Decimal("0.50")
+
+
+def test_prohibited_segment_revenue_still_counts_without_interest_income():
+    segments = [{"name": "Brewery", "revenue": Decimal("20")}, {"name": "Software", "revenue": Decimal("980")}]
+    unified = build(FakeSec(sec_financials(interest_income=None), segments))
+
+    assert unified.get_financials("TEST").non_permissible_income == Decimal("20")

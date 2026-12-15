@@ -85,7 +85,6 @@ class UnifiedProvider(DataProvider):
 
         yf_fin = self.yf.get_financials(ticker)
         yf_market = self.yf.get_market_data(ticker)
-        yf_profile = self.yf.get_profile(ticker)
 
         estimation_notes = []
 
@@ -119,14 +118,13 @@ class UnifiedProvider(DataProvider):
         if cash_equivalents is not None:
             estimation_notes.append("interest_bearing_deposits estimated from cash and cash equivalents")
 
-        # Estimate non-permissible income
-        non_permissible_income = Decimal("0")
-        has_non_perm_signal = False
+        # Without an SEC interest figure or segment revenue there is nothing to measure
+        # non-permissible income from, so it stays None and the screen reports it missing.
+        non_permissible_income = None
 
         interest_income = sec_fin.get("interest_income")
         if interest_income is not None:
-            non_permissible_income += interest_income
-            has_non_perm_signal = True
+            non_permissible_income = interest_income
             estimation_notes.append("non_permissible_income includes SEC-reported interest income")
 
         try:
@@ -136,22 +134,11 @@ class UnifiedProvider(DataProvider):
 
         segment_estimate = self._estimate_non_permissible_from_segments(segments)
         if segment_estimate is not None:
-            non_permissible_income += segment_estimate
-            has_non_perm_signal = True
-            estimation_notes.append("non_permissible_income includes prohibited SEC segment revenues")
-
-        if not has_non_perm_signal and total_income is not None:
-            summary = (yf_profile.get("business_summary") or "").lower()
-            prohibited, allowed = self._segment_rules()
-            if matches_keyword(summary, allowed):
-                non_permissible_income = Decimal("0")
-                estimation_notes.append("non_permissible_income estimated at 0% (allowed keyword match)")
-            elif matches_keyword(summary, prohibited):
-                non_permissible_income = (total_income * Decimal("0.05")).quantize(Decimal("0.0001"))
-                estimation_notes.append("non_permissible_income estimated at 5% of total income (keyword match)")
+            if non_permissible_income is None:
+                non_permissible_income = segment_estimate
             else:
-                non_permissible_income = Decimal("0")
-                estimation_notes.append("non_permissible_income estimated at 0% (no prohibited keywords found)")
+                non_permissible_income += segment_estimate
+            estimation_notes.append("non_permissible_income includes prohibited SEC segment revenues")
 
         required = {
             "market_cap": market_cap,

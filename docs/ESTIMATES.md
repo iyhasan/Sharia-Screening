@@ -14,14 +14,12 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 ## 2) Non‑permissible income
 **Goal:** Estimate non‑permissible income for purification and the 5% screen.
 
-**Heuristic (priority order):**
+**Sources (added together when both exist):**
 1. **Interest income from SEC** (interest‑specific tags only) → treated as non‑permissible.
 2. **Segment revenues** from SEC XBRL → prohibited segments summed and added.
-3. If neither exists, fall back to **business summary keyword** estimate:
-   - Prohibited keyword match → **5% of total income**
-   - No match → **0%**
+3. If neither exists, non‑permissible income is **unknown**: the screen ends in `insufficient_data` naming `non_permissible_income`. It is never guessed from business‑summary keywords.
 
-**Rationale:** Interest income is explicitly reported in filings and is a legitimate non‑permissible component. Segment-level revenue provides a more precise split when available; otherwise, the keyword fallback is a conservative proxy.
+**Rationale:** Interest income is explicitly reported in filings and is a legitimate non‑permissible component. Segment-level revenue provides a more precise split when available. A keyword guess (formerly 5% on a match, else 0%) put an unmeasured figure exactly on, or far under, the 5% threshold, so it decided the screen and the wash amount without data.
 
 ## 3) Tangible assets
 **Goal:** Determine tangible assets for the 33.33% asset‑composition screen.
@@ -68,6 +66,6 @@ All estimates are explicitly noted in the output under `estimation_notes`, for e
 ```json
 "estimation_notes": [
   "interest_bearing_deposits estimated from cash and cash equivalents",
-  "non_permissible_income estimated at 0% (no prohibited keywords found)"
+  "non_permissible_income includes SEC-reported interest income"
 ]
 ```
