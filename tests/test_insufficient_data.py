@@ -57,3 +57,42 @@ def test_missing_input_is_insufficient_data_naming_the_input():
     assert all(value is None for value in result.ratios.values())
     assert result.wash_percentage is None and result.methodologies == {}
     assert "Missing: non_permissible_income." in result.report
+
+
+@pytest.mark.parametrize(
+    "ticker, reason",
+    [("UNKNOWN", "data_source_error"), ("NOFIN", "invalid_source_data")],
+)
+def test_source_failure_is_insufficient_data_with_its_reason(ticker, reason):
+    result = screen_ticker(ticker, LocalJsonProvider(PAYLOAD), fail_on_insufficient_data=False)
+
+    assert result.status == "insufficient_data"
+    assert result.compliant is False
+    assert result.reason_codes == [reason]
+    assert result.missing_inputs == []
+    assert ticker in result.report
+
+
+def test_upstream_outage_is_insufficient_data():
+    provider = FailingSource(UpstreamDataError("SEC request failed: https://example.invalid"))
+
+    result = screen_ticker("AAPL", provider, fail_on_insufficient_data=False)
+
+    assert result.status == "insufficient_data"
+    assert result.reason_codes == ["data_source_error"]
+    assert "SEC request failed" in result.report
+
+
+@pytest.mark.parametrize(
+    "ticker, error", [("NOINCOME", ValidationError), ("UNKNOWN", UpstreamDataError), ("NOFIN", ValidationError)]
+)
+def test_failing_ticker_still_raises_when_asked_to(ticker, error):
+    with pytest.raises(error):
+        screen_ticker(ticker, LocalJsonProvider(PAYLOAD), fail_on_insufficient_data=True)
+
+
+def test_configuration_error_is_not_turned_into_a_result():
+    provider = FailingSource(ConfigurationError("SEC User-Agent is required"))
+
+    with pytest.raises(ConfigurationError):
+        ScreenEngine(provider).screen("AAPL", fail_on_insufficient_data=False)
