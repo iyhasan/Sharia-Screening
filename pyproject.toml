@@ -32,8 +32,8 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/openclaw/sharia-screener"
-Issues = "https://github.com/openclaw/sharia-screener/issues"
+Homepage = "https://github.com/iyhasan/Sharia-Screening"
+Issues = "https://github.com/iyhasan/Sharia-Screening/issues"
 
 [project.scripts]
 sharia-screener = "sharia_screener.cli:main"
