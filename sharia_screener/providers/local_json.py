@@ -73,7 +73,8 @@ class LocalJsonProvider(DataProvider):
         missing = [field for field in required_fields if fin.get(field) is None]
         if missing:
             raise ValidationError(
-                f"Missing required financial fields for {ticker.upper()}: {', '.join(missing)}"
+                f"Missing required financial fields for {ticker.upper()}: {', '.join(missing)}",
+                missing_inputs=missing,
             )
 
         return Financials(

@@ -46,6 +46,15 @@ sharia-screener --ticker AAPL --provider unified \
   --sec-user-agent "Your Name contact@example.com"
 ```
 
+The CLI prints one JSON result per ticker. A ticker whose data is missing or whose
+data source fails gets `"status": "insufficient_data"`, never a verdict, with a reason
+code (`missing_required_data`, `data_source_error` or `invalid_source_data`) and the
+names of any missing inputs in `missing_inputs`.
+
+Exit codes: `0` every ticker got a verdict · `3` all results were printed but at least
+one is `insufficient_data` · `1` a setup error (bad flags, missing data file or SEC
+User-Agent) stopped the run · `2` invalid arguments.
+
 ## Data input format
 The CLI supports a **local JSON** data source. See `data/example.json` for the expected structure.
 
@@ -69,7 +78,8 @@ engine = ScreenEngine(provider=provider)
 result = engine.screen("AAPL")
 print(result)
 
-# If you want a non-raising result for missing data:
+# For an insufficient_data result instead of an exception when data is missing
+# or a data source fails (ConfigurationError is still raised):
 # result = engine.screen("AAPL", fail_on_insufficient_data=False)
 ```
 
