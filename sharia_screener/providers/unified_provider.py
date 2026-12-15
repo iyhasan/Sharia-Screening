@@ -6,7 +6,7 @@ from typing import Optional
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
 from sharia_screener.models import CompanyProfile, Financials
 from sharia_screener.providers.base import DataProvider
-from sharia_screener.screening import PROHIBITED_KEYWORDS
+from sharia_screener.screening import PROHIBITED_KEYWORDS, matches_keyword
 from sharia_screener.datasources.yfinance_source import YFinanceSource
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
 
@@ -71,9 +71,9 @@ class UnifiedProvider(DataProvider):
             revenue = seg.get("revenue")
             if revenue is None:
                 continue
-            if any(k in name for k in allowed):
+            if matches_keyword(name, allowed):
                 continue
-            if any(k in name for k in prohibited):
+            if matches_keyword(name, prohibited):
                 total += Decimal(str(revenue))
         return total
 
@@ -134,10 +134,10 @@ class UnifiedProvider(DataProvider):
         if not has_non_perm_signal and total_income is not None:
             summary = (yf_profile.get("business_summary") or "").lower()
             prohibited, allowed = self._segment_rules()
-            if any(k in summary for k in allowed):
+            if matches_keyword(summary, allowed):
                 non_permissible_income = Decimal("0")
                 estimation_notes.append("non_permissible_income estimated at 0% (allowed keyword match)")
-            elif any(k in summary for k in prohibited):
+            elif matches_keyword(summary, prohibited):
                 non_permissible_income = (total_income * Decimal("0.05")).quantize(Decimal("0.0001"))
                 estimation_notes.append("non_permissible_income estimated at 5% of total income (keyword match)")
             else:
