@@ -212,10 +212,11 @@ class ScreenEngine:
             profile.sector.lower(),
             profile.industry.lower(),
         ])
-        if declared or (
-            not matches_keyword(profile_text, ALLOWED_KEYWORDS)
-            and matches_keyword(profile_text, PROHIBITED_KEYWORDS)
-        ):
+        # An allowed phrase exempts only its own words ("islamic bank" covers "bank");
+        # it must not cancel another prohibited label such as "casinos".
+        for phrase in ALLOWED_KEYWORDS:
+            profile_text = re.sub(rf"\b{re.escape(phrase)}{_KEYWORD_SUFFIX}\b", " ", profile_text)
+        if declared or matches_keyword(profile_text, PROHIBITED_KEYWORDS):
             result = ScreeningResult(
                 ticker=ticker,
                 compliant=False,
