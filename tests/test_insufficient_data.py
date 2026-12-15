@@ -96,3 +96,25 @@ def test_configuration_error_is_not_turned_into_a_result():
 
     with pytest.raises(ConfigurationError):
         ScreenEngine(provider).screen("AAPL", fail_on_insufficient_data=False)
+
+
+def test_batch_screens_every_ticker_past_a_failure():
+    results = screen_many(
+        ["UNKNOWN", "NOINCOME", "CLEAN", "NOFIN"],
+        LocalJsonProvider(PAYLOAD),
+        holdings={"CLEAN": Decimal("3")},
+        fail_on_insufficient_data=False,
+    )
+
+    assert [(r.ticker, r.status) for r in results] == [
+        ("UNKNOWN", "insufficient_data"),
+        ("NOINCOME", "insufficient_data"),
+        ("CLEAN", "compliant"),
+        ("NOFIN", "insufficient_data"),
+    ]
+    assert results[2].investor_wash_amount == Decimal("0.3000")
+
+
+def test_batch_still_raises_on_first_failure_when_asked_to():
+    with pytest.raises(UpstreamDataError):
+        screen_many(["CLEAN", "UNKNOWN"], LocalJsonProvider(PAYLOAD), fail_on_insufficient_data=True)
