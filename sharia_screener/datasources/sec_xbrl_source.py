@@ -108,15 +108,31 @@ class SecXbrlSource:
         entry = self._select(facts, tags, lambda e: not e.get("start") and e["end"] == on)
         return Decimal(str(entry["val"])) if entry else None
 
-    def _sum_facts(self, facts: dict, tags: list[str], accept) -> Optional[Decimal]:
-        values = []
-        for tag in tags:
-            entry = self._select(facts, [tag], accept)
-            if entry is not None:
-                values.append(Decimal(str(entry["val"])))
-        if not values:
-            return None
-        return sum(values)
+    def _interest_bearing_debt(self, facts: dict, on: Optional[str]) -> Optional[Decimal]:
+        # Tag precedence (docs/ESTIMATES.md): LongTermDebt already includes
+        # LongTermDebtCurrent, and DebtCurrent already includes both
+        # LongTermDebtCurrent and ShortTermBorrowings.
+        def at(tag):
+            return self._instant(facts, [tag], on)
+
+        long_term = at("LongTermDebt")
+        lt_current = at("LongTermDebtCurrent")
+        lt_noncurrent = at("LongTermDebtNoncurrent")
+        if lt_noncurrent is None and long_term is not None and lt_current is not None:
+            lt_noncurrent = long_term - lt_current
+
+        debt_current = at("DebtCurrent")
+        if debt_current is not None:
+            # Without the non-current part, adding long-term debt would count its current portion twice.
+            return None if lt_noncurrent is None else debt_current + lt_noncurrent
+
+        if long_term is None and (lt_current is not None or lt_noncurrent is not None):
+            long_term = (lt_current or Decimal("0")) + (lt_noncurrent or Decimal("0"))
+        short_term = at("ShortTermBorrowings")
+        if short_term is None:
+            short_term = at("CommercialPaper")
+        parts = [p for p in (long_term, short_term) if p is not None]
+        return sum(parts, Decimal("0")) if parts else None
 
     def get_financials(self, ticker: str) -> dict:
         facts_payload = self.get_company_facts(ticker)
@@ -181,32 +197,25 @@ class SecXbrlSource:
             elif total_assets is not None and goodwill is not None and intangibles is not None:
                 tangible_assets = total_assets - goodwill - intangibles
 
-        interest_bearing_debt = self._sum_facts(
-            facts,
-            [
-                "LongTermDebt",
-                "LongTermDebtCurrent",
-                "DebtCurrent",
-                "ShortTermBorrowings",
-            ],
-            lambda e: not e.get("start") and e["end"] == balance_date,
-        )
+        interest_bearing_debt = self._interest_bearing_debt(facts, balance_date)
 
         shares = self._select(
             facts, ["EntityCommonStockSharesOutstanding"], lambda e: not e.get("start"), unit="shares"
         )
         shares_outstanding = Decimal(str(shares["val"])) if shares else None
 
-        interest_income = self._sum_facts(
+        # One tag, most inclusive first: InterestAndDividendIncomeOperating includes InterestIncome.
+        interest = self._select(
             facts,
             [
-                "InterestIncome",
-                "InterestIncomeNonoperating",
-                "InvestmentIncomeInterest",
                 "InterestAndDividendIncomeOperating",
+                "InterestIncome",
+                "InvestmentIncomeInterest",
+                "InterestIncomeNonoperating",
             ],
             lambda e: e.get("start") == fy_start and e["end"] == fy_end,
         )
+        interest_income = Decimal(str(interest["val"])) if interest else None
 
         periods = []
         if balance_date:
