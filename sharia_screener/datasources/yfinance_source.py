@@ -1,14 +1,38 @@
 from __future__ import annotations
 
-from decimal import Decimal
-from typing import Optional
+from decimal import Decimal, InvalidOperation
+from typing import Callable, Optional
 
 import yfinance as yf
 
+from sharia_screener.exceptions import UpstreamDataError
+
+
+def _finite_decimal(value) -> Optional[Decimal]:
+    # yfinance reports gaps as NaN; Decimal('NaN') is truthy and breaks comparisons, so it is missing.
+    if value is None:
+        return None
+    try:
+        number = Decimal(str(value))
+    except InvalidOperation:
+        return None
+    return number if number.is_finite() else None
+
+
+def _fetch(ticker: str, what: str, getter: Callable):
+    # yfinance raises many unrelated types (HTTP, rate limit, KeyError, ValueError) for one failure.
+    try:
+        return getter()
+    except Exception as exc:
+        raise UpstreamDataError(f"yfinance {what} lookup failed for {ticker.upper()}: {exc}") from exc
+
 
 class YFinanceSource:
+    def _info(self, ticker: str) -> dict:
+        return _fetch(ticker, "info", lambda: yf.Ticker(ticker).info) or {}
+
     def get_profile(self, ticker: str) -> dict:
-        info = yf.Ticker(ticker).info or {}
+        info = self._info(ticker)
         return {
             "name": info.get("shortName") or info.get("longName") or "",
             "sector": info.get("sector") or "",
@@ -17,24 +41,23 @@ class YFinanceSource:
         }
 
     def get_market_data(self, ticker: str) -> dict:
-        info = yf.Ticker(ticker).info or {}
+        info = self._info(ticker)
         return {
-            "market_cap": info.get("marketCap"),
-            "shares_outstanding": info.get("sharesOutstanding"),
+            "market_cap": _finite_decimal(info.get("marketCap")),
+            "shares_outstanding": _finite_decimal(info.get("sharesOutstanding")),
         }
 
     def get_financials(self, ticker: str) -> dict:
-        t = yf.Ticker(ticker)
-        balance_sheet = t.balance_sheet
-        income_stmt = t.financials
+        def statements():
+            t = yf.Ticker(ticker)
+            return t.balance_sheet, t.financials
+
+        balance_sheet, income_stmt = _fetch(ticker, "statements", statements)
 
         def _latest_value(df, key: str) -> Optional[Decimal]:
             if df is None or df.empty or key not in df.index:
                 return None
-            value = df.loc[key].iloc[0]
-            if value is None:
-                return None
-            return Decimal(str(value))
+            return _finite_decimal(df.loc[key].iloc[0])
 
         total_income = (
             _latest_value(income_stmt, "Total Revenue")
