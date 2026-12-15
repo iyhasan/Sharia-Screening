@@ -50,6 +50,16 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 
 **Rationale:** Taking each tag's latest value independently mixed quarters with years and added overlapping totals (e.g. `LongTermDebt` + `LongTermDebtCurrent`). When a figure can't be determined consistently, the SEC source returns `None` rather than a guess.
 
+## 5) Yahoo fallback for missing SEC figures
+**Goal:** Use SEC figures wherever SEC reports them, and show when another source filled a gap.
+
+**Rule:**
+- A figure SEC reports is always used, **including 0** (e.g. a company with no debt).
+- Only when SEC has no figure (`None`) does the provider take Yahoo Finance's value for debt, total income, total assets, tangible assets, cash, or shares outstanding. Each such field is named in `estimation_notes`, e.g. `total_assets taken from Yahoo Finance (no SEC figure); its period may differ from as_of`.
+- If neither source has the figure, the screen ends in `insufficient_data`, naming the field.
+
+**Limitation:** Yahoo's statements carry no period we can match against the SEC `as_of`, so a fallback figure may come from a different year or quarter. It is not period-checked; the note is the only signal.
+
 ---
 
 ### Output Transparency

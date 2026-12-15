@@ -1,0 +1,101 @@
+from decimal import Decimal
+
+import pytest
+
+from sharia_screener import UnifiedProvider
+
+
+def sec_financials(**overrides):
+    figures = {
+        "interest_bearing_debt": Decimal("100"),
+        "total_income": Decimal("1000"),
+        "total_assets": Decimal("2000"),
+        "tangible_assets": Decimal("1500"),
+        "cash_equivalents": Decimal("50"),
+        "shares_outstanding": Decimal("10"),
+        "interest_income": Decimal("5"),
+        "as_of": "balance sheet 2026-09-30; income FY 2025-10-01 to 2026-09-30",
+    }
+    figures.update(overrides)
+    return figures
+
+
+# Yahoo figures differ from SEC's so a test can tell which source was used.
+YAHOO_FINANCIALS = {
+    "interest_bearing_debt": Decimal("900"),
+    "total_income": Decimal("9000"),
+    "total_assets": Decimal("9100"),
+    "tangible_assets": Decimal("9200"),
+    "cash_equivalents": Decimal("930"),
+}
+YAHOO_MARKET = {"market_cap": Decimal("50000"), "shares_outstanding": Decimal("94")}
+
+
+class FakeSec:
+    def __init__(self, financials, segments=()):
+        self.financials = financials
+        self.segments = list(segments)
+
+    def get_financials(self, ticker):
+        return self.financials
+
+    def get_revenue_segments(self, ticker):
+        return self.segments
+
+
+class FakeYahoo:
+    def __init__(self, financials=None, market=None, summary=""):
+        self.financials = YAHOO_FINANCIALS if financials is None else financials
+        self.market = YAHOO_MARKET if market is None else market
+        self.summary = summary
+
+    def get_financials(self, ticker):
+        return self.financials
+
+    def get_market_data(self, ticker):
+        return self.market
+
+    def get_profile(self, ticker):
+        return {"name": "Test Co", "sector": "Technology", "industry": "Software", "business_summary": self.summary}
+
+
+def build(sec, yahoo=None):
+    unified = UnifiedProvider(sec_user_agent="sharia-screener-tests")
+    unified.sec = sec
+    unified.yf = yahoo or FakeYahoo()
+    return unified
+
+
+def yahoo_notes(financials):
+    return [n for n in financials.estimation_notes if "Yahoo" in n]
+
+
+@pytest.mark.parametrize(
+    "sec_field, result_field",
+    [("interest_bearing_debt", "interest_bearing_debt"), ("cash_equivalents", "interest_bearing_deposits")],
+)
+def test_reported_sec_zero_is_kept_not_replaced_by_yahoo(sec_field, result_field):
+    financials = build(FakeSec(sec_financials(**{sec_field: Decimal("0")}))).get_financials("TEST")
+
+    assert getattr(financials, result_field) == Decimal("0")
+    assert yahoo_notes(financials) == []
+
+
+@pytest.mark.parametrize(
+    "sec_field, result_field, yahoo_value",
+    [
+        ("interest_bearing_debt", "interest_bearing_debt", Decimal("900")),
+        ("total_income", "total_income", Decimal("9000")),
+        ("total_assets", "total_assets", Decimal("9100")),
+        ("tangible_assets", "tangible_assets", Decimal("9200")),
+        ("cash_equivalents", "interest_bearing_deposits", Decimal("930")),
+        ("shares_outstanding", "outstanding_shares", Decimal("94")),
+    ],
+)
+def test_missing_sec_figure_falls_back_to_yahoo_with_a_note(sec_field, result_field, yahoo_value):
+    financials = build(FakeSec(sec_financials(**{sec_field: None}))).get_financials("TEST")
+
+    assert getattr(financials, result_field) == yahoo_value
+    assert yahoo_notes(financials) == [
+        f"{sec_field} taken from Yahoo Finance (no SEC figure); its period may differ from as_of"
+    ]

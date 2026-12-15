@@ -87,22 +87,34 @@ class UnifiedProvider(DataProvider):
         yf_market = self.yf.get_market_data(ticker)
         yf_profile = self.yf.get_profile(ticker)
 
+        estimation_notes = []
+
+        # A reported SEC 0 is a real figure, so fall back only on None, and say so:
+        # Yahoo's latest statement may cover a different period than the SEC as_of.
+        def sec_or_yahoo(field, yahoo):
+            value = sec_fin.get(field)
+            if value is not None:
+                return value
+            value = yahoo.get(field)
+            if value is not None:
+                estimation_notes.append(
+                    f"{field} taken from Yahoo Finance (no SEC figure); its period may differ from as_of"
+                )
+            return value
+
         market_cap = yf_market.get("market_cap")
-        interest_bearing_debt = sec_fin.get("interest_bearing_debt") or yf_fin.get(
-            "interest_bearing_debt"
-        )
-        total_income = sec_fin.get("total_income") or yf_fin.get("total_income")
-        total_assets = sec_fin.get("total_assets") or yf_fin.get("total_assets")
-        tangible_assets = sec_fin.get("tangible_assets") or yf_fin.get("tangible_assets")
-        outstanding_shares = sec_fin.get("shares_outstanding") or yf_market.get("shares_outstanding")
+        interest_bearing_debt = sec_or_yahoo("interest_bearing_debt", yf_fin)
+        total_income = sec_or_yahoo("total_income", yf_fin)
+        total_assets = sec_or_yahoo("total_assets", yf_fin)
+        tangible_assets = sec_or_yahoo("tangible_assets", yf_fin)
+        outstanding_shares = sec_or_yahoo("shares_outstanding", yf_market)
         as_of = sec_fin.get("as_of")
 
-        estimation_notes = []
         if market_cap is not None and as_of:
             estimation_notes.append(f"market cap is current; financials as of {as_of}")
 
         # Estimate interest-bearing deposits using cash equivalents
-        cash_equivalents = sec_fin.get("cash_equivalents") or yf_fin.get("cash_equivalents")
+        cash_equivalents = sec_or_yahoo("cash_equivalents", yf_fin)
         if cash_equivalents is not None:
             interest_bearing_deposits = cash_equivalents
             estimation_notes.append("interest_bearing_deposits estimated from cash and cash equivalents")
