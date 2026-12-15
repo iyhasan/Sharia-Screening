@@ -24,21 +24,33 @@ class UnifiedProvider(DataProvider):
 
     def get_company_profile(self, ticker: str) -> CompanyProfile:
         try:
-            profile = self.sec.get_profile(ticker) or {}
+            sec_profile = self.sec.get_profile(ticker) or {}
         except UpstreamDataError as exc:
             raise UpstreamDataError(f"SEC profile lookup failed for {ticker.upper()}: {exc}") from exc
+        yf_profile = self.yf.get_profile(ticker) or {}
 
-        if not profile:
-            profile = self.yf.get_profile(ticker) or {}
-
-        if not profile:
+        name = sec_profile.get("name") or yf_profile.get("name") or ""
+        if not name:
             raise UpstreamDataError(f"No profile data found for {ticker.upper()}")
+
+        # SEC SIC codes and Yahoo industries each miss some prohibited businesses
+        # (a casino operator can be filed under SIC "Hotels & Motels"), so screen both.
+        industries = []
+        for value in (sec_profile.get("industry"), yf_profile.get("industry")):
+            if value and value not in industries:
+                industries.append(value)
+        sector = yf_profile.get("sector") or ""
+        if not sector and not industries:
+            raise UpstreamDataError(
+                f"No sector or industry classification for {ticker.upper()}; "
+                "the prohibited activity screen cannot be applied"
+            )
 
         return CompanyProfile(
             ticker=ticker.upper(),
-            name=profile.get("name", ""),
-            sector=profile.get("sector", ""),
-            industry=profile.get("industry", ""),
+            name=name,
+            sector=sector,
+            industry="; ".join(industries),
             prohibited_activities=[],
         )
 
