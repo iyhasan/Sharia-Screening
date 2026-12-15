@@ -6,10 +6,10 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 **Goal:** Estimate interest‑bearing deposits for the AAOIFI ratio screen.
 
 **Heuristic:**
-- Use **cash and cash equivalents** from yfinance balance sheet when available.
-- If cash is not available, assume **0**.
+- Use **cash and cash equivalents** (SEC, else Yahoo Finance; see §5) as the deposits figure, flagged in `estimation_notes`.
+- If no cash figure is available, deposits are missing and the screen ends in `insufficient_data` naming `interest_bearing_deposits`. They are never assumed to be 0.
 
-**Rationale:** Public filings don’t provide a clean “interest‑bearing deposits” tag for non‑financial companies. Cash equivalents are the closest observable proxy. If missing, we avoid guessing and default to 0 (flagged).
+**Rationale:** Public filings don’t provide a clean “interest‑bearing deposits” tag for non‑financial companies. Cash equivalents are the closest observable proxy. Without it there is nothing to estimate from, and a 0 would pass the deposits screen on no data.
 
 ## 2) Non‑permissible income
 **Goal:** Estimate non‑permissible income for purification and the 5% screen.

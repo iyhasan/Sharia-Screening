@@ -115,12 +115,9 @@ class UnifiedProvider(DataProvider):
 
         # Estimate interest-bearing deposits using cash equivalents
         cash_equivalents = sec_or_yahoo("cash_equivalents", yf_fin)
+        interest_bearing_deposits = cash_equivalents
         if cash_equivalents is not None:
-            interest_bearing_deposits = cash_equivalents
             estimation_notes.append("interest_bearing_deposits estimated from cash and cash equivalents")
-        else:
-            interest_bearing_deposits = Decimal("0")
-            estimation_notes.append("interest_bearing_deposits assumed 0 due to missing cash data")
 
         # Estimate non-permissible income
         non_permissible_income = Decimal("0")

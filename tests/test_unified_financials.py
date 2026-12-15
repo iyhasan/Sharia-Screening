@@ -3,6 +3,7 @@ from decimal import Decimal
 import pytest
 
 from sharia_screener import UnifiedProvider
+from sharia_screener.exceptions import UpstreamDataError
 
 
 def sec_financials(**overrides):
@@ -99,3 +100,10 @@ def test_missing_sec_figure_falls_back_to_yahoo_with_a_note(sec_field, result_fi
     assert yahoo_notes(financials) == [
         f"{sec_field} taken from Yahoo Finance (no SEC figure); its period may differ from as_of"
     ]
+
+
+def test_missing_cash_makes_deposits_missing_not_zero():
+    unified = build(FakeSec(sec_financials(cash_equivalents=None)), FakeYahoo(financials={}))
+
+    with pytest.raises(UpstreamDataError, match=r"Missing required unified provider data for TEST: interest_bearing_deposits$"):
+        unified.get_financials("TEST")
