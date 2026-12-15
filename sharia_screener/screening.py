@@ -71,13 +71,21 @@ class ScreenEngine:
         self.provider = provider
         self.thresholds = {**DEFAULT_THRESHOLDS, **(thresholds or {})}
 
-    def _ratio(self, numerator: Decimal, denominator: Decimal) -> Optional[Decimal]:
+    def _exact_ratio(self, numerator: Decimal, denominator: Decimal) -> Optional[Decimal]:
         try:
             if denominator == 0:
                 return None
-            return (numerator / denominator).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+            return numerator / denominator
         except (InvalidOperation, ZeroDivisionError):
             return None
+
+    def _round_ratio(self, ratio: Optional[Decimal]) -> Optional[Decimal]:
+        if ratio is None:
+            return None
+        return ratio.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+
+    def _ratio(self, numerator: Decimal, denominator: Decimal) -> Optional[Decimal]:
+        return self._round_ratio(self._exact_ratio(numerator, denominator))
 
     def _pct(self, numerator: Decimal, denominator: Decimal) -> Optional[Decimal]:
         ratio = self._ratio(numerator, denominator)
@@ -186,29 +194,30 @@ class ScreenEngine:
             result.report = self._report(result)
             return result
 
-        debt_ratio_market = self._ratio(
+        # Compare unrounded ratios: rounding first would let 0.30004 pass the 30% limit.
+        debt_ratio_market = self._exact_ratio(
             financials.interest_bearing_debt, financials.market_cap
         )
-        debt_ratio_assets = self._ratio(
+        debt_ratio_assets = self._exact_ratio(
             financials.interest_bearing_debt, financials.total_assets
         )
-        deposits_ratio_market = self._ratio(
+        deposits_ratio_market = self._exact_ratio(
             financials.interest_bearing_deposits, financials.market_cap
         )
-        deposits_ratio_assets = self._ratio(
+        deposits_ratio_assets = self._exact_ratio(
             financials.interest_bearing_deposits, financials.total_assets
         )
-        non_perm_income_ratio = self._ratio(
+        non_perm_income_ratio = self._exact_ratio(
             financials.non_permissible_income, financials.total_income
         )
-        tangible_assets_ratio_assets = self._ratio(
+        tangible_assets_ratio_assets = self._exact_ratio(
             financials.tangible_assets, financials.total_assets
         )
         ratios = {
-            "debt_to_market_cap": debt_ratio_market,
-            "interest_deposits_to_market_cap": deposits_ratio_market,
-            "debt_to_total_assets": debt_ratio_assets,
-            "interest_deposits_to_total_assets": deposits_ratio_assets,
+            "debt_to_market_cap": self._round_ratio(debt_ratio_market),
+            "interest_deposits_to_market_cap": self._round_ratio(deposits_ratio_market),
+            "debt_to_total_assets": self._round_ratio(debt_ratio_assets),
+            "interest_deposits_to_total_assets": self._round_ratio(deposits_ratio_assets),
             "non_permissible_income_pct": self._pct(
                 financials.non_permissible_income, financials.total_income
             ),
