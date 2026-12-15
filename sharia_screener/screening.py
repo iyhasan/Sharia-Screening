@@ -204,16 +204,17 @@ class ScreenEngine:
             return self._insufficient_data_result(ticker, "missing_required_data")
 
         # Sector/activity exclusions
-        prohibited = set(map(str.lower, profile.prohibited_activities or []))
+        # The data supplier has said these activities are prohibited, so each one
+        # excludes on its own: it need not match a keyword, and no allowed phrase lifts it.
+        declared = [a.strip() for a in profile.prohibited_activities or [] if a and a.strip()]
         profile_text = " ".join([
             profile.name.lower(),
             profile.sector.lower(),
             profile.industry.lower(),
         ])
-        if matches_keyword(profile_text, ALLOWED_KEYWORDS):
-            pass
-        elif any(keyword in prohibited for keyword in PROHIBITED_KEYWORDS) or matches_keyword(
-            profile_text, PROHIBITED_KEYWORDS
+        if declared or (
+            not matches_keyword(profile_text, ALLOWED_KEYWORDS)
+            and matches_keyword(profile_text, PROHIBITED_KEYWORDS)
         ):
             result = ScreeningResult(
                 ticker=ticker,
@@ -233,9 +234,11 @@ class ScreenEngine:
                 estimation_notes=[],
             )
             result.report = self._report(result)
+            if declared:
+                result.report += " Declared prohibited activities: " + ", ".join(declared)
             return result
 
-        problems = self._invalid_financials(financials)
+        problems =self._invalid_financials(financials)
         if problems:
             if fail_on_insufficient_data:
                 raise ValidationError(f"Invalid financial data for {ticker}: {'; '.join(problems)}")
