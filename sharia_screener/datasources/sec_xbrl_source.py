@@ -6,11 +6,13 @@ import socket
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime
+from datetime import date
 from decimal import Decimal
 from typing import Optional
 
 from sharia_screener.exceptions import ConfigurationError, UpstreamDataError
+
+ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A"}
 
 
 class SecXbrlSource:
@@ -78,39 +80,65 @@ class SecXbrlSource:
             "sector": "",
         }
 
-    def _latest_fact(self, facts: dict, tags: list[str], unit: str = "USD") -> tuple[Optional[Decimal], Optional[str]]:
-        best = None
-        for tag in tags:
-            if tag not in facts:
-                continue
-            units = facts[tag].get("units", {})
-            if unit not in units:
-                continue
-            entries = units[unit]
-            for entry in entries:
-                end = entry.get("end")
-                val = entry.get("val")
-                if end is None or val is None:
+    def _select(self, facts: dict, tags: list[str], accept, unit: str = "USD") -> Optional[dict]:
+        # Latest end wins; on an equal end the earlier tag in `tags`, then the later filing.
+        # Differing values for the same tag, period and filing are inconsistent: no answer.
+        best_key, best = None, []
+        for rank, tag in enumerate(tags):
+            for entry in facts.get(tag, {}).get("units", {}).get(unit, []):
+                if entry.get("val") is None or not entry.get("end") or not accept(entry):
                     continue
-                try:
-                    end_dt = datetime.fromisoformat(end)
-                except ValueError:
-                    continue
-                if best is None or end_dt > best[0]:
-                    best = (end_dt, Decimal(str(val)), end)
-        if best:
-            return best[1], best[2]
-        return None, None
-
-    def _sum_facts(self, facts: dict, tags: list[str]) -> Optional[Decimal]:
-        values = []
-        for tag in tags:
-            val, _ = self._latest_fact(facts, [tag])
-            if val is not None:
-                values.append(val)
-        if not values:
+                key = (entry["end"], -rank, entry.get("filed") or "")
+                if best_key is None or key > best_key:
+                    best_key, best = key, [entry]
+                elif key == best_key:
+                    best.append(entry)
+        if not best or len({Decimal(str(e["val"])) for e in best}) > 1:
             return None
-        return sum(values)
+        return best[0]
+
+    @staticmethod
+    def _is_annual(entry: dict) -> bool:
+        if entry.get("form") not in ANNUAL_FORMS or entry.get("fp") != "FY" or not entry.get("start"):
+            return False
+        try:
+            days = (date.fromisoformat(entry["end"]) - date.fromisoformat(entry["start"])).days
+        except ValueError:
+            return False
+        # 52/53-week fiscal years run 364 or 371 days.
+        return 350 <= days <= 380
+
+    def _instant(self, facts: dict, tags: list[str], on: Optional[str]) -> Optional[Decimal]:
+        if on is None:
+            return None
+        entry = self._select(facts, tags, lambda e: not e.get("start") and e["end"] == on)
+        return Decimal(str(entry["val"])) if entry else None
+
+    def _interest_bearing_debt(self, facts: dict, on: Optional[str]) -> Optional[Decimal]:
+        # Tag precedence (docs/ESTIMATES.md): LongTermDebt already includes
+        # LongTermDebtCurrent, and DebtCurrent already includes both
+        # LongTermDebtCurrent and ShortTermBorrowings.
+        def at(tag):
+            return self._instant(facts, [tag], on)
+
+        long_term = at("LongTermDebt")
+        lt_current = at("LongTermDebtCurrent")
+        lt_noncurrent = at("LongTermDebtNoncurrent")
+        if lt_noncurrent is None and long_term is not None and lt_current is not None:
+            lt_noncurrent = long_term - lt_current
+
+        debt_current = at("DebtCurrent")
+        if debt_current is not None:
+            # Without the non-current part, adding long-term debt would count its current portion twice.
+            return None if lt_noncurrent is None else debt_current + lt_noncurrent
+
+        if long_term is None and (lt_current is not None or lt_noncurrent is not None):
+            long_term = (lt_current or Decimal("0")) + (lt_noncurrent or Decimal("0"))
+        short_term = at("ShortTermBorrowings")
+        if short_term is None:
+            short_term = at("CommercialPaper")
+        parts = [p for p in (long_term, short_term) if p is not None]
+        return sum(parts, Decimal("0")) if parts else None
 
     def get_financials(self, ticker: str) -> dict:
         facts_payload = self.get_company_facts(ticker)
@@ -119,40 +147,54 @@ class SecXbrlSource:
 
         facts = facts_payload.get("facts", {}).get("us-gaap", {})
 
-        total_income, as_of = self._latest_fact(
+        revenue = self._select(
             facts,
             [
                 "Revenues",
                 "SalesRevenueNet",
                 "RevenueFromContractWithCustomerExcludingAssessedTax",
             ],
+            self._is_annual,
         )
+        total_income = Decimal(str(revenue["val"])) if revenue else None
+        fy_start = revenue["start"] if revenue else None
+        fy_end = revenue["end"] if revenue else None
 
-        total_assets, _ = self._latest_fact(facts, ["Assets"])
-        tangible_assets, _ = self._latest_fact(facts, ["NetTangibleAssets"])
+        # Every balance-sheet figure is read at one date: the latest Assets instant,
+        # which may not precede the annual income period.
+        assets = self._select(
+            facts,
+            ["Assets"],
+            lambda e: not e.get("start") and (fy_end is None or e["end"] >= fy_end),
+        )
+        balance_date = assets["end"] if assets else None
+        total_assets = Decimal(str(assets["val"])) if assets else None
+        tangible_assets = self._instant(facts, ["NetTangibleAssets"], balance_date)
 
         # Components for tangible assets (fallback)
-        ppe, _ = self._latest_fact(
+        ppe = self._instant(
             facts,
             [
                 "PropertyPlantAndEquipmentNet",
                 "PropertyPlantAndEquipmentNetIncludingCapitalizedInterest",
             ],
+            balance_date,
         )
-        inventory, _ = self._latest_fact(facts, ["InventoryNet", "InventoryFinishedGoods"])
-        receivables, _ = self._latest_fact(
+        inventory = self._instant(facts, ["InventoryNet", "InventoryFinishedGoods"], balance_date)
+        receivables = self._instant(
             facts,
             [
                 "AccountsReceivableNetCurrent",
                 "AccountsReceivableNet",
                 "ReceivablesNetCurrent",
             ],
+            balance_date,
         )
-        operating_lease_assets, _ = self._latest_fact(facts, ["OperatingLeaseRightOfUseAsset"])
-        cash, _ = self._latest_fact(facts, ["CashAndCashEquivalentsAtCarryingValue"])
+        operating_lease_assets = self._instant(facts, ["OperatingLeaseRightOfUseAsset"], balance_date)
+        cash = self._instant(facts, ["CashAndCashEquivalentsAtCarryingValue"], balance_date)
 
-        goodwill, _ = self._latest_fact(facts, ["Goodwill"])
-        intangibles, _ = self._latest_fact(facts, ["IntangibleAssets"])
+        goodwill = self._instant(facts, ["Goodwill"], balance_date)
+        intangibles = self._instant(facts, ["IntangibleAssets"], balance_date)
 
         if tangible_assets is None:
             parts = [p for p in [ppe, inventory, receivables, operating_lease_assets] if p is not None]
@@ -161,29 +203,36 @@ class SecXbrlSource:
             elif total_assets is not None and goodwill is not None and intangibles is not None:
                 tangible_assets = total_assets - goodwill - intangibles
 
-        interest_bearing_debt = self._sum_facts(
+        interest_bearing_debt = self._interest_bearing_debt(facts, balance_date)
+
+        # A cover-page fact: in the dei taxonomy, dated after the balance sheet.
+        shares = self._select(
+            facts_payload.get("facts", {}).get("dei", {}),
+            ["EntityCommonStockSharesOutstanding"],
+            lambda e: not e.get("start") and (balance_date is None or e["end"] >= balance_date),
+            unit="shares",
+        )
+        shares_outstanding = Decimal(str(shares["val"])) if shares else None
+
+        # One tag, most inclusive first: InterestAndDividendIncomeOperating includes InterestIncome.
+        interest = self._select(
             facts,
             [
-                "LongTermDebt",
-                "LongTermDebtCurrent",
-                "DebtCurrent",
-                "ShortTermBorrowings",
-            ],
-        )
-
-        shares_outstanding, _ = self._latest_fact(
-            facts, ["EntityCommonStockSharesOutstanding"], unit="shares"
-        )
-
-        interest_income = self._sum_facts(
-            facts,
-            [
-                "InterestIncome",
-                "InterestIncomeNonoperating",
-                "InvestmentIncomeInterest",
                 "InterestAndDividendIncomeOperating",
+                "InterestIncome",
+                "InvestmentIncomeInterest",
+                "InterestIncomeNonoperating",
             ],
+            lambda e: e.get("start") == fy_start and e["end"] == fy_end,
         )
+        interest_income = Decimal(str(interest["val"])) if interest else None
+
+        periods = []
+        if balance_date:
+            periods.append(f"balance sheet {balance_date}")
+        if revenue:
+            periods.append(f"income FY {fy_start} to {fy_end}")
+        as_of = "; ".join(periods) or None
 
         return {
             "total_income": total_income,
