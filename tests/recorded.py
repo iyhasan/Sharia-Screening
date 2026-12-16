@@ -14,16 +14,34 @@ def load(name):
     return json.loads((FIXTURES / name).read_text())
 
 
+def _filing_base(name):
+    index = FIXTURES / f"sec_filing_index_{name}.json"
+    if not index.exists():
+        return None
+    return "https://www.sec.gov" + json.loads(index.read_text())["directory"]["name"] + "/"
+
+
 def sec_fetch_json(url):
     if url == SecXbrlSource.TICKER_MAP_URL:
         return load("sec_company_tickers.json")
     for entry in load("sec_company_tickers.json").values():
         cik = str(entry["cik_str"]).zfill(10)
         name = entry["ticker"].lower()
+        if url == f"{_filing_base(name)}index.json":
+            return load(f"sec_filing_index_{name}.json")
         if url == SecXbrlSource.FACTS_URL.format(cik=cik):
             return load(f"sec_companyfacts_{name}.json")
         if url == SecXbrlSource.SUBMISSIONS_URL.format(cik=cik):
             return load(f"sec_submissions_{name}.json")
+    raise AssertionError(f"no recording for SEC request: {url}")
+
+
+def sec_fetch_text(url):
+    for entry in load("sec_company_tickers.json").values():
+        name = entry["ticker"].lower()
+        base = _filing_base(name)
+        if base and url.startswith(base) and url.endswith("_htm.xml"):
+            return (FIXTURES / f"sec_filing_{name}.xml").read_text()
     raise AssertionError(f"no recording for SEC request: {url}")
 
 
@@ -46,9 +64,5 @@ class RecordedTicker:
 
 def patch_network(monkeypatch):
     monkeypatch.setattr(SecXbrlSource, "_fetch_json", lambda self, url: sec_fetch_json(url))
-
-    def no_text(self, url):
-        raise AssertionError(f"no recording for SEC request: {url}")
-
-    monkeypatch.setattr(SecXbrlSource, "_fetch_text", no_text)
+    monkeypatch.setattr(SecXbrlSource, "_fetch_text", lambda self, url: sec_fetch_text(url))
     monkeypatch.setattr(yfinance_source.yf, "Ticker", RecordedTicker)

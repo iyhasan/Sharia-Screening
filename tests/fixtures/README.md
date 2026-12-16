@@ -8,7 +8,7 @@ tests serve them through `tests/recorded.py`, which patches only `SecXbrlSource.
 
 | File | Source | Kept |
 |---|---|---|
-| `sec_company_tickers.json` | `www.sec.gov/files/company_tickers.json` | the four tickers |
+| `sec_company_tickers.json` | `www.sec.gov/files/company_tickers.json` | the recorded tickers |
 | `sec_companyfacts_<t>.json` | `data.sec.gov/api/xbrl/companyfacts/CIK<cik>.json` | the tags `get_financials` reads; entries ending on or after 2025-01-01, else a tag's latest two; no `frame` key |
 | `sec_submissions_<t>.json` | `data.sec.gov/submissions/CIK<cik>.json` | name, SIC, and recent filings up to the latest 10-K/10-Q, plus the latest annual filing if it comes later in the list |
 | `sec_filing_index_<t>.json` | `www.sec.gov/Archives/edgar/data/<cik>/<accession>/index.json` of the latest annual filing (AAPL, GHC, GOOGL) | the directory name and its `.xml` file names |
@@ -21,7 +21,7 @@ The Yahoo files' `Operating Revenue` row and `impliedSharesOutstanding` were add
 The AAPL and MSFT companyfacts files were first recorded on 2026-12-14; re-recording on
 2026-12-15 left them byte-identical.
 
-**Added 2026-12-16:** every GOOGL file, the `sec_filing_*` files, `reportDate` in the
+**Added 2026-12-16:** every GOOGL file, the `sec_filing_*` files, `reportDate` in the AAPL, GHC and GOOGL
 submissions files, and the GHC submissions entry for its 10-K (AAPL and GHC with
 `--filings-only`, which leaves their companyfacts and Yahoo files as recorded on 2026-12-15).
 
