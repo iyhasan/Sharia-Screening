@@ -63,9 +63,15 @@ class FakeYahoo:
         return {"name": "Test Co", "sector": "Technology", "industry": "Software", "business_summary": self.summary}
 
 
+class NoFilings:
+    def latest_annual_filing(self, ticker):
+        return None
+
+
 def build(sec, yahoo=None):
     unified = UnifiedProvider(sec_user_agent="sharia-screener-tests")
     unified.sec = sec
+    unified.filings = NoFilings()
     unified.yf = yahoo or FakeYahoo()
     return unified
 

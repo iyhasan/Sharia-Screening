@@ -103,6 +103,7 @@ def test_nan_never_reaches_financials(monkeypatch):
     provider = UnifiedProvider(sec_user_agent="test test@example.com")
     monkeypatch.setattr(provider.sec, "get_financials", lambda t: {"as_of": "2025-12-31"})
     monkeypatch.setattr(provider.sec, "get_revenue_segments", lambda t: [])
+    monkeypatch.setattr(provider.filings, "latest_annual_filing", lambda t: None)
     with pytest.raises(UpstreamDataError, match="total_assets"):
         provider.get_financials("abc")
 
