@@ -8,6 +8,7 @@ from __future__ import annotations
 import io
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Optional
 
@@ -198,3 +199,50 @@ def cover_share_count(filing: Filing) -> ShareCount:
     if missing:
         return fail(f"no cover-page count for {', '.join(missing)}")
     return ShareCount(sum(counts.values(), Decimal("0")), as_of, tuple(sorted(counts.items())))
+
+
+SEGMENT_AXES = {"us-gaap:StatementBusinessSegmentsAxis", "srt:ProductOrServiceAxis", "us-gaap:ProductOrServiceAxis"}
+REVENUE_CONCEPTS = {
+    "us-gaap:Revenues", "us-gaap:SalesRevenueNet",
+    "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+    "us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax",
+}
+# Cash, securities and debt lines, for the deposit and debt features that will read them.
+BALANCE_SHEET_CONCEPTS = {f"us-gaap:{name}" for name in (
+    "Cash", "CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsAndShortTermInvestments",
+    "CashAndCashEquivalentsFairValueDisclosure", "RestrictedCashAndCashEquivalentsAtCarryingValue",
+    "ShortTermInvestments", "OtherShortTermInvestments", "MarketableSecuritiesCurrent",
+    "MarketableSecuritiesNoncurrent", "AvailableForSaleSecuritiesDebtSecurities",
+    "AvailableForSaleSecuritiesDebtSecuritiesCurrent", "AvailableForSaleSecuritiesDebtSecuritiesNoncurrent",
+    "HeldToMaturitySecurities", "EquitySecuritiesFvNi", "LongTermInvestments", "OtherLongTermInvestments",
+    "LongTermDebt", "LongTermDebtCurrent", "LongTermDebtNoncurrent", "DebtCurrent", "ShortTermBorrowings",
+    "CommercialPaper", "DebtInstrumentCarryingAmount", "OtherLongTermDebt", "UnsecuredDebt",
+    "DebtLongtermAndShorttermCombinedAmount", "LineOfCredit", "FinanceLeaseLiability",
+    "FinanceLeaseLiabilityCurrent", "FinanceLeaseLiabilityNoncurrent",
+)}
+READ_CONCEPTS = {COVER_SHARES, BALANCE_SHEET_SHARES} | REVENUE_CONCEPTS | BALANCE_SHEET_CONCEPTS
+
+
+def _is_fiscal_year(fact: Fact, end: str) -> bool:
+    if fact.start is None or fact.end != end:
+        return False
+    # 52/53-week fiscal years run 364 or 371 days.
+    return 350 <= (date.fromisoformat(fact.end) - date.fromisoformat(fact.start)).days <= 380
+
+
+def segment_revenue(filing: Filing) -> list[Fact]:
+    """Revenue for the reported fiscal year on a segment or product/service axis, with every dimension it carries."""
+    return [
+        f for f in filing.facts
+        if f.concept in REVENUE_CONCEPTS
+        and any(axis in SEGMENT_AXES for axis, _ in f.dimensions)
+        and _is_fiscal_year(f, filing.report_date)
+    ]
+
+
+def balance_sheet_components(filing: Filing) -> list[Fact]:
+    """Cash, securities and debt facts at the report date, dimensioned or not."""
+    return [
+        f for f in filing.facts
+        if f.concept in BALANCE_SHEET_CONCEPTS and f.start is None and f.end == filing.report_date
+    ]
