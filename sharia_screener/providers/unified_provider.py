@@ -53,6 +53,7 @@ class UnifiedProvider(DataProvider):
             sector=sector,
             industry="; ".join(industries),
             prohibited_activities=[],
+            sic_code=sec_profile.get("sic") or "",
         )
 
     def _segment_rules(self) -> tuple[list[str], list[str]]:

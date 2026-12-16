@@ -68,6 +68,7 @@ def test_sec_profile_uses_sic_description_from_submissions(monkeypatch):
         "name": "JPMORGAN CHASE & CO",
         "industry": "National Commercial Banks",
         "sector": "",
+        "sic": "6021",
     }
 
 

@@ -68,14 +68,14 @@ def test_ghc_dual_class_shares_are_not_in_companyfacts(sec):
     assert sec.get_financials("GHC")["shares_outstanding"] is None
 
 
-@pytest.mark.parametrize("ticker, name, industry", [
-    ("AAPL", "Apple Inc.", "Electronic Computers"),
-    ("MSFT", "MICROSOFT CORP", "Services-Prepackaged Software"),
-    ("NVDA", "NVIDIA CORP", "Semiconductors & Related Devices"),
-    ("GHC", "Graham Holdings Co", "Services-Educational Services"),
+@pytest.mark.parametrize("ticker, name, industry, sic", [
+    ("AAPL", "Apple Inc.", "Electronic Computers", "3571"),
+    ("MSFT", "MICROSOFT CORP", "Services-Prepackaged Software", "7372"),
+    ("NVDA", "NVIDIA CORP", "Semiconductors & Related Devices", "3674"),
+    ("GHC", "Graham Holdings Co", "Services-Educational Services", "8200"),
 ])
-def test_recorded_profile(sec, ticker, name, industry):
-    assert sec.get_profile(ticker) == {"name": name, "industry": industry, "sector": ""}
+def test_recorded_profile(sec, ticker, name, industry, sic):
+    assert sec.get_profile(ticker) == {"name": name, "industry": industry, "sector": "", "sic": sic}
 
 
 @pytest.mark.parametrize("ticker", sorted(EXPECTED))

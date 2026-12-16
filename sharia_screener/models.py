@@ -12,6 +12,7 @@ class CompanyProfile:
     sector: str
     industry: str
     prohibited_activities: List[str] = field(default_factory=list)
+    sic_code: str = ""
 
 
 @dataclass
