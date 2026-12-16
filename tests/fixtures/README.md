@@ -13,6 +13,9 @@ and `yfinance.Ticker`, so the parsing code runs unchanged and offline.
 | `sec_submissions_<t>.json` | `data.sec.gov/submissions/CIK<cik>.json` | name, SIC, and recent filings up to the latest 10-K/10-Q |
 | `yahoo_<t>.json` | `yf.Ticker(t).info`, `.balance_sheet`, `.financials` | the info keys and statement rows `YFinanceSource` reads, all columns, NaN as `null` |
 
+The Yahoo files' `Operating Revenue` row was added later on
+2026-12-15 from live data (same statement columns).
+
 The AAPL and MSFT companyfacts files were first recorded on 2026-12-14; re-recording on
 2026-12-15 left them byte-identical.
 

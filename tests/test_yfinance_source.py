@@ -53,6 +53,16 @@ def test_nan_market_data_becomes_missing(monkeypatch):
     assert market["shares_outstanding"] == Decimal("5")
 
 
+@pytest.mark.parametrize("rows, revenue", [
+    ({"Operating Revenue": 90.0}, Decimal("90.0")),
+    ({"Total Revenue": 100.0, "Operating Revenue": 90.0}, Decimal("100.0")),
+    ({"Total Revenue": 0.0, "Operating Revenue": 90.0}, Decimal("0.0")),
+])
+def test_total_income_rows(monkeypatch, rows, revenue):
+    _patch(monkeypatch, FakeTicker(financials=_frame(rows)))
+    assert YFinanceSource().get_financials("abc")["total_income"] == revenue
+
+
 @pytest.mark.parametrize("error", [KeyError("marketCap"), ConnectionError("reset"),
                                    RuntimeError("Too Many Requests")])
 def test_info_errors_become_upstream_errors(monkeypatch, error):
