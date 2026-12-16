@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from typing import Optional
 
+from sharia_screener.datasources.sec_xbrl_source import ANNUAL_FORMS, SecXbrlSource
 from sharia_screener.exceptions import UpstreamDataError
 
 _XBRLI = "{http://www.xbrl.org/2003/instance}"
@@ -84,3 +85,54 @@ def parse_instance(xml_text: str) -> list[Fact]:
         facts.append(Fact(f"{prefixes.get(uri, uri)}:{local}", value, unit, start, end, dims))
     return facts
 
+
+class SecFilingSource:
+    """Reads the latest annual report's XBRL instance through a SecXbrlSource's fetchers."""
+
+    ARCHIVE_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{accession}/"
+
+    def __init__(self, sec: SecXbrlSource):
+        self.sec = sec
+        self._filings = {}
+
+    def latest_annual_filing(self, ticker: str) -> Optional[Filing]:
+        key = ticker.upper()
+        if key not in self._filings:
+            self._filings[key] = self._load_latest_annual(key)
+        return self._filings[key]
+
+    def _load_latest_annual(self, ticker: str) -> Optional[Filing]:
+        cik = self.sec._get_cik(ticker)
+        if not cik:
+            return None
+        recent = (
+            self.sec._fetch_json(SecXbrlSource.SUBMISSIONS_URL.format(cik=cik))
+            .get("filings", {}).get("recent", {})
+        )
+        rows = zip(recent.get("form", []), recent.get("accessionNumber", []), recent.get("reportDate", []))
+        found = next(((f, a, d) for f, a, d in rows if f in ANNUAL_FORMS), None)
+        if found is None:
+            return None
+        form, accession, report_date = found
+        base = self.ARCHIVE_URL.format(cik=int(cik), accession=accession.replace("-", ""))
+        name = self._instance_name(self.sec._fetch_json(base + "index.json"))
+        if name is None:
+            return None
+        url = base + name
+        try:
+            facts = parse_instance(self.sec._fetch_text(url))
+        except ET.ParseError as exc:
+            raise UpstreamDataError(f"SEC XBRL instance could not be parsed: {url}") from exc
+        return Filing(cik, accession, form, report_date or "", url, tuple(facts))
+
+    @staticmethod
+    def _instance_name(index: dict) -> Optional[str]:
+        names = [item.get("name", "") for item in index.get("directory", {}).get("item", [])]
+        # Inline XBRL filings carry SEC's extracted instance as <primary>_htm.xml;
+        # older filings carry the instance itself beside its linkbases.
+        extracted = [n for n in names if n.endswith("_htm.xml")]
+        if extracted:
+            return extracted[0] if len(extracted) == 1 else None
+        linkbases = ("_cal.xml", "_def.xml", "_lab.xml", "_pre.xml", "FilingSummary.xml")
+        plain = [n for n in names if n.endswith(".xml") and not n.endswith(linkbases)]
+        return plain[0] if len(plain) == 1 else None
