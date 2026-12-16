@@ -48,9 +48,9 @@ YAHOO_BALANCE_ROWS = [
     "Cash And Cash Equivalents At Carrying Value", "Current Debt", "Short Long Term Debt",
     "Short Term Debt", "Long Term Debt", "Long Term Debt And Capital Lease Obligation",
 ]
-YAHOO_INCOME_ROWS = ["Total Revenue", "TotalRevenue"]
+YAHOO_INCOME_ROWS = ["Total Revenue", "TotalRevenue", "Operating Revenue"]
 YAHOO_INFO_KEYS = ["shortName", "longName", "sector", "industry", "longBusinessSummary",
-                   "marketCap", "sharesOutstanding"]
+                   "marketCap", "sharesOutstanding", "impliedSharesOutstanding"]
 
 
 def user_agent(env_path: str | None) -> str:

@@ -40,18 +40,22 @@ def test_debt_is_current_debt_plus_long_term_debt(yahoo, ticker):
     assert yahoo.get_financials(ticker)["interest_bearing_debt"] == EXPECTED[ticker]["interest_bearing_debt"]
 
 
+REVENUE = {"AAPL": Decimal("478834000000"), "MSFT": Decimal("331839000000"),
+           "NVDA": Decimal("215938000000"), "GHC": Decimal("4911563000")}
+
+
 @pytest.mark.parametrize("ticker", sorted(EXPECTED))
-def test_yfinance_income_statement_has_no_total_revenue_row(yahoo, ticker):
-    # yfinance 1.8.0 names the row "Operating Revenue", so Yahoo never supplies total_income today.
-    assert yahoo.get_financials(ticker)["total_income"] is None
+def test_total_income_is_the_operating_revenue_row(yahoo, ticker):
+    # yfinance 1.8.0 has no "Total Revenue" row; AAPL's figure equals its SEC revenue.
+    assert yahoo.get_financials(ticker)["total_income"] == REVENUE[ticker]
 
 
 @pytest.mark.parametrize("ticker, market_cap, shares, sector, industry", [
     ("AAPL", Decimal("4834421374976"), Decimal("14532182000"), "Technology", "Consumer Electronics"),
     ("MSFT", Decimal("3179822186496"), Decimal("7426194552"), "Technology", "Software - Infrastructure"),
     ("NVDA", Decimal("2966879993856"), Decimal("24000000000"), "Technology", "Semiconductors"),
-    # GHC's sharesOutstanding counts Class B only (impliedSharesOutstanding was 4,168,786).
-    ("GHC", Decimal("4992746496"), Decimal("3204785"), "Industrials", "Conglomerates"),
+    # GHC's sharesOutstanding (3,204,785) counts Class B only; the implied count covers both classes.
+    ("GHC", Decimal("4992746496"), Decimal("4168786"), "Industrials", "Conglomerates"),
 ])
 def test_recorded_info(yahoo, ticker, market_cap, shares, sector, industry):
     assert yahoo.get_market_data(ticker) == {"market_cap": market_cap, "shares_outstanding": shares}

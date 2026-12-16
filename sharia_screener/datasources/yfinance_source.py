@@ -42,9 +42,14 @@ class YFinanceSource:
 
     def get_market_data(self, ticker: str) -> dict:
         info = self._info(ticker)
+        # sharesOutstanding counts one class for dual-class issuers (GHC, GOOGL); the implied
+        # count (market cap / price) covers every class, which the per-share wash divides by.
+        shares = _finite_decimal(info.get("impliedSharesOutstanding")) or _finite_decimal(
+            info.get("sharesOutstanding")
+        )
         return {
             "market_cap": _finite_decimal(info.get("marketCap")),
-            "shares_outstanding": _finite_decimal(info.get("sharesOutstanding")),
+            "shares_outstanding": shares,
         }
 
     def get_financials(self, ticker: str) -> dict:
@@ -59,27 +64,26 @@ class YFinanceSource:
                 return None
             return _finite_decimal(df.loc[key].iloc[0])
 
-        total_income = (
-            _latest_value(income_stmt, "Total Revenue")
-            or _latest_value(income_stmt, "TotalRevenue")
-        )
         total_assets = _latest_value(balance_sheet, "Total Assets")
         tangible_assets = _latest_value(balance_sheet, "Net Tangible Assets")
         cash_equivalents = _latest_value(balance_sheet, "Cash And Cash Equivalents") or _latest_value(
             balance_sheet, "Cash And Cash Equivalents At Carrying Value"
         )
 
-        def _first_reported(*keys: str) -> Optional[Decimal]:
+        def _first_reported(df, *keys: str) -> Optional[Decimal]:
             # A reported 0 is a real value, so only a missing row falls through to the next name.
             for key in keys:
-                value = _latest_value(balance_sheet, key)
+                value = _latest_value(df, key)
                 if value is not None:
                     return value
             return None
 
+        # yfinance 1.x has no "Total Revenue" row; its revenue row is "Operating Revenue".
+        total_income = _first_reported(income_stmt, "Total Revenue", "TotalRevenue", "Operating Revenue")
+
         # Current yfinance names the short-term row "Current Debt"; the other two are older names.
-        short_term_debt = _first_reported("Current Debt", "Short Long Term Debt", "Short Term Debt")
-        long_term_debt = _first_reported("Long Term Debt", "Long Term Debt And Capital Lease Obligation")
+        short_term_debt = _first_reported(balance_sheet, "Current Debt", "Short Long Term Debt", "Short Term Debt")
+        long_term_debt = _first_reported(balance_sheet, "Long Term Debt", "Long Term Debt And Capital Lease Obligation")
         # A missing part is unknown, not zero: summing only one part would understate debt.
         interest_bearing_debt = None
         if short_term_debt is not None and long_term_debt is not None:
