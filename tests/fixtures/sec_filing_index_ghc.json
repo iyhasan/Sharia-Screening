@@ -1,0 +1,25 @@
+{
+ "directory": {
+  "name": "/Archives/edgar/data/104889/000162828026011405",
+  "item": [
+   {
+    "name": "FilingSummary.xml"
+   },
+   {
+    "name": "ghc-20251231_cal.xml"
+   },
+   {
+    "name": "ghc-20251231_def.xml"
+   },
+   {
+    "name": "ghc-20251231_htm.xml"
+   },
+   {
+    "name": "ghc-20251231_lab.xml"
+   },
+   {
+    "name": "ghc-20251231_pre.xml"
+   }
+  ]
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "directory": {
+  "name": "/Archives/edgar/data/1652044/000165204426000018",
+  "item": [
+   {
+    "name": "FilingSummary.xml"
+   },
+   {
+    "name": "goog-20251231_cal.xml"
+   },
+   {
+    "name": "goog-20251231_def.xml"
+   },
+   {
+    "name": "goog-20251231_htm.xml"
+   },
+   {
+    "name": "goog-20251231_lab.xml"
+   },
+   {
+    "name": "goog-20251231_pre.xml"
+   }
+  ]
+ }
+}

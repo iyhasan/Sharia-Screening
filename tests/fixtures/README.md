@@ -1,8 +1,8 @@
 # Recorded provider payloads
 
-Real SEC and Yahoo Finance responses for AAPL, MSFT, NVDA and GHC. The `test_recorded_*.py`
-tests serve them through `tests/recorded.py`, which patches only `SecXbrlSource._fetch_json`
-and `yfinance.Ticker`, so the parsing code runs unchanged and offline.
+Real SEC and Yahoo Finance responses for AAPL, MSFT, NVDA, GHC and GOOGL. The `test_recorded_*.py`
+tests serve them through `tests/recorded.py`, which patches only `SecXbrlSource._fetch_json`,
+`SecXbrlSource._fetch_text` and `yfinance.Ticker`, so the parsing code runs unchanged and offline.
 
 **Recorded 2026-12-15** with yfinance 1.8.0.
 
@@ -10,7 +10,9 @@ and `yfinance.Ticker`, so the parsing code runs unchanged and offline.
 |---|---|---|
 | `sec_company_tickers.json` | `www.sec.gov/files/company_tickers.json` | the four tickers |
 | `sec_companyfacts_<t>.json` | `data.sec.gov/api/xbrl/companyfacts/CIK<cik>.json` | the tags `get_financials` reads; entries ending on or after 2025-01-01, else a tag's latest two; no `frame` key |
-| `sec_submissions_<t>.json` | `data.sec.gov/submissions/CIK<cik>.json` | name, SIC, and recent filings up to the latest 10-K/10-Q |
+| `sec_submissions_<t>.json` | `data.sec.gov/submissions/CIK<cik>.json` | name, SIC, and recent filings up to the latest 10-K/10-Q, plus the latest annual filing if it comes later in the list |
+| `sec_filing_index_<t>.json` | `www.sec.gov/Archives/edgar/data/<cik>/<accession>/index.json` of the latest annual filing (AAPL, GHC, GOOGL) | the directory name and its `.xml` file names |
+| `sec_filing_<t>.xml` | that filing's extracted XBRL instance, `<primary>_htm.xml` | the facts of `READ_CONCEPTS` in `sec_filing_source.py` with their contexts and units; re-serialized, so namespaces used only in QName values (`srt:`, the filer's prefix) are no longer declared |
 | `yahoo_<t>.json` | `yf.Ticker(t).info`, `.balance_sheet`, `.financials` | the info keys and statement rows `YFinanceSource` reads, all columns, NaN as `null` |
 
 The Yahoo files' `Operating Revenue` row and `impliedSharesOutstanding` were added later on
@@ -18,6 +20,10 @@ The Yahoo files' `Operating Revenue` row and `impliedSharesOutstanding` were add
 
 The AAPL and MSFT companyfacts files were first recorded on 2026-12-14; re-recording on
 2026-12-15 left them byte-identical.
+
+**Added 2026-12-16:** every GOOGL file, the `sec_filing_*` files, `reportDate` in the
+submissions files, and the GHC submissions entry for its 10-K (AAPL and GHC with
+`--filings-only`, which leaves their companyfacts and Yahoo files as recorded on 2026-12-15).
 
 ## Re-recording
 
@@ -29,6 +35,8 @@ requests to stay under SEC's 10 requests/second.
 .venv/bin/python scripts/record_provider_fixtures.py --env /path/to/.env
 ```
 
-Pass tickers to record others. Re-recording changes the figures, so update the expected
+Pass tickers to record others; recording some keeps the others in `sec_company_tickers.json`.
+`--filings-only` records just the submissions and, for the tickers in `FILING_TICKERS`, the
+latest annual filing. Re-recording changes the figures, so update the expected
 values in `tests/test_recorded_*.py` and this file's date. Each such change is worth a look:
 a moved figure can mean a parsing change, not just a new filing.
