@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Optional
 
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
+from sharia_screener.industry import classify_industry, describe
 from sharia_screener.models import ScreeningResult
 from sharia_screener.providers.base import DataProvider
 
@@ -242,7 +243,20 @@ class ScreenEngine:
         # it must not cancel another prohibited label such as "casinos".
         for phrase in ALLOWED_KEYWORDS:
             profile_text = re.sub(rf"\b{re.escape(phrase)}{_KEYWORD_SUFFIX}\b", " ", profile_text)
-        if declared or matches_keyword(profile_text, PROHIBITED_KEYWORDS):
+        # While the table's entries are only proposed it may make the screen stricter,
+        # never looser: a prohibited entry excludes, but nothing in it lifts a keyword hit.
+        industry_matches = classify_industry(profile)
+        table_hits = [m for m in industry_matches if m["classification"] == "prohibited"]
+        # How mixed and unmapped industries affect the verdict awaits the owner's
+        # ruling (Methodology Rule "Prohibited activity exclusion"), so they only flag.
+        review_flags = []
+        if any(m["classification"] == "mixed" for m in industry_matches):
+            review_flags.append("industry_needs_revenue_check")
+        if any(m["classification"] == "unmapped" for m in industry_matches):
+            review_flags.append("industry_unmapped")
+        industry_note = " Industry table: " + "; ".join(describe(m) for m in industry_matches) + "."
+
+        if declared or table_hits or matches_keyword(profile_text, PROHIBITED_KEYWORDS):
             result = ScreeningResult(
                 ticker=ticker,
                 compliant=False,
@@ -259,8 +273,10 @@ class ScreenEngine:
                 citations=[AAOIFI_CITATIONS["sector_exclusion"]],
                 report="",
                 estimation_notes=[],
+                industry_matches=industry_matches,
+                review_flags=review_flags,
             )
-            result.report = self._report(result)
+            result.report = self._report(result) + industry_note
             if declared:
                 result.report += " Declared prohibited activities: " + ", ".join(declared)
             return result
@@ -427,6 +443,8 @@ class ScreenEngine:
             investor_wash_amount=investor_wash,
             estimation_notes=getattr(financials, "estimation_notes", []),
             methodologies=methodologies,
+            industry_matches=industry_matches,
+            review_flags=review_flags,
         )
-        result.report = self._report(result)
+        result.report = self._report(result) + industry_note
         return result
