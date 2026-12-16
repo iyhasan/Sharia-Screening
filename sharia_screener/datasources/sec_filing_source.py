@@ -136,3 +136,65 @@ class SecFilingSource:
         linkbases = ("_cal.xml", "_def.xml", "_lab.xml", "_pre.xml", "FilingSummary.xml")
         plain = [n for n in names if n.endswith(".xml") and not n.endswith(linkbases)]
         return plain[0] if len(plain) == 1 else None
+
+
+CLASS_AXIS = "us-gaap:StatementClassOfStockAxis"
+COVER_SHARES = "dei:EntityCommonStockSharesOutstanding"
+BALANCE_SHEET_SHARES = "us-gaap:CommonStockSharesOutstanding"
+
+
+@dataclass(frozen=True)
+class ShareCount:
+    total: Optional[Decimal]
+    as_of: Optional[str]
+    classes: tuple  # ((member, count), ...); empty when the filing reports one undimensioned total
+    problem: Optional[str] = None  # why there is no total
+
+
+def _per_class(facts: list) -> tuple[dict, Optional[str]]:
+    counts = {}
+    for fact in facts:
+        if len(fact.dimensions) != 1 or fact.dimensions[0][0] != CLASS_AXIS:
+            return {}, f"a count carries other dimensions: {fact.dimensions}"
+        member = fact.dimensions[0][1]
+        if counts.setdefault(member, fact.value) != fact.value:
+            return {}, f"differing counts for {member}"
+    return counts, None
+
+
+def cover_share_count(filing: Filing) -> ShareCount:
+    """All classes' cover-page shares outstanding, or no total with the reason.
+
+    A dimensioned count is used only when every class the balance sheet reports
+    shares outstanding for also has a cover-page count, so a sum is never partial.
+    """
+    def fail(problem):
+        return ShareCount(None, None, (), problem)
+
+    cover = [f for f in filing.facts if f.concept == COVER_SHARES and f.unit == "shares" and f.start is None]
+    if not cover:
+        return fail("no cover-page share count")
+    dates = {f.end for f in cover}
+    if len(dates) > 1:
+        return fail(f"cover-page counts are dated differently: {sorted(dates)}")
+    as_of = dates.pop()
+
+    totals = {f.value for f in cover if not f.dimensions}
+    if len(totals) > 1:
+        return fail("differing undimensioned cover-page counts")
+    if totals:
+        return ShareCount(totals.pop(), as_of, ())
+
+    counts, problem = _per_class(cover)
+    if problem:
+        return fail(problem)
+
+    balance = [f for f in filing.facts if f.concept == BALANCE_SHEET_SHARES and f.start is None and f.dimensions]
+    latest = max((f.end for f in balance), default=None)
+    expected, problem = _per_class([f for f in balance if f.end == latest])
+    if problem or not expected:
+        return fail(problem or "no per-class balance-sheet count to check the classes against")
+    missing = sorted(set(expected) - set(counts))
+    if missing:
+        return fail(f"no cover-page count for {', '.join(missing)}")
+    return ShareCount(sum(counts.values(), Decimal("0")), as_of, tuple(sorted(counts.items())))
