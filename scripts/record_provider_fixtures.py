@@ -50,7 +50,7 @@ YAHOO_BALANCE_ROWS = [
 ]
 YAHOO_INCOME_ROWS = ["Total Revenue", "TotalRevenue", "Operating Revenue"]
 YAHOO_INFO_KEYS = ["shortName", "longName", "sector", "industry", "longBusinessSummary",
-                   "marketCap", "sharesOutstanding"]
+                   "marketCap", "sharesOutstanding", "impliedSharesOutstanding"]
 
 
 def user_agent(env_path: str | None) -> str:

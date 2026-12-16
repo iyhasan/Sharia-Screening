@@ -55,6 +55,7 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 - A figure SEC reports is always used, **including 0** (e.g. a company with no debt).
 - Only when SEC has no figure (`None`) does the provider take Yahoo Finance's value for debt, total income, total assets, tangible assets, cash, or shares outstanding. Each such field is named in `estimation_notes`, e.g. `total_assets taken from Yahoo Finance (no SEC figure); its period may differ from as_of`.
 - If neither source has the figure, the screen ends in `insufficient_data`, naming the field.
+- Yahoo's shares outstanding is `impliedSharesOutstanding` (market cap / price, every share class), else `sharesOutstanding`. For dual-class issuers such as GHC or GOOGL, `sharesOutstanding` counts one class only, and SEC companyfacts drops their per-class cover-page facts, so this fallback is common for them.
 - Yahoo's total income is the `Total Revenue` row, else `Operating Revenue` (yfinance 1.x has only the latter).
 
 **Limitation:** Yahoo's statements carry no period we can match against the SEC `as_of`, so a fallback figure may come from a different year or quarter. It is not period-checked; the note is the only signal.

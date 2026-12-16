@@ -53,6 +53,17 @@ def test_nan_market_data_becomes_missing(monkeypatch):
     assert market["shares_outstanding"] == Decimal("5")
 
 
+@pytest.mark.parametrize("info, shares", [
+    # A dual-class issuer: sharesOutstanding is one class, the implied count is all of them.
+    ({"sharesOutstanding": 3204785, "impliedSharesOutstanding": 4168786}, Decimal("4168786")),
+    ({"sharesOutstanding": 3204785, "impliedSharesOutstanding": 0}, Decimal("3204785")),
+    ({"sharesOutstanding": 3204785}, Decimal("3204785")),
+])
+def test_shares_cover_every_share_class(monkeypatch, info, shares):
+    _patch(monkeypatch, FakeTicker(info=info))
+    assert YFinanceSource().get_market_data("abc")["shares_outstanding"] == shares
+
+
 @pytest.mark.parametrize("rows, revenue", [
     ({"Operating Revenue": 90.0}, Decimal("90.0")),
     ({"Total Revenue": 100.0, "Operating Revenue": 90.0}, Decimal("100.0")),

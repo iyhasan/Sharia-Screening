@@ -44,7 +44,7 @@ def test_nvda_screens_compliant(unified):
 
 def test_ghc_shares_fall_back_to_yahoo_with_a_note(unified):
     fin = unified.get_financials("GHC")
-    assert fin.outstanding_shares == Decimal("3204785")
+    assert fin.outstanding_shares == Decimal("4168786")
     assert "shares_outstanding taken from Yahoo Finance (no SEC figure); its period may differ from as_of" \
         in fin.estimation_notes
     assert fin.non_permissible_income == Decimal("8257000")

@@ -42,9 +42,14 @@ class YFinanceSource:
 
     def get_market_data(self, ticker: str) -> dict:
         info = self._info(ticker)
+        # sharesOutstanding counts one class for dual-class issuers (GHC, GOOGL); the implied
+        # count (market cap / price) covers every class, which the per-share wash divides by.
+        shares = _finite_decimal(info.get("impliedSharesOutstanding")) or _finite_decimal(
+            info.get("sharesOutstanding")
+        )
         return {
             "market_cap": _finite_decimal(info.get("marketCap")),
-            "shares_outstanding": _finite_decimal(info.get("sharesOutstanding")),
+            "shares_outstanding": shares,
         }
 
     def get_financials(self, ticker: str) -> dict:
