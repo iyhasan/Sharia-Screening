@@ -37,6 +37,10 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 - **Income items** (revenue, interest income) come from the latest **annual** entry: a 10-K (or 10-K/A, 10-KT) fact with `fp = FY` and a 350–380 day duration. Quarterly and year-to-date 10-Q figures are never used. Interest income must cover exactly the same period as revenue.
 - **Balance-sheet items** (assets, debt, cash, tangible-asset components) are instants, all read at **one date**: the latest `Assets` instant on or after the annual period's end. A tag not reported at that date is treated as missing; an older value is never used.
 - **Shares outstanding** come from the `dei` cover-page fact `EntityCommonStockSharesOutstanding` dated on or after the balance-sheet date.
+- **Dual-class issuers** (GHC, GOOGL, META) tag that fact once per share class (`us-gaap:StatementClassOfStockAxis`), and companyfacts drops every dimensioned fact, so it has no count for them. The provider then reads the **latest annual filing's own XBRL instance** (`SecFilingSource`) and sums the cover-page count over every class, e.g. GHC `CommonClassA 964001 + CommonClassB 3397834 = 4361835`. The note names the form, accession, date and each class summed.
+  - The sum is used only when it is complete: every class with a per-class `CommonStockSharesOutstanding` on that filing's latest balance sheet must have a cover-page count, all counts share one date, carry no other dimension, and agree when repeated. Otherwise there is no SEC figure (never a partial sum), a note gives the reason, and the Yahoo fallback (section 5) applies.
+  - If the filing reports one undimensioned count, that count is used.
+  - **Limitation:** the count is the annual report's cover date, which can precede a later 10-Q balance-sheet date; it is not held to the "on or after the balance-sheet date" rule above. The note's date shows how old it is.
 - `as_of` names both periods, e.g. `balance sheet 2026-09-30; income FY 2025-07-01 to 2026-06-30`.
 - On an equal date, a later filing (restatement) wins. Differing values for the same tag, date and filing date make the figure undetermined (`None`).
 
@@ -55,7 +59,7 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 - A figure SEC reports is always used, **including 0** (e.g. a company with no debt).
 - Only when SEC has no figure (`None`) does the provider take Yahoo Finance's value for debt, total income, total assets, tangible assets, cash, or shares outstanding. Each such field is named in `estimation_notes`, e.g. `total_assets taken from Yahoo Finance (no SEC figure); its period may differ from as_of`.
 - If neither source has the figure, the screen ends in `insufficient_data`, naming the field.
-- Yahoo's shares outstanding is `impliedSharesOutstanding` (market cap / price, every share class), else `sharesOutstanding`. For dual-class issuers such as GHC or GOOGL, `sharesOutstanding` counts one class only, and SEC companyfacts drops their per-class cover-page facts, so this fallback is common for them.
+- Yahoo's shares outstanding is `impliedSharesOutstanding` (market cap / price, every share class), else `sharesOutstanding`, which counts one class only for dual-class issuers. Shares reach Yahoo only after both companyfacts and the filing's per-class count (section 4) have no figure.
 - Yahoo's total income is the `Total Revenue` row, else `Operating Revenue` (yfinance 1.x has only the latter).
 
 **Limitation:** Yahoo's statements carry no period we can match against the SEC `as_of`, so a fallback figure may come from a different year or quarter. It is not period-checked; the note is the only signal.
