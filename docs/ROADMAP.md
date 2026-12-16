@@ -1,6 +1,6 @@
 # Stability roadmap
 
-As of 2026-12-15. The VC-Flow tracker (Sharia Screener Development app) is the
+As of 2026-12-16. The VC-Flow tracker (Sharia Screener Development app) is the
 source of truth; record ids below point into it. If this file and the tracker
 disagree, trust the tracker.
 
@@ -60,6 +60,13 @@ out compliant go first.
 | 16 | Market cap as of the financial statement date | Medium | Yes | Backlog | `6b20786f3df7e2e2472a1c8c` |
 | 17 | Bug: holdings input is not validated | Low | No | New | `6b212395b2a8db9df80a15b2` |
 
+Started 2026-12-16 at the owner's request: #4 (agent prepares the SIC table;
+the owner signs off each entry) and a new feature, **Filing-level SEC XBRL source
+for class- and segment-tagged facts** (`6b227040b2a8db9df80a1954`, High). The
+filing-level source reads the facts SEC's companyfacts summary drops: share counts
+per class (dual-class issuers), revenue by segment (#5), and the parts of cash,
+securities and debt (#8, #9).
+
 Owner-verified reference screening cases (`6b20c6f457747c61ea7eb5b8`) and
 GitHub Actions CI (`6b20786fb5f5cc4695fbdc5d`) belong to later phases but
 should start alongside Phase 1.
@@ -91,7 +98,24 @@ Epic `6b20c6c157747c61ea7eb5b2`, after Phases 1 to 3 reach Review.
 
 1. HTTP cache and SEC rate limiting
 2. Purification for the investor's holding period (needs an owner ruling)
-3. Coverage for 20-F/40-F filers and IFRS reporters, Low
+3. List the Sharia ETFs that hold a ticker, separate from the verdict, Medium
+   (`6b227040b2a8db9df80a1956`). Context only: the engine never reads it, so an ETF
+   that becomes untrustworthy cannot change a result.
+
+## Phase 5: markets outside the US
+
+Epic **Every market outside the US** (`6b22704057747c61ea7eb850`). Goal: screen
+every market outside the US as reliably as US filers, from official structured
+filings wherever they exist.
+
+1. Coverage for 20-F/40-F filers and IFRS reporters (`6b20c6f557747c61ea7eb5be`),
+   moved here from Phase 4.
+2. Owner lists target markets in priority order.
+3. One source per region, each with an owner-reviewed concept mapping, per-field
+   currency, recorded fixtures, and `insufficient_data` for anything unmappable:
+   EU and UK ESEF/IFRS XBRL (filings.xbrl.org, Companies House), Japan (EDINET),
+   Canada (SEDAR+), the GCC exchanges, Malaysia and Indonesia. A licensed
+   multi-market API only where no official structured source exists.
 
 Separately, the Codebase cleanup epic (`6b20786fb5f5cc4695fbdc4d`) retires the
 legacy prototype in `src/` and the one-off scripts.
