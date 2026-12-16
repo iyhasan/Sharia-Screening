@@ -8,18 +8,26 @@ SEC_USER_AGENT comes from the environment, else from the SEC_USER_AGENT line of 
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import math
 import os
 import sys
 import time
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import yfinance as yf
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from sharia_screener.datasources.sec_filing_source import READ_CONCEPTS  # noqa: E402
+
 FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
-TICKERS = ["AAPL", "MSFT", "NVDA", "GHC"]
+TICKERS = ["AAPL", "MSFT", "NVDA", "GHC", "GOOGL"]
+# Tickers whose latest annual filing is recorded for SecFilingSource.
+FILING_TICKERS = {"AAPL", "GHC", "GOOGL"}
+ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A"}
 
 # Every tag SecXbrlSource.get_financials reads, by taxonomy.
 SEC_TAGS = {
@@ -65,12 +73,16 @@ def user_agent(env_path: str | None) -> str:
     return value
 
 
-def sec_get(url: str, agent: str) -> dict:
+def sec_get_bytes(url: str, agent: str) -> bytes:
     # SEC allows 10 requests a second; stay well under it.
     time.sleep(0.25)
     req = urllib.request.Request(url, headers={"User-Agent": agent})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return resp.read()
+
+
+def sec_get(url: str, agent: str) -> dict:
+    return json.loads(sec_get_bytes(url, agent).decode("utf-8"))
 
 
 def trim_facts(payload: dict) -> dict:
@@ -93,15 +105,62 @@ def trim_facts(payload: dict) -> dict:
 
 def trim_submissions(payload: dict) -> dict:
     recent = payload["filings"]["recent"]
-    keys = ["accessionNumber", "filingDate", "form", "primaryDocument"]
-    # get_revenue_segments scans for the latest 10-K or 10-Q, so keep the list up to it.
+    keys = ["accessionNumber", "filingDate", "reportDate", "form", "primaryDocument"]
+    # get_revenue_segments scans for the latest 10-K or 10-Q and SecFilingSource for the
+    # latest annual form, so keep the list up to the first, plus the second in place.
     forms = recent["form"]
     count = next((i + 1 for i, f in enumerate(forms) if f in {"10-K", "10-Q"}), SUBMISSION_FILINGS)
+    kept = list(range(count))
+    annual = next((i for i, f in enumerate(forms) if f in ANNUAL_FORMS), None)
+    if annual is not None and annual >= count:
+        kept.append(annual)
     return {
         "cik": payload["cik"], "name": payload["name"], "sic": payload["sic"],
         "sicDescription": payload["sicDescription"],
-        "filings": {"recent": {k: recent[k][:count] for k in keys}},
+        "filings": {"recent": {k: [recent[k][i] for i in kept] for k in keys}},
     }
+
+
+def latest_annual(submissions: dict) -> tuple[str, str]:
+    recent = submissions["filings"]["recent"]
+    i = next(i for i, f in enumerate(recent["form"]) if f in ANNUAL_FORMS)
+    return recent["accessionNumber"][i].replace("-", ""), recent["primaryDocument"][i]
+
+
+def trim_instance(xml: bytes) -> bytes:
+    prefixes = {}
+    for _, (prefix, uri) in ET.iterparse(io.BytesIO(xml), events=("start-ns",)):
+        prefixes.setdefault(uri, prefix)
+    for uri, prefix in prefixes.items():
+        ET.register_namespace(prefix, uri)
+    root = ET.fromstring(xml)
+
+    def concept(elem):
+        uri, _, local = elem.tag[1:].partition("}")
+        return f"{prefixes.get(uri)}:{local}"
+
+    facts = [e for e in root if e.get("contextRef") and e.get("unitRef") and concept(e) in READ_CONCEPTS]
+    contexts = {e.get("contextRef") for e in facts}
+    units = {e.get("unitRef") for e in facts}
+    for elem in list(root):
+        local = elem.tag.rpartition("}")[2]
+        keep = (elem in facts or (local == "context" and elem.get("id") in contexts)
+                or (local == "unit" and elem.get("id") in units))
+        if not keep:
+            root.remove(elem)
+    ET.indent(root)
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+def record_filing(ticker: str, cik: str, submissions: dict, agent: str) -> None:
+    accession, _ = latest_annual(submissions)
+    base = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accession}/"
+    index = sec_get(base + "index.json", agent)
+    items = [{"name": i["name"]} for i in index["directory"]["item"] if i["name"].endswith(".xml")]
+    write_json(FIXTURES / f"sec_filing_index_{ticker.lower()}.json",
+               {"directory": {"name": index["directory"]["name"], "item": items}})
+    instance = next(i["name"] for i in items if i["name"].endswith("_htm.xml"))
+    (FIXTURES / f"sec_filing_{ticker.lower()}.xml").write_bytes(trim_instance(sec_get_bytes(base + instance, agent)))
 
 
 def frame_json(df, rows: list[str]) -> dict:
@@ -137,19 +196,28 @@ def write_json(path: Path, data) -> None:
     path.write_text(json.dumps(data, indent=1) + "\n")
 
 
-def record(tickers: list[str], agent: str) -> None:
+def record(tickers: list[str], agent: str, filings_only: bool = False) -> None:
     ticker_map = sec_get("https://www.sec.gov/files/company_tickers.json", agent)
-    kept_map = {k: v for k, v in ticker_map.items() if v["ticker"] in tickers}
-    write_json(FIXTURES / "sec_company_tickers.json", kept_map)
+    map_path = FIXTURES / "sec_company_tickers.json"
+    # Recording some tickers keeps the others already recorded.
+    kept_map = json.loads(map_path.read_text()) if map_path.exists() else {}
+    kept_map.update({k: v for k, v in ticker_map.items() if v["ticker"] in tickers})
+    write_json(map_path, kept_map)
     ciks = {v["ticker"]: str(v["cik_str"]).zfill(10) for v in kept_map.values()}
 
     for ticker in tickers:
         name = ticker.lower()
         cik = ciks[ticker]
-        facts = sec_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json", agent)
-        write_facts_json(FIXTURES / f"sec_companyfacts_{name}.json", trim_facts(facts))
+        if not filings_only:
+            facts = sec_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json", agent)
+            write_facts_json(FIXTURES / f"sec_companyfacts_{name}.json", trim_facts(facts))
         subs = sec_get(f"https://data.sec.gov/submissions/CIK{cik}.json", agent)
         write_json(FIXTURES / f"sec_submissions_{name}.json", trim_submissions(subs))
+        if ticker in FILING_TICKERS:
+            record_filing(ticker, cik, subs, agent)
+        if filings_only:
+            print(f"recorded {ticker} submissions and filing")
+            continue
 
         t = yf.Ticker(ticker)
         info = t.info
@@ -164,9 +232,11 @@ def record(tickers: list[str], agent: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--env", help=".env file holding SEC_USER_AGENT")
+    parser.add_argument("--filings-only", action="store_true",
+                        help="record only submissions and the latest annual filing")
     parser.add_argument("tickers", nargs="*", default=TICKERS)
     args = parser.parse_args()
-    record([t.upper() for t in args.tickers], user_agent(args.env))
+    record([t.upper() for t in args.tickers], user_agent(args.env), args.filings_only)
 
 
 if __name__ == "__main__":

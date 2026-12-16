@@ -1,0 +1,25 @@
+{
+ "directory": {
+  "name": "/Archives/edgar/data/320193/000032019326000026",
+  "item": [
+   {
+    "name": "aapl-20260926_cal.xml"
+   },
+   {
+    "name": "aapl-20260926_def.xml"
+   },
+   {
+    "name": "aapl-20260926_htm.xml"
+   },
+   {
+    "name": "aapl-20260926_lab.xml"
+   },
+   {
+    "name": "aapl-20260926_pre.xml"
+   },
+   {
+    "name": "FilingSummary.xml"
+   }
+  ]
+ }
+}

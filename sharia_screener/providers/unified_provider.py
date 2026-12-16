@@ -9,6 +9,7 @@ from sharia_screener.providers.base import DataProvider
 from sharia_screener.screening import PROHIBITED_KEYWORDS, matches_keyword
 from sharia_screener.datasources.yfinance_source import YFinanceSource
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
+from sharia_screener.datasources.sec_filing_source import SecFilingSource, cover_share_count
 
 
 class UnifiedProvider(DataProvider):
@@ -19,6 +20,7 @@ class UnifiedProvider(DataProvider):
 
     def __init__(self, sec_user_agent: Optional[str] = None, segment_rules: Optional[dict] = None):
         self.sec = SecXbrlSource(user_agent=sec_user_agent)
+        self.filings = SecFilingSource(self.sec)
         self.yf = YFinanceSource()
         self.segment_rules = segment_rules or {}
 
@@ -78,6 +80,32 @@ class UnifiedProvider(DataProvider):
                 total += Decimal(str(revenue))
         return total
 
+    def _filed_share_count(self, ticker: str, notes: list[str]) -> Optional[Decimal]:
+        # companyfacts drops dimensioned facts, so a dual-class issuer's per-class
+        # cover-page counts are only in the filing itself.
+        try:
+            filing = self.filings.latest_annual_filing(ticker)
+        except UpstreamDataError as exc:
+            notes.append(f"shares_outstanding: SEC annual filing could not be read ({exc})")
+            return None
+        if filing is None:
+            notes.append("shares_outstanding: no SEC annual filing with an XBRL instance")
+            return None
+        count = cover_share_count(filing)
+        source = f"SEC {filing.form} {filing.accession}"
+        if count.total is None:
+            notes.append(f"shares_outstanding: no complete share count in {source} ({count.problem})")
+            return None
+        classes = (
+            f"summed over {len(count.classes)} classes: " + " + ".join(f"{m} {v}" for m, v in count.classes)
+            if count.classes else "one count for all classes"
+        )
+        notes.append(
+            f"shares_outstanding from {source} cover page (dei:EntityCommonStockSharesOutstanding "
+            f"as of {count.as_of}), {classes}"
+        )
+        return count.total
+
     def get_financials(self, ticker: str) -> Financials:
         try:
             sec_fin = self.sec.get_financials(ticker)
@@ -107,7 +135,11 @@ class UnifiedProvider(DataProvider):
         total_income = sec_or_yahoo("total_income", yf_fin)
         total_assets = sec_or_yahoo("total_assets", yf_fin)
         tangible_assets = sec_or_yahoo("tangible_assets", yf_fin)
-        outstanding_shares = sec_or_yahoo("shares_outstanding", yf_market)
+        outstanding_shares = sec_fin.get("shares_outstanding")
+        if outstanding_shares is None:
+            outstanding_shares = self._filed_share_count(ticker, estimation_notes)
+        if outstanding_shares is None:
+            outstanding_shares = sec_or_yahoo("shares_outstanding", yf_market)
         as_of = sec_fin.get("as_of")
 
         if market_cap is not None and as_of:

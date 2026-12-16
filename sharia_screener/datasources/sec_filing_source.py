@@ -1,0 +1,248 @@
+"""Facts from a filing's own XBRL instance, dimensions included.
+
+companyfacts (SecXbrlSource) drops every fact that carries a dimension, such as the
+per-class cover-page share counts of dual-class issuers or revenue by segment.
+"""
+from __future__ import annotations
+
+import io
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal, InvalidOperation
+from typing import Optional
+
+from sharia_screener.datasources.sec_xbrl_source import ANNUAL_FORMS, SecXbrlSource
+from sharia_screener.exceptions import UpstreamDataError
+
+_XBRLI = "{http://www.xbrl.org/2003/instance}"
+_XBRLDI = "{http://xbrl.org/2006/xbrldi}"
+_XSI_NIL = "{http://www.w3.org/2001/XMLSchema-instance}nil"
+
+
+@dataclass(frozen=True)
+class Fact:
+    concept: str  # prefixed, e.g. "dei:EntityCommonStockSharesOutstanding"
+    value: Decimal
+    unit: str
+    start: Optional[str]  # None for an instant
+    end: str
+    dimensions: tuple  # ((axis, member), ...), both prefixed
+
+    def dims(self) -> dict:
+        return dict(self.dimensions)
+
+
+@dataclass(frozen=True)
+class Filing:
+    cik: str
+    accession: str
+    form: str
+    report_date: str
+    instance_url: str
+    facts: tuple
+
+
+def parse_instance(xml_text: str) -> list[Fact]:
+    prefixes = {}
+    root = None
+    for event, item in ET.iterparse(io.StringIO(xml_text), events=("start-ns", "start")):
+        if event == "start-ns":
+            prefix, uri = item
+            prefixes.setdefault(uri, prefix)
+        elif root is None:
+            root = item
+    if root is None:
+        raise UpstreamDataError("SEC XBRL instance is empty")
+
+    contexts = {}
+    for ctx in root.iter(_XBRLI + "context"):
+        period = ctx.find(_XBRLI + "period")
+        instant = period.findtext(_XBRLI + "instant")
+        start = None if instant else period.findtext(_XBRLI + "startDate")
+        end = (instant or period.findtext(_XBRLI + "endDate") or "").strip()
+        dims = []
+        for member in ctx.iter():
+            if member.tag == _XBRLDI + "explicitMember":
+                dims.append((member.get("dimension"), (member.text or "").strip()))
+            elif member.tag == _XBRLDI + "typedMember":
+                typed = next(iter(member), None)
+                value = (typed.text or "").strip() if typed is not None else ""
+                dims.append((member.get("dimension"), value))
+        contexts[ctx.get("id")] = (start.strip() if start else None, end, tuple(sorted(dims)))
+
+    facts = []
+    for elem in root:
+        unit, ctx_id = elem.get("unitRef"), elem.get("contextRef")
+        # Only numeric facts carry a unit; text blocks and nil values are not figures.
+        if not unit or ctx_id not in contexts or elem.get(_XSI_NIL) == "true":
+            continue
+        try:
+            value = Decimal((elem.text or "").strip())
+        except InvalidOperation:
+            continue
+        uri, local = elem.tag[1:].split("}", 1)
+        start, end, dims = contexts[ctx_id]
+        facts.append(Fact(f"{prefixes.get(uri, uri)}:{local}", value, unit, start, end, dims))
+    return facts
+
+
+class SecFilingSource:
+    """Reads the latest annual report's XBRL instance through a SecXbrlSource's fetchers."""
+
+    ARCHIVE_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{accession}/"
+
+    def __init__(self, sec: SecXbrlSource):
+        self.sec = sec
+        self._filings = {}
+
+    def latest_annual_filing(self, ticker: str) -> Optional[Filing]:
+        key = ticker.upper()
+        if key not in self._filings:
+            self._filings[key] = self._load_latest_annual(key)
+        return self._filings[key]
+
+    def _load_latest_annual(self, ticker: str) -> Optional[Filing]:
+        cik = self.sec._get_cik(ticker)
+        if not cik:
+            return None
+        recent = (
+            self.sec._fetch_json(SecXbrlSource.SUBMISSIONS_URL.format(cik=cik))
+            .get("filings", {}).get("recent", {})
+        )
+        rows = zip(recent.get("form", []), recent.get("accessionNumber", []), recent.get("reportDate", []))
+        found = next(((f, a, d) for f, a, d in rows if f in ANNUAL_FORMS), None)
+        if found is None:
+            return None
+        form, accession, report_date = found
+        base = self.ARCHIVE_URL.format(cik=int(cik), accession=accession.replace("-", ""))
+        name = self._instance_name(self.sec._fetch_json(base + "index.json"))
+        if name is None:
+            return None
+        url = base + name
+        try:
+            facts = parse_instance(self.sec._fetch_text(url))
+        except ET.ParseError as exc:
+            raise UpstreamDataError(f"SEC XBRL instance could not be parsed: {url}") from exc
+        return Filing(cik, accession, form, report_date or "", url, tuple(facts))
+
+    @staticmethod
+    def _instance_name(index: dict) -> Optional[str]:
+        names = [item.get("name", "") for item in index.get("directory", {}).get("item", [])]
+        # Inline XBRL filings carry SEC's extracted instance as <primary>_htm.xml;
+        # older filings carry the instance itself beside its linkbases.
+        extracted = [n for n in names if n.endswith("_htm.xml")]
+        if extracted:
+            return extracted[0] if len(extracted) == 1 else None
+        linkbases = ("_cal.xml", "_def.xml", "_lab.xml", "_pre.xml", "FilingSummary.xml")
+        plain = [n for n in names if n.endswith(".xml") and not n.endswith(linkbases)]
+        return plain[0] if len(plain) == 1 else None
+
+
+CLASS_AXIS = "us-gaap:StatementClassOfStockAxis"
+COVER_SHARES = "dei:EntityCommonStockSharesOutstanding"
+BALANCE_SHEET_SHARES = "us-gaap:CommonStockSharesOutstanding"
+
+
+@dataclass(frozen=True)
+class ShareCount:
+    total: Optional[Decimal]
+    as_of: Optional[str]
+    classes: tuple  # ((member, count), ...); empty when the filing reports one undimensioned total
+    problem: Optional[str] = None  # why there is no total
+
+
+def _per_class(facts: list) -> tuple[dict, Optional[str]]:
+    counts = {}
+    for fact in facts:
+        if len(fact.dimensions) != 1 or fact.dimensions[0][0] != CLASS_AXIS:
+            return {}, f"a count carries other dimensions: {fact.dimensions}"
+        member = fact.dimensions[0][1]
+        if counts.setdefault(member, fact.value) != fact.value:
+            return {}, f"differing counts for {member}"
+    return counts, None
+
+
+def cover_share_count(filing: Filing) -> ShareCount:
+    """All classes' cover-page shares outstanding, or no total with the reason.
+
+    A dimensioned count is used only when every class the balance sheet reports
+    shares outstanding for also has a cover-page count, so a sum is never partial.
+    """
+    def fail(problem):
+        return ShareCount(None, None, (), problem)
+
+    cover = [f for f in filing.facts if f.concept == COVER_SHARES and f.unit == "shares" and f.start is None]
+    if not cover:
+        return fail("no cover-page share count")
+    dates = {f.end for f in cover}
+    if len(dates) > 1:
+        return fail(f"cover-page counts are dated differently: {sorted(dates)}")
+    as_of = dates.pop()
+
+    totals = {f.value for f in cover if not f.dimensions}
+    if len(totals) > 1:
+        return fail("differing undimensioned cover-page counts")
+    if totals:
+        return ShareCount(totals.pop(), as_of, ())
+
+    counts, problem = _per_class(cover)
+    if problem:
+        return fail(problem)
+
+    balance = [f for f in filing.facts if f.concept == BALANCE_SHEET_SHARES and f.start is None and f.dimensions]
+    latest = max((f.end for f in balance), default=None)
+    expected, problem = _per_class([f for f in balance if f.end == latest])
+    if problem or not expected:
+        return fail(problem or "no per-class balance-sheet count to check the classes against")
+    missing = sorted(set(expected) - set(counts))
+    if missing:
+        return fail(f"no cover-page count for {', '.join(missing)}")
+    return ShareCount(sum(counts.values(), Decimal("0")), as_of, tuple(sorted(counts.items())))
+
+
+SEGMENT_AXES = {"us-gaap:StatementBusinessSegmentsAxis", "srt:ProductOrServiceAxis", "us-gaap:ProductOrServiceAxis"}
+REVENUE_CONCEPTS = {
+    "us-gaap:Revenues", "us-gaap:SalesRevenueNet",
+    "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+    "us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax",
+}
+# Cash, securities and debt lines, for the deposit and debt features that will read them.
+BALANCE_SHEET_CONCEPTS = {f"us-gaap:{name}" for name in (
+    "Cash", "CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsAndShortTermInvestments",
+    "CashAndCashEquivalentsFairValueDisclosure", "RestrictedCashAndCashEquivalentsAtCarryingValue",
+    "ShortTermInvestments", "OtherShortTermInvestments", "MarketableSecuritiesCurrent",
+    "MarketableSecuritiesNoncurrent", "AvailableForSaleSecuritiesDebtSecurities",
+    "AvailableForSaleSecuritiesDebtSecuritiesCurrent", "AvailableForSaleSecuritiesDebtSecuritiesNoncurrent",
+    "HeldToMaturitySecurities", "EquitySecuritiesFvNi", "LongTermInvestments", "OtherLongTermInvestments",
+    "LongTermDebt", "LongTermDebtCurrent", "LongTermDebtNoncurrent", "DebtCurrent", "ShortTermBorrowings",
+    "CommercialPaper", "DebtInstrumentCarryingAmount", "OtherLongTermDebt", "UnsecuredDebt",
+    "DebtLongtermAndShorttermCombinedAmount", "LineOfCredit", "FinanceLeaseLiability",
+    "FinanceLeaseLiabilityCurrent", "FinanceLeaseLiabilityNoncurrent",
+)}
+READ_CONCEPTS = {COVER_SHARES, BALANCE_SHEET_SHARES} | REVENUE_CONCEPTS | BALANCE_SHEET_CONCEPTS
+
+
+def _is_fiscal_year(fact: Fact, end: str) -> bool:
+    if fact.start is None or fact.end != end:
+        return False
+    # 52/53-week fiscal years run 364 or 371 days.
+    return 350 <= (date.fromisoformat(fact.end) - date.fromisoformat(fact.start)).days <= 380
+
+
+def segment_revenue(filing: Filing) -> list[Fact]:
+    """Revenue for the reported fiscal year on a segment or product/service axis, with every dimension it carries."""
+    return [
+        f for f in filing.facts
+        if f.concept in REVENUE_CONCEPTS
+        and any(axis in SEGMENT_AXES for axis, _ in f.dimensions)
+        and _is_fiscal_year(f, filing.report_date)
+    ]
+
+
+def balance_sheet_components(filing: Filing) -> list[Fact]:
+    """Cash, securities and debt facts at the report date, dimensioned or not."""
+    return [
+        f for f in filing.facts
+        if f.concept in BALANCE_SHEET_CONCEPTS and f.start is None and f.end == filing.report_date
+    ]

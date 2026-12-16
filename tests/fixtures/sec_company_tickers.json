@@ -18,5 +18,10 @@
   "cik_str": 104889,
   "ticker": "GHC",
   "title": "Graham Holdings Co"
+ },
+ "1": {
+  "cik_str": 1652044,
+  "ticker": "GOOGL",
+  "title": "Alphabet Inc."
  }
 }
