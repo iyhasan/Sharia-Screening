@@ -5,7 +5,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Optional
 
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
-from sharia_screener.industry import classify_industry, describe
+from sharia_screener.industry import classify_industry, describe, industry_unknown
 from sharia_screener.models import ScreeningResult
 from sharia_screener.providers.base import DataProvider
 
@@ -301,6 +301,23 @@ class ScreenEngine:
             return result
 
         industry = {"industry_matches": industry_matches, "review_flags": review_flags}
+        # Owner ruling 2026-12-17: without an industry the sector screen cannot pass.
+        unknown = industry_unknown(industry_matches)
+        if unknown:
+            if fail_on_insufficient_data:
+                raise UpstreamDataError(
+                    f"Industry of {ticker} is unknown ({unknown}); the sector screen cannot pass",
+                    missing_inputs=["industry"],
+                )
+            return self._insufficient_data_result(
+                ticker,
+                "industry_unknown",
+                missing_inputs=["industry"],
+                detail=f"Industry unknown: {unknown}; the sector screen cannot pass.",
+                citation=AAOIFI_CITATIONS["sector_exclusion"],
+                **industry,
+            )
+
         try:
             financials = self.provider.get_financials(ticker)
         except (UpstreamDataError, ValidationError) as exc:

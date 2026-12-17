@@ -72,9 +72,12 @@ def test_mixed_industry_is_flagged_but_verdict_unchanged():
     assert "Grocery Stores -> mixed [proposed]" in result.report
 
 
-def test_unmapped_label_and_code_are_flagged():
-    result = screen("Widgets & Gizmos", "1234")
-    assert result.status == "compliant"
+def test_unmapped_label_and_code_are_insufficient_data():
+    profile = {"name": "Acme Holdings", "sector": "", "industry": "Widgets & Gizmos", "sic_code": "1234"}
+    payload = {"companies": {"TEST": {"profile": profile, "financials": FINANCIALS}}}
+    result = ScreenEngine(LocalJsonProvider(payload)).screen("TEST", fail_on_insufficient_data=False)
+    assert result.status == "insufficient_data"
+    assert result.reason_codes == ["industry_unknown"]
     assert result.review_flags == ["industry_unmapped"]
     assert {m["key"] for m in matched(result, "unmapped")} == {"Widgets & Gizmos", "1234"}
 

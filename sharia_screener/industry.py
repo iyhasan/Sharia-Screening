@@ -97,6 +97,22 @@ def classify_industry(profile: CompanyProfile, table: dict | None = None) -> lis
     return matches
 
 
+def industry_unknown(matches: list[dict]) -> str:
+    """Why the matches do not identify the company's industry, or "" if they do.
+
+    Owner ruling 2026-12-17: a stock with no industry never passes the sector screen.
+    A mixed SIC code alone is not an industry either: SIC 7011 covers hotels and
+    casino resorts alike, and only a finer label (Yahoo) can tell them apart."""
+    known = [m for m in matches if m["classification"] != "unmapped"]
+    if not known:
+        if matches and matches[0]["source"] == "none":
+            return "no source gave an industry"
+        return "no source gave an industry the table knows"
+    if all(m["source"] == "sic" and m["classification"] == "mixed" for m in known):
+        return "only a mixed SIC code, which cannot tell a permitted business from a prohibited one"
+    return ""
+
+
 def describe(match: dict) -> str:
     label = match.get("title") or match["key"]
     if match["source"] == "sic":

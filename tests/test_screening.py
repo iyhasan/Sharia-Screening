@@ -43,7 +43,7 @@ def test_invalid_payload_raises():
     payload = {
         "companies": {
             "BAD": {
-                "profile": {"name": "Bad", "sector": "", "industry": ""},
+                "profile": {"name": "Bad", "sector": "", "industry": "Software - Infrastructure"},
                 "financials": {"market_cap": None},
             }
         }

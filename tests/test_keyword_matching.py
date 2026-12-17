@@ -36,7 +36,7 @@ def screen_profile(name, sector="", industry=""):
         ("Graham Holdings", "Education & Training Services"),
         ("GRAHAM HOLDINGS", "Education & Training Services"),
         ("Hamilton Beach Brands", "Furnishings, Fixtures & Appliances"),
-        ("Cal-Maine Foods", "Egg farms"),
+        ("Cal-Maine Foods", "Farm Products"),
     ],
 )
 def test_keyword_inside_unrelated_word_is_not_excluded(name, industry):

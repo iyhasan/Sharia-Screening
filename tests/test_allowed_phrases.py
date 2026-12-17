@@ -42,4 +42,9 @@ def test_allowed_phrase_does_not_cancel_other_prohibited_label(name, industry):
     ],
 )
 def test_allowed_phrase_still_exempts_its_own_words(name, industry):
-    assert screen(name, sector="Financials", industry=industry).status == "compliant"
+    # These labels are not in the industry table, so the result is insufficient_data
+    # (industry unknown) rather than compliant; the keyword screen must not exclude.
+    result = ScreenEngine(provider=LocalJsonProvider({"companies": {"TEST": {
+        "profile": {"name": name, "sector": "Financials", "industry": industry},
+        "financials": FINANCIALS}}})).screen("TEST", fail_on_insufficient_data=False)
+    assert result.reason_codes == ["industry_unknown"]
