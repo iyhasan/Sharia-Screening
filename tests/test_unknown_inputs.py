@@ -30,7 +30,7 @@ class Stub(DataProvider):
         self.reasons = reasons or {}
 
     def get_company_profile(self, ticker):
-        return CompanyProfile(ticker=ticker, name="Clean Co", sector="Technology", industry="Software")
+        return CompanyProfile(ticker=ticker, name="Clean Co", sector="Technology", industry="Software - Infrastructure")
 
     def get_financials(self, ticker):
         return Financials(**self.figures, as_of="2026-09-30", unknown_reasons=self.reasons)

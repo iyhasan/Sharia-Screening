@@ -8,7 +8,7 @@ from sharia_screener.cli import main
 COMPLIANT_PAYLOAD = {
     "companies": {
         "CLEAN": {
-            "profile": {"name": "Clean Co", "sector": "Technology", "industry": "Software"},
+            "profile": {"name": "Clean Co", "sector": "Technology", "industry": "Software - Infrastructure"},
             "financials": {
                 "market_cap": 1000,
                 "interest_bearing_debt": 100,

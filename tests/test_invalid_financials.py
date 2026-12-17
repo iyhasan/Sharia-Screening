@@ -39,7 +39,7 @@ def engine_for(overrides):
     payload = {
         "companies": {
             "TEST": {
-                "profile": {"name": "Test Co", "sector": "Technology", "industry": "Software"},
+                "profile": {"name": "Test Co", "sector": "Technology", "industry": "Software - Infrastructure"},
                 "financials": {**BASE_FINANCIALS, **overrides},
             }
         }

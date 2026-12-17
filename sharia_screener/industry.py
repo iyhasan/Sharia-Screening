@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import html
 import json
 import re
 from functools import lru_cache
@@ -11,9 +12,22 @@ TABLE_PATH = Path(__file__).parent / "data" / "industry_classification.json"
 
 
 def _normalize(label: str) -> str:
-    # Yahoo has written its labels both as "Banks—Regional" and "Banks - Regional".
-    label = re.sub(r"\s*[—–]\s*", " - ", label)
-    return re.sub(r"\s+", " ", label).strip().lower()
+    # Sources write one label many ways: "Beverages - Brewers", "Beverages-Brewers",
+    # "Banks—Regional", "Wineries and Distilleries", "Resorts &amp; Casinos" and the
+    # Yahoo key "resorts-casinos". Compare words only, ignoring "&" / "and".
+    label = html.unescape(label).lower()
+    words = re.sub(r"[^a-z0-9]+", " ", label.replace("&", " ")).split()
+    return " ".join(w for w in words if w != "and")
+
+
+def normalize_sic(code) -> str:
+    """SIC code as its table key: '02082', 2082 and '2082.0' are all '2082'.
+    Anything that is not a whole number is returned stripped, and stays unmapped."""
+    text = str(code if code is not None else "").strip()
+    match = re.fullmatch(r"0*(\d+)(?:\.0*)?", text)
+    if not match:
+        return text
+    return match.group(1)
 
 
 @lru_cache(maxsize=None)
@@ -28,39 +42,75 @@ def load_table(path: Path = TABLE_PATH) -> dict:
     return {"sic": table["sic"], "labels": labels}
 
 
-def _match(source: str, key: str, entry: dict) -> dict:
-    match = {"source": source, "key": key}
-    match.update(entry)
-    return match
+def _profile_sources(profile: CompanyProfile) -> list[dict]:
+    if profile.industry_sources:
+        return profile.industry_sources
+    sources = []
+    if normalize_sic(profile.sic_code):
+        sources.append({"from": "profile", "sic": profile.sic_code})
+    if (profile.industry or "").strip():
+        sources.append({"from": "profile", "label": profile.industry})
+    return sources
+
+
+def _label_matches(label: str, table: dict) -> list[tuple]:
+    found = table["labels"].get(_normalize(label))
+    if found:
+        return [found]
+    # Labels joined with ";" (older unified profiles, hand-written JSON). Split only
+    # when the whole text is not a label itself: SIC 3430's title contains a ";".
+    parts = [p.strip() for p in label.split(";") if p.strip()]
+    if len(parts) < 2:
+        return [("industry_label", label.strip(), None)]
+    return [m for part in parts for m in _label_matches(part, table)]
 
 
 def classify_industry(profile: CompanyProfile, table: dict | None = None) -> list[dict]:
-    """Every table entry the profile's SIC code and industry labels hit, plus an
-    "unmapped" match for each code or label the table does not know."""
+    """Every table entry the profile's SIC codes and industry labels hit, plus an
+    "unmapped" match for each code or label the table does not know. Each match
+    names in "from" the data source(s) that supplied it."""
     table = table or load_table()
     matches = []
-    code = (profile.sic_code or "").strip()
-    if code:
-        key = code.lstrip("0") or "0"
-        entry = table["sic"].get(key)
-        matches.append(
-            _match("sic", key, entry) if entry else
-            {"source": "sic", "key": key, "classification": "unmapped"}
-        )
-    # The unified provider joins the SEC SIC description and the Yahoo label with "; ".
-    for label in (profile.industry or "").split(";"):
-        if not label.strip():
-            continue
-        found = table["labels"].get(_normalize(label))
-        if found is None:
-            matches.append({"source": "industry_label", "key": label.strip(), "classification": "unmapped"})
-            continue
-        match = _match(*found)
-        if not any(m["source"] == match["source"] and m["key"] == match["key"] for m in matches):
-            matches.append(match)
+
+    def add(source, key, entry, origin):
+        for match in matches:
+            if match["source"] == source and match["key"] == key:
+                if origin not in match["from"].split("; "):
+                    match["from"] += "; " + origin
+                return
+        match = {"source": source, "key": key}
+        match.update(entry or {"classification": "unmapped"})
+        match["from"] = origin
+        matches.append(match)
+
+    for item in _profile_sources(profile):
+        origin = item["from"]
+        if "sic" in item:
+            key = normalize_sic(item["sic"])
+            if key:
+                add("sic", key, table["sic"].get(key), origin)
+        if (item.get("label") or "").strip():
+            for source, key, entry in _label_matches(item["label"], table):
+                add(source, key, entry, origin)
     if not matches:
-        matches.append({"source": "none", "key": "", "classification": "unmapped"})
+        matches.append({"source": "none", "key": "", "classification": "unmapped", "from": "none"})
     return matches
+
+
+def industry_unknown(matches: list[dict]) -> str:
+    """Why the matches do not identify the company's industry, or "" if they do.
+
+    Owner ruling 2026-12-17: a stock with no industry never passes the sector screen.
+    A mixed SIC code alone is not an industry either: SIC 7011 covers hotels and
+    casino resorts alike, and only a finer label (Yahoo) can tell them apart."""
+    known = [m for m in matches if m["classification"] != "unmapped"]
+    if not known:
+        if matches and matches[0]["source"] == "none":
+            return "no source gave an industry"
+        return "no source gave an industry the table knows"
+    if all(m["source"] == "sic" and m["classification"] == "mixed" for m in known):
+        return "only a mixed SIC code, which cannot tell a permitted business from a prohibited one"
+    return ""
 
 
 def describe(match: dict) -> str:
@@ -72,4 +122,6 @@ def describe(match: dict) -> str:
         text += f" ({match['clause']})"
     if match.get("status"):
         text += f" [{match['status']}]"
+    if match.get("from"):
+        text += f" from {match['from']}"
     return text

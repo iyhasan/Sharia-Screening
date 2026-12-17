@@ -5,7 +5,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Optional
 
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
-from sharia_screener.industry import classify_industry, describe
+from sharia_screener.industry import classify_industry, describe, industry_unknown
 from sharia_screener.models import ScreeningResult
 from sharia_screener.providers.base import DataProvider
 
@@ -103,13 +103,21 @@ ALLOWED_KEYWORDS = {
 # every match here was also a substring match, so this only narrows matching.
 _KEYWORD_SUFFIX = r"(?:s|es|ing|ers?|ic)?"
 
+# "Non-alcoholic" and "alcohol-free" deny the keyword, so they do not hit it. Only
+# these keywords: "non-bank lender" is still a lender and must keep hitting "bank".
+_NEGATABLE_KEYWORDS = {"alcohol"}
+
+
+def _keyword_pattern(keyword: str) -> str:
+    pattern = rf"\b{re.escape(keyword)}{_KEYWORD_SUFFIX}\b"
+    if keyword in _NEGATABLE_KEYWORDS:
+        pattern = rf"(?<!\bnon-)(?<!\bnon ){pattern}(?![ -]free\b)"
+    return pattern
+
 
 def matches_keyword(text: str, keywords) -> bool:
     text = text.lower()
-    return any(
-        re.search(rf"\b{re.escape(keyword.lower())}{_KEYWORD_SUFFIX}\b", text)
-        for keyword in keywords
-    )
+    return any(re.search(_keyword_pattern(keyword.lower()), text) for keyword in keywords)
 
 
 class ScreenEngine:
@@ -238,12 +246,18 @@ class ScreenEngine:
         estimation_notes: Optional[list[str]] = None,
         missing_inputs: Optional[list[str]] = None,
         detail: str = "",
+        *,
+        citation: str = AAOIFI_CITATIONS["data_period"],
+        industry_matches: Optional[list[dict]] = None,
+        review_flags: Optional[list[str]] = None,
     ) -> ScreeningResult:
         report = f"{ticker}: insufficient data to evaluate."
         if missing_inputs:
             report += " Missing: " + ", ".join(missing_inputs) + "."
         if detail:
             report += f" {detail}"
+        if industry_matches:
+            report += " Industry table: " + "; ".join(describe(m) for m in industry_matches) + "."
         return ScreeningResult(
             ticker=ticker,
             compliant=False,
@@ -257,7 +271,7 @@ class ScreenEngine:
             },
             wash_percentage=None,
             wash_amount_per_share=None,
-            citations=[AAOIFI_CITATIONS["data_period"]],
+            citations=[citation],
             report=report,
             estimation_notes=estimation_notes or [],
             missing_inputs=missing_inputs or [],
@@ -265,6 +279,21 @@ class ScreenEngine:
                 missing_inputs or [], dict.fromkeys(missing_inputs or [], detail or None)
             ),
             purification={"status": "unknown", "reason": "no screen could be run"},
+            industry_matches=industry_matches or [],
+            review_flags=review_flags or [],
+        )
+
+    def _fetch_failure(self, ticker: str, exc, fail_on_insufficient_data: bool, **context) -> ScreeningResult:
+        if fail_on_insufficient_data:
+            raise exc
+        if exc.missing_inputs:
+            reason = "missing_required_data"
+        elif isinstance(exc, UpstreamDataError):
+            reason = "data_source_error"
+        else:
+            reason = "invalid_source_data"
+        return self._insufficient_data_result(
+            ticker, reason, missing_inputs=exc.missing_inputs, detail=str(exc), **context
         )
 
     def screen(
@@ -277,25 +306,15 @@ class ScreenEngine:
         ticker = ticker.upper()
         # A source failure is a data gap, not a verdict: ConfigurationError is not caught,
         # since a bad setup fails every ticker and must stop the run.
+        # The sector screen needs only the profile, so it runs before the financials are
+        # fetched: a prohibited business is excluded even when its financials are missing.
         try:
             profile = self.provider.get_company_profile(ticker)
-            financials = self.provider.get_financials(ticker)
         except (UpstreamDataError, ValidationError) as exc:
+            return self._fetch_failure(ticker, exc, fail_on_insufficient_data)
+        if not profile:
             if fail_on_insufficient_data:
-                raise
-            if exc.missing_inputs:
-                reason = "missing_required_data"
-            elif isinstance(exc, UpstreamDataError):
-                reason = "data_source_error"
-            else:
-                reason = "invalid_source_data"
-            return self._insufficient_data_result(
-                ticker, reason, missing_inputs=exc.missing_inputs, detail=str(exc)
-            )
-
-        if not profile or not financials:
-            if fail_on_insufficient_data:
-                raise UpstreamDataError(f"Missing profile or financial data for {ticker}")
+                raise UpstreamDataError(f"Missing profile data for {ticker}")
             return self._insufficient_data_result(ticker, "missing_required_data")
 
         # Sector/activity exclusions
@@ -349,6 +368,33 @@ class ScreenEngine:
                 result.report += " Declared prohibited activities: " + ", ".join(declared)
             return result
 
+        industry = {"industry_matches": industry_matches, "review_flags": review_flags}
+        # Owner ruling 2026-12-17: without an industry the sector screen cannot pass.
+        unknown = industry_unknown(industry_matches)
+        if unknown:
+            if fail_on_insufficient_data:
+                raise UpstreamDataError(
+                    f"Industry of {ticker} is unknown ({unknown}); the sector screen cannot pass",
+                    missing_inputs=["industry"],
+                )
+            return self._insufficient_data_result(
+                ticker,
+                "industry_unknown",
+                missing_inputs=["industry"],
+                detail=f"Industry unknown: {unknown}; the sector screen cannot pass.",
+                citation=AAOIFI_CITATIONS["sector_exclusion"],
+                **industry,
+            )
+
+        try:
+            financials = self.provider.get_financials(ticker)
+        except (UpstreamDataError, ValidationError) as exc:
+            return self._fetch_failure(ticker, exc, fail_on_insufficient_data, **industry)
+        if not financials:
+            if fail_on_insufficient_data:
+                raise UpstreamDataError(f"Missing financial data for {ticker}")
+            return self._insufficient_data_result(ticker, "missing_required_data", **industry)
+
         problems = self._invalid_financials(financials)
         if problems:
             if fail_on_insufficient_data:
@@ -358,6 +404,7 @@ class ScreenEngine:
                 "invalid_financial_data",
                 estimation_notes=getattr(financials, "estimation_notes", []),
                 detail="Invalid: " + "; ".join(problems) + ".",
+                **industry,
             )
 
         unknown = [name for name in FINANCIAL_INPUTS if getattr(financials, name) is None]
@@ -446,6 +493,7 @@ class ScreenEngine:
                 ticker,
                 "invalid_ratio_calculation",
                 estimation_notes=getattr(financials, "estimation_notes", []),
+                **industry,
             )
 
         methodologies = {
