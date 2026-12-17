@@ -127,3 +127,56 @@ def test_balance_sheet_components_are_read_at_the_report_date(filings):
     facts = {(f.concept, f.dimensions): f.value for f in balance_sheet_components(filings("AAPL"))}
     assert facts[("us-gaap:MarketableSecuritiesCurrent", ())] == Decimal("20417000000")
     assert facts[("us-gaap:CommercialPaper", ())] == Decimal("1997000000")
+
+
+def _instance(cover=True, balance_sheet=True):
+    facts = []
+    if cover:
+        facts.append('<dei:EntityCommonStockSharesOutstanding contextRef="c" unitRef="sh">100'
+                     '</dei:EntityCommonStockSharesOutstanding>')
+    if balance_sheet:
+        facts.append('<gaap:Assets contextRef="bs" unitRef="usd">5000</gaap:Assets>')
+    return f"""<xbrl xmlns="http://www.xbrl.org/2003/instance"
+  xmlns:dei="http://xbrl.sec.gov/dei/2025" xmlns:gaap="http://fasb.org/us-gaap/2025">
+  <context id="c"><entity><identifier scheme="x">1</identifier></entity><period><instant>2026-02-20</instant></period></context>
+  <context id="bs"><entity><identifier scheme="x">1</identifier></entity><period><instant>2025-12-31</instant></period></context>
+  <unit id="sh"><measure>xbrli:shares</measure></unit><unit id="usd"><measure>iso4217:USD</measure></unit>
+  {''.join(facts)}</xbrl>"""
+
+
+class _Sec:
+    """The SecXbrlSource fetchers SecFilingSource uses, over one filer's listed filings."""
+
+    def __init__(self, filings):
+        self.filings = filings  # [(form, accession, instance xml or None)], newest first
+
+    def _get_cik(self, ticker):
+        return "0000000001"
+
+    def _fetch_json(self, url):
+        if url == SecXbrlSource.SUBMISSIONS_URL.format(cik="0000000001"):
+            forms, accessions, _ = zip(*self.filings)
+            return {"filings": {"recent": {"form": list(forms), "accessionNumber": list(accessions),
+                                           "reportDate": ["2025-12-31"] * len(forms)}}}
+        accession = url.split("/")[-2]
+        xml = next(x for _, a, x in self.filings if a.replace("-", "") == accession)
+        return {"directory": {"item": [{"name": "x_htm.xml"}] if xml else []}}
+
+    def _fetch_text(self, url):
+        return next(x for _, a, x in self.filings if a.replace("-", "") in url)
+
+
+@pytest.mark.parametrize("amendment", [
+    _instance(balance_sheet=False),  # Part III only: cover facts, no statements
+    _instance(cover=False),
+    None,  # no XBRL instance at all
+])
+def test_an_amendment_without_statements_is_skipped_for_the_original(amendment):
+    sec = _Sec([("10-K/A", "0000000001-26-000002", amendment), ("10-K", "0000000001-26-000001", _instance())])
+    filing = SecFilingSource(sec).latest_annual_filing("X")
+    assert (filing.form, filing.accession) == ("10-K", "0000000001-26-000001")
+
+
+def test_a_full_amendment_is_read():
+    sec = _Sec([("10-K/A", "0000000001-26-000002", _instance()), ("10-K", "0000000001-26-000001", _instance())])
+    assert SecFilingSource(sec).latest_annual_filing("X").form == "10-K/A"

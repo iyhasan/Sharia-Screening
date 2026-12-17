@@ -98,6 +98,7 @@ class SecFilingSource:
     """Reads the latest annual report's XBRL instance through a SecXbrlSource's fetchers."""
 
     ARCHIVE_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{accession}/"
+    MAX_ANNUAL_READS = 4  # amendments skipped before the original 10-K, newest first
 
     def __init__(self, sec: SecXbrlSource):
         self.sec = sec
@@ -118,10 +119,16 @@ class SecFilingSource:
             .get("filings", {}).get("recent", {})
         )
         rows = zip(recent.get("form", []), recent.get("accessionNumber", []), recent.get("reportDate", []))
-        found = next(((f, a, d) for f, a, d in rows if f in ANNUAL_FORMS), None)
-        if found is None:
-            return None
-        form, accession, report_date = found
+        for form, accession, report_date in [r for r in rows if r[0] in ANNUAL_FORMS][: self.MAX_ANNUAL_READS]:
+            filing = self._load(cik, form, accession, report_date or "")
+            # An amendment is often Part III only (directors, pay) with cover facts but no
+            # statements; reading it would hide the original 10-K's balance sheet.
+            if form.endswith("/A") and (filing is None or not _has_statements(filing)):
+                continue
+            return filing
+        return None
+
+    def _load(self, cik: str, form: str, accession: str, report_date: str) -> Optional[Filing]:
         base = self.ARCHIVE_URL.format(cik=int(cik), accession=accession.replace("-", ""))
         name = self._instance_name(self.sec._fetch_json(base + "index.json"))
         if name is None:
@@ -131,7 +138,7 @@ class SecFilingSource:
             facts = parse_instance(self.sec._fetch_text(url))
         except ET.ParseError as exc:
             raise UpstreamDataError(f"SEC XBRL instance could not be parsed: {url}") from exc
-        return Filing(cik, accession, form, report_date or "", url, tuple(facts))
+        return Filing(cik, accession, form, report_date, url, tuple(facts))
 
     @staticmethod
     def _instance_name(index: dict) -> Optional[str]:
@@ -144,6 +151,14 @@ class SecFilingSource:
         linkbases = ("_cal.xml", "_def.xml", "_lab.xml", "_pre.xml", "FilingSummary.xml")
         plain = [n for n in names if n.endswith(".xml") and not n.endswith(linkbases)]
         return plain[0] if len(plain) == 1 else None
+
+
+def _has_statements(filing: Filing) -> bool:
+    # A balance sheet shows as numeric instants at the report date outside the cover (dei) facts.
+    return any(f.concept == COVER_SHARES for f in filing.facts) and any(
+        not f.concept.startswith("dei:") and f.start is None and f.end == filing.report_date
+        for f in filing.facts
+    )
 
 
 CLASS_AXIS = "us-gaap:StatementClassOfStockAxis"
