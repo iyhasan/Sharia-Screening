@@ -1,8 +1,8 @@
 from __future__ import annotations
 
+import http.client
 import json
 import os
-import socket
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -20,8 +20,9 @@ class SecXbrlSource:
     FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
     SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik}.json"
     TIMEOUT_SECONDS = 30
-    # socket.timeout is only an alias of TimeoutError from Python 3.10; a read timeout is not a URLError.
-    _NETWORK_ERRORS = (urllib.error.URLError, socket.timeout, TimeoutError)
+    # OSError covers URLError, timeouts, ConnectionResetError and ssl.SSLError; HTTPException
+    # covers IncompleteRead and RemoteDisconnected, which read() and urlopen() raise unwrapped.
+    _NETWORK_ERRORS = (OSError, http.client.HTTPException)
 
     def __init__(self, user_agent: Optional[str] = None):
         user_agent = user_agent or os.getenv("SEC_USER_AGENT")
@@ -32,23 +33,23 @@ class SecXbrlSource:
         self.user_agent = user_agent
         self._ticker_map = None
 
-    def _fetch_json(self, url: str) -> dict:
-        req = urllib.request.Request(url, headers={"User-Agent": self.user_agent})
-        try:
-            with urllib.request.urlopen(req, timeout=self.TIMEOUT_SECONDS) as resp:
-                return json.loads(resp.read().decode("utf-8"))
-        except self._NETWORK_ERRORS as exc:
-            raise UpstreamDataError(f"SEC request failed: {url}") from exc
-        except json.JSONDecodeError as exc:
-            raise UpstreamDataError(f"Invalid JSON from SEC: {url}") from exc
-
     def _fetch_text(self, url: str) -> str:
         req = urllib.request.Request(url, headers={"User-Agent": self.user_agent})
         try:
             with urllib.request.urlopen(req, timeout=self.TIMEOUT_SECONDS) as resp:
-                return resp.read().decode("utf-8")
+                body = resp.read()
         except self._NETWORK_ERRORS as exc:
             raise UpstreamDataError(f"SEC request failed: {url}") from exc
+        try:
+            return body.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise UpstreamDataError(f"Invalid response from SEC (not UTF-8): {url}") from exc
+
+    def _fetch_json(self, url: str) -> dict:
+        try:
+            return json.loads(self._fetch_text(url))
+        except json.JSONDecodeError as exc:
+            raise UpstreamDataError(f"Invalid JSON from SEC: {url}") from exc
 
     def _ticker_map_data(self) -> dict:
         if self._ticker_map is None:
