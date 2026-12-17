@@ -185,11 +185,37 @@ def _per_class(facts: list) -> tuple[dict, Optional[str]]:
     return counts, None
 
 
-def cover_share_count(filing: Filing) -> ShareCount:
+def _class_only(facts: list) -> list:
+    return [f for f in facts if len(f.dimensions) == 1 and f.dimensions[0][0] == CLASS_AXIS]
+
+
+def balance_sheet_classes(filing: Filing, not_classes=frozenset()) -> tuple[dict, Optional[str]]:
+    """Per-class shares outstanding on the latest balance sheet, or none with the reason.
+
+    Facts on other axes (the equity statement's StatementEquityComponentsAxis) are not
+    class counts. `not_classes` names members that are totals, such as Berkshire's
+    equivalent Class A shares. Where the balance sheet also gives an undimensioned total,
+    the classes must add up to it, so a class it leaves out is caught.
+    """
+    balance = [f for f in filing.facts if f.concept == BALANCE_SHEET_SHARES and f.start is None]
+    per_class = [f for f in _class_only(balance) if f.dimensions[0][1] not in not_classes]
+    latest = max((f.end for f in per_class), default=None)
+    counts, problem = _per_class([f for f in per_class if f.end == latest])
+    if problem:
+        return {}, problem
+    totals = {f.value for f in balance if not f.dimensions and f.end == latest}
+    if totals and totals != {sum(counts.values(), Decimal("0"))}:
+        return {}, f"the balance-sheet classes do not add up to its total on {latest}"
+    return counts, None
+
+
+def cover_share_count(filing: Filing, not_classes=frozenset()) -> ShareCount:
     """All classes' cover-page shares outstanding, or no total with the reason.
 
-    A dimensioned count is used only when every class the balance sheet reports
-    shares outstanding for also has a cover-page count, so a sum is never partial.
+    Per-class counts are used only when every class the balance sheet reports shares
+    outstanding for also has a cover-page count, so a sum is never partial. An
+    undimensioned count beside per-class counts is accepted only as their sum: a filer
+    may tag one class without a dimension and the others with one.
     """
     def fail(problem):
         return ShareCount(None, None, (), problem)
@@ -205,22 +231,24 @@ def cover_share_count(filing: Filing) -> ShareCount:
     totals = {f.value for f in cover if not f.dimensions}
     if len(totals) > 1:
         return fail("differing undimensioned cover-page counts")
-    if totals:
+    dimensioned = [f for f in cover if f.dimensions and f.dims().get(CLASS_AXIS) not in not_classes]
+    if not dimensioned:
         return ShareCount(totals.pop(), as_of, ())
 
-    counts, problem = _per_class(cover)
+    counts, problem = _per_class(dimensioned)
     if problem:
         return fail(problem)
+    total = sum(counts.values(), Decimal("0"))
+    if totals and totals != {total}:
+        return fail(f"the undimensioned cover-page count {totals.pop()} is not the sum of the per-class counts {total}")
 
-    balance = [f for f in filing.facts if f.concept == BALANCE_SHEET_SHARES and f.start is None and f.dimensions]
-    latest = max((f.end for f in balance), default=None)
-    expected, problem = _per_class([f for f in balance if f.end == latest])
+    expected, problem = balance_sheet_classes(filing, not_classes)
     if problem or not expected:
         return fail(problem or "no per-class balance-sheet count to check the classes against")
     missing = sorted(set(expected) - set(counts))
     if missing:
         return fail(f"no cover-page count for {', '.join(missing)}")
-    return ShareCount(sum(counts.values(), Decimal("0")), as_of, tuple(sorted(counts.items())))
+    return ShareCount(total, as_of, tuple(sorted(counts.items())))
 
 
 SEGMENT_AXES = {"us-gaap:StatementBusinessSegmentsAxis", "srt:ProductOrServiceAxis", "us-gaap:ProductOrServiceAxis"}

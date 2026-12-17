@@ -6,7 +6,11 @@ import pytest
 
 from recorded import patch_network
 from sharia_screener.datasources.sec_filing_source import (
+    BALANCE_SHEET_SHARES,
+    CLASS_AXIS,
     COVER_SHARES,
+    Fact,
+    Filing,
     SecFilingSource,
     balance_sheet_components,
     cover_share_count,
@@ -180,3 +184,76 @@ def test_an_amendment_without_statements_is_skipped_for_the_original(amendment):
 def test_a_full_amendment_is_read():
     sec = _Sec([("10-K/A", "0000000001-26-000002", _instance()), ("10-K", "0000000001-26-000001", _instance())])
     assert SecFilingSource(sec).latest_annual_filing("X").form == "10-K/A"
+
+
+A, B = "us-gaap:CommonClassAMember", "us-gaap:CommonClassBMember"
+
+
+def _shares(concept, value, end, *dims):
+    return Fact(concept, Decimal(value), "shares", None, end, tuple(sorted(dims)))
+
+
+def _cover_filing(*facts):
+    return Filing("1", "acc", "10-K", "2025-12-31", "url", facts)
+
+
+BALANCE_A_B = (
+    _shares(BALANCE_SHEET_SHARES, "900", "2025-12-31", (CLASS_AXIS, A)),
+    _shares(BALANCE_SHEET_SHARES, "100", "2025-12-31", (CLASS_AXIS, B)),
+)
+
+
+def test_an_undimensioned_count_beside_per_class_counts_is_not_taken_as_the_total():
+    # The filer tags Class A without a dimension and Class B with one: 900 alone is partial.
+    count = cover_share_count(_cover_filing(
+        _shares(COVER_SHARES, "900", "2026-02-20"),
+        _shares(COVER_SHARES, "100", "2026-02-20", (CLASS_AXIS, B)),
+        *BALANCE_A_B,
+    ))
+    assert count.total is None
+    assert count.problem == "the undimensioned cover-page count 900 is not the sum of the per-class counts 100"
+
+
+def test_an_undimensioned_count_equal_to_the_class_sum_is_accepted():
+    count = cover_share_count(_cover_filing(
+        _shares(COVER_SHARES, "1000", "2026-02-20"),
+        _shares(COVER_SHARES, "900", "2026-02-20", (CLASS_AXIS, A)),
+        _shares(COVER_SHARES, "100", "2026-02-20", (CLASS_AXIS, B)),
+        *BALANCE_A_B,
+    ))
+    assert (count.total, dict(count.classes)) == (Decimal("1000"), {A: Decimal("900"), B: Decimal("100")})
+
+
+def test_equity_statement_counts_on_another_axis_do_not_block_the_class_check():
+    # Meta tags its equity statement's total on StatementEquityComponentsAxis.
+    count = cover_share_count(_cover_filing(
+        _shares(COVER_SHARES, "900", "2026-02-20", (CLASS_AXIS, A)),
+        _shares(COVER_SHARES, "100", "2026-02-20", (CLASS_AXIS, B)),
+        _shares(BALANCE_SHEET_SHARES, "1000", "2025-12-31",
+                ("us-gaap:StatementEquityComponentsAxis", "us-gaap:CommonStockMember")),
+        *BALANCE_A_B,
+    ))
+    assert count.total == Decimal("1000")
+
+
+def test_balance_sheet_classes_that_miss_its_total_give_no_sum():
+    count = cover_share_count(_cover_filing(
+        _shares(COVER_SHARES, "900", "2026-02-20", (CLASS_AXIS, A)),
+        _shares(COVER_SHARES, "100", "2026-02-20", (CLASS_AXIS, B)),
+        _shares(BALANCE_SHEET_SHARES, "1500", "2025-12-31"),  # a third class is listed nowhere per class
+        *BALANCE_A_B,
+    ))
+    assert count.total is None
+    assert count.problem == "the balance-sheet classes do not add up to its total on 2025-12-31"
+
+
+def test_a_member_named_as_a_total_is_not_a_class():
+    equivalent = "brka:EquivalentClassAMember"
+    facts = (
+        _shares(COVER_SHARES, "900", "2026-02-20", (CLASS_AXIS, A)),
+        _shares(COVER_SHARES, "100", "2026-02-20", (CLASS_AXIS, B)),
+        _shares(BALANCE_SHEET_SHARES, "905", "2025-12-31", (CLASS_AXIS, equivalent)),
+        *BALANCE_A_B,
+    )
+    assert cover_share_count(_cover_filing(*facts)).problem == f"no cover-page count for {equivalent}"
+    assert cover_share_count(_cover_filing(*facts), frozenset({equivalent})).total == Decimal("1000")
