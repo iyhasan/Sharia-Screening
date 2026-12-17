@@ -41,6 +41,17 @@ class UnifiedProvider(DataProvider):
         for value in (sec_profile.get("industry"), yf_profile.get("industry")):
             if value and value not in industries:
                 industries.append(value)
+        # Kept per source so the result can say which source decided the industry.
+        industry_sources = []
+        if sec_profile.get("sic") or sec_profile.get("industry"):
+            industry_sources.append({
+                "from": "SEC submissions (sic, sicDescription)",
+                "sic": sec_profile.get("sic") or "",
+                "label": sec_profile.get("industry") or "",
+            })
+        if yf_profile.get("industry"):
+            field = yf_profile.get("industry_field") or "industry"
+            industry_sources.append({"from": f"Yahoo Finance ({field})", "label": yf_profile["industry"]})
         sector = yf_profile.get("sector") or ""
         if not sector and not industries:
             raise UpstreamDataError(
@@ -56,6 +67,7 @@ class UnifiedProvider(DataProvider):
             industry="; ".join(industries),
             prohibited_activities=[],
             sic_code=sec_profile.get("sic") or "",
+            industry_sources=industry_sources,
         )
 
     def _segment_rules(self) -> tuple[list[str], list[str]]:

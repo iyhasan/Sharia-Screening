@@ -33,10 +33,13 @@ class YFinanceSource:
 
     def get_profile(self, ticker: str) -> dict:
         info = self._info(ticker)
+        # Some quotes carry only the display name or the key ("resorts-casinos") of the industry.
+        field = next((f for f in ("industry", "industryDisp", "industryKey") if info.get(f)), "")
         return {
             "name": info.get("shortName") or info.get("longName") or "",
             "sector": info.get("sector") or "",
-            "industry": info.get("industry") or "",
+            "industry": info[field] if field else "",
+            "industry_field": field,
             "business_summary": info.get("longBusinessSummary") or "",
         }
 
