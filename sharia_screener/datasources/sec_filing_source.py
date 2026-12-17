@@ -24,7 +24,7 @@ _XSI_NIL = "{http://www.w3.org/2001/XMLSchema-instance}nil"
 class Fact:
     concept: str  # prefixed, e.g. "dei:EntityCommonStockSharesOutstanding"
     value: Decimal
-    unit: str
+    unit: str  # the measure's local name, e.g. "USD" or "shares"
     start: Optional[str]  # None for an instant
     end: str
     dimensions: tuple  # ((axis, member), ...), both prefixed
@@ -71,6 +71,13 @@ def parse_instance(xml_text: str) -> list[Fact]:
                 dims.append((member.get("dimension"), value))
         contexts[ctx.get("id")] = (start.strip() if start else None, end, tuple(sorted(dims)))
 
+    # unitRef names a unit by a filer-chosen id ("shares", "U_shares"); compare by its measure.
+    measures = {}
+    for unit in root.iter(_XBRLI + "unit"):
+        measure = unit.findtext(_XBRLI + "measure")
+        if measure:
+            measures[unit.get("id")] = measure.strip().split(":")[-1]
+
     facts = []
     for elem in root:
         unit, ctx_id = elem.get("unitRef"), elem.get("contextRef")
@@ -83,7 +90,7 @@ def parse_instance(xml_text: str) -> list[Fact]:
             continue
         uri, local = elem.tag[1:].split("}", 1)
         start, end, dims = contexts[ctx_id]
-        facts.append(Fact(f"{prefixes.get(uri, uri)}:{local}", value, unit, start, end, dims))
+        facts.append(Fact(f"{prefixes.get(uri, uri)}:{local}", value, measures.get(unit, unit), start, end, dims))
     return facts
 
 
@@ -91,6 +98,7 @@ class SecFilingSource:
     """Reads the latest annual report's XBRL instance through a SecXbrlSource's fetchers."""
 
     ARCHIVE_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{accession}/"
+    MAX_ANNUAL_READS = 4  # amendments skipped before the original 10-K, newest first
 
     def __init__(self, sec: SecXbrlSource):
         self.sec = sec
@@ -111,10 +119,16 @@ class SecFilingSource:
             .get("filings", {}).get("recent", {})
         )
         rows = zip(recent.get("form", []), recent.get("accessionNumber", []), recent.get("reportDate", []))
-        found = next(((f, a, d) for f, a, d in rows if f in ANNUAL_FORMS), None)
-        if found is None:
-            return None
-        form, accession, report_date = found
+        for form, accession, report_date in [r for r in rows if r[0] in ANNUAL_FORMS][: self.MAX_ANNUAL_READS]:
+            filing = self._load(cik, form, accession, report_date or "")
+            # An amendment is often Part III only (directors, pay) with cover facts but no
+            # statements; reading it would hide the original 10-K's balance sheet.
+            if form.endswith("/A") and (filing is None or not _has_statements(filing)):
+                continue
+            return filing
+        return None
+
+    def _load(self, cik: str, form: str, accession: str, report_date: str) -> Optional[Filing]:
         base = self.ARCHIVE_URL.format(cik=int(cik), accession=accession.replace("-", ""))
         name = self._instance_name(self.sec._fetch_json(base + "index.json"))
         if name is None:
@@ -124,7 +138,7 @@ class SecFilingSource:
             facts = parse_instance(self.sec._fetch_text(url))
         except ET.ParseError as exc:
             raise UpstreamDataError(f"SEC XBRL instance could not be parsed: {url}") from exc
-        return Filing(cik, accession, form, report_date or "", url, tuple(facts))
+        return Filing(cik, accession, form, report_date, url, tuple(facts))
 
     @staticmethod
     def _instance_name(index: dict) -> Optional[str]:
@@ -137,6 +151,14 @@ class SecFilingSource:
         linkbases = ("_cal.xml", "_def.xml", "_lab.xml", "_pre.xml", "FilingSummary.xml")
         plain = [n for n in names if n.endswith(".xml") and not n.endswith(linkbases)]
         return plain[0] if len(plain) == 1 else None
+
+
+def _has_statements(filing: Filing) -> bool:
+    # A balance sheet shows as numeric instants at the report date outside the cover (dei) facts.
+    return any(f.concept == COVER_SHARES for f in filing.facts) and any(
+        not f.concept.startswith("dei:") and f.start is None and f.end == filing.report_date
+        for f in filing.facts
+    )
 
 
 CLASS_AXIS = "us-gaap:StatementClassOfStockAxis"
@@ -163,11 +185,37 @@ def _per_class(facts: list) -> tuple[dict, Optional[str]]:
     return counts, None
 
 
-def cover_share_count(filing: Filing) -> ShareCount:
+def _class_only(facts: list) -> list:
+    return [f for f in facts if len(f.dimensions) == 1 and f.dimensions[0][0] == CLASS_AXIS]
+
+
+def balance_sheet_classes(filing: Filing, not_classes=frozenset()) -> tuple[dict, Optional[str]]:
+    """Per-class shares outstanding on the latest balance sheet, or none with the reason.
+
+    Facts on other axes (the equity statement's StatementEquityComponentsAxis) are not
+    class counts. `not_classes` names members that are totals, such as Berkshire's
+    equivalent Class A shares. Where the balance sheet also gives an undimensioned total,
+    the classes must add up to it, so a class it leaves out is caught.
+    """
+    balance = [f for f in filing.facts if f.concept == BALANCE_SHEET_SHARES and f.start is None]
+    per_class = [f for f in _class_only(balance) if f.dimensions[0][1] not in not_classes]
+    latest = max((f.end for f in per_class), default=None)
+    counts, problem = _per_class([f for f in per_class if f.end == latest])
+    if problem:
+        return {}, problem
+    totals = {f.value for f in balance if not f.dimensions and f.end == latest}
+    if totals and totals != {sum(counts.values(), Decimal("0"))}:
+        return {}, f"the balance-sheet classes do not add up to its total on {latest}"
+    return counts, None
+
+
+def cover_share_count(filing: Filing, not_classes=frozenset()) -> ShareCount:
     """All classes' cover-page shares outstanding, or no total with the reason.
 
-    A dimensioned count is used only when every class the balance sheet reports
-    shares outstanding for also has a cover-page count, so a sum is never partial.
+    Per-class counts are used only when every class the balance sheet reports shares
+    outstanding for also has a cover-page count, so a sum is never partial. An
+    undimensioned count beside per-class counts is accepted only as their sum: a filer
+    may tag one class without a dimension and the others with one.
     """
     def fail(problem):
         return ShareCount(None, None, (), problem)
@@ -183,22 +231,24 @@ def cover_share_count(filing: Filing) -> ShareCount:
     totals = {f.value for f in cover if not f.dimensions}
     if len(totals) > 1:
         return fail("differing undimensioned cover-page counts")
-    if totals:
+    dimensioned = [f for f in cover if f.dimensions and f.dims().get(CLASS_AXIS) not in not_classes]
+    if not dimensioned:
         return ShareCount(totals.pop(), as_of, ())
 
-    counts, problem = _per_class(cover)
+    counts, problem = _per_class(dimensioned)
     if problem:
         return fail(problem)
+    total = sum(counts.values(), Decimal("0"))
+    if totals and totals != {total}:
+        return fail(f"the undimensioned cover-page count {totals.pop()} is not the sum of the per-class counts {total}")
 
-    balance = [f for f in filing.facts if f.concept == BALANCE_SHEET_SHARES and f.start is None and f.dimensions]
-    latest = max((f.end for f in balance), default=None)
-    expected, problem = _per_class([f for f in balance if f.end == latest])
+    expected, problem = balance_sheet_classes(filing, not_classes)
     if problem or not expected:
         return fail(problem or "no per-class balance-sheet count to check the classes against")
     missing = sorted(set(expected) - set(counts))
     if missing:
         return fail(f"no cover-page count for {', '.join(missing)}")
-    return ShareCount(sum(counts.values(), Decimal("0")), as_of, tuple(sorted(counts.items())))
+    return ShareCount(total, as_of, tuple(sorted(counts.items())))
 
 
 SEGMENT_AXES = {"us-gaap:StatementBusinessSegmentsAxis", "srt:ProductOrServiceAxis", "us-gaap:ProductOrServiceAxis"}

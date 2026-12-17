@@ -8,6 +8,7 @@ from sharia_screener.exceptions import UpstreamDataError, ValidationError
 from sharia_screener.industry import classify_industry, describe, industry_unknown
 from sharia_screener.models import ScreeningResult
 from sharia_screener.providers.base import DataProvider
+from sharia_screener.share_methods import describe as describe_share_methods, share_count_methods
 
 
 AAOIFI_CITATIONS = {
@@ -235,6 +236,8 @@ class ScreenEngine:
         purification = result.purification
         if purification.get("status") not in (None, "computed"):
             lines.append(f"Purification: {purification['status']} ({purification['reason']}).")
+        if result.share_count_methods:
+            lines.append(describe_share_methods(result.share_count_methods) + ".")
         if result.estimation_notes:
             lines.append("Estimates: " + "; ".join(result.estimation_notes))
         return " ".join(lines)
@@ -590,6 +593,7 @@ class ScreenEngine:
             screens=book_screens,
             unknown_inputs=self._unknown_inputs(unknown, reasons),
             purification=purification,
+            share_count_methods=share_count_methods(financials, purification["status"] == "computed", shares_held),
         )
         result.report = self._report(result) + industry_note
         return result

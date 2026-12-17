@@ -4,12 +4,17 @@ from decimal import Decimal
 from typing import Optional
 
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
-from sharia_screener.models import CompanyProfile, Financials
+from sharia_screener.models import CompanyProfile, Financials, ShareClass, ShareClasses
 from sharia_screener.providers.base import DataProvider
 from sharia_screener.screening import PROHIBITED_KEYWORDS, matches_keyword
 from sharia_screener.datasources.yfinance_source import YFinanceSource
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
-from sharia_screener.datasources.sec_filing_source import SecFilingSource, cover_share_count
+from sharia_screener.datasources.sec_filing_source import (
+    SecFilingSource,
+    balance_sheet_classes,
+    cover_share_count,
+)
+from sharia_screener.datasources.share_classes import issuer_classes
 
 
 def _decimal_or_none(value) -> Optional[Decimal]:
@@ -97,31 +102,64 @@ class UnifiedProvider(DataProvider):
                 total += Decimal(str(revenue))
         return total
 
-    def _filed_share_count(self, ticker: str, notes: list[str]) -> Optional[Decimal]:
-        # companyfacts drops dimensioned facts, so a dual-class issuer's per-class
-        # cover-page counts are only in the filing itself.
+    def _share_counts(self, ticker: str, companyfacts: Optional[Decimal], notes: list[str]):
+        """The equal-weight count (None leaves it to Yahoo) and the per-class detail.
+
+        companyfacts drops dimensioned facts, so for a filer that tags one class without a
+        dimension it keeps just that class. Its count is used only when the latest annual
+        filing shows one undimensioned cover-page count; per-class counts come from the filing.
+        """
+        def unknown(problem):
+            return ShareClasses([], None, None, None, problem)
+
         try:
             filing = self.filings.latest_annual_filing(ticker)
         except UpstreamDataError as exc:
             notes.append(f"shares_outstanding: SEC annual filing could not be read ({exc})")
-            return None
+            return None, unknown("no SEC annual filing could be read")
         if filing is None:
             notes.append("shares_outstanding: no SEC annual filing with an XBRL instance")
-            return None
-        count = cover_share_count(filing)
+            return None, unknown("no SEC annual filing with an XBRL instance")
+        issuer = issuer_classes(filing.cik)
+        not_classes = issuer.not_classes if issuer else frozenset()
+        count = cover_share_count(filing, not_classes)
         source = f"SEC {filing.form} {filing.accession}"
         if count.total is None:
             notes.append(f"shares_outstanding: no complete share count in {source} ({count.problem})")
-            return None
-        classes = (
-            f"summed over {len(count.classes)} classes: " + " + ".join(f"{m} {v}" for m, v in count.classes)
-            if count.classes else "one count for all classes"
-        )
+            return None, unknown(f"no complete per-class count in {source}")
+        if issuer and issuer.accession != filing.accession:
+            notes.append(f"share class weights were checked against 10-K {issuer.accession}, "
+                         f"not the latest {source}: re-check them")
+
+        if not count.classes:
+            total = count.total if companyfacts is None else companyfacts
+            origin = source if companyfacts is None else "SEC companyfacts"
+            notes.append(f"shares_outstanding from {origin}; the {source} cover page gives one count "
+                         f"for all classes (as of {count.as_of})")
+            classes, problem = balance_sheet_classes(filing, not_classes)
+            if problem or len(classes) > 1:
+                return total, unknown(problem or f"{source} gives one cover-page count for {len(classes)} classes")
+            return total, ShareClasses([], total, None, Decimal("1"))
+
         notes.append(
             f"shares_outstanding from {source} cover page (dei:EntityCommonStockSharesOutstanding "
-            f"as of {count.as_of}), {classes}"
+            f"as of {count.as_of}), summed over {len(count.classes)} classes: "
+            + " + ".join(f"{m} {v}" for m, v in count.classes)
         )
-        return count.total
+        weights = issuer.weights if issuer else {}
+        classes = [ShareClass(m, v, weights.get(m)) for m, v in count.classes]
+        detail = ShareClasses(classes, None, None, None)
+        unweighted = [c.member for c in classes if c.weight is None]
+        screened = issuer.tickers.get(ticker.upper()) if issuer else None
+        if unweighted:
+            detail.problem = f"no economic weight on file for {', '.join(unweighted)} (sharia_screener/data/share_classes.json)"
+        elif screened is None:
+            detail.problem = f"the class {ticker.upper()} trades is not on file (sharia_screener/data/share_classes.json)"
+        else:
+            detail.normalized = sum((c.shares * c.weight for c in classes), Decimal("0"))
+            detail.screened_class, detail.screened_weight = screened, weights[screened]
+            notes.append(f"normalized share count weights each class by its economic rights: {issuer.source}")
+        return count.total, detail
 
     def get_financials(self, ticker: str) -> Financials:
         try:
@@ -152,9 +190,9 @@ class UnifiedProvider(DataProvider):
         total_income = sec_or_yahoo("total_income", yf_fin)
         total_assets = sec_or_yahoo("total_assets", yf_fin)
         tangible_assets = sec_or_yahoo("tangible_assets", yf_fin)
-        outstanding_shares = sec_fin.get("shares_outstanding")
-        if outstanding_shares is None:
-            outstanding_shares = self._filed_share_count(ticker, estimation_notes)
+        outstanding_shares, share_classes = self._share_counts(
+            ticker, sec_fin.get("shares_outstanding"), estimation_notes
+        )
         if outstanding_shares is None:
             outstanding_shares = sec_or_yahoo("shares_outstanding", yf_market)
         as_of = sec_fin.get("as_of")
@@ -227,6 +265,7 @@ class UnifiedProvider(DataProvider):
                 as_of=str(as_of),
                 estimation_notes=estimation_notes,
                 unknown_reasons=unknown_reasons,
+                share_classes=share_classes,
             )
         except Exception as exc:
             raise ValidationError(f"Invalid numeric data from unified provider for {ticker.upper()}") from exc

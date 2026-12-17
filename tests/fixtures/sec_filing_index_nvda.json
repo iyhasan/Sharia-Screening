@@ -1,0 +1,25 @@
+{
+ "directory": {
+  "name": "/Archives/edgar/data/1045810/000104581026000021",
+  "item": [
+   {
+    "name": "FilingSummary.xml"
+   },
+   {
+    "name": "nvda-20260125_cal.xml"
+   },
+   {
+    "name": "nvda-20260125_def.xml"
+   },
+   {
+    "name": "nvda-20260125_htm.xml"
+   },
+   {
+    "name": "nvda-20260125_lab.xml"
+   },
+   {
+    "name": "nvda-20260125_pre.xml"
+   }
+  ]
+ }
+}

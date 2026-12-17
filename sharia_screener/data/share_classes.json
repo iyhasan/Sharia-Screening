@@ -1,0 +1,52 @@
+{
+  "about": "Economic weight per share of each class of a multi-class issuer, for the 'normalized' share count (owner ruling 2026-12-17). A weight is the class's dividend and liquidation rights per share, in units of the class with the smallest rights. Keyed by zero-padded CIK; members are the filing's us-gaap:StatementClassOfStockAxis members; tickers name the class each listing trades. not_classes are members a filing uses for a total, not a class. Re-check each issuer against every new 10-K: the provider notes when the latest 10-K is not the one cited.",
+  "issuers": {
+    "0001067983": {
+      "name": "Berkshire Hathaway Inc.",
+      "classes": {
+        "us-gaap:CommonClassAMember": {"weight": "1500", "tickers": ["BRK-A"]},
+        "us-gaap:CommonClassBMember": {"weight": "1", "tickers": ["BRK-B"]}
+      },
+      "not_classes": {
+        "brka:EquivalentClassAMember": "Class A plus 1/1,500 of Class B shares: a total in Class A units"
+      },
+      "accession": "0001193125-26-083899",
+      "source": "10-K for 2025, notes to the financial statements, common stock: Class B dividend and distribution rights are 1/1,500 of Class A's; each Class A share converts into 1,500 Class B shares",
+      "checked": "2026-12-17"
+    },
+    "0001652044": {
+      "name": "Alphabet Inc.",
+      "classes": {
+        "us-gaap:CommonClassAMember": {"weight": "1", "tickers": ["GOOGL"]},
+        "us-gaap:CommonClassBMember": {"weight": "1", "tickers": []},
+        "goog:CapitalClassCMember": {"weight": "1", "tickers": ["GOOG"]}
+      },
+      "not_classes": {},
+      "accession": "0001652044-26-000018",
+      "source": "10-K for 2025, net income per share note: the certificate of incorporation makes the liquidation and dividend rights of Class A, B and C identical; only voting differs",
+      "checked": "2026-12-17"
+    },
+    "0001326801": {
+      "name": "Meta Platforms, Inc.",
+      "classes": {
+        "us-gaap:CommonClassAMember": {"weight": "1", "tickers": ["META"]},
+        "us-gaap:CommonClassBMember": {"weight": "1", "tickers": []}
+      },
+      "not_classes": {},
+      "accession": "0001628280-26-003942",
+      "source": "10-K for 2025, Note 3 Earnings per Share: Class A and Class B have identical liquidation and dividend rights; only voting differs",
+      "checked": "2026-12-17"
+    },
+    "0000104889": {
+      "name": "Graham Holdings Company",
+      "classes": {
+        "us-gaap:CommonClassAMember": {"weight": "1", "tickers": []},
+        "us-gaap:CommonClassBMember": {"weight": "1", "tickers": ["GHC"]}
+      },
+      "not_classes": {},
+      "accession": "0001628280-26-011405",
+      "source": "10-K for 2025, Note 14 Capital Stock: each Class A and Class B share participates equally in dividends (liquidation rights are not stated there)",
+      "checked": "2026-12-17"
+    }
+  }
+}

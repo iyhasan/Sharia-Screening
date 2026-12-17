@@ -6,7 +6,11 @@ import pytest
 
 from recorded import patch_network
 from sharia_screener.datasources.sec_filing_source import (
+    BALANCE_SHEET_SHARES,
+    CLASS_AXIS,
     COVER_SHARES,
+    Fact,
+    Filing,
     SecFilingSource,
     balance_sheet_components,
     cover_share_count,
@@ -36,10 +40,19 @@ SNIPPET = """<?xml version="1.0" encoding="utf-8"?>
 def test_parse_keeps_numeric_facts_with_prefix_period_and_dimensions():
     revenue, shares = parse_instance(SNIPPET)
     # The concept takes the prefix the filing declares, not a fixed one.
-    assert (revenue.concept, revenue.value, revenue.unit) == ("gaap:Revenues", Decimal("-1500.5"), "usd")
+    assert (revenue.concept, revenue.value, revenue.unit) == ("gaap:Revenues", Decimal("-1500.5"), "USD")
     assert (revenue.start, revenue.end, revenue.dimensions) == ("2025-01-01", "2025-12-31", ())
+    assert shares.unit == "shares"  # no unit element for this id: the id stands in
     assert shares.concept == COVER_SHARES and shares.start is None and shares.end == "2026-02-20"
     assert shares.dims() == {"us-gaap:StatementClassOfStockAxis": "us-gaap:CommonClassAMember", "x:TrancheAxis": "7"}
+
+
+def test_a_unit_is_read_by_its_measure_not_its_id():
+    # Berkshire's 10-K names the shares unit "U_shares"; its cover counts were missed by id.
+    xml = SNIPPET.replace('unitRef="shares"', 'unitRef="U_shares"').replace(
+        "</unit>", '</unit><unit id="U_shares"><measure>xbrli:shares</measure></unit>'
+    )
+    assert parse_instance(xml)[1].unit == "shares"
 
 
 @pytest.fixture
@@ -118,3 +131,129 @@ def test_balance_sheet_components_are_read_at_the_report_date(filings):
     facts = {(f.concept, f.dimensions): f.value for f in balance_sheet_components(filings("AAPL"))}
     assert facts[("us-gaap:MarketableSecuritiesCurrent", ())] == Decimal("20417000000")
     assert facts[("us-gaap:CommercialPaper", ())] == Decimal("1997000000")
+
+
+def _instance(cover=True, balance_sheet=True):
+    facts = []
+    if cover:
+        facts.append('<dei:EntityCommonStockSharesOutstanding contextRef="c" unitRef="sh">100'
+                     '</dei:EntityCommonStockSharesOutstanding>')
+    if balance_sheet:
+        facts.append('<gaap:Assets contextRef="bs" unitRef="usd">5000</gaap:Assets>')
+    return f"""<xbrl xmlns="http://www.xbrl.org/2003/instance"
+  xmlns:dei="http://xbrl.sec.gov/dei/2025" xmlns:gaap="http://fasb.org/us-gaap/2025">
+  <context id="c"><entity><identifier scheme="x">1</identifier></entity><period><instant>2026-02-20</instant></period></context>
+  <context id="bs"><entity><identifier scheme="x">1</identifier></entity><period><instant>2025-12-31</instant></period></context>
+  <unit id="sh"><measure>xbrli:shares</measure></unit><unit id="usd"><measure>iso4217:USD</measure></unit>
+  {''.join(facts)}</xbrl>"""
+
+
+class _Sec:
+    """The SecXbrlSource fetchers SecFilingSource uses, over one filer's listed filings."""
+
+    def __init__(self, filings):
+        self.filings = filings  # [(form, accession, instance xml or None)], newest first
+
+    def _get_cik(self, ticker):
+        return "0000000001"
+
+    def _fetch_json(self, url):
+        if url == SecXbrlSource.SUBMISSIONS_URL.format(cik="0000000001"):
+            forms, accessions, _ = zip(*self.filings)
+            return {"filings": {"recent": {"form": list(forms), "accessionNumber": list(accessions),
+                                           "reportDate": ["2025-12-31"] * len(forms)}}}
+        accession = url.split("/")[-2]
+        xml = next(x for _, a, x in self.filings if a.replace("-", "") == accession)
+        return {"directory": {"item": [{"name": "x_htm.xml"}] if xml else []}}
+
+    def _fetch_text(self, url):
+        return next(x for _, a, x in self.filings if a.replace("-", "") in url)
+
+
+@pytest.mark.parametrize("amendment", [
+    _instance(balance_sheet=False),  # Part III only: cover facts, no statements
+    _instance(cover=False),
+    None,  # no XBRL instance at all
+])
+def test_an_amendment_without_statements_is_skipped_for_the_original(amendment):
+    sec = _Sec([("10-K/A", "0000000001-26-000002", amendment), ("10-K", "0000000001-26-000001", _instance())])
+    filing = SecFilingSource(sec).latest_annual_filing("X")
+    assert (filing.form, filing.accession) == ("10-K", "0000000001-26-000001")
+
+
+def test_a_full_amendment_is_read():
+    sec = _Sec([("10-K/A", "0000000001-26-000002", _instance()), ("10-K", "0000000001-26-000001", _instance())])
+    assert SecFilingSource(sec).latest_annual_filing("X").form == "10-K/A"
+
+
+A, B = "us-gaap:CommonClassAMember", "us-gaap:CommonClassBMember"
+
+
+def _shares(concept, value, end, *dims):
+    return Fact(concept, Decimal(value), "shares", None, end, tuple(sorted(dims)))
+
+
+def _cover_filing(*facts):
+    return Filing("1", "acc", "10-K", "2025-12-31", "url", facts)
+
+
+BALANCE_A_B = (
+    _shares(BALANCE_SHEET_SHARES, "900", "2025-12-31", (CLASS_AXIS, A)),
+    _shares(BALANCE_SHEET_SHARES, "100", "2025-12-31", (CLASS_AXIS, B)),
+)
+
+
+def test_an_undimensioned_count_beside_per_class_counts_is_not_taken_as_the_total():
+    # The filer tags Class A without a dimension and Class B with one: 900 alone is partial.
+    count = cover_share_count(_cover_filing(
+        _shares(COVER_SHARES, "900", "2026-02-20"),
+        _shares(COVER_SHARES, "100", "2026-02-20", (CLASS_AXIS, B)),
+        *BALANCE_A_B,
+    ))
+    assert count.total is None
+    assert count.problem == "the undimensioned cover-page count 900 is not the sum of the per-class counts 100"
+
+
+def test_an_undimensioned_count_equal_to_the_class_sum_is_accepted():
+    count = cover_share_count(_cover_filing(
+        _shares(COVER_SHARES, "1000", "2026-02-20"),
+        _shares(COVER_SHARES, "900", "2026-02-20", (CLASS_AXIS, A)),
+        _shares(COVER_SHARES, "100", "2026-02-20", (CLASS_AXIS, B)),
+        *BALANCE_A_B,
+    ))
+    assert (count.total, dict(count.classes)) == (Decimal("1000"), {A: Decimal("900"), B: Decimal("100")})
+
+
+def test_equity_statement_counts_on_another_axis_do_not_block_the_class_check():
+    # Meta tags its equity statement's total on StatementEquityComponentsAxis.
+    count = cover_share_count(_cover_filing(
+        _shares(COVER_SHARES, "900", "2026-02-20", (CLASS_AXIS, A)),
+        _shares(COVER_SHARES, "100", "2026-02-20", (CLASS_AXIS, B)),
+        _shares(BALANCE_SHEET_SHARES, "1000", "2025-12-31",
+                ("us-gaap:StatementEquityComponentsAxis", "us-gaap:CommonStockMember")),
+        *BALANCE_A_B,
+    ))
+    assert count.total == Decimal("1000")
+
+
+def test_balance_sheet_classes_that_miss_its_total_give_no_sum():
+    count = cover_share_count(_cover_filing(
+        _shares(COVER_SHARES, "900", "2026-02-20", (CLASS_AXIS, A)),
+        _shares(COVER_SHARES, "100", "2026-02-20", (CLASS_AXIS, B)),
+        _shares(BALANCE_SHEET_SHARES, "1500", "2025-12-31"),  # a third class is listed nowhere per class
+        *BALANCE_A_B,
+    ))
+    assert count.total is None
+    assert count.problem == "the balance-sheet classes do not add up to its total on 2025-12-31"
+
+
+def test_a_member_named_as_a_total_is_not_a_class():
+    equivalent = "brka:EquivalentClassAMember"
+    facts = (
+        _shares(COVER_SHARES, "900", "2026-02-20", (CLASS_AXIS, A)),
+        _shares(COVER_SHARES, "100", "2026-02-20", (CLASS_AXIS, B)),
+        _shares(BALANCE_SHEET_SHARES, "905", "2025-12-31", (CLASS_AXIS, equivalent)),
+        *BALANCE_A_B,
+    )
+    assert cover_share_count(_cover_filing(*facts)).problem == f"no cover-page count for {equivalent}"
+    assert cover_share_count(_cover_filing(*facts), frozenset({equivalent})).total == Decimal("1000")
