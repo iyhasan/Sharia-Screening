@@ -6,7 +6,8 @@ import pytest
 
 from recorded import patch_network
 from sharia_screener import ScreenEngine, UnifiedProvider
-from sharia_screener.datasources.sec_filing_source import SecFilingSource
+from sharia_screener.datasources.sec_filing_source import COVER_SHARES, SecFilingSource
+from sharia_screener.providers import unified_provider
 from sharia_screener.exceptions import UpstreamDataError
 
 M = Decimal("1000000")
@@ -59,9 +60,62 @@ def test_ghc_shares_are_the_filed_per_class_sum(unified):
 def test_googl_shares_count_all_three_classes(unified):
     # get_financials stops on GOOGL's missing non_permissible_income, so ask for the share step itself.
     notes = []
-    assert unified._filed_share_count("GOOGL", notes) == Decimal("12097000000")
+    total, detail = unified._share_counts("GOOGL", None, notes)
+    assert total == Decimal("12097000000")
     assert notes[0].endswith("summed over 3 classes: goog:CapitalClassCMember 5438000000 + "
                              "us-gaap:CommonClassAMember 5822000000 + us-gaap:CommonClassBMember 837000000")
+    # Alphabet's classes have identical economic rights, so normalized is the same count.
+    assert (detail.normalized, detail.screened_class, detail.screened_weight) == (
+        total, "us-gaap:CommonClassAMember", Decimal("1"))
+
+
+def test_brk_b_normalized_count_weights_class_a_by_1500(unified):
+    notes = []
+    total, detail = unified._share_counts("BRK-B", None, notes)
+    a, b = Decimal("511820"), Decimal("1389605139")
+    assert total == a + b  # equal weight: every share once
+    assert {c.member: (c.shares, c.weight) for c in detail.classes} == {
+        "us-gaap:CommonClassAMember": (a, Decimal("1500")),
+        "us-gaap:CommonClassBMember": (b, Decimal("1")),
+    }
+    assert detail.normalized == a * 1500 + b  # in Class B shares
+    assert (detail.screened_class, detail.screened_weight) == ("us-gaap:CommonClassBMember", Decimal("1"))
+    assert detail.problem is None
+
+
+def test_a_dual_class_issuer_without_weights_on_file_has_no_normalized_count(unified, monkeypatch):
+    monkeypatch.setattr(unified_provider, "issuer_classes", lambda cik: None)
+    notes = []
+    total, detail = unified._share_counts("GHC", None, notes)
+    assert total == Decimal("4361835")
+    assert detail.normalized is None
+    assert detail.problem == ("no economic weight on file for us-gaap:CommonClassAMember, "
+                              "us-gaap:CommonClassBMember (sharia_screener/data/share_classes.json)")
+
+
+def test_a_single_class_filer_keeps_the_companyfacts_count_and_normalizes_to_it(unified):
+    fin = unified.get_financials("NVDA")
+    assert fin.share_classes.normalized == fin.outstanding_shares == Decimal("24000000000")
+    assert fin.share_classes.screened_weight == 1 and fin.share_classes.problem is None
+
+
+def test_a_companyfacts_count_beside_per_class_cover_counts_is_not_used(unified, monkeypatch):
+    # companyfacts keeps only the undimensioned fact: a filer that tags Class A without a
+    # dimension and Class B with one would hand it Class A alone.
+    load = SecFilingSource.latest_annual_filing
+
+    def class_a_undimensioned(self, ticker):
+        filing = load(self, ticker)
+        facts = [replace(f, dimensions=()) if f.concept == COVER_SHARES and "ClassA" in str(f.dimensions) else f
+                 for f in filing.facts]
+        return replace(filing, facts=tuple(facts))
+
+    monkeypatch.setattr(SecFilingSource, "latest_annual_filing", class_a_undimensioned)
+    notes = []
+    total, detail = unified._share_counts("GHC", Decimal("964001"), notes)
+    assert total is None and detail.normalized is None
+    assert notes == ["shares_outstanding: no complete share count in SEC 10-K 0001628280-26-011405 (the "
+                     "undimensioned cover-page count 964001 is not the sum of the per-class counts 3397834)"]
 
 
 def test_ghc_shares_fall_back_to_yahoo_when_a_class_is_missing(unified, monkeypatch):

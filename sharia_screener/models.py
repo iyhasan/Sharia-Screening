@@ -16,6 +16,28 @@ class CompanyProfile:
 
 
 @dataclass
+class ShareClass:
+    member: str  # the filing's StatementClassOfStockAxis member
+    shares: Decimal
+    weight: Optional[Decimal] = None  # dividend and liquidation rights per share; None when unknown
+
+
+@dataclass
+class ShareClasses:
+    """Per-class counts and the 'normalized' share count (owner ruling 2026-12-17).
+
+    normalized weights each class by its economic rights, in units of the class with
+    the smallest rights; it is None, with the reason in problem, when a weight or a
+    class count is unknown. It never falls back to the equal-weight count.
+    """
+    classes: List[ShareClass]
+    normalized: Optional[Decimal]
+    screened_class: Optional[str]  # the class the screened ticker trades; None for a single class
+    screened_weight: Optional[Decimal]
+    problem: Optional[str] = None
+
+
+@dataclass
 class Financials:
     market_cap: Decimal
     interest_bearing_debt: Decimal
@@ -27,6 +49,7 @@ class Financials:
     outstanding_shares: Decimal
     as_of: str
     estimation_notes: List[str] = field(default_factory=list)
+    share_classes: Optional[ShareClasses] = None
 
 
 @dataclass
