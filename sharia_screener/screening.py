@@ -72,13 +72,21 @@ ALLOWED_KEYWORDS = {
 # every match here was also a substring match, so this only narrows matching.
 _KEYWORD_SUFFIX = r"(?:s|es|ing|ers?|ic)?"
 
+# "Non-alcoholic" and "alcohol-free" deny the keyword, so they do not hit it. Only
+# these keywords: "non-bank lender" is still a lender and must keep hitting "bank".
+_NEGATABLE_KEYWORDS = {"alcohol"}
+
+
+def _keyword_pattern(keyword: str) -> str:
+    pattern = rf"\b{re.escape(keyword)}{_KEYWORD_SUFFIX}\b"
+    if keyword in _NEGATABLE_KEYWORDS:
+        pattern = rf"(?<!\bnon-)(?<!\bnon ){pattern}(?![ -]free\b)"
+    return pattern
+
 
 def matches_keyword(text: str, keywords) -> bool:
     text = text.lower()
-    return any(
-        re.search(rf"\b{re.escape(keyword.lower())}{_KEYWORD_SUFFIX}\b", text)
-        for keyword in keywords
-    )
+    return any(re.search(_keyword_pattern(keyword.lower()), text) for keyword in keywords)
 
 
 class ScreenEngine:
