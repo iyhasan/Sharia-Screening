@@ -69,3 +69,4 @@ class ScreeningResult:
     missing_inputs: List[str] = field(default_factory=list)
     industry_matches: List[dict] = field(default_factory=list)
     review_flags: List[str] = field(default_factory=list)
+    share_count_methods: Dict[str, object] = field(default_factory=dict)

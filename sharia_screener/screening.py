@@ -8,6 +8,7 @@ from sharia_screener.exceptions import UpstreamDataError, ValidationError
 from sharia_screener.industry import classify_industry, describe
 from sharia_screener.models import ScreeningResult
 from sharia_screener.providers.base import DataProvider
+from sharia_screener.share_methods import describe as describe_share_methods, share_count_methods
 
 
 AAOIFI_CITATIONS = {
@@ -163,6 +164,8 @@ class ScreenEngine:
             lines.append(f"Wash per share: {result.wash_amount_per_share}")
         if result.investor_wash_amount is not None:
             lines.append(f"Investor wash amount: {result.investor_wash_amount}")
+        if result.share_count_methods:
+            lines.append(describe_share_methods(result.share_count_methods) + ".")
         if result.estimation_notes:
             lines.append("Estimates: " + "; ".join(result.estimation_notes))
         return " ".join(lines)
@@ -445,6 +448,7 @@ class ScreenEngine:
             methodologies=methodologies,
             industry_matches=industry_matches,
             review_flags=review_flags,
+            share_count_methods=share_count_methods(financials, wash_percentage is not None, shares_held),
         )
         result.report = self._report(result) + industry_note
         return result
