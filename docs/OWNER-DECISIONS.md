@@ -1,6 +1,6 @@
 # Decisions waiting on the owner
 
-As of 2026-12-15. Each question is recorded under `open_questions` on its
+As of 2026-12-17. Each question is recorded under `open_questions` on its
 Methodology Rule in the tracker; answer there or here and the rule record is
 updated. Agents do not settle these.
 
@@ -15,8 +15,7 @@ updated. Agents do not settle these.
   stop? Should "financial services", "bank", "insurance" and "defense" stay
   blanket exclusions? Which words cover brewers, wineries, distilleries and
   firearms?
-- [ ] **Non-permissible income** (rule: Non-permissible income ratio). When a
-  filer reports no interest income, is it unknown or zero? Interest income alone
+- [ ] **Non-permissible income** (rule: Non-permissible income ratio). Interest income alone
   is a lower bound: may it support a compliant verdict and a purification
   amount? Do dividends count? Is total income revenue only?
 
@@ -38,6 +37,18 @@ updated. Agents do not settle these.
   market-cap method passes? Pro-rate by holding period or by dividends received?
 - [ ] **Market-cap date** (rule: Data reference period): take market cap at the
   statement date rather than today?
+
+## Decided
+
+- [x] **No interest income reported** (2026-12-17, rule: Non-permissible income
+  ratio). It is unknown, not zero. Every result built on it (the ratio, the
+  verdict, purification) carries that unknown and says so.
+- [x] **No industry found** (2026-12-17, rule: Prohibited activity exclusion). A
+  stock with no industry never passes the sector screen. Use every reliable
+  source to find one before giving up.
+- [x] **Dual-class share counts** (2026-12-17, rule: Purification amount). Support
+  both: equal weight (every share counts once, classes summed) and normalized
+  (each class weighted by its economic rights, e.g. Berkshire B = 1/1500 of A).
 
 ## Behaviour already coded, needs confirmation
 
