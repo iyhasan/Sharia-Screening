@@ -35,6 +35,11 @@ updated. Agents do not settle these.
   can only make the verdict stricter be used by default?
 - [ ] **Purification** (rule: Purification amount): compute it when only the
   market-cap method passes? Pro-rate by holding period or by dividends received?
+- [ ] **Dual-class purification** (rule: Purification amount): both share-count
+  methods are now reported. Which is the headline per-share amount (today equal
+  weight)? Is a hand-kept list of class weights cited to each 10-K acceptable,
+  and is equal dividend rights enough (GHC states nothing on liquidation)? May
+  Yahoo's implied count stand in when the filing has no complete count?
 - [ ] **Market-cap date** (rule: Data reference period): take market cap at the
   statement date rather than today?
 
