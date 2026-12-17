@@ -24,7 +24,7 @@ _XSI_NIL = "{http://www.w3.org/2001/XMLSchema-instance}nil"
 class Fact:
     concept: str  # prefixed, e.g. "dei:EntityCommonStockSharesOutstanding"
     value: Decimal
-    unit: str
+    unit: str  # the measure's local name, e.g. "USD" or "shares"
     start: Optional[str]  # None for an instant
     end: str
     dimensions: tuple  # ((axis, member), ...), both prefixed
@@ -71,6 +71,13 @@ def parse_instance(xml_text: str) -> list[Fact]:
                 dims.append((member.get("dimension"), value))
         contexts[ctx.get("id")] = (start.strip() if start else None, end, tuple(sorted(dims)))
 
+    # unitRef names a unit by a filer-chosen id ("shares", "U_shares"); compare by its measure.
+    measures = {}
+    for unit in root.iter(_XBRLI + "unit"):
+        measure = unit.findtext(_XBRLI + "measure")
+        if measure:
+            measures[unit.get("id")] = measure.strip().split(":")[-1]
+
     facts = []
     for elem in root:
         unit, ctx_id = elem.get("unitRef"), elem.get("contextRef")
@@ -83,7 +90,7 @@ def parse_instance(xml_text: str) -> list[Fact]:
             continue
         uri, local = elem.tag[1:].split("}", 1)
         start, end, dims = contexts[ctx_id]
-        facts.append(Fact(f"{prefixes.get(uri, uri)}:{local}", value, unit, start, end, dims))
+        facts.append(Fact(f"{prefixes.get(uri, uri)}:{local}", value, measures.get(unit, unit), start, end, dims))
     return facts
 
 

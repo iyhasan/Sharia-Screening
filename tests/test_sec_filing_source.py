@@ -36,10 +36,19 @@ SNIPPET = """<?xml version="1.0" encoding="utf-8"?>
 def test_parse_keeps_numeric_facts_with_prefix_period_and_dimensions():
     revenue, shares = parse_instance(SNIPPET)
     # The concept takes the prefix the filing declares, not a fixed one.
-    assert (revenue.concept, revenue.value, revenue.unit) == ("gaap:Revenues", Decimal("-1500.5"), "usd")
+    assert (revenue.concept, revenue.value, revenue.unit) == ("gaap:Revenues", Decimal("-1500.5"), "USD")
     assert (revenue.start, revenue.end, revenue.dimensions) == ("2025-01-01", "2025-12-31", ())
+    assert shares.unit == "shares"  # no unit element for this id: the id stands in
     assert shares.concept == COVER_SHARES and shares.start is None and shares.end == "2026-02-20"
     assert shares.dims() == {"us-gaap:StatementClassOfStockAxis": "us-gaap:CommonClassAMember", "x:TrancheAxis": "7"}
+
+
+def test_a_unit_is_read_by_its_measure_not_its_id():
+    # Berkshire's 10-K names the shares unit "U_shares"; its cover counts were missed by id.
+    xml = SNIPPET.replace('unitRef="shares"', 'unitRef="U_shares"').replace(
+        "</unit>", '</unit><unit id="U_shares"><measure>xbrli:shares</measure></unit>'
+    )
+    assert parse_instance(xml)[1].unit == "shares"
 
 
 @pytest.fixture
