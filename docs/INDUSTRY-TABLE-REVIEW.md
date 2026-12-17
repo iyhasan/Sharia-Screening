@@ -20,8 +20,12 @@ codes and 14 Yahoo labels prohibited, 45 and 25 mixed, the rest permitted.
   stricter. A **prohibited** entry excludes (`prohibited_activity`). The keyword
   screen still runs, and nothing in the table lifts a keyword exclusion.
 - A **mixed** entry adds `review_flags: ["industry_needs_revenue_check"]`; an
-  industry the table does not know adds `["industry_unmapped"]`. Neither changes
-  the verdict until you rule (questions 1 and 2).
+  industry the table does not know adds `["industry_unmapped"]`.
+- Since 2026-12-17 (ruling "no industry never passes"), a profile whose only
+  codes and labels are unmapped, or whose only classified entry is a mixed SIC
+  code, ends in `insufficient_data` / `industry_unknown`. See
+  `docs/INDUSTRY-SOURCES.md`. A mixed entry with a finer label is still a
+  flagged pass until you rule on question 2.
 - `approved` and `proposed` behave the same today; the status records your
   sign-off.
 
@@ -34,7 +38,8 @@ a keyword. The tables below are generated from the JSON file.
 ## Questions that need a ruling
 
 1. **Unmapped industry.** Is an industry missing from the table a hard stop
-   (`insufficient_data`) or a flagged pass? Today: flagged pass.
+   (`insufficient_data`) or a flagged pass? Today: `insufficient_data` (agent's
+   reading of the 2026-12-17 ruling; confirm).
 2. **Mixed industries.** Must a mixed industry have a measured
    prohibited-revenue figure (else `insufficient_data`), or may it pass on the
    ratio screens with a flag? Today: flagged pass. Is the mixed list right?
