@@ -1,0 +1,3281 @@
+<?xml version='1.0' encoding='utf-8'?>
+<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:dei="http://xbrl.sec.gov/dei/2025" xmlns:us-gaap="http://fasb.org/us-gaap/2025" xmlns:xbrldi="http://xbrl.org/2006/xbrldi">
+  <context id="C_804d3388-c245-4de3-b8bf-510ad67d11cf">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:InsuranceAndOtherMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2023-12-31</instant>
+    </period>
+  </context>
+  <context id="C_806c70bf-700c-4f16-8a8c-38f64915e01d">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel2Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">brka:CorporateAndOtherSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_818a0fa8-f3b3-4aff-b15c-5d5f227cd7e9">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementBasisAxis">us-gaap:CarryingReportedAmountFairValueDisclosureMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:USTreasuryAndGovernmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_83eb737a-b355-40e8-8467-90d66b75e41b">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ConsumerProductsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_861f858b-1145-42a8-bf50-4ec31b8c6944">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:UnderwritingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:SubsegmentsAxis">brka:BerkshireHathawayReinsuranceGroupMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_86d5915d-518c-4c8c-9695-e4b075897c2a">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_8bc1ae12-76eb-4446-9ead-4a1fd3437da4">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquitySecuritiesByIndustryAxis">brka:CommercialIndustrialAndOtherMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_8db60b3d-8b78-4b4a-9667-109745c625ed">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_8dc4e6db-0ce1-475a-aaa4-e653fe0c063c">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementBasisAxis">us-gaap:CarryingReportedAmountFairValueDisclosureMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_8f5a47e8-9fda-4fdb-9e25-7cd1ce644f6d">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:AutoSalesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_908b7892-6d3b-4687-be90-3c1f42487479">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">srt:SubsidiariesMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:InsuranceAndOtherMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_920e2962-3d6b-4762-96c3-2a916f51449f">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:AutoSalesMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_94793643-ea6a-4eac-ab2a-b0ec1141213e">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_9483039f-c0a7-447c-9a2c-6a39faa17ad8">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_955910e9-3f95-4f79-a269-6b39084805f0">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:AutoSalesMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_95787c2c-7aca-46af-a2f1-1bd64676ef2d">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementClassOfStockAxis">brka:EquivalentClassAMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_9616ee5d-efb9-4136-aaf4-9dc6f9f21035">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ManufacturedIndustrialAndCommercialProductsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_964b48ad-28e2-4ace-a5fb-dc8ef490e6a7">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:InsuranceAndOtherMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_9737bac7-caf0-4bf8-a79d-aa0f04996601">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:OtherRetailAndWholesaleDistributionMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:PilotTravelCentersLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_9777d550-6a54-4cee-b73e-731875757150">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:InsuranceCorporateAndOtherMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_9851f848-4046-488e-be20-d019f4c89328">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BurlingtonNorthernSantaFeCorporationMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_98ad958f-63b0-45e2-8aa8-71aa005fa162">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_99b4ecc6-0bee-4e96-8e14-63472c3e4269">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementBasisAxis">us-gaap:EstimateOfFairValueFairValueDisclosureMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:ForeignGovernmentDebtSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_9a33f359-5962-404c-87b9-d54aa49e29a3">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:UnderwritingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_9dde1577-46ca-466b-9188-54a344c4a6e1">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeAxis">brka:TheKraftHeinzCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-28</endDate>
+    </period>
+  </context>
+  <context id="C_a0ef4ab9-97ac-4754-a7ba-54476393e412">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementBasisAxis">us-gaap:CarryingReportedAmountFairValueDisclosureMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">brka:CorporateAndOtherSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_a1174535-5fda-4dc1-9832-726071ec7e7c">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_a263c6a1-dc79-4a15-8860-3d7486aaaacb">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementBasisAxis">us-gaap:EstimateOfFairValueFairValueDisclosureMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:ForeignGovernmentDebtSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_a3e69f5c-1fef-4fb1-a27b-32e7ccf0ff57">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayEnergyCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_a48ce99d-6674-4383-a72d-c1844f3eb0cf">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementBasisAxis">us-gaap:EstimateOfFairValueFairValueDisclosureMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">brka:CorporateAndOtherSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_a568875c-63b4-4dcf-8920-24fd44ffec88">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementClassOfStockAxis">us-gaap:CommonClassAMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_a615d574-5f1e-4cee-a3a7-7699e4e40d3d">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:McLaneCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_a7307ee6-6cc3-44e2-bba8-1da5a8889684">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ConsumerProductsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_a8168ee3-86f3-4186-a3f3-a166d9dda29b">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ConsumerProductsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_a923ca55-e6c7-4a0c-90ca-85dd9a4b5ac9">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel1Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:ForeignGovernmentDebtSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_a97a6d55-dc86-4522-b67f-d96b596480ba">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_abc236fd-8d69-42bb-8247-47c2a157e7ff">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:RailroadUtilitiesAndEnergyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_ade083f7-f230-4f56-b112-5c299efdb3a0">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_af9105b4-6176-487f-b8dd-4da22220c9c5">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel1Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:USTreasuryAndGovernmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_afe72dff-afb0-449b-9c48-24242e70d101">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel3Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">brka:CorporateAndOtherSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_b03af6d5-efc3-41ff-9c89-657cf86e0748">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:OtherRetailAndWholesaleDistributionMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_b35c0d50-9502-4a3b-b30e-483d6edabed4">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementBasisAxis">us-gaap:EstimateOfFairValueFairValueDisclosureMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">brka:CorporateAndOtherSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_b3e0585d-5cff-4928-b926-7f0be8eaa93c">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:AutoSalesMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_b87f0089-1cff-4b00-937b-52f29c176c7d">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">srt:ParentCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_b8b5fceb-7990-4e4c-9177-cfc6ebfdc7d4">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeAxis">brka:OccidentalPetroleumCorporationMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-10-01</startDate>
+      <endDate>2024-09-30</endDate>
+    </period>
+  </context>
+  <context id="C_ba4c66ab-35ee-4092-8a5d-cb897c04ec6d">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementClassOfStockAxis">us-gaap:CommonClassAMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2023-12-31</instant>
+    </period>
+  </context>
+  <context id="C_bb94d249-2f5c-4a7e-b4d4-8df70719b39c">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:ConcentrationRiskByBenchmarkAxis">brka:SalesServiceAndLeasingRevenuesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_bbc4bfda-8071-49cb-9c15-84f56730ccd8">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel3Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">brka:CommonStockWarrantsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:ValuationTechniqueAxis">brka:ValuationTechniqueWarrantPricingModelMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_bc413fb6-85c6-4db5-9382-1fd61f2ef496">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ManufacturedIndustrialAndCommercialProductsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_bc44e61f-8424-46b1-9499-e3a0ab821302">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:OtherRetailAndWholesaleDistributionMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_bcb628ac-39e7-4a53-9be4-eb2f5b42f30b">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:FoodAndBeverageMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:McLaneCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_bea120aa-3e56-4bd2-b48f-107534b60602">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:GroceryAndConvenienceStoreDistributionMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_c0434706-b7d1-4e21-9f07-fd863dba3857">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BurlingtonNorthernSantaFeCorporationMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_c29e30b4-d85c-4faf-8b15-12fe4c15377a">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:USTreasuryAndGovernmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_c2bb5be9-396c-47d0-b195-a236778a4458">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BurlingtonNorthernSantaFeCorporationMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_c30db770-2f31-4cf1-96de-7e32aa4415b0">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ManufacturedIndustrialAndCommercialProductsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_c3128566-b04c-4927-b9d0-21242eff26a1">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:PilotTravelCentersLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_c32c36e3-eb88-4e2a-98d8-e62e433f372f">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:InsuranceCorporateAndOtherMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_c547c291-1687-49eb-94c3-66e0615e9252">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel2Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:USTreasuryAndGovernmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_c56f65d9-aca0-4be7-88be-113105e59cd6">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:GroceryAndConvenienceStoreDistributionMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_c79656aa-d9d7-4a66-9c43-49a290fef798">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:McLaneCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_c7d7599d-69fd-4324-89b0-c732f1e41920">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:UnderwritingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:SubsegmentsAxis">brka:BerkshireHathawayReinsuranceGroupMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_c855ac6b-2202-42fc-8b0f-67651d29681f">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_c8a44e8a-31ae-40df-93cb-fe5ed5bb1937">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:PilotTravelCentersLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_cb5bcfc9-f1cb-42d4-af04-21319ecd9f1c">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:McLaneCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_cc6d442e-4351-42f6-bfbf-e8cf595794e4">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:InsuranceAndOtherMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_cced4679-8128-4e94-a29f-123dacfe7bef">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">srt:ParentCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2023-12-31</instant>
+    </period>
+  </context>
+  <context id="C_ce5ff63b-903b-44e9-9600-e59e837239e8">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementBasisAxis">us-gaap:CarryingReportedAmountFairValueDisclosureMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:USTreasuryAndGovernmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_d15617f6-7d2f-4b4a-bbca-f44a392443ad">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:RailroadUtilitiesAndEnergyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_d1c6d1ae-5548-4096-adcd-c76fb876046b">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:USTreasuryAndGovernmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_d271a8f5-9e06-4987-9e08-7e7469003db5">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ElectricityAndNaturalGasMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_d340c4d0-8d92-4510-bdba-4abb06aeac95">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayEnergyCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_d35a75f6-a289-4f7d-b408-c8f7f08e2072">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:McLaneCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_d379afa6-121b-4268-9f2b-114c28d1dc89">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">srt:SubsidiariesMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:RailroadUtilitiesAndEnergyMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:DebtInstrumentAxis">brka:TermLoanMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">brka:BerkshireHathawayEnergySubsidiariesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_d38ae931-5fd8-45ac-885c-9332ad28df95">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:AutoSalesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_d3dc7750-4718-4690-aede-160876b380bf">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:UnderwritingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:SubsegmentsAxis">brka:BerkshireHathawayPrimaryGroupMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_d56be276-cbde-4927-ba17-afc30e871260">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:UnderwritingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:SubsegmentsAxis">brka:BerkshireHathawayPrimaryGroupMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_d5f3238f-8e72-44b8-b496-9e1d45558711">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementClassOfStockAxis">us-gaap:CommonClassAMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_d7d52d54-7f1a-48c0-8c36-2e2d91430214">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">srt:ParentCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2022-12-31</instant>
+    </period>
+  </context>
+  <context id="C_d96b221b-29ec-40a6-9161-b090f6a4076e">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ElectricityAndNaturalGasMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayEnergyCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_d9b72bee-4e78-496c-a23f-ae07282dd2ac">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BurlingtonNorthernSantaFeCorporationMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_dca674d3-3cbe-4e1a-9f74-1f9524eac293">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:InvestmentsSegmentMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_dccca455-31a9-46c9-94ef-86b11d952b78">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:InsuranceAndOtherMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_dd041ffb-e301-4df3-bd15-80d2ce02b74f">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel3Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">brka:CorporateAndOtherSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_dea3fed5-a087-4f32-8171-025df67ee0a2">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">srt:ParentCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_ded9e6e9-fdae-4486-b533-49abd33b7c97">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:McLaneCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_df7facd4-deaf-4b87-acf1-d25a73548eb1">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:OtherRetailAndWholesaleDistributionMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_df9ccc5c-cabe-40ab-b8b0-b039dbea6514">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">srt:ParentCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_e0b1739c-687d-4284-a3b1-1687e2ad8715">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:UnderwritingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:SubsegmentsAxis">brka:GeicoMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_e1564517-9821-4f3b-8688-b2423f238861">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel2Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:ForeignGovernmentDebtSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_e1da8df2-d18a-42ff-b87f-1e4a2b40545d">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementClassOfStockAxis">us-gaap:CommonClassBMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2022-12-31</instant>
+    </period>
+  </context>
+  <context id="C_e34dbc54-c0aa-4bb3-8a99-565e984bb1e3">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:RailroadUtilitiesAndEnergyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_e43494f5-e439-4846-a4ac-cbe46d84e360">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ManufacturedIndustrialAndCommercialProductsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_e5146c42-6590-46a5-80f9-8ccb6f6a223f">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayEnergyCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_e57d697c-c6d8-4ee6-989e-1694e5dfd4fc">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:GroceryAndConvenienceStoreDistributionMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:McLaneCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_e5826dd4-cb2f-4b42-a18c-97d82853831b">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">srt:SubsidiariesMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:InsuranceAndOtherMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_e596a789-8bf5-4dd5-94ed-9babd401709b">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ElectricityAndNaturalGasMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayEnergyCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_e6d5b32e-0ed7-4bd6-9c7f-8672695b8b94">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel2Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:USTreasuryAndGovernmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_e7ca708d-c7fd-4dd7-adf3-fd3023dc26a6">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:OtherRetailAndWholesaleDistributionMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_e7dfceea-2811-4322-9686-159ce1d70d58">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquitySecuritiesByIndustryAxis">brka:BanksInsuranceAndFinanceMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_e840556e-9a62-4727-bb10-4957a8fac1e7">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_e8f3cafc-af55-423a-99ca-abed6d9092fa">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">srt:SubsidiariesMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:RailroadUtilitiesAndEnergyMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">brka:BerkshireHathawayEnergyCompanyAndSubsidiariesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_ea7e9492-bb79-47ee-a820-d8d37d896d8e">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:ForeignGovernmentDebtSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_ec45fff0-5658-42e1-8659-d5b177f9d52a">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:PilotTravelCentersLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_ec57d00b-22c4-4519-9306-7835223781c4">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayEnergyCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_ec60d111-f320-458c-946a-cee69706f1a8">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayEnergyCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_edfa6c5b-d190-4db1-a7c7-cf547636f3f1">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:GroceryAndConvenienceStoreDistributionMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:McLaneCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_ef8c8a23-187c-4da0-96e2-2bbf0dfdd893">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ManufacturedIndustrialAndCommercialProductsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_efd2f575-5381-400f-ae69-7aaa7b18a6ec">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BurlingtonNorthernSantaFeCorporationMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_efe026ea-bfc8-45d7-9ea6-d2e6a103dd44">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:FoodAndBeverageMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:McLaneCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_f0a6e48a-4c49-43cc-b4c1-2730f2f2ee4a">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_f21820fd-6d00-4572-b336-b1cdec16e5ca">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:ForeignGovernmentDebtSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_f290a470-2756-432e-8ab9-eb9fe4e1144b">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayEnergyCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_f35d32f4-e679-4e63-ab82-64a7acfd2303">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_f392ac38-dd88-4740-ba0e-f0dd96cfff8d">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel3Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:PreferredStockMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:ValuationTechniqueAxis">us-gaap:ValuationTechniqueDiscountedCashFlowMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_f485d7ef-560b-41b5-9d0d-5cd21e92f8a1">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:McLaneCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_f4f04f49-d276-4906-ab91-8d00c8e0b845">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_f5cfe58c-688c-431e-86f8-dc9d87d6eb03">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementBasisAxis">us-gaap:CarryingReportedAmountFairValueDisclosureMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_f672bb65-f7f1-48b6-84df-7a6789d5a61f">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementBasisAxis">us-gaap:CarryingReportedAmountFairValueDisclosureMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:ForeignGovernmentDebtSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_f8af9329-f202-4235-96ee-e7d4a4a7bc10">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:McLaneCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_f8eda1dd-714a-463f-8641-22020c2c16ec">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel1Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_fa15ddde-aad7-45c4-a17d-284f7fba6e13">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">brka:CorporateReconcilingItemsAndEliminationsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_fcd2486f-a6d1-4e1c-a451-13dac56d043a">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:UnderwritingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_ff9800ae-6618-4eae-b98b-ef15bd87ec7b">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:PilotTravelCentersLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_00794332-8436-4666-904f-7c926d15feed">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel1Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:USTreasuryAndGovernmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_007d73f2-71c0-463f-a0d0-d62cebe1d135">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">brka:CorporateAndOtherSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_014e928e-8067-4918-a2b0-00d61ab6cc95">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:PilotTravelCentersLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_01d00391-703f-4247-ae7e-eb88b7959cb4">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementClassOfStockAxis">brka:EquivalentClassAMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_02b87c4b-3038-4307-941f-9094328689c7">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:McLaneCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_038fbd0f-8d75-4e20-9eb6-97d6c18850e3">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementBasisAxis">us-gaap:EstimateOfFairValueFairValueDisclosureMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:USTreasuryAndGovernmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_0524c342-fe6c-489c-add1-bff2723bd856">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:RailroadUtilitiesAndEnergyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2023-12-31</instant>
+    </period>
+  </context>
+  <context id="C_06798150-4730-407b-9ae6-8d015a45c7bf">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:UnderwritingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:SubsegmentsAxis">brka:BerkshireHathawayReinsuranceGroupMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_068fb594-1388-4527-9412-cfd290fdb421">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayEnergyCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_072e49b8-79ec-46c9-a6cc-25d81a0ed405">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:FoodAndBeverageMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_07fa3e72-146b-4da3-bd0b-18fd65997148">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BurlingtonNorthernSantaFeCorporationMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_0b03269e-b371-49d1-9994-909f70571c68">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:GroceryAndConvenienceStoreDistributionMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_0bbcf729-bea1-4db2-bd11-b5d7c75dd09b">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:ConcentrationRiskByBenchmarkAxis">brka:SalesServiceAndLeasingRevenuesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_0d603d0c-e272-49a2-982b-8022fb768f2d">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:InsuranceCorporateAndOtherMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_0e796056-5d5f-480c-b3f1-ec948c100db0">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_0e94f712-3118-403a-ab4c-a958ac6621ff">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:InvestmentsSegmentMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_0f627af7-5929-4c17-9d01-c4f04de7f8eb">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeAxis">brka:OccidentalPetroleumCorporationMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2022-10-01</startDate>
+      <endDate>2023-09-30</endDate>
+    </period>
+  </context>
+  <context id="C_0f7d87fc-f56c-4d47-b208-29029fa71a39">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel1Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:ForeignGovernmentDebtSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_12ba8e56-b904-4a2b-b6fd-a1309447886c">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_143e4e22-aa14-4000-aa94-56debe854df5">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:UnderwritingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:SubsegmentsAxis">brka:GeicoMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_1480ab0b-86b5-4228-9f81-a8730207ce53">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ManufacturedIndustrialAndCommercialProductsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_1649cd74-7111-42d0-a678-7597e18d66de">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquitySecuritiesByIndustryAxis">brka:ConsumerProductsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_16e8c260-fa24-4a25-9011-fdcd6ecfb6df">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementBasisAxis">us-gaap:CarryingReportedAmountFairValueDisclosureMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">brka:CorporateAndOtherSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_196e58aa-b2e5-431f-bba0-da91a01d377d">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_1a5fb64e-155c-4af7-8a06-ceb47fd45cfe">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ManufacturedIndustrialAndCommercialProductsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_1ac45b40-205a-4ad8-a480-1fd1acbe969c">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeAxis">brka:TheKraftHeinzCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-30</endDate>
+    </period>
+  </context>
+  <context id="C_1da0b5a0-4859-43fa-9a39-47f9e1ff656e">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ManufacturedBuildingProductsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_1f0e199c-2836-4330-8d42-2c71ae08e7bf">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementBasisAxis">us-gaap:EstimateOfFairValueFairValueDisclosureMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_209b6c39-13f4-43fd-b63c-39944e5d7c06">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_209f4f4a-4183-414e-9c93-ceadba32d208">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_20d3c483-9d19-48f7-a4a6-2f9aaa12ac1a">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ManufacturedBuildingProductsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_20e673a6-0013-43cb-a6a4-a707549fe237">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementClassOfStockAxis">us-gaap:CommonClassBMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_2139386d-9382-45a5-a70b-679e11bfed91">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquitySecuritiesByIndustryAxis">brka:CommercialIndustrialAndOtherMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_21a63e34-24e1-4b72-be33-8590c89ccfeb">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ConsumerProductsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_21a8aa6a-32ee-489b-993c-d141c935ef11">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:FoodAndBeverageMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_220cf8c1-7a62-47f5-a7a8-53ee6eae437c">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementBasisAxis">us-gaap:EstimateOfFairValueFairValueDisclosureMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_22158630-15e2-40ed-ac7c-129bc37909b7">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ConsumerProductsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_24710753-4703-48eb-8d36-f1cc4de2f59b">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:McLaneCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_2528d522-c593-48bc-9fa2-cb1605690c58">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:RailroadUtilitiesAndEnergyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_26623dd6-f0cd-4cf4-8687-8a266455f2f4">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BurlingtonNorthernSantaFeCorporationMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_26c656be-72b8-42f1-b69d-e34063d6fa2a">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_26f57815-9e5a-4995-a006-3a5f6421747f">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:ConcentrationRiskByBenchmarkAxis">brka:SalesServiceAndLeasingRevenuesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_295b2aa2-995f-4a9b-966d-ce8b98d432ab">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel2Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_2aa96280-c0ce-43de-b512-7609366fe38f">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:InvestmentsSegmentMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_2ab58fa5-3010-4fa5-b5b6-6f53aaba6def">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:UnderwritingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:SubsegmentsAxis">brka:GeicoMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_2b9dd2e6-8df5-4580-bc18-27260b33852c">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ManufacturedBuildingProductsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_2bc5b4a7-9951-4c9b-8b64-9c9c646da41d">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:UnderwritingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_2bf3bed1-a2c8-4199-a5b2-6e5d029f6961">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel2Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_2d44f8d8-cb1a-4152-a328-90bb59a6ca19">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">brka:CorporateAndOtherSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_2eda42b9-a16a-4c38-87b5-d2a3f7c8340c">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:OtherRetailAndWholesaleDistributionMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:PilotTravelCentersLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_304e7aa4-812a-4cc5-8f9a-2021f1550686">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:PilotTravelCentersLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_316ba018-8df7-4eac-b581-11df0e16dc7e">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ElectricityAndNaturalGasMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayEnergyCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_33de095f-7c70-43a7-be74-709ab3cfb361">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:InsuranceAndOtherMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_3456fd4e-6a2f-4106-8e5a-be2aa65942e5">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:OtherRetailAndWholesaleDistributionMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_3469d372-550a-4157-ac09-660192afe2f5">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_34fb253c-7abe-4639-a177-034fc588b67a">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">brka:CorporateReconcilingItemsAndEliminationsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_35251bad-af4e-4597-aae7-5d06759e7a79">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:FoodAndBeverageMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:McLaneCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_36fd9a78-6830-41ab-8df2-9d08fa3d0ee5">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementClassOfStockAxis">us-gaap:CommonClassBMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2023-12-31</instant>
+    </period>
+  </context>
+  <context id="C_3776bcbd-306e-4719-a278-58181e62cd38">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeAxis">brka:OccidentalPetroleumCorporationMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-10-01</startDate>
+      <endDate>2025-09-30</endDate>
+    </period>
+  </context>
+  <context id="C_3799e0ae-4139-4fee-b328-2c8a463ef6d7">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel3Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_37ef68c2-2457-4cd8-bb7e-2337ec1eb7f5">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_38b668db-4e5c-43aa-b6d6-3a0224a4117d">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ManufacturedBuildingProductsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_3ae79ea3-18d4-42fb-93ee-e11b1ef1d99c">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementBasisAxis">us-gaap:CarryingReportedAmountFairValueDisclosureMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:ForeignGovernmentDebtSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_3b0879da-d8f4-402b-8d0c-e124348816fc">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_3ba1a277-393b-4d27-a240-bd63674c27e2">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">srt:ParentCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_3bf7f63f-b54a-4298-b1f8-0ed17d2006e9">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_3c83a8f2-e7b5-4867-8500-aa59a5727b55">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:GroceryAndConvenienceStoreDistributionMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:McLaneCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_3d644bef-1c3b-45de-8c76-149269a69d80">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayEnergyCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_3f3393c2-5da8-43f0-b9ce-cc61078d9fd7">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:OtherRetailAndWholesaleDistributionMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_3fc2f0a5-9dbb-4447-b365-bc6683d35e49">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_42a6485c-2688-430f-8c5b-765039d91f06">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeAxis">brka:TheKraftHeinzCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-09-27</endDate>
+    </period>
+  </context>
+  <context id="C_44ade3fe-1ba1-4026-b30d-ee66d061d300">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel1Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_4604bb4d-dd9e-4881-ad39-e10ab7d54bbf">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ManufacturedBuildingProductsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_48858a80-980b-4de8-87ab-e4ab053e0119">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ManufacturedIndustrialAndCommercialProductsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_49c1d717-088d-4ccf-b147-8bb87a41e1ff">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">srt:ParentCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_4acb1fd7-b7f5-4848-a7e9-8fd4ac85e581">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_4c228899-ef17-40b4-a4dd-82f7d88a45d2">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_4e451683-c750-4675-9ade-856dc3174a63">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_4e85510e-eb26-4f0e-845b-193ee358c66b">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:OtherRetailAndWholesaleDistributionMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_4ff9f1c3-7b4e-4a81-bb97-9f906b45f51a">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementClassOfStockAxis">us-gaap:CommonClassAMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-01-31</instant>
+    </period>
+  </context>
+  <context id="C_50b8b54a-cdf5-4c3d-962b-92be4b6d248c">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">brka:CorporateReconcilingItemsAndEliminationsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_54847870-abc8-419f-a532-88f9d07ea390">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:InsuranceAndOtherMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_5657aed9-230a-4e3c-92be-563da22bca95">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_58356047-4d36-4d0c-8074-17e9ab4c478c">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:PilotTravelCentersLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_5892d8db-fedd-48be-a70b-3614af014ed8">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:OtherRetailAndWholesaleDistributionMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:PilotTravelCentersLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_599e93ed-3607-4b1e-b2c0-4def89be55cd">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_5ae78806-7c23-4938-89b5-313a99a15800">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:PilotTravelCentersLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_5c249d18-9408-48d0-bfcb-c2cabf58b5dd">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">srt:SubsidiariesMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:RailroadUtilitiesAndEnergyMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">brka:BerkshireHathawayEnergyCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_5ca1a139-2325-421b-b06e-7efeb07e523a">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementClassOfStockAxis">us-gaap:CommonClassBMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-01-31</instant>
+    </period>
+  </context>
+  <context id="C_5cacd730-176e-4e8e-8036-b8f5e6efe5ea">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_5d78a134-4e5e-4739-a3e6-86729d405989">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ConsumerProductsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_5df270eb-3d67-4c35-8a7a-b090409ae63b">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:FoodAndBeverageMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_5fb4a312-0af8-448f-9cf3-e311c3b57c74">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ServiceAndRetailingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_5fbac64a-a605-4429-ab1c-69e6f4f6d219">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementBasisAxis">us-gaap:EstimateOfFairValueFairValueDisclosureMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:USTreasuryAndGovernmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_623b88f7-316f-4fee-ab78-d32cd12d5365">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquitySecuritiesByIndustryAxis">brka:BanksInsuranceAndFinanceMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_64decd7f-5a27-402a-9af6-7cb53746def5">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">srt:SubsidiariesMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:RailroadUtilitiesAndEnergyMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">brka:BerkshireHathawayEnergyCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_6551683d-62ca-4bd9-a033-84cd65245919">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:AutoSalesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_65b41baf-55a9-48ce-96f0-666cd69cdb4e">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementClassOfStockAxis">us-gaap:CommonClassAMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2022-12-31</instant>
+    </period>
+  </context>
+  <context id="C_6dd7171b-e09c-42b7-97e3-268a7a1be049">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BurlingtonNorthernSantaFeCorporationMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_6f8dc85e-ecef-4c17-a22e-b138559dfc98">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">srt:SubsidiariesMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:RailroadUtilitiesAndEnergyMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">brka:BerkshireHathawayEnergyCompanyAndSubsidiariesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_6fb4dbbb-9ff4-46df-bc5f-db057de4f0cb">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:UnderwritingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayInsuranceGroupMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:SubsegmentsAxis">brka:BerkshireHathawayPrimaryGroupMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_70fe7dc1-e1e1-4e42-ab51-ea9fd65cd55d">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ManufacturedBuildingProductsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_7284a7cc-2bd1-4d81-b16d-ab31fda15bfc">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ElectricityAndNaturalGasMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_74682a55-b749-4360-8b1c-dd6b585389d8">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel3Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_7515ccbf-8085-4d45-aead-230915ef680f">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementClassOfStockAxis">us-gaap:CommonClassBMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_777c0c0c-26d2-45be-97b5-a490617b72ec">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:PilotTravelCentersLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_77c71ffb-2405-4b02-af7c-841dad144d56">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:OtherRetailAndWholesaleDistributionMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_7825be9d-ad88-43b3-9742-834caa3e65ea">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquitySecuritiesByIndustryAxis">brka:ConsumerProductsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_79f4414e-c4a2-4dae-8162-acfcd76f3c74">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel2Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">brka:CorporateAndOtherSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="C_7a091e4c-06c5-467c-b1ba-0cf23fb6d768">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel2Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByMeasurementFrequencyAxis">us-gaap:FairValueMeasurementsRecurringMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:ForeignGovernmentDebtSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="C_7c080429-f412-4c0d-a50a-5f11a9354f1a">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ManufacturedIndustrialAndCommercialProductsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_7c4a236f-7fad-4de4-bca9-b7ba421c41b7">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_7cdae3e6-f0d6-4b63-a202-2ba5d6d4aff5">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:ElectricityAndNaturalGasMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_7cf4d1b1-4543-4746-8241-10ce7678cefd">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BurlingtonNorthernSantaFeCorporationMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_7d25e515-2aca-424f-a756-494792b5a744">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:BerkshireHathawayEnergyCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_7ec216a9-b19b-4adc-a26c-ddc6aee379de">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:OtherRetailAndWholesaleDistributionMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">brka:ManufacturingBusinessesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="C_7ec40fe4-50ad-49c0-9112-04aca214fe10">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067983</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">brka:RailroadUtilitiesAndEnergyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <unit id="U_shares">
+    <measure>shares</measure>
+  </unit>
+  <unit id="U_USD">
+    <measure>iso4217:USD</measure>
+  </unit>
+  <dei:EntityCommonStockSharesOutstanding contextRef="C_4ff9f1c3-7b4e-4a81-bb97-9f906b45f51a" decimals="INF" id="F_58baa484-6670-4bf4-be42-8362e5c97c67" unitRef="U_shares">511820</dei:EntityCommonStockSharesOutstanding>
+  <dei:EntityCommonStockSharesOutstanding contextRef="C_5ca1a139-2325-421b-b06e-7efeb07e523a" decimals="INF" id="F_2e0780de-81b9-41df-a98f-77356e445e37" unitRef="U_shares">1389605139</dei:EntityCommonStockSharesOutstanding>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_cc6d442e-4351-42f6-bfbf-e8cf595794e4" decimals="-6" id="F_653408fa-42fc-4e1a-bbaf-dd0dc2fec3c9" unitRef="U_USD">47719000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_dccca455-31a9-46c9-94ef-86b11d952b78" decimals="-6" id="F_a733b6b6-28bf-44f7-9a15-4fab20a5e9f9" unitRef="U_USD">44333000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_cc6d442e-4351-42f6-bfbf-e8cf595794e4" decimals="-6" id="F_451b1b38-c8ab-4254-b1f0-293b5c269af9" unitRef="U_USD">17816000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_dccca455-31a9-46c9-94ef-86b11d952b78" decimals="-6" id="F_5fdce378-496f-421b-b476-b4b15c136f05" unitRef="U_USD">15364000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_cc6d442e-4351-42f6-bfbf-e8cf595794e4" decimals="-6" id="F_8bf52aa9-4a87-4f4a-9432-731b6b321b97" unitRef="U_USD">297778000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_dccca455-31a9-46c9-94ef-86b11d952b78" decimals="-6" id="F_020fa16c-11c2-419a-a043-4d1f807dd6cc" unitRef="U_USD">271588000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_7ec40fe4-50ad-49c0-9112-04aca214fe10" decimals="-6" id="F_0a598f54-c0e2-4aa6-beee-f99f1d38e9ce" unitRef="U_USD">4158000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_d15617f6-7d2f-4b4a-bbca-f44a392443ad" decimals="-6" id="F_a1fa5209-812b-456e-843a-9729eb47fa52" unitRef="U_USD">3396000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:Revenues contextRef="C_964b48ad-28e2-4ace-a5fb-dc8ef490e6a7" decimals="-6" id="F_3a3482ef-e297-4894-8c90-cc4c06a99711" unitRef="U_USD">321721000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_33de095f-7c70-43a7-be74-709ab3cfb361" decimals="-6" id="F_aa1e4a34-f9b4-4515-9649-9caaa9812856" unitRef="U_USD">321643000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_54847870-abc8-419f-a532-88f9d07ea390" decimals="-6" id="F_f2a3bbb5-4a3b-46e5-80e2-a51bac1c2833" unitRef="U_USD">314731000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_2528d522-c593-48bc-9fa2-cb1605690c58" decimals="-6" id="F_8d7df52c-4b9e-4bdd-98c0-eed9676269a7" unitRef="U_USD">49723000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_e34dbc54-c0aa-4bb3-8a99-565e984bb1e3" decimals="-6" id="F_a1d24b6b-ee4c-420c-8da9-5413bc75b765" unitRef="U_USD">49790000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_abc236fd-8d69-42bb-8247-47c2a157e7ff" decimals="-6" id="F_a6621bc5-365c-4795-ac00-272bdc66ab98" unitRef="U_USD">49751000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_94793643-ea6a-4eac-ab2a-b0ec1141213e" decimals="-6" id="F_cf01b7ba-2ca2-4262-a2aa-c203969e8faa" unitRef="U_USD">371444000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_9483039f-c0a7-447c-9a2c-6a39faa17ad8" decimals="-6" id="F_a8c46b5d-7f90-4ded-888c-1141a81ff638" unitRef="U_USD">371433000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_209b6c39-13f4-43fd-b63c-39944e5d7c06" decimals="-6" id="F_e9d0359d-2cd5-40ca-a737-7b7249c31640" unitRef="U_USD">364482000000</us-gaap:Revenues>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_cc6d442e-4351-42f6-bfbf-e8cf595794e4" decimals="-6" id="F_b3008f69-58d6-4dfe-9be0-4cb1ac986da9" unitRef="U_USD">47719000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_dccca455-31a9-46c9-94ef-86b11d952b78" decimals="-6" id="F_8cb300e8-84da-48a1-8766-c7a321c20649" unitRef="U_USD">44333000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_804d3388-c245-4de3-b8bf-510ad67d11cf" decimals="-6" id="F_a7037b4e-9f30-475f-87a6-c69d7b5bc129" unitRef="U_USD">34268000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_7ec40fe4-50ad-49c0-9112-04aca214fe10" decimals="-6" id="F_aed72b80-31d8-42fc-b7fa-d2d605f58c8f" unitRef="U_USD">4158000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_d15617f6-7d2f-4b4a-bbca-f44a392443ad" decimals="-6" id="F_2c7a4c6f-cf68-49e6-9ced-7847ad9c23c7" unitRef="U_USD">3396000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_0524c342-fe6c-489c-add1-bff2723bd856" decimals="-6" id="F_73aad184-8b8a-4ad8-8c1f-e71150817acb" unitRef="U_USD">3754000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_c29e30b4-d85c-4faf-8b15-12fe4c15377a" decimals="-6" id="F_546a7825-f857-49da-96f2-8692970d2bd5" unitRef="U_USD">3849000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_ea7e9492-bb79-47ee-a820-d8d37d896d8e" decimals="-6" id="F_f2d95110-2fa7-4035-8661-b81c18c993ef" unitRef="U_USD">12542000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_2d44f8d8-cb1a-4152-a328-90bb59a6ca19" decimals="-6" id="F_f0af4f10-d950-48ec-9b15-c800831eef60" unitRef="U_USD">1425000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_3b0879da-d8f4-402b-8d0c-e124348816fc" decimals="-6" id="F_95ee9ec3-4024-492d-9c85-064f05665609" unitRef="U_USD">17816000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_d1c6d1ae-5548-4096-adcd-c76fb876046b" decimals="-6" id="F_36f5e8c2-f804-486a-880c-ba59f70b3a81" unitRef="U_USD">4459000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_f21820fd-6d00-4572-b336-b1cdec16e5ca" decimals="-6" id="F_74bfcb3a-ae52-46e4-8a5a-d89879104816" unitRef="U_USD">9362000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_007d73f2-71c0-463f-a0d0-d62cebe1d135" decimals="-6" id="F_28a95009-a634-419c-8b8a-2dd7530eb593" unitRef="U_USD">1543000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_37ef68c2-2457-4cd8-bb7e-2337ec1eb7f5" decimals="-6" id="F_600ba6b2-5ffa-4785-adc7-de354caf00ca" unitRef="U_USD">15364000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_3b0879da-d8f4-402b-8d0c-e124348816fc" decimals="-6" id="F_e6828ccc-6043-47f2-b26f-01ff1d23bb56" unitRef="U_USD">17816000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_623b88f7-316f-4fee-ab78-d32cd12d5365" decimals="-6" id="F_805c6863-3d49-4a97-b487-9912b602f29d" unitRef="U_USD">104129000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_1649cd74-7111-42d0-a678-7597e18d66de" decimals="-6" id="F_3bf42d38-f474-4110-b259-4f1d9eec35f8" unitRef="U_USD">94954000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_8bc1ae12-76eb-4446-9ead-4a1fd3437da4" decimals="-6" id="F_54b42e59-393f-409e-a39b-d2e348199187" unitRef="U_USD">98695000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_3b0879da-d8f4-402b-8d0c-e124348816fc" decimals="-6" id="F_de2541ae-50a4-4e85-aed3-57d0e6f566eb" unitRef="U_USD">297778000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_e7dfceea-2811-4322-9686-159ce1d70d58" decimals="-6" id="F_85ecb639-7873-46ee-80d1-080ba098a9d1" unitRef="U_USD">91643000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_7825be9d-ad88-43b3-9742-834caa3e65ea" decimals="-6" id="F_8616756f-531d-4812-b588-b8949a757396" unitRef="U_USD">104749000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_2139386d-9382-45a5-a70b-679e11bfed91" decimals="-6" id="F_7b0b64c8-8cc5-4681-a786-6f1a61c19c2f" unitRef="U_USD">75196000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_37ef68c2-2457-4cd8-bb7e-2337ec1eb7f5" decimals="-6" id="F_f2a982e0-d839-43ac-8663-5cb7451d8dfb" unitRef="U_USD">271588000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:Revenues contextRef="C_42a6485c-2688-430f-8c5b-765039d91f06" decimals="-6" id="F_0e8c51b5-a707-49bf-b51f-780e404ed993" unitRef="U_USD">18588000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_9dde1577-46ca-466b-9188-54a344c4a6e1" decimals="-6" id="F_e625e245-2ae5-4a53-a1b9-2eb8ac828363" unitRef="U_USD">25846000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_1ac45b40-205a-4ad8-a480-1fd1acbe969c" decimals="-6" id="F_195dbd39-c94a-418d-a856-49c48e85f776" unitRef="U_USD">26640000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_3776bcbd-306e-4719-a278-58181e62cd38" decimals="-6" id="F_10c7507f-45a6-463b-9317-30fbb84a64fc" unitRef="U_USD">26853000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_b8b5fceb-7990-4e4c-9177-cfc6ebfdc7d4" decimals="-6" id="F_67ea2642-687c-4435-8ff4-955fe9bb8c01" unitRef="U_USD">27572000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_0f627af7-5929-4c17-9d01-c4f04de7f8eb" decimals="-6" id="F_47815867-35bd-44e5-bd93-eb5cd06d620d" unitRef="U_USD">29715000000</us-gaap:Revenues>
+  <us-gaap:ShortTermBorrowings contextRef="C_e5826dd4-cb2f-4b42-a18c-97d82853831b" decimals="-6" id="F_4428c97f-bfa8-493c-9c79-14660ec08568" unitRef="U_USD">1321000000</us-gaap:ShortTermBorrowings>
+  <us-gaap:ShortTermBorrowings contextRef="C_908b7892-6d3b-4687-be90-3c1f42487479" decimals="-6" id="F_3241a02c-7314-4c1e-b6a4-28d98c416b28" unitRef="U_USD">1315000000</us-gaap:ShortTermBorrowings>
+  <us-gaap:UnsecuredDebt contextRef="C_64decd7f-5a27-402a-9af6-7cb53746def5" decimals="-6" id="F_6d6fa2f8-f4a2-4153-beb4-6c46976a5f5c" unitRef="U_USD">11461000000</us-gaap:UnsecuredDebt>
+  <us-gaap:UnsecuredDebt contextRef="C_5c249d18-9408-48d0-bfcb-c2cabf58b5dd" decimals="-6" id="F_02e13ab8-9713-4c71-99a4-7fbeb31fb8d7" unitRef="U_USD">13107000000</us-gaap:UnsecuredDebt>
+  <us-gaap:ShortTermBorrowings contextRef="C_6f8dc85e-ecef-4c17-a22e-b138559dfc98" decimals="-6" id="F_f0027181-ca62-400e-ad35-fa059b69ad5c" unitRef="U_USD">1997000000</us-gaap:ShortTermBorrowings>
+  <us-gaap:ShortTermBorrowings contextRef="C_e8f3cafc-af55-423a-99ca-abed6d9092fa" decimals="-6" id="F_e32a831a-41c5-42b8-a8a3-b2c20b623fb4" unitRef="U_USD">1123000000</us-gaap:ShortTermBorrowings>
+  <us-gaap:ShortTermBorrowings contextRef="C_d379afa6-121b-4268-9f2b-114c28d1dc89" decimals="-6" id="F_0fca8893-125e-4595-bd0a-ab6ead0aa6c4" unitRef="U_USD">875000000</us-gaap:ShortTermBorrowings>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_818a0fa8-f3b3-4aff-b15c-5d5f227cd7e9" decimals="-6" id="F_04b4e9d4-07e4-459e-a520-524123c1e7ca" unitRef="U_USD">3849000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_038fbd0f-8d75-4e20-9eb6-97d6c18850e3" decimals="-6" id="F_92d3094a-dfa3-4f66-a608-1bdbaeeb5968" unitRef="U_USD">3849000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_af9105b4-6176-487f-b8dd-4da22220c9c5" decimals="-6" id="F_b82e3a92-b8b3-48ea-ba56-2d2d9d94b026" unitRef="U_USD">3815000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_c547c291-1687-49eb-94c3-66e0615e9252" decimals="-6" id="F_4d9857f9-18bb-4504-96f3-8b0e6ab48f26" unitRef="U_USD">34000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_3ae79ea3-18d4-42fb-93ee-e11b1ef1d99c" decimals="-6" id="F_55df96e2-cd46-42e0-99b7-8c9d0bf43b31" unitRef="U_USD">12542000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_a263c6a1-dc79-4a15-8860-3d7486aaaacb" decimals="-6" id="F_ae999494-9933-4fcb-b109-304bb3854f1b" unitRef="U_USD">12542000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_a923ca55-e6c7-4a0c-90ca-85dd9a4b5ac9" decimals="-6" id="F_0158a4a3-d3b7-40c0-91d4-606c4e440592" unitRef="U_USD">12411000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_7a091e4c-06c5-467c-b1ba-0cf23fb6d768" decimals="-6" id="F_77ecce18-778a-404a-ad3b-ea1705abeae5" unitRef="U_USD">131000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_a0ef4ab9-97ac-4754-a7ba-54476393e412" decimals="-6" id="F_f923c95c-520f-4434-bd90-49873226e70f" unitRef="U_USD">1425000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_a48ce99d-6674-4383-a72d-c1844f3eb0cf" decimals="-6" id="F_a012f19d-ae90-42c2-85c0-07fe0fc6f5fd" unitRef="U_USD">1425000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_806c70bf-700c-4f16-8a8c-38f64915e01d" decimals="-6" id="F_8dceed48-7d63-43a0-a4ee-e1b1e53b30d7" unitRef="U_USD">983000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_afe72dff-afb0-449b-9c48-24242e70d101" decimals="-6" id="F_2906be91-2499-4346-9a39-d4bc2fc71ddd" unitRef="U_USD">442000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_8dc4e6db-0ce1-475a-aaa4-e653fe0c063c" decimals="-6" id="F_c52c3717-9447-4e06-914f-0647e51268e0" unitRef="U_USD">297778000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_220cf8c1-7a62-47f5-a7a8-53ee6eae437c" decimals="-6" id="F_05a758f5-595b-40b2-a34a-a34e381ad0d7" unitRef="U_USD">297778000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_f8eda1dd-714a-463f-8641-22020c2c16ec" decimals="-6" id="F_b7fd77ac-ea0e-4afc-aa0a-0817093a21d1" unitRef="U_USD">288232000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_295b2aa2-995f-4a9b-966d-ce8b98d432ab" decimals="-6" id="F_1f23c522-2b3f-4544-8313-7871fd202db5" unitRef="U_USD">10000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_3799e0ae-4139-4fee-b328-2c8a463ef6d7" decimals="-6" id="F_56079d33-d630-4318-b4e1-b9db41d22cf5" unitRef="U_USD">9536000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_ce5ff63b-903b-44e9-9600-e59e837239e8" decimals="-6" id="F_3780ce7e-bea5-45bc-91d0-00ec08875da9" unitRef="U_USD">4459000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_5fbac64a-a605-4429-ab1c-69e6f4f6d219" decimals="-6" id="F_c5696ddb-1348-46cf-be7e-639aecfc66f9" unitRef="U_USD">4459000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_00794332-8436-4666-904f-7c926d15feed" decimals="-6" id="F_4b15b2ff-c4b3-4270-8ce2-899b8f0bce32" unitRef="U_USD">4425000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_e6d5b32e-0ed7-4bd6-9c7f-8672695b8b94" decimals="-6" id="F_63207034-b701-45fb-82b0-2812af68e6a7" unitRef="U_USD">34000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_f672bb65-f7f1-48b6-84df-7a6789d5a61f" decimals="-6" id="F_c5d16215-a6b9-436d-984a-61d1b64828a8" unitRef="U_USD">9362000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_99b4ecc6-0bee-4e96-8e14-63472c3e4269" decimals="-6" id="F_5faad4f0-24d8-4abb-be26-e4dad3433a4b" unitRef="U_USD">9362000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_0f7d87fc-f56c-4d47-b208-29029fa71a39" decimals="-6" id="F_56232f78-0323-4717-9f4f-a9916b8457c6" unitRef="U_USD">9199000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_e1564517-9821-4f3b-8688-b2423f238861" decimals="-6" id="F_7443ac73-251a-4ff8-933b-4f9f7b9d6685" unitRef="U_USD">163000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_16e8c260-fa24-4a25-9011-fdcd6ecfb6df" decimals="-6" id="F_9bddf1cc-37c7-4e1d-873b-b6f1ae28f147" unitRef="U_USD">1543000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_b35c0d50-9502-4a3b-b30e-483d6edabed4" decimals="-6" id="F_728caaab-a3a0-4189-808b-187478d6029f" unitRef="U_USD">1543000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_79f4414e-c4a2-4dae-8162-acfcd76f3c74" decimals="-6" id="F_0c42aeb4-fa49-4647-b82f-d4013eefc52e" unitRef="U_USD">1041000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="C_dd041ffb-e301-4df3-bd15-80d2ce02b74f" decimals="-6" id="F_768746d1-5fff-4337-9f19-1d1a5b864321" unitRef="U_USD">502000000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_f5cfe58c-688c-431e-86f8-dc9d87d6eb03" decimals="-6" id="F_4f18ccc9-0630-4b19-ba38-d697dcdfffda" unitRef="U_USD">271588000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_1f0e199c-2836-4330-8d42-2c71ae08e7bf" decimals="-6" id="F_79fbad2b-1d51-4646-9314-a8dc6dda0332" unitRef="U_USD">271588000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_44ade3fe-1ba1-4026-b30d-ee66d061d300" decimals="-6" id="F_0eac998f-27d1-4caf-b2c2-661e75536a3b" unitRef="U_USD">261910000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_2bf3bed1-a2c8-4199-a5b2-6e5d029f6961" decimals="-6" id="F_68272115-7b84-4d86-82d5-74494db79ff6" unitRef="U_USD">10000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_74682a55-b749-4360-8b1c-dd6b585389d8" decimals="-6" id="F_d66a233e-9040-4957-9229-29b78f2530a9" unitRef="U_USD">9668000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_f392ac38-dd88-4740-ba0e-f0dd96cfff8d" decimals="-6" id="F_3aee6265-0110-4295-a499-fe6d836664e7" unitRef="U_USD">8805000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:EquitySecuritiesFvNi contextRef="C_bbc4bfda-8071-49cb-9c15-84f56730ccd8" decimals="-6" id="F_428f3b7a-5069-4362-8760-13fa235cdf93" unitRef="U_USD">724000000</us-gaap:EquitySecuritiesFvNi>
+  <us-gaap:CommonStockSharesOutstanding contextRef="C_65b41baf-55a9-48ce-96f0-666cd69cdb4e" decimals="INF" id="F_fb7b7877-7bae-4bbc-8ba0-2c203c3218f5" unitRef="U_shares">591564</us-gaap:CommonStockSharesOutstanding>
+  <us-gaap:CommonStockSharesOutstanding contextRef="C_e1da8df2-d18a-42ff-b87f-1e4a2b40545d" decimals="INF" id="F_bb5f508c-afa2-40e6-b6e9-d3a55b167734" unitRef="U_shares">1302254076</us-gaap:CommonStockSharesOutstanding>
+  <us-gaap:CommonStockSharesOutstanding contextRef="C_ba4c66ab-35ee-4092-8a5d-cb897c04ec6d" decimals="INF" id="F_1f66c491-b3c4-4504-9372-aff5f106ab09" unitRef="U_shares">567775</us-gaap:CommonStockSharesOutstanding>
+  <us-gaap:CommonStockSharesOutstanding contextRef="C_36fd9a78-6830-41ab-8df2-9d08fa3d0ee5" decimals="INF" id="F_2e356437-4c6a-45f2-9616-68a19474b5ef" unitRef="U_shares">1310561508</us-gaap:CommonStockSharesOutstanding>
+  <us-gaap:CommonStockSharesOutstanding contextRef="C_a568875c-63b4-4dcf-8920-24fd44ffec88" decimals="INF" id="F_12c21774-7982-46d4-8e0a-575a5359f8a2" unitRef="U_shares">547562</us-gaap:CommonStockSharesOutstanding>
+  <us-gaap:CommonStockSharesOutstanding contextRef="C_20e673a6-0013-43cb-a6a4-a707549fe237" decimals="INF" id="F_9c8ae7ea-5174-405d-bed1-bad310fff3d5" unitRef="U_shares">1335992139</us-gaap:CommonStockSharesOutstanding>
+  <us-gaap:CommonStockSharesOutstanding contextRef="C_d5f3238f-8e72-44b8-b496-9e1d45558711" decimals="INF" id="F_4ee86200-0e5b-486d-afd4-8cd3c6f5fa84" unitRef="U_shares">515835</us-gaap:CommonStockSharesOutstanding>
+  <us-gaap:CommonStockSharesOutstanding contextRef="C_7515ccbf-8085-4d45-aead-230915ef680f" decimals="INF" id="F_edd3dd2b-43be-4d71-b4f9-c7acaa64bbd3" unitRef="U_shares">1383582639</us-gaap:CommonStockSharesOutstanding>
+  <us-gaap:CommonStockSharesOutstanding contextRef="C_95787c2c-7aca-46af-a2f1-1bd64676ef2d" decimals="INF" id="F_03a399e0-dcbd-4e4d-8082-89e5a2c1c58b" unitRef="U_shares">1438223</us-gaap:CommonStockSharesOutstanding>
+  <us-gaap:CommonStockSharesOutstanding contextRef="C_01d00391-703f-4247-ae7e-eb88b7959cb4" decimals="INF" id="F_16bde10b-4482-4c32-ad1f-20564a5de6c1" unitRef="U_shares">1438223</us-gaap:CommonStockSharesOutstanding>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_ef8c8a23-187c-4da0-96e2-2bbf0dfdd893" decimals="-6" id="F_7df0a1eb-8454-4a35-820e-feb883ba08a2" unitRef="U_USD">30145000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_9616ee5d-efb9-4136-aaf4-9dc6f9f21035" decimals="-6" id="F_2b17793b-8265-43cd-9363-8c20b9f70def" unitRef="U_USD">191000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_1480ab0b-86b5-4228-9f81-a8730207ce53" decimals="-6" id="F_a3983a95-e7e0-4b81-b02e-a7b6c62b9839" unitRef="U_USD">30336000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_4604bb4d-dd9e-4881-ad39-e10ab7d54bbf" decimals="-6" id="F_c868eda8-3339-4b9b-9645-ff36f0cbd3b1" unitRef="U_USD">19609000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_38b668db-4e5c-43aa-b6d6-3a0224a4117d" decimals="-6" id="F_59e199ac-95fc-4d45-a527-283af9821608" unitRef="U_USD">19609000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_21a63e34-24e1-4b72-be33-8590c89ccfeb" decimals="-6" id="F_035bde2c-2c06-4ffb-bad6-1a1daf27f294" unitRef="U_USD">17919000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_22158630-15e2-40ed-ac7c-129bc37909b7" decimals="-6" id="F_0bbc2a1d-637d-450b-9f81-ebe2519ec2b6" unitRef="U_USD">17919000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_e57d697c-c6d8-4ee6-989e-1694e5dfd4fc" decimals="-6" id="F_08199ca1-8f7c-4cff-8916-32c2580bb5b2" unitRef="U_USD">30697000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_bea120aa-3e56-4bd2-b48f-107534b60602" decimals="-6" id="F_15c13934-e6e1-4431-bef6-38d3c09dfa1e" unitRef="U_USD">30697000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_bcb628ac-39e7-4a53-9be4-eb2f5b42f30b" decimals="-6" id="F_55052dff-0b93-4783-97d5-ceba517df134" unitRef="U_USD">18585000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_5df270eb-3d67-4c35-8a7a-b090409ae63b" decimals="-6" id="F_928e0a6a-f5f9-4ed0-9606-a98fd2190f68" unitRef="U_USD">18585000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_955910e9-3f95-4f79-a269-6b39084805f0" decimals="-6" id="F_2626546d-1cdf-4001-bdfc-faf0f1afe787" unitRef="U_USD">11283000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_8f5a47e8-9fda-4fdb-9e25-7cd1ce644f6d" decimals="-6" id="F_23dfb5b2-8b54-44f5-94d2-48d213603dd2" unitRef="U_USD">11283000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_3f3393c2-5da8-43f0-b9ce-cc61078d9fd7" decimals="-6" id="F_23511a64-a3da-4a9e-937f-d2cfea12b5a6" unitRef="U_USD">3697000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_b03af6d5-efc3-41ff-9c89-657cf86e0748" decimals="-6" id="F_b0c80386-2f12-4e34-8a5e-f8fd6bbe5121" unitRef="U_USD">15290000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_9737bac7-caf0-4bf8-a79d-aa0f04996601" decimals="-6" id="F_5fa358d1-70ad-44a8-88db-10463f0416c3" unitRef="U_USD">41611000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_e7ca708d-c7fd-4dd7-adf3-fd3023dc26a6" decimals="-6" id="F_a59b7987-55f2-4db0-b3f5-7f54d346a8d9" unitRef="U_USD">60598000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_07fa3e72-146b-4da3-bd0b-18fd65997148" decimals="-6" id="F_6a56acac-a835-48ba-b670-f8673b7f7ee0" unitRef="U_USD">23256000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_ec57d00b-22c4-4519-9306-7835223781c4" decimals="-6" id="F_09805d27-2da1-4716-9acf-89b34aa96478" unitRef="U_USD">4013000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_196e58aa-b2e5-431f-bba0-da91a01d377d" decimals="-6" id="F_120f2353-6eef-409f-abad-551b789e0826" unitRef="U_USD">1460000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_0e796056-5d5f-480c-b3f1-ec948c100db0" decimals="-6" id="F_a7852be2-ac10-491a-973f-fa040df0ab38" unitRef="U_USD">6987000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_c3128566-b04c-4927-b9d0-21242eff26a1" decimals="-6" id="F_4a40ecb2-bf1e-4d87-97da-13fedcdbd5c7" unitRef="U_USD">266000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_24710753-4703-48eb-8d36-f1cc4de2f59b" decimals="-6" id="F_ffe73dfa-864c-48ea-aa09-33e9396b38e8" unitRef="U_USD">897000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_e840556e-9a62-4727-bb10-4957a8fac1e7" decimals="-6" id="F_a61532bf-fd46-42a2-abfe-62a153eedbfc" unitRef="U_USD">36879000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_e596a789-8bf5-4dd5-94ed-9babd401709b" decimals="-6" id="F_91e549c6-3451-4b67-b966-9034581dbc96" unitRef="U_USD">21338000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_7cdae3e6-f0d6-4b63-a202-2ba5d6d4aff5" decimals="-6" id="F_2fbebfc9-30e1-4469-91c1-d291e8b0adc0" unitRef="U_USD">21338000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_26623dd6-f0cd-4cf4-8687-8a266455f2f4" decimals="-6" id="F_3db6ac38-a2d1-41e8-a887-ebfa7fdbeed4" unitRef="U_USD">23256000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_f290a470-2756-432e-8ab9-eb9fe4e1144b" decimals="-6" id="F_66cbfa61-a992-4d65-b537-38c4c9ef44c8" unitRef="U_USD">25351000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_209f4f4a-4183-414e-9c93-ceadba32d208" decimals="-6" id="F_dad97a77-1aa1-4353-8927-03a673b717c9" unitRef="U_USD">72830000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_c855ac6b-2202-42fc-8b0f-67651d29681f" decimals="-6" id="F_31707e8f-0ff2-4f48-9a16-b5a404f9d2fc" unitRef="U_USD">33751000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_304e7aa4-812a-4cc5-8f9a-2021f1550686" decimals="-6" id="F_81e19c94-7cf4-4fc2-ae3d-32dda7e30fec" unitRef="U_USD">41877000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_cb5bcfc9-f1cb-42d4-af04-21319ecd9f1c" decimals="-6" id="F_47eabfa5-d11b-45de-918c-d50518b73f4f" unitRef="U_USD">50179000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_94793643-ea6a-4eac-ab2a-b0ec1141213e" decimals="-6" id="F_2bde6fa4-588d-416d-bb73-6153a4fdbcef" unitRef="U_USD">247244000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:Revenues contextRef="C_26623dd6-f0cd-4cf4-8687-8a266455f2f4" decimals="-6" id="F_445c0f99-cbd3-41a7-9aa5-ba74701df7de" unitRef="U_USD">23441000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_f290a470-2756-432e-8ab9-eb9fe4e1144b" decimals="-6" id="F_61cf8585-1ee1-470b-ba2f-49c49f908010" unitRef="U_USD">26282000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_209f4f4a-4183-414e-9c93-ceadba32d208" decimals="-6" id="F_e87f457b-e94c-48db-9561-cc013ce232c3" unitRef="U_USD">78390000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_c855ac6b-2202-42fc-8b0f-67651d29681f" decimals="-6" id="F_01c98ac2-5b7b-4aee-97f4-8dc068b4878d" unitRef="U_USD">42560000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_304e7aa4-812a-4cc5-8f9a-2021f1550686" decimals="-6" id="F_83fe7ba6-682d-4179-ae5e-a71e55aaf593" unitRef="U_USD">42166000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_cb5bcfc9-f1cb-42d4-af04-21319ecd9f1c" decimals="-6" id="F_c838a8da-d639-48a6-af76-7b19f5a85130" unitRef="U_USD">50215000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_9777d550-6a54-4cee-b73e-731875757150" decimals="-6" id="F_2a2abf5f-de0f-4578-92ed-5014d0143cf5" unitRef="U_USD">108390000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_94793643-ea6a-4eac-ab2a-b0ec1141213e" decimals="-6" id="F_900a5b36-ef76-4399-be4d-60fbfd32f345" unitRef="U_USD">371444000000</us-gaap:Revenues>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_7c080429-f412-4c0d-a50a-5f11a9354f1a" decimals="-6" id="F_a8bd9a80-a5c8-41db-b80b-d64618452e64" unitRef="U_USD">28907000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_bc413fb6-85c6-4db5-9382-1fd61f2ef496" decimals="-6" id="F_1e648a05-78e1-4736-af03-4bb7376c219b" unitRef="U_USD">210000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_1a5fb64e-155c-4af7-8a06-ceb47fd45cfe" decimals="-6" id="F_1ee91095-38c6-44ef-a298-41271a4a88a1" unitRef="U_USD">29117000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_2b9dd2e6-8df5-4580-bc18-27260b33852c" decimals="-6" id="F_73da90fc-11e1-4fe8-9461-a79bd09962ae" unitRef="U_USD">19892000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_70fe7dc1-e1e1-4e42-ab51-ea9fd65cd55d" decimals="-6" id="F_8ea0f421-8f7e-4002-a0f6-c07504b45394" unitRef="U_USD">19892000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_83eb737a-b355-40e8-8467-90d66b75e41b" decimals="-6" id="F_0d7592e3-fdbb-4ee2-81f4-486482440403" unitRef="U_USD">18204000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_5d78a134-4e5e-4739-a3e6-86729d405989" decimals="-6" id="F_5d54f1a8-7c2b-481f-a585-972be865de6e" unitRef="U_USD">18204000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_3c83a8f2-e7b5-4867-8500-aa59a5727b55" decimals="-6" id="F_339d4fa3-3ef8-450e-a4b6-13a5fa76c1d1" unitRef="U_USD">31841000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_c56f65d9-aca0-4be7-88be-113105e59cd6" decimals="-6" id="F_11d89a5b-6d62-4cbe-b1a7-ed9d7bb07ec6" unitRef="U_USD">31841000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_efe026ea-bfc8-45d7-9ea6-d2e6a103dd44" decimals="-6" id="F_8627d7e6-81f0-41a5-ad69-9ef4c12ba7df" unitRef="U_USD">18068000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_21a8aa6a-32ee-489b-993c-d141c935ef11" decimals="-6" id="F_b7ac11d4-81b0-4efc-8b10-7b81757f4133" unitRef="U_USD">18068000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_b3e0585d-5cff-4928-b926-7f0be8eaa93c" decimals="-6" id="F_7948cf6c-90dd-4f39-b8e3-69d80caba452" unitRef="U_USD">10802000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_d38ae931-5fd8-45ac-885c-9332ad28df95" decimals="-6" id="F_7f314add-7ede-4197-80b0-08011a561fba" unitRef="U_USD">10802000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_7ec216a9-b19b-4adc-a26c-ddc6aee379de" decimals="-6" id="F_64141da2-dfd0-4595-9509-9296174742ef" unitRef="U_USD">3390000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_3456fd4e-6a2f-4106-8e5a-be2aa65942e5" decimals="-6" id="F_b1af9ca0-e6b1-46ef-bf4e-78da23e61505" unitRef="U_USD">15035000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_5892d8db-fedd-48be-a70b-3614af014ed8" decimals="-6" id="F_112eeb8e-e936-4769-96df-0e463d7ffe4c" unitRef="U_USD">46433000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_df7facd4-deaf-4b87-acf1-d25a73548eb1" decimals="-6" id="F_4d1d25a6-5089-4bb0-8422-169766afd0b1" unitRef="U_USD">64858000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_6dd7171b-e09c-42b7-97e3-268a7a1be049" decimals="-6" id="F_18fdc929-1234-4116-a1b5-1222830af477" unitRef="U_USD">23278000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_e5146c42-6590-46a5-80f9-8ccb6f6a223f" decimals="-6" id="F_c524f5e9-e561-480f-8e2a-6f5cd5882198" unitRef="U_USD">4059000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_4e451683-c750-4675-9ade-856dc3174a63" decimals="-6" id="F_ca486f68-d180-4794-8a6c-5a711729dcbb" unitRef="U_USD">1570000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_a97a6d55-dc86-4522-b67f-d96b596480ba" decimals="-6" id="F_ad806946-64cb-49ec-aba5-e3ebe6d3ba76" unitRef="U_USD">5761000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_ec45fff0-5658-42e1-8659-d5b177f9d52a" decimals="-6" id="F_ce7a79eb-d054-442f-9f67-83a2f1544b5a" unitRef="U_USD">274000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_c79656aa-d9d7-4a66-9c43-49a290fef798" decimals="-6" id="F_ae8e5b5c-3c14-41f8-bbd9-8e9a0d9f8d22" unitRef="U_USD">999000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_f35d32f4-e679-4e63-ab82-64a7acfd2303" decimals="-6" id="F_84810798-0c46-493f-8b09-9c9b2fcae778" unitRef="U_USD">35941000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_d96b221b-29ec-40a6-9161-b090f6a4076e" decimals="-6" id="F_e67cdd08-e010-4b90-b533-593b354ccd78" unitRef="U_USD">20991000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_d271a8f5-9e06-4987-9e08-7e7469003db5" decimals="-6" id="F_c2ac1853-575a-44a7-82a5-0fff405eac1d" unitRef="U_USD">20991000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_efd2f575-5381-400f-ae69-7aaa7b18a6ec" decimals="-6" id="F_187f8a5c-3442-43c0-bf20-4e94980efeef" unitRef="U_USD">23278000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_3d644bef-1c3b-45de-8c76-149269a69d80" decimals="-6" id="F_f32217cd-f0d6-48c1-a333-ffde313fd1b8" unitRef="U_USD">25050000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_3469d372-550a-4157-ac09-660192afe2f5" decimals="-6" id="F_891ccbb5-68b5-4ac3-9bae-695455829fe9" unitRef="U_USD">71963000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_3fc2f0a5-9dbb-4447-b365-bc6683d35e49" decimals="-6" id="F_fb233ab5-c1ce-4759-8037-ca0c827f9afc" unitRef="U_USD">31808000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_ff9800ae-6618-4eae-b98b-ef15bd87ec7b" decimals="-6" id="F_77b584b9-3173-440b-bb7c-b464d3671790" unitRef="U_USD">46707000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_ded9e6e9-fdae-4486-b533-49abd33b7c97" decimals="-6" id="F_3d8627fa-6233-4d5d-b233-371a8fffa28b" unitRef="U_USD">50908000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_9483039f-c0a7-447c-9a2c-6a39faa17ad8" decimals="-6" id="F_970e4f18-b660-405c-a727-048efbd6dea0" unitRef="U_USD">249714000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:Revenues contextRef="C_efd2f575-5381-400f-ae69-7aaa7b18a6ec" decimals="-6" id="F_2adadfe2-75b3-44a3-9d5e-13034ffc9e04" unitRef="U_USD">23490000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_3d644bef-1c3b-45de-8c76-149269a69d80" decimals="-6" id="F_e1b2799e-6275-43af-b05a-15e41b208bd0" unitRef="U_USD">26300000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_3469d372-550a-4157-ac09-660192afe2f5" decimals="-6" id="F_42360b36-9170-4c92-9fc4-d83fd5314b38" unitRef="U_USD">77148000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_3fc2f0a5-9dbb-4447-b365-bc6683d35e49" decimals="-6" id="F_d1f25012-6af8-48df-968d-c86ea8f825d9" unitRef="U_USD">39783000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_ff9800ae-6618-4eae-b98b-ef15bd87ec7b" decimals="-6" id="F_0d14d28f-531c-498b-bf5a-4c18b79fe215" unitRef="U_USD">46856000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_ded9e6e9-fdae-4486-b533-49abd33b7c97" decimals="-6" id="F_fd04586c-f30e-42c1-9aa7-06f130ad2389" unitRef="U_USD">51086000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_0d603d0c-e272-49a2-982b-8022fb768f2d" decimals="-6" id="F_d53a7b84-38ca-4b2c-bba0-5930a26c14c2" unitRef="U_USD">106770000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_9483039f-c0a7-447c-9a2c-6a39faa17ad8" decimals="-6" id="F_b77327bb-f726-4490-8aac-eda641df431c" unitRef="U_USD">371433000000</us-gaap:Revenues>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_c30db770-2f31-4cf1-96de-7e32aa4415b0" decimals="-6" id="F_1fd2837f-8fd6-4950-85b1-007f98119cb7" unitRef="U_USD">28066000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_e43494f5-e439-4846-a4ac-cbe46d84e360" decimals="-6" id="F_1c6b684a-1226-4e25-a1e3-37896425f428" unitRef="U_USD">233000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_48858a80-980b-4de8-87ab-e4ab053e0119" decimals="-6" id="F_45ce378b-54fa-4c9d-a8a3-49c3ce244ecf" unitRef="U_USD">28299000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_20d3c483-9d19-48f7-a4a6-2f9aaa12ac1a" decimals="-6" id="F_69528f18-a2ae-494f-9b78-13eb7c5c31da" unitRef="U_USD">20119000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_1da0b5a0-4859-43fa-9a39-47f9e1ff656e" decimals="-6" id="F_697874ba-34d5-493c-8e53-bb4e88c90653" unitRef="U_USD">20119000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_a8168ee3-86f3-4186-a3f3-a166d9dda29b" decimals="-6" id="F_226c3b42-de4a-4713-8bc3-241a67814029" unitRef="U_USD">17702000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_a7307ee6-6cc3-44e2-bba8-1da5a8889684" decimals="-6" id="F_bd7e9d4b-2932-4002-af35-f98e64f7bf57" unitRef="U_USD">17702000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_edfa6c5b-d190-4db1-a7c7-cf547636f3f1" decimals="-6" id="F_828c65cc-3e83-4afb-a391-ee852fae0412" unitRef="U_USD">31524000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_0b03269e-b371-49d1-9994-909f70571c68" decimals="-6" id="F_f7dae98a-e5cb-4a6a-a85e-7ee35f039ec8" unitRef="U_USD">31524000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_35251bad-af4e-4597-aae7-5d06759e7a79" decimals="-6" id="F_388cf737-40b6-44bd-b7fa-ae6041839b22" unitRef="U_USD">19040000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_072e49b8-79ec-46c9-a6cc-25d81a0ed405" decimals="-6" id="F_04a14b35-e2ad-4e54-aae7-1a988a4fc2a9" unitRef="U_USD">19040000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_920e2962-3d6b-4762-96c3-2a916f51449f" decimals="-6" id="F_8df9f406-733b-4fb6-99cb-cbf6b18c83e0" unitRef="U_USD">10747000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_6551683d-62ca-4bd9-a033-84cd65245919" decimals="-6" id="F_5c402972-51b6-4293-b6c6-73adbe311e82" unitRef="U_USD">10747000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_4e85510e-eb26-4f0e-845b-193ee358c66b" decimals="-6" id="F_f4b8b4f4-69e2-4270-be29-2d1a3950cbcc" unitRef="U_USD">3289000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_bc44e61f-8424-46b1-9499-e3a0ab821302" decimals="-6" id="F_548fd14b-f2a6-4d8a-a3c1-b9b0bb88d451" unitRef="U_USD">16289000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_2eda42b9-a16a-4c38-87b5-d2a3f7c8340c" decimals="-6" id="F_66cb8ef7-78a7-48b1-a191-9b7d8fe94542" unitRef="U_USD">51197000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_77c71ffb-2405-4b02-af7c-841dad144d56" decimals="-6" id="F_652851d6-2d90-41da-81b5-c9adc5e783c0" unitRef="U_USD">70775000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_9851f848-4046-488e-be20-d019f4c89328" decimals="-6" id="F_546aa9f7-2096-4ac2-afc3-2a09b4abd24e" unitRef="U_USD">23724000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_ec60d111-f320-458c-946a-cee69706f1a8" decimals="-6" id="F_b5aaa3fa-43e2-47c5-ab38-3ff8e6ed45be" unitRef="U_USD">4055000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_a1174535-5fda-4dc1-9832-726071ec7e7c" decimals="-6" id="F_47acdcad-7a16-4b92-a64e-0d133bd9366c" unitRef="U_USD">1457000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_f4f04f49-d276-4906-ab91-8d00c8e0b845" decimals="-6" id="F_781561c7-3759-432c-9243-fe64c8f49e09" unitRef="U_USD">5474000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_5ae78806-7c23-4938-89b5-313a99a15800" decimals="-6" id="F_a96c4f9b-e3e0-4889-b721-4ca896c4648c" unitRef="U_USD">264000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_f8af9329-f202-4235-96ee-e7d4a4a7bc10" decimals="-6" id="F_eb90b4bc-0cda-402f-adec-cfc142afd0b8" unitRef="U_USD">1079000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_f0a6e48a-4c49-43cc-b4c1-2730f2f2ee4a" decimals="-6" id="F_06864528-ab12-425d-a6bb-fcdad41d7fa5" unitRef="U_USD">36053000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_316ba018-8df7-4eac-b581-11df0e16dc7e" decimals="-6" id="F_14539075-fdc9-415e-b6fd-3be8bca12cc0" unitRef="U_USD">20647000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_7284a7cc-2bd1-4d81-b16d-ab31fda15bfc" decimals="-6" id="F_b6865809-eeba-46ff-845f-047da8dbae4a" unitRef="U_USD">20647000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_7cf4d1b1-4543-4746-8241-10ce7678cefd" decimals="-6" id="F_1862bed6-6016-413f-b0b5-fcad901f875c" unitRef="U_USD">23724000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_a3e69f5c-1fef-4fb1-a27b-32e7ccf0ff57" decimals="-6" id="F_53672b41-ae42-4ede-8548-025b3ec0f6c1" unitRef="U_USD">24702000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_ade083f7-f230-4f56-b112-5c299efdb3a0" decimals="-6" id="F_8d6c8bd0-5e7c-41a9-8094-5334c8dbabe0" unitRef="U_USD">70633000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_5fb4a312-0af8-448f-9cf3-e311c3b57c74" decimals="-6" id="F_5e0e0def-b607-4b8e-b56e-282cb158ebe3" unitRef="U_USD">32743000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_777c0c0c-26d2-45be-97b5-a490617b72ec" decimals="-6" id="F_4cc6d9bd-8b76-4cc9-b57c-70557739e038" unitRef="U_USD">51461000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_f485d7ef-560b-41b5-9d0d-5cd21e92f8a1" decimals="-6" id="F_4f06e84f-baa7-45d1-b024-8072b3c99453" unitRef="U_USD">51643000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax contextRef="C_209b6c39-13f4-43fd-b63c-39944e5d7c06" decimals="-6" id="F_4aae958a-ee29-44b8-81bf-1bd780238e30" unitRef="U_USD">254906000000</us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax>
+  <us-gaap:Revenues contextRef="C_7cf4d1b1-4543-4746-8241-10ce7678cefd" decimals="-6" id="F_4f88a44c-37ed-4125-990b-64891567b776" unitRef="U_USD">23791000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_a3e69f5c-1fef-4fb1-a27b-32e7ccf0ff57" decimals="-6" id="F_83131e53-e424-41aa-b4f3-a135e2dda7f6" unitRef="U_USD">25960000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_ade083f7-f230-4f56-b112-5c299efdb3a0" decimals="-6" id="F_ff037350-0f94-46ea-8c35-843e70c17714" unitRef="U_USD">75283000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_5fb4a312-0af8-448f-9cf3-e311c3b57c74" decimals="-6" id="F_14cd75f1-d4d5-4ef4-8bbf-d8f817b8ff1d" unitRef="U_USD">39879000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_777c0c0c-26d2-45be-97b5-a490617b72ec" decimals="-6" id="F_e5927e4e-5983-4f71-9fc6-aacb807ab46a" unitRef="U_USD">51664000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_f485d7ef-560b-41b5-9d0d-5cd21e92f8a1" decimals="-6" id="F_16d6f227-c46d-454d-8700-13e013cf2d3c" unitRef="U_USD">51814000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_c32c36e3-eb88-4e2a-98d8-e62e433f372f" decimals="-6" id="F_0eeeb4b1-a85b-4b61-bac3-a85704f724d0" unitRef="U_USD">96091000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_209b6c39-13f4-43fd-b63c-39944e5d7c06" decimals="-6" id="F_37c83562-400b-40b2-a68f-9c75e676ffab" unitRef="U_USD">364482000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_2ab58fa5-3010-4fa5-b5b6-6f53aaba6def" decimals="-6" id="F_ac61b2e8-8b2b-4df2-a17a-65688fd6e9a1" unitRef="U_USD">44481000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_6fb4dbbb-9ff4-46df-bc5f-db057de4f0cb" decimals="-6" id="F_0d2f4103-ec11-4c88-89ab-5c308f7585c0" unitRef="U_USD">18713000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_861f858b-1145-42a8-bf50-4ec31b8c6944" decimals="-6" id="F_6d6ef4e6-3715-4806-97a1-7f09b0eec3ef" unitRef="U_USD">25708000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_2bc5b4a7-9951-4c9b-8b64-9c9c646da41d" decimals="-6" id="F_960fd23a-676c-473c-840e-b02570bb100e" unitRef="U_USD">88902000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_2aa96280-c0ce-43de-b512-7609366fe38f" decimals="-6" id="F_73c59c80-63ed-4b70-be8c-0fee7d777093" unitRef="U_USD">15310000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_4c228899-ef17-40b4-a4dd-82f7d88a45d2" decimals="-6" id="F_10fe1eed-992c-4f52-b03e-c5a4dcde61b8" unitRef="U_USD">104212000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_143e4e22-aa14-4000-aa94-56debe854df5" decimals="-6" id="F_8a176b05-6104-4340-b48d-99c02a0172a4" unitRef="U_USD">42252000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_d56be276-cbde-4927-ba17-afc30e871260" decimals="-6" id="F_63eab63b-4593-40bd-94f0-1303fb6f63d6" unitRef="U_USD">18733000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_c7d7599d-69fd-4324-89b0-c732f1e41920" decimals="-6" id="F_17d72fcd-106b-4787-bc9e-195220bc81bc" unitRef="U_USD">27272000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_fcd2486f-a6d1-4e1c-a451-13dac56d043a" decimals="-6" id="F_dfba3033-7b81-4e17-9255-87d9a7524333" unitRef="U_USD">88257000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_0e94f712-3118-403a-ab4c-a958ac6621ff" decimals="-6" id="F_a72b1095-d3b5-44a0-a46f-ff9a67b6d9bf" unitRef="U_USD">16812000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_5657aed9-230a-4e3c-92be-563da22bca95" decimals="-6" id="F_f0425078-254f-496a-9c07-98d9f67aaec6" unitRef="U_USD">105069000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_e0b1739c-687d-4284-a3b1-1687e2ad8715" decimals="-6" id="F_f295b246-f871-457c-8664-e48275efa180" unitRef="U_USD">39264000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_d3dc7750-4718-4690-aede-160876b380bf" decimals="-6" id="F_b9c04145-3a61-4f97-9e73-fa82a2d49b40" unitRef="U_USD">17129000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_06798150-4730-407b-9ae6-8d015a45c7bf" decimals="-6" id="F_4541bab5-f4d4-4ce0-9eca-89068bf96741" unitRef="U_USD">27010000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_9a33f359-5962-404c-87b9-d54aa49e29a3" decimals="-6" id="F_eabcc4dc-043c-4312-a428-83b8d1a51bc3" unitRef="U_USD">83403000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_dca674d3-3cbe-4e1a-9f74-1f9524eac293" decimals="-6" id="F_30308a66-e62a-4c13-8bd2-3e2851d4c5ce" unitRef="U_USD">11619000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_4acb1fd7-b7f5-4848-a7e9-8fd4ac85e581" decimals="-6" id="F_58fef8ae-93d1-4fe7-a42b-09226ec5f078" unitRef="U_USD">95022000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_c0434706-b7d1-4e21-9f07-fd863dba3857" decimals="-6" id="F_55318cf0-2f97-4c0e-9e6e-0f447c2295e1" unitRef="U_USD">23533000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_d9b72bee-4e78-496c-a23f-ae07282dd2ac" decimals="-6" id="F_235b262c-d72e-4ee4-a346-0f12941ce5bd" unitRef="U_USD">23572000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_c2bb5be9-396c-47d0-b195-a236778a4458" decimals="-6" id="F_1d9315ee-7f5f-4256-8eff-e1a75e8e5215" unitRef="U_USD">23876000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_068fb594-1388-4527-9412-cfd290fdb421" decimals="-6" id="F_581d75d3-fb23-49ea-a7a5-84479dc5683b" unitRef="U_USD">26297000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_d340c4d0-8d92-4510-bdba-4abb06aeac95" decimals="-6" id="F_d94a085d-b40e-4b9c-988c-64a737c89c2e" unitRef="U_USD">26348000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_7d25e515-2aca-424f-a756-494792b5a744" decimals="-6" id="F_abdd4ddf-4b3c-40ce-b2a0-ef84358927ae" unitRef="U_USD">26008000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_98ad958f-63b0-45e2-8aa8-71aa005fa162" decimals="-6" id="F_062ac6b7-aedc-4601-83ce-a2f4bf6108f6" unitRef="U_USD">78487000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_5cacd730-176e-4e8e-8036-b8f5e6efe5ea" decimals="-6" id="F_b8d2aa85-a2c7-4813-817b-7f783c810a0f" unitRef="U_USD">77231000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_7c4a236f-7fad-4de4-bca9-b7ba421c41b7" decimals="-6" id="F_3f0a8b3d-3b44-47c3-b1be-d07bd4829eb6" unitRef="U_USD">75405000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_8db60b3d-8b78-4b4a-9667-109745c625ed" decimals="-6" id="F_859faf0d-cd2d-4f24-80e2-96dc57e7dd7c" unitRef="U_USD">42647000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_599e93ed-3607-4b1e-b2c0-4def89be55cd" decimals="-6" id="F_79ba65a0-fd20-4a85-aadc-a798f947153e" unitRef="U_USD">39874000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_86d5915d-518c-4c8c-9695-e4b075897c2a" decimals="-6" id="F_28eb3fad-0ba6-4447-8ea7-a055e2a988c6" unitRef="U_USD">39996000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_02b87c4b-3038-4307-941f-9094328689c7" decimals="-6" id="F_a725ecf3-bab7-44a4-9da0-eadcd41a96cc" unitRef="U_USD">50998000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_d35a75f6-a289-4f7d-b408-c8f7f08e2072" decimals="-6" id="F_a1db31c8-b1f2-4ee2-aab0-08efedb39d92" unitRef="U_USD">51907000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_a615d574-5f1e-4cee-a3a7-7699e4e40d3d" decimals="-6" id="F_e728780f-1d55-4a24-bbfc-e7232f26051a" unitRef="U_USD">52607000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_58356047-4d36-4d0c-8074-17e9ab4c478c" decimals="-6" id="F_71ee8b89-4de1-4f2c-9011-7a4229d4461e" unitRef="U_USD">42198000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_014e928e-8067-4918-a2b0-00d61ab6cc95" decimals="-6" id="F_7d01f2bc-4f61-4e06-9120-9604f08d0fb1" unitRef="U_USD">46891000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_c8a44e8a-31ae-40df-93cb-fe5ed5bb1937" decimals="-6" id="F_4c370baa-23b1-436d-8583-9df7dc0d9ec0" unitRef="U_USD">51739000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_3bf7f63f-b54a-4298-b1f8-0ed17d2006e9" decimals="-6" id="F_9f168886-051c-4a1b-b65c-4d1d2b2a420b" unitRef="U_USD">368372000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_26c656be-72b8-42f1-b69d-e34063d6fa2a" decimals="-6" id="F_7358275e-74c3-49f2-b1be-f97106da2d2a" unitRef="U_USD">370892000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_12ba8e56-b904-4a2b-b6fd-a1309447886c" decimals="-6" id="F_716a322d-7e9a-4d99-a1b8-8242886fdaca" unitRef="U_USD">364653000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_fa15ddde-aad7-45c4-a17d-284f7fba6e13" decimals="-6" id="F_8ce2022a-f7c7-49c8-a603-92f3c338adda" unitRef="U_USD">3072000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_34fb253c-7abe-4639-a177-034fc588b67a" decimals="-6" id="F_cd89b5b9-fdd6-4e89-af7d-6ab67cc66388" unitRef="U_USD">541000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_50b8b54a-cdf5-4c3d-962b-92be4b6d248c" decimals="-6" id="F_c507fdc7-3f07-4ecf-bb1d-7553f24f3ef5" unitRef="U_USD">-171000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_94793643-ea6a-4eac-ab2a-b0ec1141213e" decimals="-6" id="F_21757940-0022-40f6-97af-05b432635e87" unitRef="U_USD">371444000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_9483039f-c0a7-447c-9a2c-6a39faa17ad8" decimals="-6" id="F_a5f8aed5-5d99-4527-af35-8befe90e2762" unitRef="U_USD">371433000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_209b6c39-13f4-43fd-b63c-39944e5d7c06" decimals="-6" id="F_ca84f6e6-7760-472f-add1-2bd2fc95795d" unitRef="U_USD">364482000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_0bbcf729-bea1-4db2-bd11-b5d7c75dd09b" decimals="-8" id="F_79c58236-6841-4fc0-ae3f-8152a3b149fb" unitRef="U_USD">209600000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_26f57815-9e5a-4995-a006-3a5f6421747f" decimals="-8" id="F_cd4ac7de-9878-466a-a08e-2ac856275f2e" unitRef="U_USD">211600000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_bb94d249-2f5c-4a7e-b4d4-8df70719b39c" decimals="-8" id="F_93ec9a28-7c94-4a2b-97c2-2e12e23697a7" unitRef="U_USD">215600000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_2528d522-c593-48bc-9fa2-cb1605690c58" decimals="-8" id="F_09e80379-9a92-45a0-9dd7-8a402033717d" unitRef="U_USD">49700000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_e34dbc54-c0aa-4bb3-8a99-565e984bb1e3" decimals="-8" id="F_a1fe995e-030e-4120-9369-6285fc8fee88" unitRef="U_USD">49800000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_abc236fd-8d69-42bb-8247-47c2a157e7ff" decimals="-8" id="F_eaf5b89e-c612-4478-840e-0fdd97e42198" unitRef="U_USD">49800000000</us-gaap:Revenues>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_dea3fed5-a087-4f32-8171-025df67ee0a2" decimals="-6" id="F_7ac21bae-1947-415e-9caa-902942948e8e" unitRef="U_USD">14627000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_49c1d717-088d-4ccf-b147-8bb87a41e1ff" decimals="-6" id="F_d74bf90c-5e1a-4b6e-8cbd-574a83989eca" unitRef="U_USD">6337000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:Revenues contextRef="C_df9ccc5c-cabe-40ab-b8b0-b039dbea6514" decimals="-6" id="F_f36926f1-5af3-4c5f-b34a-8510a5dd2ce9" unitRef="U_USD">67513000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_b87f0089-1cff-4b00-937b-52f29c176c7d" decimals="-6" id="F_5dbb3894-3bf0-4acd-a97a-80fe084d6430" unitRef="U_USD">89107000000</us-gaap:Revenues>
+  <us-gaap:Revenues contextRef="C_3ba1a277-393b-4d27-a240-bd63674c27e2" decimals="-6" id="F_f329a438-db0f-412e-bdc1-099f730cbf9f" unitRef="U_USD">96924000000</us-gaap:Revenues>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_49c1d717-088d-4ccf-b147-8bb87a41e1ff" decimals="-6" id="F_38782a96-d161-4e09-b33b-ca0b43cc6ad0" unitRef="U_USD">6337000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_cced4679-8128-4e94-a29f-123dacfe7bef" decimals="-6" id="F_13a9221b-0a15-4f9d-ab65-a0155cfb8270" unitRef="U_USD">5566000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_d7d52d54-7f1a-48c0-8c36-2e2d91430214" decimals="-6" id="F_0ca9d520-84e1-4fd8-a2cf-e504d85b0da2" unitRef="U_USD">2777000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_dea3fed5-a087-4f32-8171-025df67ee0a2" decimals="-6" id="F_a6aa2dea-141d-4b64-b0e5-090c740499f0" unitRef="U_USD">14627000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_49c1d717-088d-4ccf-b147-8bb87a41e1ff" decimals="-6" id="F_dbd4bd26-7c00-4ed0-8a39-4f1e86729a55" unitRef="U_USD">6337000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_cced4679-8128-4e94-a29f-123dacfe7bef" decimals="-6" id="F_9099c899-5f25-4be7-83fe-95cfa7bf3f59" unitRef="U_USD">5566000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+</xbrl>

@@ -24,9 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from sharia_screener.datasources.sec_filing_source import READ_CONCEPTS  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
-TICKERS = ["AAPL", "MSFT", "NVDA", "GHC", "GOOGL"]
+TICKERS = ["AAPL", "MSFT", "NVDA", "GHC", "GOOGL", "BRK-B"]
 # Tickers whose latest annual filing is recorded for SecFilingSource.
-FILING_TICKERS = {"AAPL", "GHC", "GOOGL"}
+FILING_TICKERS = set(TICKERS)
 ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A"}
 
 # Every tag SecXbrlSource.get_financials reads, by taxonomy.

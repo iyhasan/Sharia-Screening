@@ -1,6 +1,6 @@
 # Recorded provider payloads
 
-Real SEC and Yahoo Finance responses for AAPL, MSFT, NVDA, GHC and GOOGL. The `test_recorded_*.py`
+Real SEC and Yahoo Finance responses for AAPL, MSFT, NVDA, GHC, GOOGL and BRK-B. The `test_recorded_*.py`
 tests serve them through `tests/recorded.py`, which patches only `SecXbrlSource._fetch_json`,
 `SecXbrlSource._fetch_text` and `yfinance.Ticker`, so the parsing code runs unchanged and offline.
 
@@ -11,7 +11,7 @@ tests serve them through `tests/recorded.py`, which patches only `SecXbrlSource.
 | `sec_company_tickers.json` | `www.sec.gov/files/company_tickers.json` | the recorded tickers |
 | `sec_companyfacts_<t>.json` | `data.sec.gov/api/xbrl/companyfacts/CIK<cik>.json` | the tags `get_financials` reads; entries ending on or after 2025-01-01, else a tag's latest two; no `frame` key |
 | `sec_submissions_<t>.json` | `data.sec.gov/submissions/CIK<cik>.json` | name, SIC, and recent filings up to the latest 10-K/10-Q, plus the latest annual filing if it comes later in the list |
-| `sec_filing_index_<t>.json` | `www.sec.gov/Archives/edgar/data/<cik>/<accession>/index.json` of the latest annual filing (AAPL, GHC, GOOGL) | the directory name and its `.xml` file names |
+| `sec_filing_index_<t>.json` | `www.sec.gov/Archives/edgar/data/<cik>/<accession>/index.json` of the latest annual filing (every recorded ticker) | the directory name and its `.xml` file names |
 | `sec_filing_<t>.xml` | that filing's extracted XBRL instance, `<primary>_htm.xml` | the facts of `READ_CONCEPTS` in `sec_filing_source.py` with their contexts and units; re-serialized, so namespaces used only in QName values (`srt:`, the filer's prefix) are no longer declared |
 | `yahoo_<t>.json` | `yf.Ticker(t).info`, `.balance_sheet`, `.financials` | the info keys and statement rows `YFinanceSource` reads, all columns, NaN as `null` |
 
@@ -24,6 +24,10 @@ The AAPL and MSFT companyfacts files were first recorded on 2026-12-14; re-recor
 **Added 2026-12-16:** every GOOGL file, the `sec_filing_*` files, `reportDate` in the AAPL, GHC and GOOGL
 submissions files, and the GHC submissions entry for its 10-K (AAPL and GHC with
 `--filings-only`, which leaves their companyfacts and Yahoo files as recorded on 2026-12-15).
+
+**Added 2026-12-17:** every BRK-B file; the MSFT and NVDA filing index and instance
+(`--filings-only`, which also re-recorded their submissions files). The provider now reads
+the latest 10-K for every ticker to check that a companyfacts share count is not one class.
 
 ## Re-recording
 
