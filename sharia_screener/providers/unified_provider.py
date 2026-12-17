@@ -12,6 +12,10 @@ from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
 from sharia_screener.datasources.sec_filing_source import SecFilingSource, cover_share_count
 
 
+def _decimal_or_none(value) -> Optional[Decimal]:
+    return None if value is None else Decimal(str(value))
+
+
 class UnifiedProvider(DataProvider):
     """
     Single provider that combines multiple data sources (SEC XBRL + yfinance)
@@ -149,37 +153,42 @@ class UnifiedProvider(DataProvider):
         # Estimate interest-bearing deposits using cash equivalents
         cash_equivalents = sec_or_yahoo("cash_equivalents", yf_fin)
         interest_bearing_deposits = cash_equivalents
+        unknown_reasons = {}
         if cash_equivalents is not None:
             estimation_notes.append("interest_bearing_deposits estimated from cash and cash equivalents")
+        else:
+            unknown_reasons["interest_bearing_deposits"] = (
+                "no cash and cash equivalents figure from SEC or Yahoo Finance; deposits are unknown, not 0"
+            )
 
-        # Without an SEC interest figure or segment revenue there is nothing to measure
-        # non-permissible income from, so it stays None and the screen reports it missing.
-        non_permissible_income = None
-
+        # Owner ruling 2026-12-17: interest income the filer does not report is unknown,
+        # not 0, so without it non-permissible income stays unknown even when segment
+        # revenue is found; that revenue is then only part of the total.
         interest_income = sec_fin.get("interest_income")
-        if interest_income is not None:
-            non_permissible_income = interest_income
-            estimation_notes.append("non_permissible_income includes SEC-reported interest income")
 
         try:
             segments = self.sec.get_revenue_segments(ticker)
         except UpstreamDataError as exc:
             raise UpstreamDataError(f"SEC revenue segment lookup failed for {ticker.upper()}: {exc}") from exc
-
         segment_estimate = self._estimate_non_permissible_from_segments(segments)
-        if segment_estimate is not None:
-            if non_permissible_income is None:
-                non_permissible_income = segment_estimate
-            else:
+
+        non_permissible_income = None
+        if interest_income is None:
+            reason = "the SEC filing reports no interest income, so it is unknown, not 0"
+            if segment_estimate:
+                reason += f"; prohibited segment revenue of {segment_estimate} is only part of the total"
+            unknown_reasons["non_permissible_income"] = reason
+        else:
+            non_permissible_income = interest_income
+            estimation_notes.append("non_permissible_income includes SEC-reported interest income")
+            if segment_estimate is not None:
                 non_permissible_income += segment_estimate
-            estimation_notes.append("non_permissible_income includes prohibited SEC segment revenues")
+                estimation_notes.append("non_permissible_income includes prohibited SEC segment revenues")
 
         required = {
             "market_cap": market_cap,
             "interest_bearing_debt": interest_bearing_debt,
-            "interest_bearing_deposits": interest_bearing_deposits,
             "total_income": total_income,
-            "non_permissible_income": non_permissible_income,
             "total_assets": total_assets,
             "tangible_assets": tangible_assets,
             "outstanding_shares": outstanding_shares,
@@ -197,14 +206,15 @@ class UnifiedProvider(DataProvider):
             return Financials(
                 market_cap=Decimal(str(market_cap)),
                 interest_bearing_debt=Decimal(str(interest_bearing_debt)),
-                interest_bearing_deposits=Decimal(str(interest_bearing_deposits)),
+                interest_bearing_deposits=_decimal_or_none(interest_bearing_deposits),
                 total_income=Decimal(str(total_income)),
-                non_permissible_income=Decimal(str(non_permissible_income)),
+                non_permissible_income=_decimal_or_none(non_permissible_income),
                 total_assets=Decimal(str(total_assets)),
                 tangible_assets=Decimal(str(tangible_assets)),
                 outstanding_shares=Decimal(str(outstanding_shares)),
                 as_of=str(as_of),
                 estimation_notes=estimation_notes,
+                unknown_reasons=unknown_reasons,
             )
         except Exception as exc:
             raise ValidationError(f"Invalid numeric data from unified provider for {ticker.upper()}") from exc

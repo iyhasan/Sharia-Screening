@@ -19,9 +19,26 @@ def unified(monkeypatch):
 
 
 @pytest.mark.parametrize("ticker", ["AAPL", "MSFT"])
-def test_no_interest_income_tag_leaves_non_permissible_income_missing(unified, ticker):
-    with pytest.raises(UpstreamDataError, match=rf"data for {ticker}: non_permissible_income$"):
-        unified.get_financials(ticker)
+def test_no_interest_income_tag_leaves_non_permissible_income_unknown(unified, ticker):
+    fin = unified.get_financials(ticker)
+    assert fin.non_permissible_income is None
+    assert "reports no interest income" in fin.unknown_reasons["non_permissible_income"]
+
+
+def test_msft_unknown_interest_income_is_insufficient_data_not_compliant(unified):
+    result = ScreenEngine(unified).screen("MSFT", fail_on_insufficient_data=False)
+    assert result.status == "insufficient_data"
+    assert {k: s["status"] for k, s in result.screens.items()} == {
+        "debt": "pass", "deposits": "pass", "non_permissible_income": "unknown", "tangible_assets": "pass",
+    }
+    assert result.missing_inputs == ["non_permissible_income"]
+
+
+def test_aapl_fails_tangible_assets_whatever_its_interest_income(unified):
+    result = ScreenEngine(unified).screen("AAPL")
+    assert result.status == "non_compliant"
+    assert result.reason_codes == ["tangible_assets_below_threshold"]
+    assert result.screens["non_permissible_income"]["status"] == "unknown"
 
 
 def test_nvda_financials(unified):

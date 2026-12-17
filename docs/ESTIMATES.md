@@ -7,7 +7,7 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 
 **Heuristic:**
 - Use **cash and cash equivalents** (SEC, else Yahoo Finance; see §5) as the deposits figure, flagged in `estimation_notes`.
-- If no cash figure is available, deposits are missing and the screen ends in `insufficient_data` naming `interest_bearing_deposits`. They are never assumed to be 0.
+- If no cash figure is available, deposits are **unknown**: the deposits screen is `unknown` and named in `unknown_inputs`, so the stock can be `non_compliant` on another screen but never `compliant`. They are never assumed to be 0.
 
 **Rationale:** Public filings don’t provide a clean “interest‑bearing deposits” tag for non‑financial companies. Cash equivalents are the closest observable proxy. Without it there is nothing to estimate from, and a 0 would pass the deposits screen on no data.
 
@@ -17,7 +17,7 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 **Sources (added together when both exist):**
 1. **Interest income from SEC** (interest‑specific tags only) → treated as non‑permissible.
 2. **Segment revenues** from SEC XBRL → prohibited segments summed and added.
-3. If neither exists, non‑permissible income is **unknown**: the screen ends in `insufficient_data` naming `non_permissible_income`. It is never guessed from business‑summary keywords.
+3. If the filer reports no interest income, non‑permissible income is **unknown**, not 0 (owner ruling 2026‑12‑17), even when prohibited segment revenue is found: that revenue is then only part of the total and is quoted in the reason. The 5% screen is `unknown`, the verdict cannot be `compliant`, and no purification amount is given. It is never guessed from business‑summary keywords.
 
 **Rationale:** Interest income is explicitly reported in filings and is a legitimate non‑permissible component. Segment-level revenue provides a more precise split when available. A keyword guess (formerly 5% on a match, else 0%) put an unmeasured figure exactly on, or far under, the 5% threshold, so it decided the screen and the wash amount without data.
 

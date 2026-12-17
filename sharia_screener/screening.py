@@ -27,6 +27,37 @@ DEFAULT_THRESHOLDS = {
     "tangible_assets_pct": Decimal("0.3333"),
 }
 
+FINANCIAL_INPUTS = (
+    "market_cap",
+    "interest_bearing_debt",
+    "interest_bearing_deposits",
+    "total_income",
+    "non_permissible_income",
+    "total_assets",
+    "tangible_assets",
+    "outstanding_shares",
+)
+
+# (screen, numerator, threshold key, is a minimum, reason code when it fails)
+SCREENS = (
+    ("debt", "interest_bearing_debt", "debt_to_market_cap", False, "debt_ratio_exceeded"),
+    ("deposits", "interest_bearing_deposits", "deposits_to_market_cap", False, "deposit_ratio_exceeded"),
+    ("non_permissible_income", "non_permissible_income", "non_perm_income_pct", False, "non_permissible_income_exceeded"),
+    ("tangible_assets", "tangible_assets", "tangible_assets_pct", True, "tangible_assets_below_threshold"),
+)
+
+# What an unknown input leaves unknown; market_cap feeds only the market-cap method.
+UNKNOWN_INPUT_AFFECTS = {
+    "market_cap": ["market_cap_method.debt", "market_cap_method.deposits"],
+    "interest_bearing_debt": ["debt"],
+    "interest_bearing_deposits": ["deposits"],
+    "total_income": ["non_permissible_income", "purification"],
+    "non_permissible_income": ["non_permissible_income", "purification"],
+    "total_assets": ["debt", "deposits", "tangible_assets"],
+    "tangible_assets": ["tangible_assets"],
+    "outstanding_shares": ["purification"],
+}
+
 PROHIBITED_KEYWORDS = {
     "alcohol",
     "liquor",
@@ -109,53 +140,83 @@ class ScreenEngine:
         return (ratio * Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
     def _invalid_financials(self, financials) -> list[str]:
+        # An unknown (None) input is not invalid: its screen reports it as unknown.
         amounts = {
             name: getattr(financials, name)
-            for name in (
-                "market_cap",
-                "interest_bearing_debt",
-                "interest_bearing_deposits",
-                "total_income",
-                "non_permissible_income",
-                "total_assets",
-                "tangible_assets",
-                "outstanding_shares",
-            )
+            for name in FINANCIAL_INPUTS
+            if getattr(financials, name) is not None
         }
         problems = [f"{name} is not finite" for name, value in amounts.items() if not value.is_finite()]
         if problems:
             return problems
         problems = [f"{name} is negative" for name, value in amounts.items() if value < 0]
         for name in ("market_cap", "total_assets", "total_income", "outstanding_shares"):
-            if amounts[name] == 0:
+            if amounts.get(name) == 0:
                 problems.append(f"{name} is zero")
-        if amounts["tangible_assets"] > amounts["total_assets"]:
+
+        def exceeds(part, whole):
+            return part in amounts and whole in amounts and amounts[part] > amounts[whole]
+
+        if exceeds("tangible_assets", "total_assets"):
             problems.append("tangible_assets exceed total_assets")
-        if amounts["non_permissible_income"] > amounts["total_income"]:
+        if exceeds("non_permissible_income", "total_income"):
             problems.append("non_permissible_income exceeds total_income")
         return problems
 
+    def _unknown_inputs(self, names: list[str], reasons: dict) -> list[dict]:
+        return [
+            {
+                "input": name,
+                "reason": reasons.get(name) or "not provided by the data source",
+                "affects": UNKNOWN_INPUT_AFFECTS.get(name, []),
+            }
+            for name in names
+        ]
+
     def _report(self, result: ScreeningResult) -> str:
-        if result.status == "insufficient_data":
-            return f"{result.ticker}: insufficient data to evaluate."
-        verdict = "compliant" if result.compliant else "non-compliant"
+        verdict = {
+            "compliant": "compliant",
+            "non_compliant": "non-compliant",
+            "insufficient_data": "insufficient data, compliance cannot be established",
+        }[result.status]
         lines = [f"{result.ticker}: {verdict}."]
         if result.reason_codes:
-            lines.append("Reasons: " + ", ".join(result.reason_codes))
+            lines.append("Reasons: " + ", ".join(result.reason_codes) + ".")
+        if result.unknown_inputs:
+            lines.append(
+                "UNKNOWN inputs: "
+                + "; ".join(f"{u['input']} ({u['reason']})" for u in result.unknown_inputs)
+                + "."
+            )
+        if result.screens:
+            lines.append(
+                "Screens: "
+                + ", ".join(
+                    f"{name} {'UNKNOWN' if s['status'] == 'unknown' else s['status']}"
+                    for name, s in result.screens.items()
+                )
+                + "."
+            )
         ratios = result.ratios
+
+        def show(key):
+            value = ratios.get(key)
+            # Without screens (a sector exclusion) the ratios were not computed, not unknown.
+            return "unknown" if value is None and result.screens else value
+
         lines.append(
             "Ratios: debt/market_cap={d}, deposits/market_cap={dep}, non_perm_income%={npi}, tangible_assets%={ta}".format(
-                d=ratios.get("debt_to_market_cap"),
-                dep=ratios.get("interest_deposits_to_market_cap"),
-                npi=ratios.get("non_permissible_income_pct"),
-                ta=ratios.get("tangible_assets_pct"),
+                d=show("debt_to_market_cap"),
+                dep=show("interest_deposits_to_market_cap"),
+                npi=show("non_permissible_income_pct"),
+                ta=show("tangible_assets_pct"),
             )
         )
         if result.methodologies:
             book = result.methodologies.get("aaoifi_book_method", {})
             market = result.methodologies.get("market_cap_method", {})
             lines.append(
-                f"Methodologies: aaoifi_book_method={book.get('compliant')}, market_cap_method={market.get('compliant')}"
+                f"Methodologies: aaoifi_book_method={book.get('status')}, market_cap_method={market.get('status')}"
             )
         if result.wash_percentage is not None:
             lines.append(f"Wash %: {result.wash_percentage}")
@@ -163,6 +224,9 @@ class ScreenEngine:
             lines.append(f"Wash per share: {result.wash_amount_per_share}")
         if result.investor_wash_amount is not None:
             lines.append(f"Investor wash amount: {result.investor_wash_amount}")
+        purification = result.purification
+        if purification.get("status") not in (None, "computed"):
+            lines.append(f"Purification: {purification['status']} ({purification['reason']}).")
         if result.estimation_notes:
             lines.append("Estimates: " + "; ".join(result.estimation_notes))
         return " ".join(lines)
@@ -197,6 +261,10 @@ class ScreenEngine:
             report=report,
             estimation_notes=estimation_notes or [],
             missing_inputs=missing_inputs or [],
+            unknown_inputs=self._unknown_inputs(
+                missing_inputs or [], dict.fromkeys(missing_inputs or [], detail or None)
+            ),
+            purification={"status": "unknown", "reason": "no screen could be run"},
         )
 
     def screen(
@@ -281,7 +349,7 @@ class ScreenEngine:
                 result.report += " Declared prohibited activities: " + ", ".join(declared)
             return result
 
-        problems =self._invalid_financials(financials)
+        problems = self._invalid_financials(financials)
         if problems:
             if fail_on_insufficient_data:
                 raise ValidationError(f"Invalid financial data for {ticker}: {'; '.join(problems)}")
@@ -292,37 +360,70 @@ class ScreenEngine:
                 detail="Invalid: " + "; ".join(problems) + ".",
             )
 
-        # Compare unrounded ratios: rounding first would let 0.30004 pass the 30% limit.
-        debt_ratio_market = self._exact_ratio(
-            financials.interest_bearing_debt, financials.market_cap
-        )
-        debt_ratio_assets = self._exact_ratio(
-            financials.interest_bearing_debt, financials.total_assets
-        )
-        deposits_ratio_market = self._exact_ratio(
-            financials.interest_bearing_deposits, financials.market_cap
-        )
-        deposits_ratio_assets = self._exact_ratio(
-            financials.interest_bearing_deposits, financials.total_assets
-        )
-        non_perm_income_ratio = self._exact_ratio(
-            financials.non_permissible_income, financials.total_income
-        )
-        tangible_assets_ratio_assets = self._exact_ratio(
-            financials.tangible_assets, financials.total_assets
-        )
+        unknown = [name for name in FINANCIAL_INPUTS if getattr(financials, name) is None]
+        given = getattr(financials, "unknown_reasons", {}) or {}
+        reasons = {n: given.get(n) or "not provided by the data source" for n in unknown}
+
+        def exact(numerator, denominator):
+            num, den = getattr(financials, numerator), getattr(financials, denominator)
+            if num is None or den is None:
+                return None
+            return self._exact_ratio(num, den)
+
+        def pct(numerator, denominator):
+            num, den = getattr(financials, numerator), getattr(financials, denominator)
+            if num is None or den is None:
+                return None
+            return self._pct(num, den)
+
+        def evaluate_method(base):
+            """Screens on `base` (total_assets or market_cap); tangible assets always use total assets."""
+            screens = {}
+            codes = []
+            for screen, numerator, threshold_key, is_minimum, fail_code in SCREENS:
+                denominator = {
+                    "non_permissible_income": "total_income",
+                    "tangible_assets": "total_assets",
+                }.get(screen, base)
+                missing = [n for n in (numerator, denominator) if getattr(financials, n) is None]
+                ratio = exact(numerator, denominator)
+                threshold = self.thresholds[threshold_key]
+                if missing:
+                    status = "unknown"
+                    reason = "; ".join(f"{n} unknown: {reasons[n]}" for n in missing)
+                elif ratio is None:
+                    status, reason = "unknown", "ratio could not be calculated"
+                elif (ratio < threshold) if is_minimum else (ratio > threshold):
+                    status, reason = "fail", None
+                    codes.append(fail_code)
+                else:
+                    status, reason = "pass", None
+                screens[screen] = {
+                    "status": status,
+                    "ratio": self._round_ratio(ratio),
+                    "threshold": threshold,
+                    "comparison": "minimum" if is_minimum else "maximum",
+                    "reason": reason,
+                }
+            # A failed screen decides the verdict on its own; otherwise any unknown
+            # screen means compliance is not established.
+            if codes:
+                status = "non_compliant"
+            elif any(s["status"] == "unknown" for s in screens.values()):
+                status = "insufficient_data"
+            else:
+                status = "compliant"
+            return status, codes, screens
+
         ratios = {
-            "debt_to_market_cap": self._round_ratio(debt_ratio_market),
-            "interest_deposits_to_market_cap": self._round_ratio(deposits_ratio_market),
-            "debt_to_total_assets": self._round_ratio(debt_ratio_assets),
-            "interest_deposits_to_total_assets": self._round_ratio(deposits_ratio_assets),
-            "non_permissible_income_pct": self._pct(
-                financials.non_permissible_income, financials.total_income
-            ),
-            "tangible_assets_pct": self._pct(financials.tangible_assets, financials.total_assets),
+            "debt_to_market_cap": self._round_ratio(exact("interest_bearing_debt", "market_cap")),
+            "interest_deposits_to_market_cap": self._round_ratio(exact("interest_bearing_deposits", "market_cap")),
+            "debt_to_total_assets": self._round_ratio(exact("interest_bearing_debt", "total_assets")),
+            "interest_deposits_to_total_assets": self._round_ratio(exact("interest_bearing_deposits", "total_assets")),
+            "non_permissible_income_pct": pct("non_permissible_income", "total_income"),
+            "tangible_assets_pct": pct("tangible_assets", "total_assets"),
         }
 
-        reason_codes = []
         citations = [
             AAOIFI_CITATIONS["debt_ratio"],
             AAOIFI_CITATIONS["deposits_ratio"],
@@ -330,14 +431,15 @@ class ScreenEngine:
             AAOIFI_CITATIONS["tangible_assets"],
         ]
 
-        if (
-            debt_ratio_market is None
-            or debt_ratio_assets is None
-            or deposits_ratio_market is None
-            or deposits_ratio_assets is None
-            or non_perm_income_ratio is None
-            or tangible_assets_ratio_assets is None
-        ):
+        book_status, book_codes, book_screens = evaluate_method("total_assets")
+        market_status, market_codes, market_screens = evaluate_method("market_cap")
+
+        uncalculable = [
+            name
+            for name, s in list(book_screens.items()) + list(market_screens.items())
+            if s["reason"] == "ratio could not be calculated"
+        ]
+        if uncalculable:
             if fail_on_insufficient_data:
                 raise ValidationError(f"Invalid ratio calculation for {ticker}")
             return self._insufficient_data_result(
@@ -346,66 +448,10 @@ class ScreenEngine:
                 estimation_notes=getattr(financials, "estimation_notes", []),
             )
 
-        # Book-value (total assets) compliance used as primary verdict
-        compliant = True
-        if debt_ratio_assets > self.thresholds["debt_to_market_cap"]:
-            compliant = False
-            reason_codes.append("debt_ratio_exceeded")
-        if deposits_ratio_assets > self.thresholds["deposits_to_market_cap"]:
-            compliant = False
-            reason_codes.append("deposit_ratio_exceeded")
-        if non_perm_income_ratio > self.thresholds["non_perm_income_pct"]:
-            compliant = False
-            reason_codes.append("non_permissible_income_exceeded")
-        if tangible_assets_ratio_assets < self.thresholds["tangible_assets_pct"]:
-            compliant = False
-            reason_codes.append("tangible_assets_below_threshold")
-
-        wash_percentage = None
-        wash_amount_per_share = None
-        investor_wash = None
-
-        if compliant and financials.non_permissible_income > 0 and financials.total_income > 0:
-            wash_percentage = self._pct(
-                financials.non_permissible_income, financials.total_income
-            )
-            if financials.outstanding_shares > 0:
-                wash_amount_per_share = (
-                    financials.non_permissible_income / financials.outstanding_shares
-                ).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
-                if shares_held is not None:
-                    investor_wash = (wash_amount_per_share * shares_held).quantize(
-                        Decimal("0.0001"), rounding=ROUND_HALF_UP
-                    )
-
-        def evaluate_method(debt_ratio, deposits_ratio, tangible_ratio):
-            codes = []
-            ok = True
-            if debt_ratio > self.thresholds["debt_to_market_cap"]:
-                ok = False
-                codes.append("debt_ratio_exceeded")
-            if deposits_ratio > self.thresholds["deposits_to_market_cap"]:
-                ok = False
-                codes.append("deposit_ratio_exceeded")
-            if non_perm_income_ratio > self.thresholds["non_perm_income_pct"]:
-                ok = False
-                codes.append("non_permissible_income_exceeded")
-            if tangible_ratio < self.thresholds["tangible_assets_pct"]:
-                ok = False
-                codes.append("tangible_assets_below_threshold")
-            return ok, codes
-
-        book_ok, book_codes = evaluate_method(
-            debt_ratio_assets, deposits_ratio_assets, tangible_assets_ratio_assets
-        )
-        market_ok, market_codes = evaluate_method(
-            debt_ratio_market, deposits_ratio_market, tangible_assets_ratio_assets
-        )
-
         methodologies = {
             "aaoifi_book_method": {
-                "compliant": book_ok,
-                "status": "compliant" if book_ok else "non_compliant",
+                "compliant": book_status == "compliant",
+                "status": book_status,
                 "reason_codes": book_codes,
                 "ratios": {
                     "debt_to_total_assets": ratios.get("debt_to_total_assets"),
@@ -413,10 +459,11 @@ class ScreenEngine:
                     "non_permissible_income_pct": ratios.get("non_permissible_income_pct"),
                     "tangible_assets_pct": ratios.get("tangible_assets_pct"),
                 },
+                "screens": book_screens,
             },
             "market_cap_method": {
-                "compliant": market_ok,
-                "status": "compliant" if market_ok else "non_compliant",
+                "compliant": market_status == "compliant",
+                "status": market_status,
                 "reason_codes": market_codes,
                 "ratios": {
                     "debt_to_market_cap": ratios.get("debt_to_market_cap"),
@@ -424,16 +471,62 @@ class ScreenEngine:
                     "non_permissible_income_pct": ratios.get("non_permissible_income_pct"),
                     "tangible_assets_pct": ratios.get("tangible_assets_pct"),
                 },
+                "screens": market_screens,
             },
         }
 
-        compliant = book_ok
-        reason_codes = book_codes
+        # Book-value (total assets) compliance is the headline verdict.
+        status = book_status
+        compliant = status == "compliant"
+        reason_codes = book_codes if status == "non_compliant" else (
+            ["missing_required_data"] if status == "insufficient_data" else []
+        )
+
+        if status == "insufficient_data" and fail_on_insufficient_data:
+            raise UpstreamDataError(
+                f"Unknown inputs for {ticker}: "
+                + "; ".join(f"{n} ({reasons[n]})" for n in unknown),
+                missing_inputs=unknown,
+            )
+
+        wash_percentage = None
+        wash_amount_per_share = None
+        investor_wash = None
+        npi = financials.non_permissible_income
+        if status == "non_compliant":
+            purification = {"status": "not_applicable", "reason": "the stock is not compliant"}
+        elif status == "insufficient_data":
+            income_unknown = [n for n in ("non_permissible_income", "total_income") if n in unknown]
+            # No lower bound is given: a partial figure would understate what must be
+            # given away, and it would be read as the amount to pay.
+            if income_unknown:
+                reason = "; ".join(f"{n} unknown: {reasons[n]}" for n in income_unknown)
+                purification = {"status": "unknown", "reason": reason + "; no amount or lower bound is given"}
+            else:
+                purification = {"status": "unknown", "reason": "compliance is not established"}
+        elif npi == 0:
+            purification = {"status": "not_required", "reason": "non-permissible income is 0"}
+        else:
+            wash_percentage = self._pct(npi, financials.total_income)
+            if financials.outstanding_shares is None:
+                purification = {
+                    "status": "unknown",
+                    "reason": f"outstanding_shares unknown: {reasons['outstanding_shares']}; no per-share amount is given",
+                }
+            else:
+                purification = {"status": "computed", "reason": None}
+                wash_amount_per_share = (npi / financials.outstanding_shares).quantize(
+                    Decimal("0.0001"), rounding=ROUND_HALF_UP
+                )
+                if shares_held is not None:
+                    investor_wash = (wash_amount_per_share * shares_held).quantize(
+                        Decimal("0.0001"), rounding=ROUND_HALF_UP
+                    )
 
         result = ScreeningResult(
             ticker=ticker,
             compliant=compliant,
-            status="compliant" if compliant else "non_compliant",
+            status=status,
             reason_codes=reason_codes,
             ratios=ratios,
             wash_percentage=wash_percentage,
@@ -443,8 +536,12 @@ class ScreenEngine:
             investor_wash_amount=investor_wash,
             estimation_notes=getattr(financials, "estimation_notes", []),
             methodologies=methodologies,
+            missing_inputs=unknown,
             industry_matches=industry_matches,
             review_flags=review_flags,
+            screens=book_screens,
+            unknown_inputs=self._unknown_inputs(unknown, reasons),
+            purification=purification,
         )
         result.report = self._report(result) + industry_note
         return result

@@ -51,6 +51,31 @@ data source fails gets `"status": "insufficient_data"`, never a verdict, with a 
 code (`missing_required_data`, `data_source_error` or `invalid_source_data`) and the
 names of any missing inputs in `missing_inputs`.
 
+### Unknown inputs
+
+An input the data source does not report (for example interest income a filer does
+not disclose) is **unknown, never 0**. The screens that need it are `unknown`, and:
+
+- the verdict is never `compliant` while a screen it depends on is unknown: it is
+  `insufficient_data` (reason `missing_required_data`), unless another screen fails,
+  in which case `non_compliant` stands;
+- purification is not given as a number, not even as a lower bound, when its input is unknown.
+
+Fields added alongside the existing ones (nothing was removed or renamed):
+
+| Field | Content |
+|---|---|
+| `screens` | Headline (book) method, one entry per screen (`debt`, `deposits`, `non_permissible_income`, `tangible_assets`): `status` (`pass` / `fail` / `unknown`), `ratio` (a fraction, 4 dp; `null` when unknown), `threshold`, `comparison` (`maximum` / `minimum`), `reason` (why it is unknown, else `null`). |
+| `methodologies.<method>.screens` | The same per method. A method's `status` can now also be `insufficient_data`. |
+| `unknown_inputs` | One entry per unknown input: `input`, `reason`, `affects` (screens and/or `purification`). |
+| `missing_inputs` | Names of the unknown inputs, now also on results that have a verdict. |
+| `purification` | `status`: `computed`, `not_required` (no non-permissible income), `not_applicable` (not compliant) or `unknown`, with a `reason`. |
+
+`ratios` values are `null` for a ratio whose input is unknown. The text `report` lists
+`UNKNOWN inputs`, each screen's status and the purification status. With
+`fail_on_insufficient_data=True` (the library default) an `insufficient_data` outcome
+raises `UpstreamDataError` naming the unknown inputs in `missing_inputs`.
+
 Exit codes: `0` every ticker got a verdict · `3` all results were printed but at least
 one is `insufficient_data` · `1` a setup error (bad flags, missing data file or SEC
 User-Agent) stopped the run · `2` invalid arguments.

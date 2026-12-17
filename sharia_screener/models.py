@@ -19,14 +19,17 @@ class CompanyProfile:
 class Financials:
     market_cap: Decimal
     interest_bearing_debt: Decimal
-    interest_bearing_deposits: Decimal
+    # None means unknown: the input's screen is then unknown, never passed.
+    interest_bearing_deposits: Optional[Decimal]
     total_income: Decimal
-    non_permissible_income: Decimal
+    non_permissible_income: Optional[Decimal]
     total_assets: Decimal
     tangible_assets: Decimal
     outstanding_shares: Decimal
     as_of: str
     estimation_notes: List[str] = field(default_factory=list)
+    # Why each None input is unknown, keyed by input name.
+    unknown_reasons: Dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -46,3 +49,6 @@ class ScreeningResult:
     missing_inputs: List[str] = field(default_factory=list)
     industry_matches: List[dict] = field(default_factory=list)
     review_flags: List[str] = field(default_factory=list)
+    screens: Dict[str, dict] = field(default_factory=dict)
+    unknown_inputs: List[dict] = field(default_factory=list)
+    purification: dict = field(default_factory=dict)

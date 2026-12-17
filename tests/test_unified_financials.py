@@ -111,22 +111,30 @@ def test_missing_sec_figure_falls_back_to_yahoo_with_a_note(sec_field, result_fi
     ]
 
 
-def test_missing_cash_makes_deposits_missing_not_zero():
+def test_missing_cash_makes_deposits_unknown_not_zero():
     unified = build(FakeSec(sec_financials(cash_equivalents=None)), FakeYahoo(financials={}))
 
-    with pytest.raises(UpstreamDataError, match=r"Missing required unified provider data for TEST: interest_bearing_deposits$"):
-        unified.get_financials("TEST")
+    financials = unified.get_financials("TEST")
+
+    assert financials.interest_bearing_deposits is None
+    assert "deposits are unknown, not 0" in financials.unknown_reasons["interest_bearing_deposits"]
+    result = ScreenEngine(unified).screen("TEST", fail_on_insufficient_data=False)
+    assert result.status == "insufficient_data"
+    assert result.screens["deposits"]["status"] == "unknown"
 
 
 @pytest.mark.parametrize(
     "summary", ["Brewery and winery operator.", "Designs software.", "Shariah compliant fund manager."]
 )
-def test_no_interest_or_segment_signal_leaves_non_permissible_income_missing(summary):
+def test_no_interest_or_segment_signal_leaves_non_permissible_income_unknown(summary):
     unified = build(FakeSec(sec_financials(interest_income=None)), FakeYahoo(summary=summary))
 
-    with pytest.raises(UpstreamDataError, match=r"Missing required unified provider data for TEST: non_permissible_income$") as excinfo:
-        unified.get_financials("TEST")
-    assert excinfo.value.missing_inputs == ["non_permissible_income"]
+    financials = unified.get_financials("TEST")
+
+    assert financials.non_permissible_income is None
+    assert financials.unknown_reasons == {
+        "non_permissible_income": "the SEC filing reports no interest income, so it is unknown, not 0"
+    }
 
 
 def test_reported_interest_income_still_screens():
@@ -136,11 +144,36 @@ def test_reported_interest_income_still_screens():
     assert result.ratios["non_permissible_income_pct"] == Decimal("0.50")
 
 
-def test_prohibited_segment_revenue_still_counts_without_interest_income():
+def test_prohibited_segment_revenue_without_interest_income_is_only_part_of_the_total():
     segments = [{"name": "Brewery", "revenue": Decimal("20")}, {"name": "Software", "revenue": Decimal("980")}]
+    financials = build(FakeSec(sec_financials(interest_income=None), segments)).get_financials("TEST")
+
+    assert financials.non_permissible_income is None
+    assert financials.unknown_reasons["non_permissible_income"].endswith(
+        "; prohibited segment revenue of 20 is only part of the total"
+    )
+
+
+def test_unmatched_segments_without_interest_income_do_not_pass_at_zero():
+    # Bug 6b23129eb2a8db9df80a1b4e: geographic segments matched no keyword, so
+    # non-permissible income was 0 and the stock came out compliant.
+    segments = [{"name": "Americas", "revenue": Decimal("600")}, {"name": "Europe", "revenue": Decimal("400")}]
     unified = build(FakeSec(sec_financials(interest_income=None), segments))
 
-    assert unified.get_financials("TEST").non_permissible_income == Decimal("20")
+    result = ScreenEngine(unified).screen("TEST", fail_on_insufficient_data=False)
+
+    assert result.status == "insufficient_data"
+    assert result.ratios["non_permissible_income_pct"] is None
+    assert result.screens["non_permissible_income"]["status"] == "unknown"
+    assert result.wash_percentage is None and result.purification["status"] == "unknown"
+
+
+def test_segment_revenue_adds_to_reported_interest_income():
+    segments = [{"name": "Brewery", "revenue": Decimal("20")}]
+    financials = build(FakeSec(sec_financials(), segments)).get_financials("TEST")
+
+    assert financials.non_permissible_income == Decimal("25")
+    assert financials.unknown_reasons == {}
 
 
 def test_missing_non_permissible_income_screens_as_insufficient_data():
