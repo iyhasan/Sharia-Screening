@@ -70,6 +70,8 @@ updated. Agents do not settle these.
   are not prohibited in themselves: only companies on a hand-kept, cited list
   (products contributing to genocide and similar) are excluded; other weapons
   and defense companies screen on their ratios with a `weapons_review` flag.
+  Coded 2026-12-17; the proposed list to sign off is in
+  `docs/EXCLUDED-COMPANIES-REVIEW.md`, table changes in `docs/INDUSTRY-TABLE-REVIEW.md`.
 
 ## Behaviour already coded, needs confirmation
 
