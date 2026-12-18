@@ -52,6 +52,7 @@ class LocalJsonProvider(DataProvider):
             industry=str(profile.get("industry", "")),
             prohibited_activities=profile.get("prohibited_activities", []) or [],
             sic_code=str(profile.get("sic_code") or ""),
+            cik=str(profile.get("cik") or ""),
         )
 
     def get_financials(self, ticker: str) -> Financials:
