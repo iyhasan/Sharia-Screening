@@ -16,6 +16,8 @@ def sec_financials(**overrides):
         "shares_outstanding": Decimal("10"),
         "interest_income": Decimal("5"),
         "as_of": "balance sheet 2026-09-30; income FY 2025-10-01 to 2026-09-30",
+        "balance_sheet_date": "2026-09-30",
+        "income_period_end": "2026-09-30",
     }
     figures.update(overrides)
     return figures
@@ -28,6 +30,8 @@ YAHOO_FINANCIALS = {
     "total_assets": Decimal("9100"),
     "tangible_assets": Decimal("9200"),
     "cash_equivalents": Decimal("930"),
+    "balance_sheet_date": "2026-06-30",
+    "income_period_end": "2025-12-31",
 }
 YAHOO_MARKET = {"market_cap": Decimal("50000"), "shares_outstanding": Decimal("94")}
 

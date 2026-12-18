@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Optional
@@ -38,6 +39,15 @@ class LocalJsonProvider(DataProvider):
             return Decimal(str(value))
         except (InvalidOperation, TypeError) as exc:
             raise ValidationError(f"Invalid decimal value for '{field}': {value}") from exc
+
+    def _date(self, value: object, field: str) -> Optional[date]:
+        # Undeclared is unknown: the engine then cannot check the statements' age.
+        if value is None:
+            return None
+        try:
+            return date.fromisoformat(str(value))
+        except ValueError as exc:
+            raise ValidationError(f"Invalid date for '{field}' (expected YYYY-MM-DD): {value}") from exc
 
     def get_company_profile(self, ticker: str) -> CompanyProfile:
         data = self._get(ticker)
@@ -92,5 +102,7 @@ class LocalJsonProvider(DataProvider):
             tangible_assets=self._decimal(fin.get("tangible_assets"), "tangible_assets"),
             outstanding_shares=self._decimal(fin.get("outstanding_shares"), "outstanding_shares"),
             as_of=str(fin.get("as_of")),
+            balance_sheet_date=self._date(fin.get("balance_sheet_date"), "balance_sheet_date"),
+            income_period_end=self._date(fin.get("income_period_end"), "income_period_end"),
             estimation_notes=[],
         )

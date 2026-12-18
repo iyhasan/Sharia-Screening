@@ -92,7 +92,15 @@ class YFinanceSource:
         if short_term_debt is not None and long_term_debt is not None:
             interest_bearing_debt = short_term_debt + long_term_debt
 
+        def _latest_date(df) -> Optional[str]:
+            # Columns are statement dates, newest first; _latest_value reads the first.
+            if df is None or df.empty:
+                return None
+            return str(df.columns[0])[:10]
+
         return {
+            "balance_sheet_date": _latest_date(balance_sheet),
+            "income_period_end": _latest_date(income_stmt),
             "total_income": total_income,
             "total_assets": total_assets,
             "tangible_assets": tangible_assets,

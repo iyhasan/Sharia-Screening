@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from decimal import Decimal
 from typing import Optional
 
@@ -19,6 +20,16 @@ from sharia_screener.datasources.share_classes import issuer_classes
 
 def _decimal_or_none(value) -> Optional[Decimal]:
     return None if value is None else Decimal(str(value))
+
+
+BALANCE_SHEET_FIELDS = ("interest_bearing_debt", "total_assets", "tangible_assets", "cash_equivalents")
+
+
+def _oldest_date(dates: list) -> Optional[date]:
+    """The oldest of the statement dates behind the figures used; None if any is unknown."""
+    if not dates or None in dates:
+        return None
+    return min(date.fromisoformat(d) for d in dates)
 
 
 class UnifiedProvider(DataProvider):
@@ -171,6 +182,7 @@ class UnifiedProvider(DataProvider):
         yf_market = self.yf.get_market_data(ticker)
 
         estimation_notes = []
+        from_yahoo = set()
 
         # A reported SEC 0 is a real figure, so fall back only on None, and say so:
         # Yahoo's latest statement may cover a different period than the SEC as_of.
@@ -180,6 +192,7 @@ class UnifiedProvider(DataProvider):
                 return value
             value = yahoo.get(field)
             if value is not None:
+                from_yahoo.add(field)
                 estimation_notes.append(
                     f"{field} taken from Yahoo Finance (no SEC figure); its period may differ from as_of"
                 )
@@ -242,6 +255,24 @@ class UnifiedProvider(DataProvider):
                 non_permissible_income += segment_estimate
                 estimation_notes.append("non_permissible_income includes prohibited SEC segment revenues")
 
+        # A Yahoo figure brings its own statement's date into the age check.
+        balance_dates = []
+        if any(sec_fin.get(f) is not None for f in BALANCE_SHEET_FIELDS):
+            balance_dates.append(sec_fin.get("balance_sheet_date"))
+        if from_yahoo.intersection(BALANCE_SHEET_FIELDS):
+            balance_dates.append(yf_fin.get("balance_sheet_date"))
+        income_dates = []
+        if sec_fin.get("total_income") is not None:
+            income_dates.append(sec_fin.get("income_period_end"))
+        if "total_income" in from_yahoo:
+            income_dates.append(yf_fin.get("income_period_end"))
+        balance_sheet_date = _oldest_date(balance_dates)
+        income_period_end = _oldest_date(income_dates)
+        if balance_sheet_date is None or income_period_end is None:
+            # An undated figure could be any age, so the statements' age is unknown.
+            balance_sheet_date = None
+            unknown_reasons["statement_date"] = "the SEC or Yahoo Finance statement behind a figure has no date"
+
         required = {
             "market_cap": market_cap,
             "interest_bearing_debt": interest_bearing_debt,
@@ -270,6 +301,8 @@ class UnifiedProvider(DataProvider):
                 tangible_assets=Decimal(str(tangible_assets)),
                 outstanding_shares=Decimal(str(outstanding_shares)),
                 as_of=str(as_of),
+                balance_sheet_date=balance_sheet_date,
+                income_period_end=income_period_end,
                 estimation_notes=estimation_notes,
                 unknown_reasons=unknown_reasons,
                 share_classes=share_classes,
