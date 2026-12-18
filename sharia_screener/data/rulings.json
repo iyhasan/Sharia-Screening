@@ -1,0 +1,169 @@
+{
+  "methodology_version": "aaoifi-ss21+owner-2026-12-17",
+  "notes": "Each decision point lists its variants. A variant cites its source (citations) or, while no source is cited, says so (pending_source) and may only be chosen by an explicit override, never by a profile. New positions from the rulings research (docs/RULINGS.md) are added as further variants and profiles here; the engine needs no change for a new value of an existing decision point.",
+  "decision_points": {
+    "debt_threshold": {
+      "description": "Maximum interest-bearing debt, as a fraction of the headline basis (market cap and/or total assets).",
+      "kind": "threshold",
+      "threshold_key": "debt_to_market_cap",
+      "variants": {
+        "aaoifi_30pct": {
+          "value": "0.30",
+          "description": "Interest-bearing debt at most 30%.",
+          "citations": [{"source": "AAOIFI SS 21", "clause": "§3/4/2"}]
+        }
+      }
+    },
+    "deposits_threshold": {
+      "description": "Maximum interest-bearing deposits, as a fraction of the headline basis.",
+      "kind": "threshold",
+      "threshold_key": "deposits_to_market_cap",
+      "variants": {
+        "aaoifi_30pct": {
+          "value": "0.30",
+          "description": "Interest-bearing deposits at most 30%.",
+          "citations": [{"source": "AAOIFI SS 21", "clause": "§3/4/3"}]
+        }
+      }
+    },
+    "non_permissible_income_threshold": {
+      "description": "Maximum non-permissible income as a fraction of total income.",
+      "kind": "threshold",
+      "threshold_key": "non_perm_income_pct",
+      "variants": {
+        "aaoifi_5pct": {
+          "value": "0.05",
+          "description": "Non-permissible income at most 5% of total income.",
+          "citations": [{"source": "AAOIFI SS 21", "clause": "§3/4/4"}]
+        }
+      }
+    },
+    "tangible_assets_minimum": {
+      "description": "Minimum real (tangible) assets as a fraction of total assets.",
+      "kind": "threshold",
+      "threshold_key": "tangible_assets_pct",
+      "variants": {
+        "one_third_4dp": {
+          "value": "0.3333",
+          "description": "One third, held at 0.3333 until the owner decides between one third and 30%.",
+          "citations": [{"source": "AAOIFI SS 21", "clause": "§3/1 note, Basis B item 18"}]
+        },
+        "exact_one_third": {
+          "value": "1/3",
+          "description": "Exactly one third.",
+          "citations": [],
+          "pending_source": "Owner question open (docs/OWNER-DECISIONS.md, Tangible assets minimum); awaiting the rulings research."
+        },
+        "thirty_percent": {
+          "value": "0.30",
+          "description": "30% of total assets.",
+          "citations": [],
+          "pending_source": "Owner question open (docs/OWNER-DECISIONS.md, Tangible assets minimum); docs/ESTIMATES.md quotes SS 21 clause 3/19, to be confirmed by the rulings research."
+        }
+      }
+    },
+    "headline_basis": {
+      "description": "Which method's ratios (debt and deposits against market cap, or against total assets) decide the headline verdict.",
+      "kind": "behaviour",
+      "variants": {
+        "both_must_pass": {
+          "value": "both_must_pass",
+          "description": "Compliant only when both the market-cap and the total-assets method pass.",
+          "citations": [
+            {"source": "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md)", "clause": "Headline basis"},
+            {"source": "AAOIFI SS 21", "clause": "§3/4/2, §3/4/3 (market capitalisation)"}
+          ]
+        },
+        "market_cap_only": {
+          "value": "market_cap_only",
+          "description": "Only the market-cap method decides; the total-assets method is reported beside it.",
+          "citations": [{"source": "AAOIFI SS 21", "clause": "§3/4/2, §3/4/3 (market capitalisation)"}]
+        },
+        "total_assets_only": {
+          "value": "total_assets_only",
+          "description": "Only the total-assets method decides; the market-cap method is reported beside it.",
+          "citations": [],
+          "pending_source": "Named by the owner as an alternative (docs/OWNER-DECISIONS.md, Headline basis); no clause cited yet."
+        }
+      }
+    },
+    "limit_comparison": {
+      "description": "Whether a ratio exactly at a limit passes.",
+      "kind": "behaviour",
+      "variants": {
+        "inclusive": {
+          "value": "inclusive",
+          "description": "A ratio exactly at a limit passes.",
+          "citations": [{"source": "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md)", "clause": "Limits"}]
+        },
+        "exclusive": {
+          "value": "exclusive",
+          "description": "A ratio exactly at a limit fails.",
+          "citations": [],
+          "pending_source": "No source cited yet; awaiting the rulings research."
+        }
+      }
+    },
+    "statement_age": {
+      "description": "Maximum age, in whole months at screening, of the financial statements used.",
+      "kind": "value",
+      "variants": {
+        "max_18_months": {
+          "value": "18",
+          "description": "Statements at most 18 months old; older is insufficient_data (stale_financials).",
+          "citations": [
+            {"source": "AAOIFI SS 21", "clause": "§3/4/5"},
+            {"source": "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md)", "clause": "Statement age"}
+          ]
+        }
+      }
+    },
+    "purification_share_basis": {
+      "description": "Share count that the headline purification amount per share is divided by; the other basis is always reported beside it.",
+      "kind": "behaviour",
+      "variants": {
+        "equal_weight": {
+          "value": "equal_weight",
+          "description": "Every share counts once, all classes summed.",
+          "citations": [{"source": "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md)", "clause": "Dual-class details"}]
+        },
+        "normalized": {
+          "value": "normalized",
+          "description": "Each class weighted by its economic rights; unknown, with no amount, when a class weight or count is unknown.",
+          "citations": [{"source": "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md)", "clause": "Dual-class share counts"}]
+        }
+      }
+    },
+    "unknown_data": {
+      "description": "How an input the data source does not give is treated.",
+      "kind": "behaviour",
+      "variants": {
+        "unknown_is_not_zero": {
+          "value": "unknown_is_not_zero",
+          "description": "An unknown input is never taken as zero: its screen is unknown and compliance is not established, unless a known part alone already fails.",
+          "citations": [
+            {"source": "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md)", "clause": "No interest income reported"},
+            {"source": "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md)", "clause": "Known part over 5%"},
+            {"source": "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md)", "clause": "Purification with unknown income"}
+          ]
+        }
+      }
+    }
+  },
+  "profiles": {
+    "owner_default": {
+      "description": "The owner's rulings of 2026-12-17 on AAOIFI SS 21.",
+      "rulings": {
+        "debt_threshold": "aaoifi_30pct",
+        "deposits_threshold": "aaoifi_30pct",
+        "non_permissible_income_threshold": "aaoifi_5pct",
+        "tangible_assets_minimum": "one_third_4dp",
+        "headline_basis": "both_must_pass",
+        "limit_comparison": "inclusive",
+        "statement_age": "max_18_months",
+        "purification_share_basis": "equal_weight",
+        "unknown_data": "unknown_is_not_zero"
+      }
+    }
+  }
+}
