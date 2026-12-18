@@ -300,7 +300,7 @@ Y = excluded as a business; 5% = counted in a 5% revenue tolerance; Y or 5% = ei
 | AAOIFI-21 3/4/2 | 30% | passes ("does not exceed") | market capitalisation (the date or averaging is not stated) | "loan on interest – whether long-term or short-term" |
 | SPSH p. 7 | 30% (33% until 18 Sep 2026) | fails ("<") | 36-month average market value of equity | debt; per the outdated SPFAQ, interest-bearing borrowings incl. overdrafts, not Islamic debt |
 | DJIM App. A | 30% (33% until 18 Sep 2026) | fails ("must be less than") | trailing 24-month average market cap | interest-bearing debt |
-| MSCI §2.2 (Islamic Series) | 33.33%; new entrants 30%; members kept up to 35% for at most three reviews if the four-period average is within 33.33% | passes ("may exceed" none) | total assets | total debt; Sharia-compliant debt left out only for GCC, Bangladesh, Egypt, Indonesia, Malaysia, Pakistan, Turkey |
+| MSCI §2.2 (Islamic Series) | 33.33%; new entrants 30%; members kept up to 35% for at most three reviews if the four-period average is within 33.33% | passes ("None of the financial ratios may exceed") | total assets | total debt; Sharia-compliant debt left out only for GCC, Bangladesh, Egypt, Indonesia, Malaysia, Pakistan, Turkey |
 | MSCI (M-Series) | 33.33%; entry 30% | passes | 36-month average market cap | as above |
 | FTSE-YAS §4.3.2 | 33.333%; status changes only after two quarters outside 31.667–35% | fails ("less than") | total assets | debt |
 | FTSE-IR §4.4 | 33% | passes (fails if it "exceeds 33%") | 24-month average daily market cap, or total assets if larger | conventional debt |
@@ -353,3 +353,50 @@ Notes:
 | `market_cap_date.screen_date` | Market cap at the screening date | none found | **Yes** (open question) |
 | `market_cap_date.statement_date` | Market cap at the balance-sheet date | AAOIFI-21 3/4/5 read with 3/4/2 (inference, not stated) | No |
 | `market_cap_date.average_12m` / `_24m` / `_36m` | Average market cap over 12, 24 or 36 months | FR-IR; DJIM, FTSE-IR; SPSH, MSCI M-Series | No |
+
+---
+
+## 4. Interest-bearing deposits, cash and securities
+
+### Positions
+
+| Source | Limit | At the limit | Denominator | What counts |
+|---|---|---|---|---|
+| AAOIFI-21 3/4/3 | 30% | passes ("shall not exceed") | "market capitalization of total equity" (the English is ambiguous; read with 3/4/2 it is market cap) | "interest-taking deposits, whether short-, medium- or long-term" only |
+| SPSH p. 7 | 30% (cash screen restored 18 Sep 2026; absent from Sep 2023) | fails ("<") | 36-month average market value of equity | cash and deposits plus interest-bearing securities; SPFAQ (outdated) leaves out Islamic investments |
+| DJIM App. A | 30% | fails | 24-month average market cap | cash plus interest-bearing securities |
+| MSCI §2.2 | 33.33% (entry 30%, exit buffer 35%) | passes | total assets (M-Series: 36-month average market cap) | cash plus interest-bearing securities; Sharia-compliant instruments left out only in the countries listed in §3 |
+| FTSE-YAS §4.3.2 | 33.333% | fails ("less than"); the board's opinion says "not exceed" | total assets | cash and interest-bearing items, e.g. certificates of deposit |
+| FTSE-IR §4.4 | 33% | passes | as for debt | cash plus short-term interest-bearing securities |
+| FR-IR §5.1 | 30% | passes | 12-month average market cap | cash, deposits and interest-bearing investments |
+| SC-MY | 33% | fails | total assets | cash and cash equivalents in **conventional** accounts and instruments only |
+| KMI | 33% | fails | total assets | non-compliant investments: interest-bearing deposits, conventional funds and money-market instruments, bonds, T-bills, TFCs, national savings, derivatives, and shares of non-compliant companies; Islamic deposits not counted |
+| ALBILAD rule 505(3) | 30% | passes | total assets | prohibited investments |
+| ALBILAD-2019 (S) | 33% | passes | total assets | prohibited investment |
+| RAJHI; OJK | no test | — | — | deposits count only through the interest they earn (§5) |
+| OSAIMI; forbidders in §1 | zero | — | — | any riba investment |
+
+The open question "is all cash interest-bearing?" splits the sources:
+AAOIFI-21, SC-MY, KMI and ALBILAD count only interest-bearing or conventional
+holdings; SPSH, DJIM, MSCI, FTSE-YAS, FTSE-IR and FR-IR count all cash with
+interest-bearing securities. AAOIFI-21 3/19 lists current accounts separately
+from interest-taking deposits, as cash liquidity.
+
+### Variants
+
+| Variant id | What it does in the screen | Sources | Owner default |
+|---|---|---|---|
+| `deposits.aaoifi_30_market_cap` | Interest-bearing deposits ≤ 30% of market cap | AAOIFI-21 3/4/3 | **Yes** (market-cap method) |
+| `deposits.albilad_30_total_assets` | Prohibited investments ≤ 30% of total assets | ALBILAD 505(3) | **Yes** (the engine's "book" method) |
+| `deposits.sp_30_mcap_avg36` | < 30% of 36-month average market value of equity | SPSH | No |
+| `deposits.djim_30_mcap_avg24` | < 30% of 24-month average market cap | DJIM | No |
+| `deposits.fr_ir_30_mcap_avg12` | ≤ 30% of 12-month average market cap | FR-IR | No |
+| `deposits.msci_33_total_assets` | ≤ 33.33% of total assets | MSCI | No |
+| `deposits.yasaar_33_total_assets` | < 33.333% of total assets | FTSE-YAS | No |
+| `deposits.ftse_ir_33_larger_of_mcap24_total_assets` | ≤ 33% of the larger of 24-month average market cap and total assets | FTSE-IR | No |
+| `deposits.sc_my_33_total_assets` | Conventional cash < 33% of total assets | SC-MY | No |
+| `deposits.kmi_33_total_assets` | Non-compliant investments < 33% of total assets | KMI | No |
+| `deposits.none` | No deposits test | RAJHI; OJK | No |
+| `deposits.zero` | Any interest-bearing deposit or investment fails | OSAIMI; forbidders in §1 | No |
+| `deposits_scope.interest_bearing_only` | Numerator is interest-bearing (conventional) deposits and securities only | AAOIFI-21 3/4/3; SC-MY; KMI; ALBILAD | **Yes** (open question: is all cash interest-bearing?) |
+| `deposits_scope.all_cash` | Numerator is all cash and deposits plus interest-bearing securities | SPSH; DJIM; MSCI; FTSE-YAS; FTSE-IR; FR-IR | No |
