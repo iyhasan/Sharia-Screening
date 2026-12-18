@@ -35,7 +35,7 @@ def _patch(monkeypatch, ticker):
 def test_nan_rows_become_missing(monkeypatch):
     nan = float("nan")
     _patch(monkeypatch, FakeTicker(
-        balance_sheet=_frame({"Total Assets": nan, "Net Tangible Assets": math.inf,
+        balance_sheet=_frame({"Total Assets": nan, "Net PPE": math.inf,
                               "Long Term Debt": nan}),
         financials=_frame({"Total Revenue": nan, "TotalRevenue": 100.0}),
     ))
@@ -95,7 +95,7 @@ def test_statement_errors_become_upstream_errors(monkeypatch):
 
 def test_nan_never_reaches_financials(monkeypatch):
     _patch(monkeypatch, FakeTicker(
-        balance_sheet=_frame({"Total Assets": float("nan"), "Net Tangible Assets": 50.0,
+        balance_sheet=_frame({"Total Assets": float("nan"), "Net PPE": 50.0,
                               "Long Term Debt": 10.0, "Cash And Cash Equivalents": 5.0}),
         financials=_frame({"Total Revenue": 200.0}),
         info={"marketCap": 1000, "sharesOutstanding": 10, "longBusinessSummary": "software"},

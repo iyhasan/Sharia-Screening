@@ -3,7 +3,11 @@ import json
 from decimal import Decimal
 from pathlib import Path
 
+import pandas as pd
+
+from sharia_screener.datasources import yfinance_source
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
+from sharia_screener.datasources.yfinance_source import YFinanceSource
 
 FIXTURES = Path(__file__).parent / "fixtures"
 ON = "2026-06-30"
@@ -86,3 +90,33 @@ def test_googl_fixture_uses_the_combined_tag():
     assert fin["tangible_assets_notes"][0].startswith(
         "tangible_assets = real assets only: "
         "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization ")
+
+
+class FakeTicker:
+    def __init__(self, rows):
+        self.balance_sheet = pd.DataFrame({pd.Timestamp(ON): rows}).astype(float)
+        self.financials = pd.DataFrame()
+
+
+def yahoo(monkeypatch, rows):
+    monkeypatch.setattr(yfinance_source.yf, "Ticker", lambda symbol: FakeTicker(rows))
+    fin = YFinanceSource().get_financials("abc")
+    return fin["tangible_assets"], fin["tangible_assets_notes"]
+
+
+def test_yahoo_uses_net_ppe_and_inventory_never_net_tangible_assets(monkeypatch):
+    value, _ = yahoo(monkeypatch, {"Net PPE": 100.0, "Inventory": 20.0, "Net Tangible Assets": 900.0,
+                                   "Receivables": 500.0})
+    assert value == Decimal("120.0")
+
+
+def test_yahoo_without_net_ppe_is_unknown(monkeypatch):
+    value, notes = yahoo(monkeypatch, {"Inventory": 20.0, "Net Tangible Assets": 900.0})
+    assert value is None
+    assert notes == ["tangible_assets unknown: Yahoo Finance has no Net PPE"]
+
+
+def test_yahoo_without_inventory_counts_none_with_a_note(monkeypatch):
+    value, notes = yahoo(monkeypatch, {"Net PPE": 100.0})
+    assert value == Decimal("100.0")
+    assert "tangible_assets: no inventory reported, counted as none" in notes
