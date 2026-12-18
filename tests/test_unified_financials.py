@@ -192,3 +192,27 @@ def test_missing_non_permissible_income_screens_as_insufficient_data():
 
     assert result.status == "insufficient_data"
     assert result.missing_inputs == ["non_permissible_income"]
+
+
+@pytest.mark.parametrize(
+    "brewery, status, screen",
+    [
+        (Decimal("60"), "non_compliant", "fail"),  # 6% of total income: the known part alone fails
+        (Decimal("50"), "insufficient_data", "unknown"),  # exactly 5% is not over the limit
+        (Decimal("20"), "insufficient_data", "unknown"),
+    ],
+)
+def test_prohibited_segment_revenue_over_the_limit_fails_without_interest_income(brewery, status, screen):
+    # Owner ruling 2026-12-17: if the known part is already over 5%, the unknown whole is too.
+    segments = [{"name": "Brewery", "revenue": brewery}, {"name": "Software", "revenue": Decimal("900")}]
+    unified = build(FakeSec(sec_financials(interest_income=None), segments))
+
+    result = ScreenEngine(unified).screen("TEST", fail_on_insufficient_data=False)
+
+    assert result.status == status
+    assert result.screens["non_permissible_income"]["status"] == screen
+    assert result.ratios["non_permissible_income_pct"] is None
+    assert result.missing_inputs == ["non_permissible_income"]
+    if status == "non_compliant":
+        assert result.reason_codes == ["non_permissible_income_exceeded"]
+        assert result.purification["status"] == "not_applicable"

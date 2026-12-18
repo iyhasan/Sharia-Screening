@@ -438,7 +438,15 @@ class ScreenEngine:
                 missing = [n for n in (numerator, denominator) if getattr(financials, n) is None]
                 ratio = exact(numerator, denominator)
                 threshold = self.thresholds[threshold_key]
-                if missing:
+                floor = financials.non_permissible_income_floor if numerator == "non_permissible_income" else None
+                if missing == [numerator] and floor is not None and (
+                    self._exact_ratio(floor, getattr(financials, denominator)) or 0
+                ) > threshold:
+                    # Owner ruling 2026-12-17: the known part alone is over the limit, so the whole is too.
+                    status = "fail"
+                    reason = f"{numerator} unknown: {reasons[numerator]}; its known part ({floor}) alone is over the limit"
+                    codes.append(fail_code)
+                elif missing:
                     status = "unknown"
                     reason = "; ".join(f"{n} unknown: {reasons[n]}" for n in missing)
                 elif ratio is None:

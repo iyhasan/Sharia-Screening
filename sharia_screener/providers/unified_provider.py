@@ -228,7 +228,9 @@ class UnifiedProvider(DataProvider):
         segment_estimate = self._estimate_non_permissible_from_segments(segments)
 
         non_permissible_income = None
+        non_permissible_income_floor = None
         if interest_income is None:
+            non_permissible_income_floor = segment_estimate or None
             reason = "the SEC filing reports no interest income, so it is unknown, not 0"
             if segment_estimate:
                 reason += f"; prohibited segment revenue of {segment_estimate} is only part of the total"
@@ -271,6 +273,7 @@ class UnifiedProvider(DataProvider):
                 estimation_notes=estimation_notes,
                 unknown_reasons=unknown_reasons,
                 share_classes=share_classes,
+                non_permissible_income_floor=_decimal_or_none(non_permissible_income_floor),
             )
         except Exception as exc:
             raise ValidationError(f"Invalid numeric data from unified provider for {ticker.upper()}") from exc
