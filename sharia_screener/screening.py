@@ -116,6 +116,21 @@ def _keyword_pattern(keyword: str) -> str:
     return pattern
 
 
+def validate_shares_held(value, ticker: str) -> Decimal:
+    """The caller's share count as a finite, non-negative Decimal, else ValidationError."""
+    if isinstance(value, bool):
+        raise ValidationError(f"shares_held for {ticker} is not a number: {value!r}")
+    try:
+        shares = value if isinstance(value, Decimal) else Decimal(str(value))
+    except (InvalidOperation, ValueError, TypeError):
+        raise ValidationError(f"shares_held for {ticker} is not a number: {value!r}") from None
+    if not shares.is_finite():
+        raise ValidationError(f"shares_held for {ticker} is not finite: {shares}")
+    if shares < 0:
+        raise ValidationError(f"shares_held for {ticker} is negative: {shares}")
+    return shares
+
+
 def matches_keyword(text: str, keywords) -> bool:
     text = text.lower()
     return any(re.search(_keyword_pattern(keyword.lower()), text) for keyword in keywords)
@@ -307,6 +322,8 @@ class ScreenEngine:
         fail_on_insufficient_data: bool = True,
     ) -> ScreeningResult:
         ticker = ticker.upper()
+        if shares_held is not None:
+            shares_held = validate_shares_held(shares_held, ticker)
         # A source failure is a data gap, not a verdict: ConfigurationError is not caught,
         # since a bad setup fails every ticker and must stop the run.
         # The sector screen needs only the profile, so it runs before the financials are
@@ -409,6 +426,15 @@ class ScreenEngine:
                 detail="Invalid: " + "; ".join(problems) + ".",
                 **industry,
             )
+
+        # More shares than exist is a typo or a one-class share count, and either way the
+        # investor's wash amount computed from it would be wrong, so stop rather than flag.
+        if shares_held is not None and financials.outstanding_shares is not None:
+            if shares_held > financials.outstanding_shares:
+                raise ValidationError(
+                    f"shares_held for {ticker} ({shares_held}) exceeds its outstanding shares "
+                    f"({financials.outstanding_shares})"
+                )
 
         unknown = [name for name in FINANCIAL_INPUTS if getattr(financials, name) is None]
         given = getattr(financials, "unknown_reasons", {}) or {}

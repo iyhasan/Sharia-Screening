@@ -7,7 +7,7 @@ from dataclasses import asdict
 from decimal import Decimal
 from typing import Dict
 
-from sharia_screener.api import screen_many
+from sharia_screener.api import normalize_holdings, screen_many
 from sharia_screener.exceptions import ConfigurationError, ScreeningError, ValidationError
 from sharia_screener.providers.local_json import LocalJsonProvider
 from sharia_screener.providers.unified_provider import UnifiedProvider
@@ -24,10 +24,13 @@ def _decimal_to_str(value: object) -> str:
 
 def parse_holdings(value: str) -> Dict[str, Decimal]:
     try:
-        payload = json.loads(value)
+        # Decimal, not float, so a share count keeps every digit given.
+        payload = json.loads(value, parse_float=Decimal)
     except json.JSONDecodeError as exc:
         raise ValidationError("Invalid JSON for --holdings") from exc
-    return {k.upper(): Decimal(str(v)) for k, v in payload.items()}
+    if not isinstance(payload, dict):
+        raise ValidationError("--holdings must be a JSON object of ticker to share count")
+    return normalize_holdings(payload)
 
 
 def load_json_file(path: str | None) -> dict:
