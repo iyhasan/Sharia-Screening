@@ -1,0 +1,30 @@
+{
+ "cik": "0000024545",
+ "name": "MOLSON COORS BEVERAGE CO",
+ "sic": "2082",
+ "sicDescription": "Malt Beverages",
+ "filings": {
+  "recent": {
+   "accessionNumber": [
+    "0000024545-26-000079",
+    "0000024545-26-000006"
+   ],
+   "filingDate": [
+    "2026-11-05",
+    "2026-02-18"
+   ],
+   "reportDate": [
+    "2026-09-30",
+    "2025-12-31"
+   ],
+   "form": [
+    "10-Q",
+    "10-K"
+   ],
+   "primaryDocument": [
+    "tap-20260930.htm",
+    "tap-20251231.htm"
+   ]
+  }
+ }
+}

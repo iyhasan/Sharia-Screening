@@ -27,9 +27,10 @@ from sharia_screener.datasources.sec_xbrl_source import (  # noqa: E402
 )
 
 FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
-TICKERS = ["AAPL", "MSFT", "NVDA", "GHC", "GOOGL", "BRK-B"]
+# TAP (brewer) and LVS (casino) are sector-excluded: the screen reads only their profile.
+TICKERS = ["AAPL", "MSFT", "NVDA", "GHC", "GOOGL", "BRK-B", "TAP", "LVS"]
 # Tickers whose latest annual filing is recorded for SecFilingSource.
-FILING_TICKERS = set(TICKERS)
+FILING_TICKERS = {"AAPL", "MSFT", "NVDA", "GHC", "GOOGL", "BRK-B"}
 ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A"}
 
 # Every tag SecXbrlSource.get_financials reads, by taxonomy.

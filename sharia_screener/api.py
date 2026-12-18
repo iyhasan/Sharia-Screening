@@ -3,9 +3,23 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Iterable, Mapping, Optional
 
+from sharia_screener.exceptions import ValidationError
 from sharia_screener.models import ScreeningResult
 from sharia_screener.providers.base import DataProvider
-from sharia_screener.screening import ScreenEngine
+from sharia_screener.screening import ScreenEngine, validate_shares_held
+
+
+def normalize_holdings(holdings: Mapping[str, object]) -> dict[str, Decimal]:
+    """Holdings keyed by upper-case ticker, each a finite, non-negative share count."""
+    normalized: dict[str, Decimal] = {}
+    for key, value in holdings.items():
+        if not isinstance(key, str) or not key.strip():
+            raise ValidationError(f"Holdings key {key!r} is not a ticker")
+        ticker = key.strip().upper()
+        if ticker in normalized:
+            raise ValidationError(f"Holdings give {ticker} more than once (keys differ only in case or spaces)")
+        normalized[ticker] = validate_shares_held(value, ticker)
+    return normalized
 
 
 def screen_ticker(
@@ -34,7 +48,8 @@ def screen_many(
     """Screen multiple tickers using a shared provider."""
     engine = ScreenEngine(provider=provider)
     results: list[ScreeningResult] = []
-    holdings = holdings or {}
+    # Checked before any ticker is screened, so bad input stops the batch at once.
+    holdings = normalize_holdings(holdings or {})
     for ticker in tickers:
         shares = holdings.get(ticker.upper())
         results.append(

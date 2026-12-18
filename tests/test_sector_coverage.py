@@ -18,6 +18,7 @@ FINANCIALS = {
     "tangible_assets": 400000,
     "outstanding_shares": 1000,
     "as_of": "2025-12-31",
+    "balance_sheet_date": "2025-12-31",
 }
 
 
