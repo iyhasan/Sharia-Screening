@@ -663,3 +663,165 @@ comparators, as above, rather than one global setting.
 | `purification_trigger.pro_rata_days` | Pro-rated by days held in the period | proposal reported only (S) | Open question; no primary source |
 | `purification_unknown.no_amount` | Unknown prohibited income gives no amount | Owner ruling 2026-12-17 | **Yes** |
 | `purification_unknown.albilad_estimate` | Undisclosed revenue estimated at ALBILAD's rate (30% as printed) | ALBILAD 538 (conflict noted) | No |
+
+---
+
+## 9. Old, estimated and unknown data
+
+### What the texts say
+
+- **AAOIFI-21:**
+  - 3/4 starts from prohibition; permission is an exemption whose conditions
+    must be shown to hold.
+  - 3/4/4: undisclosed income calls for more effort, "giving due care and
+    caution".
+  - 3/4/5: percentages come from "the last budget or verified financial
+    position".
+  - 3/4/8: the rules must hold throughout the holding, and "If the rules
+    cannot be applied, it is obligatory to give up such investment."
+- **ALBILAD pp. 154–156:**
+  - The reference is the audited annual statements; quarterly statements are
+    for monitoring.
+  - Terms such as bank facilities, bonds and bank commissions count as
+    prohibited dealings unless shown otherwise.
+  - Ambiguous items are judged from the notes and by asking the company.
+  - Undisclosed revenue: make the effort and lean to precaution.
+- **RAJHI:** use the latest statements, annual, quarterly or monthly, audited
+  or not. If something is undisclosed, make the effort, erring on the side of
+  precaution.
+- **OSAIMI:** December year-end statements; undisclosed items are treated with
+  precaution.
+- **Index providers:**
+  - MSCI §2: securities without sufficient financial information are
+    "considered non-compliant"; it uses the latest annual and interim filings.
+  - SPSH p. 7: the latest statement of any period, preferring the annual,
+    which is more likely to be audited.
+  - SC-MY: the latest annual audited statements.
+  - KMI: 31 Dec and 30 Jun accounts.
+  - OJK: issuers' electronic reports.
+- **Review frequency:** monthly (SPSH); quarterly (DJIM, MSCI, FTSE-YAS,
+  FTSE-IR, FR-IR); twice a year (SC-MY, KMI, OJK); yearly (OSAIMI).
+- **No source read sets a maximum statement age.** The owner's 18 months
+  (2026-12-17) is the owner's own rule.
+
+### Maxims
+
+- **Certainty is not removed by doubt.** MAJALLA art. 4 (with arts. 5, 8 and
+  10 on presumed continuity); SUYUTI vol. 1, with the hadith in Muslim on not
+  leaving prayer over a doubt.
+- **The default in things is permissibility.** SUYUTI vol. 1 gives it as the
+  Shafi'i position and reports that for Abu Hanifa the default is prohibition
+  until evidence permits. For mixed companies AAOIFI-21 3/4 states the default
+  as prohibition.
+- **When lawful and unlawful combine, the unlawful prevails.** SUYUTI vol. 1
+  reports it as weak as a hadith, but sound as a rule per Ibn al-Subki.
+- **"Leave what makes you doubt for what does not"** (Tirmidhi 2518; graded
+  sahih by al-Albani; Tirmidhi's own grading not verified). LAJNAH 6823 cites
+  it: when in doubt about riba in a company, do not invest.
+
+### Variants
+
+| Variant id | What it does | Sources | Owner default |
+|---|---|---|---|
+| `unknown_data.not_compliant` | A screen that cannot be computed never yields compliant (`insufficient_data`) | AAOIFI-21 3/4, 3/4/8; MSCI §2; LAJNAH 6823 (abstain when in doubt) | **Yes** |
+| `unknown_data.assume_permissible` | An undisclosed item is presumed absent | the default-permissibility maxim (SUYUTI, Shafi'i position). No screening source adopts it | No |
+| `estimates.stricter_only` | An estimate may be used only where it can only make the verdict stricter | ALBILAD p. 156 (presumption against "bank facilities" etc.) and ALBILAD 538 lean this way; not stated as such | Open question |
+| `statements.latest_any_period` | Latest statements of any period, audited or not | RAJHI; SPSH; MSCI | No |
+| `statements.latest_annual_audited` | Latest audited annual statements only | SC-MY; ALBILAD; OSAIMI | Close (the engine uses SEC annual and quarterly facts) |
+| `statement_age.max_18_months` | Statements older than 18 months give `insufficient_data` | Owner ruling 2026-12-17; no external source | **Yes** |
+
+---
+
+## 10. Share classes with unequal rights
+
+- **AAOIFI-21 2/6 (p. 561), cross-referring to SS 12 item 4/1/2/14:** not
+  permissible to issue preference shares with financial priority "at the time
+  of liquidation or the distribution of profits". Extra procedural or
+  administrative features, "like voting rights", are permitted. The basis cites
+  IIFA-63.
+- **IIFA-63, First, clause 6 (P):** the same: no shares with financial
+  privileges (guaranteed capital or profit, priority in liquidation or
+  dividends); privileges in procedural or administrative matters are allowed.
+- **Index providers:** FR-IR §5.1.3 treats all preferred shares as
+  non-compliant; FTSE-IR rule 4.4 allows no fixed-income preferred shares; DJIM
+  admits every listed share class; KMI counts *issued* preference shares as
+  debt; SPFAQ (outdated) uses the main class's price for multi-class market
+  caps.
+- **Not found:** any source on non-voting ordinary shares, tracking stocks, or
+  how to split prohibited income across classes for purification.
+  AAOIFI-21 3/4/6/4 divides by "the number of shares" without distinguishing
+  classes.
+- **Inference, not a quoted ruling:** classes that differ only in votes (e.g.
+  dual-class common) are acceptable under 2/6. A class with dividend or
+  liquidation priority would not be.
+
+### Variants
+
+| Variant id | What it does | Sources | Owner default |
+|---|---|---|---|
+| `preferred_shares.exclude` | Preferred shares themselves are not screened as compliant | AAOIFI-21 2/6; IIFA-63 cl. 6; FR-IR; FTSE-IR (fixed-income) | No (not implemented) |
+| `issued_preferred.count_as_debt` | A company's issued preference shares count as interest-bearing debt | KMI brochure §1.1.1 | No (open question on debt items) |
+| `share_count.equal_weight` | Purification per share treats every share alike | AAOIFI-21 3/4/6/4 read literally | **Yes** (headline) |
+| `share_count.economic_weight` | Each class weighted by its economic rights | Owner ruling 2026-12-17; no external source | Reported beside it |
+
+---
+
+## 11. Other decision points found
+
+- **Buffers before a status change.** SPSH and DJIM keep a member that
+  breaches a limit by no more than 2 points until three consecutive breaches.
+  MSCI has entry levels below the limit and an exit band to 35%. FTSE-YAS
+  changes status only after two quarters outside 31.667–35%. AAOIFI-21 3/4/8
+  has none: the conditions must hold throughout. Variants: `buffer.none`
+  (owner default), `buffer.sp_2pt_3_periods`, `buffer.msci_entry_exit`,
+  `buffer.yasaar_band_2q`.
+- **Selling a holding that stops complying.**
+  - AAOIFI-21 3/4/8: give up the investment.
+  - RAJHI: sell promptly if the purchase capital has been recovered, nothing
+    deducted from the price. Otherwise wait until price plus purified dividends
+    reaches it. RAJHI-2024 (S) capped the wait at 90 days.
+  - ALBILAD p. 146 (funds): sell within 90 days if capital has been recovered,
+    otherwise within a year.
+  - KMI (PSX FAQ): sell at once if the price is at or above cost and keep the
+    gain; otherwise hold until cost.
+  - SC-MY (S): sell within a month; dividends and gains after the
+    reclassification date go to charity.
+  - These are advice to the holder, not part of the verdict.
+- **Investor duties outside the screen.** The investor objects to interest
+  dealings at the general meeting (USMANI condition 2; ALBILAD 505). RAJHI
+  limits mixed shares to need. Report text, not verdict.
+- **The English text of AAOIFI-21 2/1** contradicts itself on impermissible
+  objectives (§2). Check the Arabic before citing it.
+
+---
+
+## Where the sources disagree (summary)
+
+1. **Whether mixed companies are allowed at all.** AAOIFI, Usmani, the Saudi
+   bank boards, regulators and index providers allow them under limits. IIFA
+   (Resolution 63's default, never relaxed), the Saudi Permanent Committee, Ibn
+   Baz, MWL (S), IslamQA and al-Usaimi's "pure" list do not.
+2. **Debt and deposits limits:** 30% (AAOIFI, S&P, DJIM, FR-IR, Albilad 2013)
+   against 33% (MSCI, FTSE, SC-MY, KMI, Al Rajhi now) and 45% (OJK, for now).
+   Denominators: current market cap (AAOIFI), averaged market cap over 12, 24
+   or 36 months, total assets, or enterprise value. Several limits moved in
+   2023–2026; read each provider's current text.
+3. **What counts as deposits:** interest-bearing only (AAOIFI, SC-MY, KMI,
+   Albilad) or all cash with interest-bearing securities (the index providers).
+4. **Non-permissible income:** 5% everywhere now, but over revenue, revenue
+   plus interest, or total income. Dividends from non-compliant holdings are
+   counted by SC-MY and KMI.
+5. **Tangible assets:** AAOIFI itself says 30% (3/19), one third (footnote and
+   basis), and no minimum for operating companies (basis; SS 59 8/1). Others:
+   51% or 33% or none (Usmani's three views), 25% (KMI), a cap on liquid
+   assets of 49–70% (MSCI, FTSE-YAS, FR-IR), or nothing (S&P, DJIM, FTSE-IR,
+   SC-MY, Saudi boards). AAOIFI uses market value; the owner uses book value and
+   physical assets only.
+6. **At the limit:** passes for AAOIFI, the Saudi boards, MSCI, IdealRatings
+   and OJK. Fails for S&P, DJIM, SC-MY, KMI and FTSE-YAS ratios.
+7. **Purification:** all prohibited income per share whatever is distributed
+   (AAOIFI, Albilad, Al Rajhi) against a share of dividends (Usmani, index
+   providers, KMI). Capital gains: not required (AAOIFI's period-end rule)
+   against preferred (Usmani). No primary source pro-rates by days held.
+8. **Sector lists** differ on defense, hotels, music, cinema, advertising,
+   non-halal food, card networks and Islamic banks (table in §2).
