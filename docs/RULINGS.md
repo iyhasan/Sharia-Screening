@@ -400,3 +400,49 @@ from interest-taking deposits, as cash liquidity.
 | `deposits.zero` | Any interest-bearing deposit or investment fails | OSAIMI; forbidders in §1 | No |
 | `deposits_scope.interest_bearing_only` | Numerator is interest-bearing (conventional) deposits and securities only | AAOIFI-21 3/4/3; SC-MY; KMI; ALBILAD | Intended (the field is `interest_bearing_deposits`) |
 | `deposits_scope.all_cash` | Numerator is all cash and deposits plus interest-bearing securities | SPSH; DJIM; MSCI; FTSE-YAS; FTSE-IR; FR-IR | **In practice**: cash and cash equivalents stand in for deposits (`docs/ESTIMATES.md` §1); open question |
+
+---
+
+## 5. Non-permissible income
+
+### Positions
+
+| Source | Limit | At the limit | Denominator | What counts |
+|---|---|---|---|---|
+| AAOIFI-21 3/4/4 | 5% | passes ("does not exceed") | "total income of the corporation" | income from a prohibited activity, a prohibited asset "or in some other way"; if a source is not properly disclosed, exert more effort with care and caution |
+| SPSH p. 7 | 5% | fails ("<") | total business income = operating income plus all interest income | non-permissible operating income including all interest (non-operating interest was left out before 15 Sep 2023) |
+| DJIM App. A | 5% | fails | total business revenue = operating revenue plus all interest income | non-permissible revenue including all interest |
+| MSCI §2.1 fn. 4 | 5% | passes ("more than 5%" fails) | total income, incl. operating and non-operating interest | prohibited-activity revenue plus interest income |
+| FTSE-YAS §4.3.2 | 5% | passes ("should not exceed") | total revenue | interest plus non-compliant income |
+| FTSE-IR §4.4 | 5% | passes | total income | conventional interest plus non-compliant income |
+| FR-IR §5.1 | 5% | passes | total income = revenue plus operating and non-operating interest | non-compliant revenue plus interest |
+| SC-MY | 5% (single tier for financial years ending on or after 31 Dec 2025; 5% and 20% tiers before) | fails ("less than") | total income = revenue + other income + share of profit (SAC 281st meeting, 2024; revenue and profit before tax before that) | the listed activities, interest from conventional accounts, late-payment charges, **dividends from non-compliant investments**, rental from non-compliant activities |
+| KMI | 5% | fails | gross revenue plus other income | interest, gambling, derivatives, late-payment penalties, **dividends from non-compliant companies** and other non-compliant income |
+| OJK Arts. 2, 34 | 5% (10% until about Apr 2026) | passes | total operating income plus other income | interest plus non-halal income (e.g. pork, alcohol, cigarettes) |
+| RAJHI | 5% | passes | total company revenue | income from interest-bearing investment, prohibited dealings, prohibited assets, or other sources |
+| ALBILAD rule 505(4), 505(2) | 5% of revenue; and interest cost or other prohibited expense within 5% of total expenses | passes | total revenues; total expenses | prohibited revenue; prohibited expenses |
+| OSAIMI; forbidders in §1 | no tolerance for riba income | — | — | OSAIMI purifies other doubtful income instead |
+
+The owner's open questions, against the sources:
+- **Do dividends count?** SC-MY and KMI count dividends from non-compliant
+  investments. SPSH and DJIM count non-permissible investment income in their
+  purification ratio. AAOIFI-21's "in some other way" is wide enough to
+  include them; it does not name them.
+- **Is total income revenue only?** AAOIFI-21 says "total income". Revenue
+  only: RAJHI, ALBILAD, FTSE-YAS. Revenue plus interest or other income: SPSH,
+  DJIM, MSCI, FTSE-IR, FR-IR, SC-MY, KMI, OJK.
+- **Interest income alone as a lower bound.** No source discusses it. AAOIFI-21
+  3/4/4's call for "more effort" and "due care and caution" on undisclosed
+  income is the nearest text (see §9).
+
+### Variants
+
+| Variant id | What it does in the screen | Sources | Owner default |
+|---|---|---|---|
+| `npi.aaoifi_5_total_income` | Non-permissible income ≤ 5% of total income | AAOIFI-21 3/4/4; and every source above at 5% | **Yes** |
+| `npi.zero` | Any interest or prohibited income fails | forbidders in §1 | No |
+| `npi_denominator.revenue` | Denominator is revenue only | RAJHI; ALBILAD; FTSE-YAS | Open question |
+| `npi_denominator.revenue_plus_interest` | Revenue plus all interest income | SPSH; DJIM; FR-IR; MSCI | Open question |
+| `npi_denominator.total_income` | Revenue plus other income (and share of associates' profit, in SC-MY) | SC-MY; KMI; OJK; FTSE-IR | Open question |
+| `npi_scope.include_noncompliant_dividends` | Dividends from non-compliant holdings count as non-permissible income | SC-MY; KMI; SPSH and DJIM (purification ratio) | Open question |
+| `npi_expense.albilad_5pct_expenses` | Interest cost ≤ 5% of total expenses, as an extra test | ALBILAD 505(2) | No |
