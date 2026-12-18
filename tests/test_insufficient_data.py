@@ -16,6 +16,7 @@ FINANCIALS = {
     "tangible_assets": 500,
     "outstanding_shares": 100,
     "as_of": "2025-12-31",
+    "balance_sheet_date": "2025-12-31",
 }
 PROFILE = {"name": "Clean Co", "sector": "Technology", "industry": "Software - Infrastructure"}
 

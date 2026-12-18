@@ -61,3 +61,11 @@ def test_recorded_info(yahoo, ticker, market_cap, shares, sector, industry):
     assert yahoo.get_market_data(ticker) == {"market_cap": market_cap, "shares_outstanding": shares}
     profile = yahoo.get_profile(ticker)
     assert (profile["sector"], profile["industry"]) == (sector, industry)
+
+
+@pytest.mark.parametrize("ticker, statement_date", [
+    ("AAPL", "2026-09-30"), ("MSFT", "2026-06-30"), ("NVDA", "2026-01-31"), ("GHC", "2025-12-31"),
+])
+def test_statement_dates_are_the_latest_columns(yahoo, ticker, statement_date):
+    fin = yahoo.get_financials(ticker)
+    assert (fin["balance_sheet_date"], fin["income_period_end"]) == (statement_date, statement_date)

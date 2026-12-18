@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import date
 from decimal import Decimal
 from typing import List, Dict, Optional
 
@@ -59,6 +60,10 @@ class Financials:
     # The known part of a non_permissible_income that is unknown (e.g. prohibited segment
     # revenue when interest income is not reported): enough to fail the screen, never to pass it.
     non_permissible_income_floor: Optional[Decimal] = None
+    # The statement dates the age check reads (as_of is free text). None means unknown,
+    # which fails the check; income_period_end is None when not given apart from it.
+    balance_sheet_date: Optional[date] = None
+    income_period_end: Optional[date] = None
 
 
 @dataclass
@@ -82,3 +87,8 @@ class ScreeningResult:
     unknown_inputs: List[dict] = field(default_factory=list)
     purification: dict = field(default_factory=dict)
     share_count_methods: Dict[str, object] = field(default_factory=dict)
+    # How the two methods combine into the headline verdict; empty when no method ran.
+    headline_basis: str = ""
+    # Statement dates and their age at screening: balance_sheet_date, income_period_end,
+    # screened_on, age_months, max_age_months.
+    data_period: dict = field(default_factory=dict)

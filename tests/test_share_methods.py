@@ -1,6 +1,7 @@
 """Purification per share under the equal-weight and normalized share counts."""
 import json
 from dataclasses import asdict, replace
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -21,7 +22,7 @@ def financials(share_classes):
         market_cap=Decimal("1000000000"), interest_bearing_debt=Decimal("10"),
         interest_bearing_deposits=Decimal("10"), total_income=Decimal("1000000"),
         non_permissible_income=Decimal("22500"), total_assets=Decimal("1000000"),
-        tangible_assets=Decimal("900000"), outstanding_shares=Decimal("1500500"), as_of="2025-12-31",
+        tangible_assets=Decimal("900000"), outstanding_shares=Decimal("1500500"), as_of="2025-12-31", balance_sheet_date=date(2025, 12, 31),
         share_classes=share_classes,
     )
 

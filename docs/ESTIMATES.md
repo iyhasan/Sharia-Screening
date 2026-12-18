@@ -43,7 +43,7 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
   - Members a filing uses for a total rather than a class (Berkshire's `brka:EquivalentClassAMember`) are listed per issuer in `sharia_screener/data/share_classes.json` and left out of the class check.
   - Units are matched by measure (`shares`), not by the filer's unit id (Berkshire's is `U_shares`).
   - **Limitation:** the count is the annual report's cover date, which can precede a later 10-Q balance-sheet date. The note's date shows how old it is.
-- `as_of` names both periods, e.g. `balance sheet 2026-09-30; income FY 2025-07-01 to 2026-06-30`.
+- `as_of` names both periods, e.g. `balance sheet 2026-09-30; income FY 2025-07-01 to 2026-06-30`. The same dates are on `Financials` as `balance_sheet_date` and `income_period_end`, which the 18-month age check reads (README, Statement age).
 - On an equal date, a later filing (restatement) wins. Differing values for the same tag, date and filing date make the figure undetermined (`None`).
 
 **Interest-bearing debt** (all at the balance-sheet date):
@@ -78,7 +78,9 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 - Yahoo's shares outstanding is `impliedSharesOutstanding` (market cap / price, every share class), else `sharesOutstanding`, which counts one class only for dual-class issuers. Shares reach Yahoo only when the latest annual filing gives no complete count (section 4); a Yahoo count leaves the normalized count unknown.
 - Yahoo's total income is the `Total Revenue` row, else `Operating Revenue` (yfinance 1.x has only the latter).
 
-**Limitation:** Yahoo's statements carry no period we can match against the SEC `as_of`, so a fallback figure may come from a different year or quarter. It is not period-checked; the note is the only signal.
+**Statement dates:** a Yahoo figure brings its statement's date (the latest column of Yahoo's balance sheet or income statement) into the age check: `balance_sheet_date` and `income_period_end` are the oldest dates behind the figures used, so an old Yahoo statement can make the screen `stale_financials`. If any figure used has no date, the statement date is unknown and the screen is `insufficient_data` (`statement_date_unknown`).
+
+**Limitation:** a Yahoo figure may still come from a different year or quarter than the SEC `as_of`; only its age is checked, and the note is the only other signal.
 
 ---
 

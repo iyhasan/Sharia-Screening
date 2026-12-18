@@ -245,6 +245,8 @@ class SecXbrlSource:
             "shares_outstanding": shares_outstanding,
             "interest_income": interest_income,
             "as_of": as_of,
+            "balance_sheet_date": balance_date,
+            "income_period_end": fy_end,
         }
 
     def get_revenue_segments(self, ticker: str) -> list[dict]:
