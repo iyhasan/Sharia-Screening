@@ -1,9 +1,11 @@
 import json
+from decimal import Decimal
 
 import pytest
 
 from sharia_screener import LocalJsonProvider, ScreenEngine
 from sharia_screener.industry import EXCLUSIONS_PATH
+from sharia_screener.providers.unified_provider import UnifiedProvider
 from sharia_screener.screening import PROHIBITED_KEYWORDS, matches_keyword
 
 FINANCIALS = {
@@ -141,3 +143,48 @@ def test_excluded_companies_are_well_formed_and_cited():
         assert entry["category"] in {"card_network", "atrocity_complicity"}
         assert entry["status"] in {"proposed", "approved"}
         assert entry["sources"] and all(s["title"] and (s.get("url") or s.get("ref")) for s in entry["sources"])
+
+
+# Owner ruling 2026-12-17: weapons are not prohibited in themselves. Weapons and
+# defense makers screen on their ratios and carry a weapons_review flag.
+@pytest.mark.parametrize(
+    "industry, sic_code",
+    [
+        ("Guided Missiles & Space Vehicles & Parts; Aerospace & Defense", "3760"),  # LMT
+        ("Ordnance & Accessories, (No Vehicles/Guided Missiles); Aerospace & Defense", "3480"),  # SWBI, RGR
+        ("Ordnance & Accessories, (No Vehicles/Guided Missiles)", "3480"),
+        ("Aircraft Engines & Engine Parts; Aerospace & Defense", "3724"),  # RTX
+        ("", "3484"),
+    ],
+)
+def test_weapons_makers_screen_on_ratios_with_a_review_flag(industry, sic_code):
+    result = screen(industry, sic_code, name="Acme Defense Arms & Weapons Corp")
+    assert result.status == "compliant"
+    assert "weapons_review" in result.review_flags
+    assert "Review flags: " in result.report and "weapons_review" in result.report
+    assert any(m["classification"] == "review" for m in result.industry_matches)
+
+
+def test_weapons_flag_survives_a_ratio_failure():
+    profile = {"name": "Acme", "sector": "", "industry": "Aerospace & Defense", "sic_code": "3760"}
+    financials = dict(FINANCIALS, interest_bearing_debt=900000)
+    payload = {"companies": {"TEST": {"profile": profile, "financials": financials}}}
+    result = ScreenEngine(LocalJsonProvider(payload)).screen("TEST")
+    assert result.status == "non_compliant" and result.reason_codes == ["debt_ratio_exceeded"]
+    assert result.review_flags == ["weapons_review"]
+
+
+@pytest.mark.parametrize("text", ["Weapons", "Small Arms", "Firearms", "Defense", "Defense Electronics"])
+def test_weapons_words_no_longer_exclude(text):
+    assert not matches_keyword(text, PROHIBITED_KEYWORDS)
+
+
+@pytest.mark.parametrize("text", ["Arms & Casinos Resort", "Egg Farms; Pork Products", "Defense Bank"])
+def test_other_prohibited_words_still_exclude_next_to_weapons_words(text):
+    assert matches_keyword(text, PROHIBITED_KEYWORDS)
+
+
+def test_defense_segment_is_not_non_permissible_revenue():
+    segments = [{"name": "Defense Systems", "revenue": 70}, {"name": "Casino Gaming", "revenue": 30}]
+    estimate = UnifiedProvider(sec_user_agent="test")._estimate_non_permissible_from_segments(segments)
+    assert estimate == Decimal("30")

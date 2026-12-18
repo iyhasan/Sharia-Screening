@@ -46,7 +46,6 @@ def matched(result, classification):
         ("Insurance - Life", "", "Insurance - Life"),
         ("Cigarettes", "2111", "2111"),
         ("Tobacco", "", "Tobacco"),
-        ("Ordnance & Accessories, (No Vehicles/Guided Missiles)", "3480", "3480"),
     ],
 )
 def test_prohibited_industry_excludes_and_names_its_entry(industry, sic_code, key):
@@ -119,8 +118,10 @@ def test_table_entries_are_well_formed():
     assert len(sec_codes) == 444 and len(raw["yahoo_industry"]) == 145
     for entry in list(raw["sic"].values()) + list(raw["yahoo_industry"].values()):
         assert entry["status"] in {"proposed", "approved"}
-        assert entry["classification"] in {"prohibited", "mixed", "permitted"}
+        assert entry["classification"] in {"prohibited", "mixed", "permitted", "review"}
         if entry["classification"] == "prohibited":
             assert entry["clause"] and entry["reason"]
-        if entry["classification"] == "mixed":
+        if entry["classification"] in ("mixed", "review"):
             assert entry["reason"]
+        if entry["classification"] == "review":
+            assert entry["flag"] == "weapons_review"

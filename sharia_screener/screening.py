@@ -98,9 +98,6 @@ PROHIBITED_KEYWORDS = {
     "adult entertainment",
     "pornography",
     "tobacco",
-    "weapons",
-    "arms",
-    "defense",
 }
 
 ALLOWED_KEYWORDS = {
@@ -203,6 +200,8 @@ class ScreenEngine:
         lines = [f"{result.ticker}: {verdict}."]
         if result.reason_codes:
             lines.append("Reasons: " + ", ".join(result.reason_codes) + ".")
+        if result.review_flags:
+            lines.append("Review flags: " + ", ".join(result.review_flags) + ".")
         if result.unknown_inputs:
             lines.append(
                 "UNKNOWN inputs: "
@@ -271,6 +270,8 @@ class ScreenEngine:
             report += " Missing: " + ", ".join(missing_inputs) + "."
         if detail:
             report += f" {detail}"
+        if review_flags:
+            report += " Review flags: " + ", ".join(review_flags) + "."
         if industry_matches:
             report += " Industry table: " + "; ".join(describe(m) for m in industry_matches) + "."
         return ScreeningResult(
@@ -356,6 +357,11 @@ class ScreenEngine:
             review_flags.append("industry_needs_revenue_check")
         if any(m["classification"] == "unmapped" for m in industry_matches):
             review_flags.append("industry_unmapped")
+        # Owner ruling 2026-12-17: a "review" industry (weapons) does not stop the
+        # screen; the stock screens on its ratios and the result carries the entry's flag.
+        for m in industry_matches:
+            if m["classification"] == "review" and m["flag"] not in review_flags:
+                review_flags.append(m["flag"])
         industry_note = " Industry table: " + "; ".join(describe(m) for m in industry_matches) + "."
 
         if declared or table_hits or matches_keyword(profile_text, PROHIBITED_KEYWORDS):
