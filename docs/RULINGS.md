@@ -398,5 +398,5 @@ from interest-taking deposits, as cash liquidity.
 | `deposits.kmi_33_total_assets` | Non-compliant investments < 33% of total assets | KMI | No |
 | `deposits.none` | No deposits test | RAJHI; OJK | No |
 | `deposits.zero` | Any interest-bearing deposit or investment fails | OSAIMI; forbidders in §1 | No |
-| `deposits_scope.interest_bearing_only` | Numerator is interest-bearing (conventional) deposits and securities only | AAOIFI-21 3/4/3; SC-MY; KMI; ALBILAD | **Yes** (open question: is all cash interest-bearing?) |
-| `deposits_scope.all_cash` | Numerator is all cash and deposits plus interest-bearing securities | SPSH; DJIM; MSCI; FTSE-YAS; FTSE-IR; FR-IR | No |
+| `deposits_scope.interest_bearing_only` | Numerator is interest-bearing (conventional) deposits and securities only | AAOIFI-21 3/4/3; SC-MY; KMI; ALBILAD | Intended (the field is `interest_bearing_deposits`) |
+| `deposits_scope.all_cash` | Numerator is all cash and deposits plus interest-bearing securities | SPSH; DJIM; MSCI; FTSE-YAS; FTSE-IR; FR-IR | **In practice**: cash and cash equivalents stand in for deposits (`docs/ESTIMATES.md` §1); open question |
