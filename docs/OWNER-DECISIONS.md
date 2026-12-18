@@ -11,8 +11,7 @@ updated. Agents do not settle these.
   a stock pass both? Today total assets decides, so debt at 2× market cap can
   come out compliant.
 - [ ] **Industry classification** (rule: Prohibited activity exclusion). Which
-  industries are excluded, and is an industry missing from the table a hard
-  stop? Should "financial services", "bank", "insurance" and "defense" stay
+  industries are excluded (sign-off of `docs/INDUSTRY-TABLE-REVIEW.md`)? Should "financial services", "bank", "insurance" and "defense" stay
   blanket exclusions? Which words cover brewers, wineries, distilleries and
   firearms?
 - [ ] **Non-permissible income** (rule: Non-permissible income ratio). Interest income alone
@@ -35,11 +34,6 @@ updated. Agents do not settle these.
   can only make the verdict stricter be used by default?
 - [ ] **Purification** (rule: Purification amount): compute it when only the
   market-cap method passes? Pro-rate by holding period or by dividends received?
-- [ ] **Dual-class purification** (rule: Purification amount): both share-count
-  methods are now reported. Which is the headline per-share amount (today equal
-  weight)? Is a hand-kept list of class weights cited to each 10-K acceptable,
-  and is equal dividend rights enough (GHC states nothing on liquidation)? May
-  Yahoo's implied count stand in when the filing has no complete count?
 - [ ] **Market-cap date** (rule: Data reference period): take market cap at the
   statement date rather than today?
 
@@ -54,6 +48,23 @@ updated. Agents do not settle these.
 - [x] **Dual-class share counts** (2026-12-17, rule: Purification amount). Support
   both: equal weight (every share counts once, classes summed) and normalized
   (each class weighted by its economic rights, e.g. Berkshire B = 1/1500 of A).
+- [x] **Industry not in the table, or mixed** (2026-12-17, rule: Prohibited
+  activity exclusion). Both are a hard stop: `insufficient_data`
+  (`industry_unknown`) until the table or a revenue check settles them. This
+  covers a label the table doesn't know and a mixed SIC code such as 7011.
+- [x] **Purification with unknown income** (2026-12-17, rule: Purification
+  amount). No amount and no lower bound; status `unknown` with the reason.
+- [x] **Known part over 5%** (2026-12-17, rule: Non-permissible income ratio).
+  Prohibited segment revenue alone over 5% of total income fails the screen even
+  when interest income is unknown.
+- [x] **Library default** (2026-12-17). `fail_on_insufficient_data=True` stays the
+  default and raises on every `insufficient_data` outcome.
+- [x] **Dual-class details** (2026-12-17, rule: Purification amount). Equal
+  weight is the headline wash per share; normalized is reported beside it. Class
+  weights live in the hand-kept, cited `sharia_screener/data/share_classes.json`,
+  and a company not in it gets normalized `unknown`. Equal dividend rights are
+  enough for weight 1 (GHC). When no complete SEC count exists, Yahoo's count is
+  used as an estimate, flagged in `estimation_notes`.
 
 ## Behaviour already coded, needs confirmation
 
