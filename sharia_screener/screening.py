@@ -10,6 +10,7 @@ from sharia_screener.exceptions import UpstreamDataError, ValidationError
 from sharia_screener.industry import classify_industry, describe, excluded_company, industry_unknown
 from sharia_screener.models import ScreeningResult
 from sharia_screener.providers.base import DataProvider
+from sharia_screener.rulings import resolve
 from sharia_screener.share_methods import describe as describe_share_methods, share_count_methods
 
 
@@ -26,20 +27,24 @@ AAOIFI_CITATIONS = {
     "purification": "AAOIFI §3/4/6/1–§3/4/6/4",
 }
 
-DEFAULT_THRESHOLDS = {
-    "debt_to_market_cap": Decimal("0.30"),
-    "deposits_to_market_cap": Decimal("0.30"),
-    "non_perm_income_pct": Decimal("0.05"),
-    "tangible_assets_pct": Decimal("0.3333"),
+# The default profile's choices, kept as names for callers; the rulebook
+# (data/rulings.json) is their source and each engine reads its own profile.
+_DEFAULT_RULINGS = resolve()
+DEFAULT_THRESHOLDS = _DEFAULT_RULINGS.thresholds()
+HEADLINE_BASIS = _DEFAULT_RULINGS.value("headline_basis")
+MAX_STATEMENT_AGE_MONTHS = _DEFAULT_RULINGS.value("statement_age")
+
+# Which methods decide the headline verdict under each headline_basis variant.
+DECIDING_METHODS = {
+    "both_must_pass": ("aaoifi_book_method", "market_cap_method"),
+    "market_cap_only": ("market_cap_method",),
+    "total_assets_only": ("aaoifi_book_method",),
 }
-
-# Owner ruling 2026-12-17: compliant only when both the total-assets (book) and the
-# market-cap method pass.
-HEADLINE_BASIS = "both_must_pass"
-
-# Owner ruling 2026-12-17 (rule: Data reference period): statements older than this
-# at screening time give insufficient_data (stale_financials).
-MAX_STATEMENT_AGE_MONTHS = 18
+HEADLINE_WORDING = {
+    "both_must_pass": "both must pass",
+    "market_cap_only": "market_cap_method decides",
+    "total_assets_only": "aaoifi_book_method decides",
+}
 
 FINANCIAL_INPUTS = (
     "market_cap",
@@ -58,6 +63,14 @@ SCREENS = (
     ("deposits", "interest_bearing_deposits", "deposits_to_market_cap", False, "deposit_ratio_exceeded"),
     ("non_permissible_income", "non_permissible_income", "non_perm_income_pct", False, "non_permissible_income_exceeded"),
     ("tangible_assets", "tangible_assets", "tangible_assets_pct", True, "tangible_assets_below_threshold"),
+)
+
+# The decision point that sets each limit, and the AAOIFI citation it carries when cited.
+LIMIT_CITATIONS = (
+    ("debt_threshold", "debt_ratio"),
+    ("deposits_threshold", "deposits_ratio"),
+    ("non_permissible_income_threshold", "non_perm_income"),
+    ("tangible_assets_minimum", "tangible_assets"),
 )
 
 # What an unknown input leaves unknown; market_cap feeds only the market-cap method.
@@ -175,9 +188,23 @@ def _whole_months(start: date, end: date) -> int:
 
 
 class ScreenEngine:
-    def __init__(self, provider: DataProvider, thresholds: Optional[dict] = None, *, today: Optional[date] = None):
+    def __init__(
+        self,
+        provider: DataProvider,
+        thresholds: Optional[dict] = None,
+        *,
+        today: Optional[date] = None,
+        profile: Optional[str] = None,
+        rulings: Optional[dict] = None,
+    ):
+        """profile names a rulings profile (default owner_default); rulings overrides
+        single decision points by variant name. thresholds, kept for callers, sets
+        limits directly: any that differ make the profile 'custom', with no citation."""
         self.provider = provider
-        self.thresholds = {**DEFAULT_THRESHOLDS, **(thresholds or {})}
+        self.rulings = resolve(profile, rulings, thresholds)
+        self.thresholds = self.rulings.thresholds()
+        self.max_age_months = self.rulings.value("statement_age")
+        self.headline_basis = self.rulings.value("headline_basis")
         # None reads the clock at each screen.
         self.today = today
 
@@ -189,14 +216,14 @@ class ScreenEngine:
             "income_period_end": income,
             "screened_on": today,
             "age_months": None,
-            "max_age_months": MAX_STATEMENT_AGE_MONTHS,
+            "max_age_months": self.max_age_months,
             "stale": None,
         }
         if balance is not None:
             # The older statement decides: income for a year ending before the balance sheet is that old.
             oldest = min(d for d in (balance, income) if d is not None)
             period["age_months"] = _whole_months(oldest, today)
-            period["stale"] = today > _add_months(oldest, MAX_STATEMENT_AGE_MONTHS)
+            period["stale"] = today > _add_months(oldest, self.max_age_months)
         return period
 
     def _describe_period(self, period: dict) -> str:
@@ -218,6 +245,11 @@ class ScreenEngine:
             return numerator / denominator
         except (InvalidOperation, ZeroDivisionError):
             return None
+
+    def _breaches(self, ratio: Decimal, threshold: Decimal, is_minimum: bool) -> bool:
+        if self.rulings.value("limit_comparison") == "exclusive":
+            return ratio <= threshold if is_minimum else ratio >= threshold
+        return ratio < threshold if is_minimum else ratio > threshold
 
     def _round_ratio(self, ratio: Optional[Decimal]) -> Optional[Decimal]:
         if ratio is None:
@@ -312,13 +344,13 @@ class ScreenEngine:
             book = result.methodologies.get("aaoifi_book_method", {})
             market = result.methodologies.get("market_cap_method", {})
             lines.append(
-                f"Methodologies (both must pass): aaoifi_book_method={book.get('status')}, "
+                f"Methodologies ({HEADLINE_WORDING[result.headline_basis]}): aaoifi_book_method={book.get('status')}, "
                 f"market_cap_method={market.get('status')}."
             )
             failed = [
                 f"{name} ({', '.join(m['reason_codes'])})"
                 for name, m in result.methodologies.items()
-                if m.get("status") == "non_compliant"
+                if m.get("status") == "non_compliant" and name in DECIDING_METHODS[result.headline_basis]
             ]
             if failed:
                 lines.append("Failed by: " + "; ".join(failed) + ".")
@@ -396,12 +428,39 @@ class ScreenEngine:
             ticker, reason, missing_inputs=exc.missing_inputs, detail=str(exc), **context
         )
 
+    def _describe_rulings(self) -> str:
+        parts = []
+        for point, decision in self.rulings.decisions.items():
+            source = "; ".join(decision.citations) or f"no source cited: {decision.pending_source}"
+            parts.append(f"{point}={decision.variant} ({source})")
+        overrides = "".join(
+            f", {point} overridden" for point, d in self.rulings.stamp().items() if d["overridden"]
+        )
+        return (
+            f"Methodology {self.rulings.methodology_version}, profile {self.rulings.profile}{overrides}: "
+            + "; ".join(parts) + "."
+        )
+
     def screen(
         self,
         ticker: str,
         shares_held: Optional[Decimal] = None,
         *,
         fail_on_insufficient_data: bool = True,
+    ) -> ScreeningResult:
+        result = self._screen(ticker, shares_held, fail_on_insufficient_data=fail_on_insufficient_data)
+        result.methodology_version = self.rulings.methodology_version
+        result.profile = self.rulings.profile
+        result.rulings = self.rulings.stamp()
+        result.report += " " + self._describe_rulings()
+        return result
+
+    def _screen(
+        self,
+        ticker: str,
+        shares_held: Optional[Decimal],
+        *,
+        fail_on_insufficient_data: bool,
     ) -> ScreeningResult:
         ticker = ticker.upper()
         if shares_held is not None:
@@ -550,7 +609,7 @@ class ScreenEngine:
             if fail_on_insufficient_data:
                 raise UpstreamDataError(
                     f"Financials of {ticker} are {period['age_months']} months old, "
-                    f"over the {MAX_STATEMENT_AGE_MONTHS}-month limit"
+                    f"over the {self.max_age_months}-month limit"
                 )
             result = self._insufficient_data_result(ticker, "stale_financials", **stale_context)
         else:
@@ -597,9 +656,9 @@ class ScreenEngine:
                 ratio = exact(numerator, denominator)
                 threshold = self.thresholds[threshold_key]
                 floor = financials.non_permissible_income_floor if numerator == "non_permissible_income" else None
-                if missing == [numerator] and floor is not None and (
-                    self._exact_ratio(floor, getattr(financials, denominator)) or 0
-                ) > threshold:
+                if missing == [numerator] and floor is not None and self._breaches(
+                    self._exact_ratio(floor, getattr(financials, denominator)) or Decimal(0), threshold, False
+                ):
                     # Owner ruling 2026-12-17: the known part alone is over the limit, so the whole is too.
                     status = "fail"
                     reason = f"{numerator} unknown: {reasons[numerator]}; its known part ({floor}) alone is over the limit"
@@ -609,7 +668,7 @@ class ScreenEngine:
                     reason = "; ".join(f"{n} unknown: {reasons[n]}" for n in missing)
                 elif ratio is None:
                     status, reason = "unknown", "ratio could not be calculated"
-                elif (ratio < threshold) if is_minimum else (ratio > threshold):
+                elif self._breaches(ratio, threshold, is_minimum):
                     status, reason = "fail", None
                     codes.append(fail_code)
                 else:
@@ -640,13 +699,16 @@ class ScreenEngine:
             "tangible_assets_pct": pct("tangible_assets", "total_assets"),
         }
 
-        citations = [
-            AAOIFI_CITATIONS["market_cap_basis"],
-            AAOIFI_CITATIONS["debt_ratio"],
-            AAOIFI_CITATIONS["deposits_ratio"],
-            AAOIFI_CITATIONS["non_perm_income"],
-            AAOIFI_CITATIONS["tangible_assets"],
-        ]
+        citations = [] if self.headline_basis == "total_assets_only" else [AAOIFI_CITATIONS["market_cap_basis"]]
+        for point, key in LIMIT_CITATIONS:
+            decision = self.rulings.decisions[point]
+            # A limit is presented as AAOIFI's only when AAOIFI is all it cites.
+            if not decision.citations:
+                citations.append(f"{point}={decision.variant} ({self.rulings.value_text[point]}): no source cited")
+            elif all(c.startswith("AAOIFI ") for c in decision.citations):
+                citations.append(AAOIFI_CITATIONS[key])
+            else:
+                citations.extend(decision.citations)
 
         book_status, book_codes, book_screens = evaluate_method("total_assets")
         market_status, market_codes, market_screens = evaluate_method("market_cap")
@@ -693,8 +755,9 @@ class ScreenEngine:
             },
         }
 
-        # Owner ruling 2026-12-17: a stock is compliant only if both methods pass.
-        statuses = {name: m["status"] for name, m in methodologies.items()}
+        # The headline_basis ruling picks the methods that decide; the others are reported only.
+        deciding = DECIDING_METHODS[self.headline_basis]
+        statuses = {name: methodologies[name]["status"] for name in deciding}
         failed = [name for name, s in statuses.items() if s == "non_compliant"]
         if failed:
             status = "non_compliant"
@@ -711,8 +774,7 @@ class ScreenEngine:
         rank = {"fail": 2, "unknown": 1, "pass": 0}
         screens = {
             name: max(
-                ({**book_screens[name], "method": "aaoifi_book_method"},
-                 {**market_screens[name], "method": "market_cap_method"}),
+                ({**methodologies[method]["screens"][name], "method": method} for method in deciding),
                 key=lambda s: rank[s["status"]],
             )
             for name in book_screens
@@ -758,6 +820,17 @@ class ScreenEngine:
                     investor_wash = (wash_amount_per_share * shares_held).quantize(
                         Decimal("0.0001"), rounding=ROUND_HALF_UP
                     )
+        methods = share_count_methods(financials, purification["status"] == "computed", shares_held)
+        if purification["status"] == "computed" and self.rulings.value("purification_share_basis") == "normalized":
+            normalized = methods["normalized"]
+            wash_amount_per_share = normalized["wash_amount_per_share"]
+            investor_wash = normalized["investor_wash_amount"]
+            if wash_amount_per_share is None:
+                # Never the equal-weight amount in its place: that is a different ruling.
+                purification = {
+                    "status": "unknown",
+                    "reason": f"normalized share count unknown: {normalized['unknown_reason']}; no per-share amount is given",
+                }
 
         result = ScreeningResult(
             ticker=ticker,
@@ -776,10 +849,10 @@ class ScreenEngine:
             industry_matches=industry_matches,
             review_flags=review_flags,
             screens=screens,
-            headline_basis=HEADLINE_BASIS,
+            headline_basis=self.headline_basis,
             unknown_inputs=self._unknown_inputs(unknown, reasons),
             purification=purification,
-            share_count_methods=share_count_methods(financials, purification["status"] == "computed", shares_held),
+            share_count_methods=methods,
             data_period=period,
         )
         result.report = self._report(result) + period_note + industry_note

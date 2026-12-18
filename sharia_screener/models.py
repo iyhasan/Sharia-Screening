@@ -93,3 +93,8 @@ class ScreeningResult:
     # Statement dates and their age at screening: balance_sheet_date, income_period_end,
     # screened_on, age_months, max_age_months.
     data_period: dict = field(default_factory=dict)
+    # The rulebook version, the rulings profile ("custom" when thresholds were set
+    # directly) and, per decision point, the variant used with its citations.
+    methodology_version: str = ""
+    profile: str = ""
+    rulings: Dict[str, dict] = field(default_factory=dict)

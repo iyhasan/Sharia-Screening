@@ -78,7 +78,8 @@ Fields added alongside the existing ones (nothing was removed or renamed):
 | `methodologies.<method>.screens` | The same per method. A method's `status` can now also be `insufficient_data`. |
 | `unknown_inputs` | One entry per unknown input: `input`, `reason`, `affects` (screens and/or `purification`). |
 | `missing_inputs` | Names of the unknown inputs, now also on results that have a verdict. |
-| `headline_basis` | `both_must_pass`: how the methods combine into the verdict (see Headline verdict). |
+| `headline_basis` | `both_must_pass` (default): how the methods combine into the verdict (see Headline verdict and Choosing rulings). |
+| `methodology_version`, `profile`, `rulings` | The rulebook version, the rulings profile and each decision's variant with its citations (see Choosing rulings). |
 | `data_period` | `balance_sheet_date`, `income_period_end`, `screened_on`, `age_months`, `max_age_months` (18), `stale`. |
 | `purification` | `status`: `computed`, `not_required` (no non-permissible income), `not_applicable` (not compliant) or `unknown`, with a `reason`. |
 
@@ -123,7 +124,7 @@ capitalisation; the total-assets (book) method must pass as well.
 ### Statement age
 
 Owner ruling 2026-12-17 (AAOIFI §3/4/5, Data reference period): statements may be at
-most **18 months** old (`MAX_STATEMENT_AGE_MONTHS` in `sharia_screener/screening.py`).
+most **18 months** old (decision point `statement_age` in `sharia_screener/data/rulings.json`).
 The age runs from the older of the balance-sheet date and the income period end to the
 screening date; exactly 18 months passes.
 
@@ -132,6 +133,53 @@ screening date; exactly 18 months passes.
   `statement_date` in `unknown_inputs`. It never passes.
 - The dates and the age are in `data_period` and on the report's `Statements:` line.
 - The screening date is today unless you pass one: `ScreenEngine(provider, today=date(2026, 12, 17))`.
+
+### Choosing rulings
+
+Scholars differ on several points of the screen, so you pick the ruling you follow.
+The rulebook, `sharia_screener/data/rulings.json`, lists each **decision point**, its
+**variants** (each with its value, a short description and its citation, source and
+clause) and named **profiles** that choose one variant per decision point.
+`owner_default` (the default) is the owner's rulings of 2026-12-17 and gives the
+behaviour described above.
+
+| Decision point | Variants (default first) |
+|---|---|
+| `debt_threshold` | `aaoifi_30pct` |
+| `deposits_threshold` | `aaoifi_30pct` |
+| `non_permissible_income_threshold` | `aaoifi_5pct` |
+| `tangible_assets_minimum` | `one_third_4dp` (0.3333), `exact_one_third`*, `thirty_percent`* |
+| `headline_basis` | `both_must_pass`, `market_cap_only`, `total_assets_only`* |
+| `limit_comparison` | `inclusive` (at the limit passes), `exclusive`* |
+| `statement_age` | `max_18_months` |
+| `purification_share_basis` | `equal_weight`, `normalized` (the other is always reported beside it) |
+| `unknown_data` | `unknown_is_not_zero` |
+
+\* No source cited yet (`pending_source` says why). You may choose one explicitly; the
+result then says "no source cited" instead of a citation. No profile uses one.
+
+```python
+engine = ScreenEngine(provider, profile="owner_default",
+                      rulings={"headline_basis": "market_cap_only"})
+screen_ticker("AAPL", provider, rulings={"purification_share_basis": "normalized"})
+```
+
+```bash
+sharia-screener --ticker AAPL --data data/example.json \
+  --profile owner_default --ruling headline_basis=market_cap_only
+```
+
+An unknown profile, decision point or variant raises `ConfigurationError` (the CLI
+exits with code 1). `ScreenEngine(provider, thresholds={...})` still sets limits
+directly: a limit that differs from the profile's makes the result's profile `custom`,
+and that limit is listed as "no source cited" rather than under an AAOIFI clause.
+
+Every result states `methodology_version`, `profile` and, in `rulings`, each decision
+point's `variant`, `overridden` (chosen apart from the profile), `value`, `description`, `citations` and `pending_source`; the text
+report ends with the same. Under `market_cap_only` or `total_assets_only` both
+methods are still computed and reported, but only the chosen one decides the verdict.
+With `normalized` purification and no per-class share counts, purification is
+`unknown` rather than the equal-weight amount.
 
 Edit `data/segment_rules.json` to tune the prohibited/allowed keywords used on revenue segment names.
 
