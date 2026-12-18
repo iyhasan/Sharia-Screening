@@ -29,6 +29,15 @@ submissions files, and the GHC submissions entry for its 10-K (AAPL and GHC with
 (`--filings-only`, which also re-recorded their submissions files). The provider now reads
 the latest 10-K for every ticker to check that a companyfacts share count is not one class.
 
+**Changed 2026-12-17 (tangible assets, real assets only):** companyfacts files keep only the tags
+`get_financials` now reads: `NetTangibleAssets`, receivables, `Goodwill`, `IntangibleAssets` and
+`InventoryFinishedGoods` were dropped. The new property and inventory tags (`FinanceLeaseRightOfUseAsset`
+for AAPL, MSFT, GHC and GOOGL, GOOGL's combined PP&E and finance-lease tag, GHC's
+`InventoryNetOfAllowancesCustomerAdvancesAndProgressBillings`) were added from live companyfacts.
+They keep only facts filed on or before each file's latest earlier `filed` date, so every other figure stays as recorded. The
+Yahoo files lost the `Net Tangible Assets` row and gained `Net PPE` and `Inventory` from live data
+(same statement columns).
+
 ## Re-recording
 
 Needs network and an SEC User-Agent (`Name email@example.com`). The script reads only the
