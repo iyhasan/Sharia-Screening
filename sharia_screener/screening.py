@@ -21,7 +21,6 @@ AAOIFI_CITATIONS = {
     "non_perm_income": "AAOIFI §3/4/4",
     "tangible_assets": "AAOIFI §3/1 note, Basis B item 18",
     "data_period": "AAOIFI §3/4/5",
-    "statement_age": "AAOIFI §3/4/5 (Data reference period; owner ruling 2026-12-17: at most 18 months)",
     # §3/4/2 and §3/4/3 state the debt and deposits limits against market capitalisation.
     "market_cap_basis": "AAOIFI §3/4/2, §3/4/3 (market capitalisation)",
     "purification": "AAOIFI §3/4/6/1–§3/4/6/4",
@@ -601,7 +600,7 @@ class ScreenEngine:
         period_note = " " + self._describe_period(period)
         stale_context = {
             "estimation_notes": getattr(financials, "estimation_notes", []),
-            "citation": AAOIFI_CITATIONS["statement_age"],
+            "citation": "; ".join(self.rulings.decisions["statement_age"].citations),
             **industry,
         }
         if period["age_months"] is None:
@@ -733,10 +732,12 @@ class ScreenEngine:
             citations.append(TOTAL_ASSETS_CITATION)
         for point, key in LIMIT_CITATIONS:
             decision = self.rulings.decisions[point]
-            # The short AAOIFI form stands only for the default variant's own AAOIFI citation.
+            # The short AAOIFI form stands only for the default variant, and only when AAOIFI is all it cites.
             if not decision.citations:
                 citations.append(f"{point}={decision.variant} ({self.rulings.value_text[point]}): no source cited")
-            elif decision.citations == _DEFAULT_RULINGS.decisions[point].citations:
+            elif decision.citations == _DEFAULT_RULINGS.decisions[point].citations and all(
+                c.startswith("AAOIFI ") for c in decision.citations
+            ):
                 citations.append(AAOIFI_CITATIONS[key])
             else:
                 citations.extend(decision.citations)

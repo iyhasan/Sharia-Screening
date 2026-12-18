@@ -199,3 +199,10 @@ def test_cli_rejects_bad_rulings(monkeypatch, capsys, args, message):
     monkeypatch.setattr(sys, "argv", ["sharia-screener", "--ticker", "T", "--json", json.dumps(PAYLOAD), *args])
     with pytest.raises(SystemExit, match=message):
         main()
+
+
+def test_default_tangible_minimum_cites_the_owner_not_aaoifi():
+    # 0.3333 is only near AAOIFI's one third (docs/RULINGS.md §6): it is the owner's approximation.
+    result = screen()
+    assert "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md) Tangible assets minimum (open question; 0.3333 stays meanwhile)" in result.citations
+    assert "AAOIFI §3/1 note, Basis B item 18" not in result.citations
