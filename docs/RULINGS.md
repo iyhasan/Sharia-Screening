@@ -288,3 +288,68 @@ Y = excluded as a business; 5% = counted in a 5% revenue tolerance; Y or 5% = ei
 | `card_networks.screen_by_ratios` | Screened like any company | SPSH base; DJIM; FTSE-YAS | No |
 | `islamic_fi.exempt_if_certified` | A certified Islamic bank or takaful insurer skips the business and ratio screens | MSCI App. 3; FTSE-IR; SPSH; DJIM | No |
 | `islamic_fi.no_exemption` | Islamic institutions are screened like anyone else | Owner default (pending confirmation) | **Yes** |
+
+---
+
+## 3. Interest-bearing debt
+
+### Positions
+
+| Source | Limit | At the limit | Denominator | What counts |
+|---|---|---|---|---|
+| AAOIFI-21 3/4/2 | 30% | passes ("does not exceed") | market capitalisation (the date or averaging is not stated) | "loan on interest – whether long-term or short-term" |
+| SPSH p. 7 | 30% (33% until 18 Sep 2026) | fails ("<") | 36-month average market value of equity | debt; per the outdated SPFAQ, interest-bearing borrowings incl. overdrafts, not Islamic debt |
+| DJIM App. A | 30% (33% until 18 Sep 2026) | fails ("must be less than") | trailing 24-month average market cap | interest-bearing debt |
+| MSCI §2.2 (Islamic Series) | 33.33%; new entrants 30%; members kept up to 35% for at most three reviews if the four-period average is within 33.33% | passes ("may exceed" none) | total assets | total debt; Sharia-compliant debt left out only for GCC, Bangladesh, Egypt, Indonesia, Malaysia, Pakistan, Turkey |
+| MSCI (M-Series) | 33.33%; entry 30% | passes | 36-month average market cap | as above |
+| FTSE-YAS §4.3.2 | 33.333%; status changes only after two quarters outside 31.667–35% | fails ("less than") | total assets | debt |
+| FTSE-IR §4.4 | 33% | passes (fails if it "exceeds 33%") | 24-month average daily market cap, or total assets if larger | conventional debt |
+| FR-IR §5.1 | 30% | passes ("should not exceed") | 12-month average market cap | interest-bearing debt |
+| SC-MY | 33% | fails ("less than") | total assets | interest-bearing debt only; Islamic financing and sukuk excluded |
+| KMI (PSX/N-244) | 33% from the Nov 2026 recomposition (37% before) | fails ("less than") | total assets | bonds, TFCs, commercial paper, conventional bank loans, finance leases, hire purchase, issued preference shares (brochure §1.1.1) |
+| OJK Art. 2 | 45%, to fall to 33% within ten years (Arts. 2(2), 35) | passes ("does not exceed") | total assets | interest-based debt |
+| RAJHI (current page) | 33% | passes ("not exceed") | enterprise value, unless it is lower than total assets; EV is not defined | riba borrowing, long or short term |
+| RAJHI-2024 (S) | 30% | passes | market value, averaged per quarter, unless lower than book value | riba borrowing |
+| ALBILAD rule 505 | 30%; and interest cost or other prohibited expense within 5% of total expenses | passes ("not more than") | total assets (p. 155: classification uses assets, not market value) | prohibited financing; p. 156: bank facilities, bonds and bank commissions in the accounts are presumed prohibited unless shown otherwise |
+| ALBILAD-2019 (S) | 33% | passes | total assets | prohibited loans |
+| OSAIMI; IIFA-63; LAJNAH; IBNBAZ; ISLAMQA | zero | — | — | any riba borrowing |
+
+Notes:
+- **Why 30% or a third.** AAOIFI-21's basis appendix does not explain the
+  figure. Secondary literature traces both to the hadith "a third, and a third
+  is much" by analogy (see §1; S).
+- **The owner's "book method".** The engine labels its total-assets method
+  `aaoifi_book_method`, but AAOIFI-21 states debt and deposits against market
+  capitalisation only. The only source read that sets **30% of total assets**
+  is ALBILAD rule 505. Every other total-assets source uses 33% (or 45% in OJK).
+- **Market-cap date.** No source read takes market cap at today's price.
+  AAOIFI-21 3/4/5 says percentages come from "the last budget or verified
+  financial position". The index providers average 12, 24 or 36 months of
+  market cap; RAJHI-2024 (S) averages each quarter.
+- **What counts as debt** (open question on the Methodology Rule): no source
+  names convertible notes or credit lines. KMI counts finance leases, hire
+  purchase and issued preference shares. ALBILAD presumes "bank facilities"
+  prohibited unless shown otherwise.
+
+### Variants
+
+| Variant id | What it does in the screen | Sources | Owner default |
+|---|---|---|---|
+| `debt.aaoifi_30_market_cap` | Interest-bearing debt ≤ 30% of market cap | AAOIFI-21 3/4/2 | **Yes** (market-cap method) |
+| `debt.albilad_30_total_assets` | Interest-bearing debt ≤ 30% of total assets | ALBILAD 505 | **Yes** (the engine's "book" method; no AAOIFI source) |
+| `debt.basis_both_must_pass` | Compliant only if both the market-cap and total-assets methods pass | Owner ruling 2026-12-17 (no external source requires both) | **Yes** |
+| `debt.sp_30_mcap_avg36` | < 30% of 36-month average market value of equity | SPSH | No |
+| `debt.djim_30_mcap_avg24` | < 30% of 24-month average market cap | DJIM | No |
+| `debt.fr_ir_30_mcap_avg12` | ≤ 30% of 12-month average market cap | FR-IR | No |
+| `debt.msci_33_total_assets` | ≤ 33.33% of total assets (with MSCI's entry and exit buffers if wanted) | MSCI | No |
+| `debt.msci_m_33_mcap_avg36` | ≤ 33.33% of 36-month average market cap | MSCI M-Series | No |
+| `debt.yasaar_33_total_assets` | < 33.333% of total assets | FTSE-YAS | No |
+| `debt.ftse_ir_33_larger_of_mcap24_total_assets` | ≤ 33% of the larger of 24-month average market cap and total assets | FTSE-IR | No |
+| `debt.sc_my_33_total_assets` | < 33% of total assets; Islamic financing excluded | SC-MY | No |
+| `debt.kmi_33_total_assets` | < 33% of total assets; KMI's debt definition | KMI | No |
+| `debt.ojk_45_total_assets` | ≤ 45% of total assets | OJK | No |
+| `debt.rajhi_33_enterprise_value` | ≤ 33% of EV (total assets if EV is lower). Not implementable until EV is defined | RAJHI | No |
+| `debt.zero` | Any interest-bearing debt fails | OSAIMI; forbidders in §1 | No |
+| `market_cap_date.screen_date` | Market cap at the screening date | none found | **Yes** (open question) |
+| `market_cap_date.statement_date` | Market cap at the balance-sheet date | AAOIFI-21 3/4/5 read with 3/4/2 (inference, not stated) | No |
+| `market_cap_date.average_12m` / `_24m` / `_36m` | Average market cap over 12, 24 or 36 months | FR-IR; DJIM, FTSE-IR; SPSH, MSCI M-Series | No |
