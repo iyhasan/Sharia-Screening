@@ -74,7 +74,7 @@ Fields added alongside the existing ones (nothing was removed or renamed):
 
 | Field | Content |
 |---|---|
-| `screens` | Headline, one entry per screen (`debt`, `deposits`, `non_permissible_income`, `tangible_assets`): the worse of the two methods' entries (`fail`, then `unknown`; the book method's on a tie), with `status` (`pass` / `fail` / `unknown`), `ratio` (a fraction, 4 dp; `null` when unknown), `threshold`, `comparison` (`maximum` / `minimum`), `reason` (why it is unknown, else `null`) and `method` (which method the entry is from). |
+| `screens` | Headline, one entry per screen (`debt`, `deposits`, `non_permissible_income`, `tangible_assets`): the worse of the two methods' entries (`fail`, then `unknown`; the total-assets method's on a tie), with `status` (`pass` / `fail` / `unknown`), `ratio` (a fraction, 4 dp; `null` when unknown), `threshold`, `comparison` (`maximum` / `minimum`), `reason` (why it is unknown, else `null`) and `method` (which method the entry is from). |
 | `methodologies.<method>.screens` | The same per method. A method's `status` can now also be `insufficient_data`. |
 | `unknown_inputs` | One entry per unknown input: `input`, `reason`, `affects` (screens and/or `purification`). |
 | `missing_inputs` | Names of the unknown inputs, now also on results that have a verdict. |
@@ -105,13 +105,14 @@ Template files live in `config/`:
 ### Unified provider (SEC + yfinance)
 The unified provider pulls **market data from yfinance** and **financials from SEC**, then applies documented heuristics for fields not explicitly reported. See `docs/ESTIMATES.md` for full details.
 
-Output includes `methodologies.aaoifi_book_method` (ratios vs total assets) and `methodologies.market_cap_method` (ratios vs market cap). Tangible assets always use **total assets** in both methodologies.
+Output includes `methodologies.total_assets_method` (ratios vs total assets; named `aaoifi_book_method` before 2026-12-18, see `CHANGELOG.md`) and `methodologies.market_cap_method` (ratios vs market cap). Tangible assets always use **total assets** in both methodologies.
 
 ### Headline verdict
 
 Owner ruling 2026-12-17: a stock is `compliant` only if **both** methods are compliant.
 AAOIFI §3/4/2 and §3/4/3 state the debt and deposits limits against market
-capitalisation; the total-assets (book) method must pass as well.
+capitalisation; the total-assets method (30% of total assets, Bank Albilad Shari'ah
+Board rule 505) must pass as well.
 
 - Either method `non_compliant` → `non_compliant`, with the reason codes of every
   method that failed; the report's `Failed by:` line names each method and its codes.
@@ -136,50 +137,94 @@ screening date; exactly 18 months passes.
 
 ### Choosing rulings
 
-Scholars differ on several points of the screen, so you pick the ruling you follow.
-The rulebook, `sharia_screener/data/rulings.json`, lists each **decision point**, its
-**variants** (each with its value, a short description and its citation, source and
-clause) and named **profiles** that choose one variant per decision point.
-`owner_default` (the default) is the owner's rulings of 2026-12-17 and gives the
-behaviour described above.
+Scholars and standard-setters differ on several points of the screen, so you pick the
+ruling you follow. `docs/RULINGS.md` sets out the positions and their sources. The
+rulebook, `sharia_screener/data/rulings.json`, turns them into **decision points**,
+each with named **variants** (a value, a short description and citations: source,
+clause and page, marked "(mirror copy)" when the text was read only in a copy; a
+position that is the owner's own cites only the owner's ruling, with any related clause
+in its description), and
+named **profiles** that choose one variant per decision point. `owner_default` (the
+default) is the owner's rulings of 2026-12-17 and gives the behaviour described above.
 
-| Decision point | Variants (default first) |
+| Decision point | Variants (`owner_default` first) |
 |---|---|
-| `debt_threshold` | `aaoifi_30pct` |
-| `deposits_threshold` | `aaoifi_30pct` |
-| `non_permissible_income_threshold` | `aaoifi_5pct` |
-| `tangible_assets_minimum` | `one_third_4dp` (0.3333), `exact_one_third`*, `thirty_percent`* |
-| `headline_basis` | `both_must_pass`, `market_cap_only`, `total_assets_only`* |
-| `limit_comparison` | `inclusive` (at the limit passes), `exclusive`* |
+| `mixed_companies` | `permit_with_screens`, `forbid_any_riba` (sets the three riba limits to `zero`) |
+| `sector_list` | `owner`; `aaoifi_named`†, `msci`†, `revenue_5pct`† |
+| `debt_threshold` | `aaoifi_30pct`, `albilad_30pct`, `index_30pct`, `thirty_three_pct`, `msci_one_third`, `yasaar_one_third`, `ojk_45pct`, `zero` |
+| `deposits_threshold` | the same, plus `none` (no deposits test) |
+| `deposits_scope` | `cash_and_equivalents`; `cash_plus_interest_bearing_securities`†, `interest_bearing_only`† |
+| `non_permissible_income_threshold` | `aaoifi_5pct`, `five_pct`, `zero` |
+| `npi_denominator` | `revenue` (what the providers give as `total_income`); `revenue_plus_interest`†, `total_income`† |
+| `npi_scope` | `interest_and_prohibited_revenue`; `include_noncompliant_dividends`† |
+| `tangible_assets_minimum` | `one_third_4dp` (0.3333), `exact_one_third`, `thirty_percent`, `kmi_25pct`, `majority_51pct`, `none_operating_company`, `no_test` |
+| `tangible_scope`, `tangible_value` | `physical_only`, `book`; `assets_benefits_rights`†, `market`† |
+| `liquid_assets_maximum` | `no_test`; `msci_70pct`†, `yasaar_50pct`†, `fr_ir_67pct`† |
+| `price_vs_liquid_assets` | `no_test`; `kmi`†, `usmani_hanafi`† |
+| `headline_basis` | `both_must_pass`, `market_cap_only`, `total_assets_only`; `enterprise_value`†, `larger_of_mcap24_total_assets`† |
+| `market_cap_date` | `provider_current`; `statement_date`†, `average_12m`†, `average_24m`†, `average_36m`† |
+| `limit_comparison` | `inclusive`, `exclusive`, `exclusive_maximums` (KMI), `exclusive_debt_deposits` (FTSE Yasaar). A zero limit always fails any amount. |
 | `statement_age` | `max_18_months` |
+| `purification_base` | `prohibited_income_per_share`; `dividend_ratio`† |
+| `purification_gains` | `none`; `average_interest_pct`† |
 | `purification_share_basis` | `equal_weight`, `normalized` (the other is always reported beside it) |
 | `unknown_data` | `unknown_is_not_zero` |
 
-\* No source cited yet (`pending_source` says why). You may choose one explicitly; the
-result then says "no source cited" instead of a citation. No profile uses one.
+† **Unsupported**: the position needs data the providers do not give (averaged market
+cap, enterprise value, receivables, share price, dividends received, capital gains,
+intangibles, deposits apart from cash, income other than revenue). Choosing one raises `ConfigurationError`; the
+screener never computes something else in its place. A variant whose source is not yet
+cited would carry `pending_source`, could only be chosen explicitly, and would be
+cited as "no source cited".
+
+| Profile | What it follows | Main departures from its source (all are stated in each result) |
+|---|---|---|
+| `owner_default` | The owner's rulings of 2026-12-17 | — |
+| `aaoifi_ss21` | SS 21 as written: market cap decides, 30% tangible minimum (cl. 3/19) | deposits are all cash (either way); revenue as total income (stricter); physical assets at book value |
+| `sp_djim` | S&P Shariah / DJIM: under 30% of market cap, 5% income, no tangible test | **looser**: deposits leave out interest-bearing securities; sector list (cannabis, gold trading); day's market cap, not 36/24-month averages |
+| `msci` | MSCI Islamic: 33.33% of total assets | **looser**: no 70% liquid-assets cap; deposits; sector list (defense, cannabis) |
+| `ftse_yasaar` | FTSE Yasaar: under 33.333% of total assets | **looser**: no 50% liquid-assets cap; deposits; sector list (defense, non-halal food) |
+| `sc_malaysia` | SC Malaysia: under 33% of total assets | **looser**: dividends from non-compliant holdings not counted; sector list (non-halal food) |
+| `kmi` | Pakistan KMI: under 33% of total assets, illiquid assets at least 25% | **looser**: no share-price test; right-of-use assets count as tangible; non-compliant dividends not counted |
+| `al_rajhi` | Al Rajhi board: debt 33%, no deposits test | stricter only: total assets instead of enterprise value; owner's sector table |
+| `albilad` | Albilad rule 505: 30% of total assets | **looser**: no 5%-of-expenses interest test |
+| `ojk` | Indonesia OJK: debt 45% of total assets, no deposits test | **looser**: sector list (non-halal food); revenue as total income (stricter) |
+| `fr_idealratings` | FR IdealRatings: 30% of market cap | **looser**: no 67% liquid cap; deposits; day's market cap, not a 12-month average |
+| `pure_no_riba` | IIFA Res. 63, the Permanent Committee, Ibn Baz, al-Usaimi: no riba at all | any cash fails, as all cash counts as deposits; stricter than al-Usaimi on non-riba income |
+
+Every profile except `owner_default` uses the owner's sector table and 18-month statement
+age. Each departure starts with which way it cuts (`Stricter`, `Looser` or `Either way`)
+and is in `rulings.<point>.profile_deviation` and in a "Not the profile source's own
+method" sentence at the end of the report, followed by "Can be looser than the source of
+profile ... on:" listing the points that may pass a stock the source would fail.
 
 ```python
-engine = ScreenEngine(provider, profile="owner_default",
-                      rulings={"headline_basis": "market_cap_only"})
-screen_ticker("AAPL", provider, rulings={"purification_share_basis": "normalized"})
+engine = ScreenEngine(provider, profile="msci")
+engine = ScreenEngine(provider, rulings={"headline_basis": "market_cap_only"})
+screen_ticker("AAPL", provider, profile="kmi", rulings={"purification_share_basis": "normalized"})
 ```
 
 ```bash
 sharia-screener --ticker AAPL --data data/example.json \
-  --profile owner_default --ruling headline_basis=market_cap_only
+  --profile aaoifi_ss21 --ruling limit_comparison=exclusive
 ```
 
 An unknown profile, decision point or variant raises `ConfigurationError` (the CLI
-exits with code 1). `ScreenEngine(provider, thresholds={...})` still sets limits
-directly: a limit that differs from the profile's makes the result's profile `custom`,
-and that limit is listed as "no source cited" rather than under an AAOIFI clause.
+exits with code 1), and so does an override that contradicts another it implies
+(`mixed_companies=forbid_any_riba` with a non-zero debt limit).
+`ScreenEngine(provider, thresholds={...})` still sets limits directly: a limit that
+differs from the profile's makes the result's profile `custom`, and that limit is listed
+as "no source cited" rather than under an AAOIFI clause.
 
 Every result states `methodology_version`, `profile` and, in `rulings`, each decision
-point's `variant`, `overridden` (chosen apart from the profile), `value`, `description`, `citations` and `pending_source`; the text
-report ends with the same. Under `market_cap_only` or `total_assets_only` both
+point's `variant`, `overridden` (chosen apart from the profile), `value`, `description`,
+`citations`, `pending_source` and `profile_deviation`; the text report ends with the
+same. `citations` also names the deposits scope used and, when the total-assets method
+decides, Albilad rule 505. Under `market_cap_only` or `total_assets_only` both
 methods are still computed and reported, but only the chosen one decides the verdict.
-With `normalized` purification and no per-class share counts, purification is
-`unknown` rather than the equal-weight amount.
+A limit of `none` passes its screen with the reason "no limit under ...". With
+`normalized` purification and no per-class share counts, purification is `unknown`
+rather than the equal-weight amount.
 
 Edit `data/segment_rules.json` to tune the prohibited/allowed keywords used on revenue segment names.
 

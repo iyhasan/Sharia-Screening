@@ -85,7 +85,7 @@ def test_every_result_states_version_profile_and_each_ruling_with_its_citation()
     assert set(result.rulings) == set(load_rulebook()["decision_points"])
     assert result.rulings["debt_threshold"] == {
         "variant": "aaoifi_30pct", "overridden": False, "value": "0.30", "description": "Interest-bearing debt at most 30%.",
-        "citations": ["AAOIFI SS 21 §3/4/2"], "pending_source": None,
+        "citations": ["AAOIFI SS 21 §3/4/2"], "pending_source": None, "profile_deviation": None,
     }
     assert f"Methodology {result.methodology_version}, profile owner_default: " in result.report
     assert "debt_threshold=aaoifi_30pct (AAOIFI SS 21 §3/4/2)" in result.report
@@ -149,18 +149,9 @@ def test_custom_threshold_marks_the_profile_custom_and_drops_the_aaoifi_citation
     assert "profile custom" in result.report
 
 
-def test_a_limit_cited_to_another_source_is_not_presented_as_aaoifi(monkeypatch):
-    import copy
-    import sharia_screener.rulings as rulings_module
-
-    book = copy.deepcopy(load_rulebook())
-    book["decision_points"]["debt_threshold"]["variants"]["other_33pct"] = {
-        "value": "0.33", "description": "Test variant.",
-        "citations": [{"source": "Other standard", "clause": "§1"}],
-    }
-    monkeypatch.setattr(rulings_module, "load_rulebook", lambda: book)
-    result = screen(rulings={"debt_threshold": "other_33pct"})
-    assert "Other standard §1" in result.citations
+def test_a_limit_cited_to_another_source_is_not_presented_as_aaoifi():
+    result = screen(rulings={"debt_threshold": "thirty_three_pct"})
+    assert "Pakistan Stock Exchange KMI indices notice PSX/N-244" in result.citations
     assert "AAOIFI §3/4/2" not in result.citations
     assert "AAOIFI §3/4/3" in result.citations
 
@@ -189,8 +180,7 @@ def run_cli(monkeypatch, capsys, *args):
 def test_cli_default_profile_is_stamped(monkeypatch, capsys):
     result = run_cli(monkeypatch, capsys)
     assert (result["status"], result["profile"]) == ("compliant", "owner_default")
-    assert result["rulings"]["limit_comparison"]["citations"] == [
-        "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md) Limits"]
+    assert result["rulings"]["limit_comparison"]["citations"][0] == "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md) Limits"
 
 
 def test_cli_ruling_override(monkeypatch, capsys):
@@ -209,3 +199,10 @@ def test_cli_rejects_bad_rulings(monkeypatch, capsys, args, message):
     monkeypatch.setattr(sys, "argv", ["sharia-screener", "--ticker", "T", "--json", json.dumps(PAYLOAD), *args])
     with pytest.raises(SystemExit, match=message):
         main()
+
+
+def test_default_tangible_minimum_cites_the_owner_not_aaoifi():
+    # 0.3333 is only near AAOIFI's one third (docs/RULINGS.md §6): it is the owner's approximation.
+    result = screen()
+    assert "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md) Tangible assets minimum (open question; 0.3333 stays meanwhile)" in result.citations
+    assert "AAOIFI §3/1 note, Basis B item 18" not in result.citations

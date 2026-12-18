@@ -10,7 +10,7 @@ from sharia_screener.exceptions import UpstreamDataError, ValidationError
 from sharia_screener.industry import classify_industry, describe, excluded_company, industry_unknown
 from sharia_screener.models import ScreeningResult
 from sharia_screener.providers.base import DataProvider
-from sharia_screener.rulings import resolve
+from sharia_screener.rulings import load_rulebook, resolve
 from sharia_screener.share_methods import describe as describe_share_methods, share_count_methods
 
 
@@ -21,7 +21,6 @@ AAOIFI_CITATIONS = {
     "non_perm_income": "AAOIFI §3/4/4",
     "tangible_assets": "AAOIFI §3/1 note, Basis B item 18",
     "data_period": "AAOIFI §3/4/5",
-    "statement_age": "AAOIFI §3/4/5 (Data reference period; owner ruling 2026-12-17: at most 18 months)",
     # §3/4/2 and §3/4/3 state the debt and deposits limits against market capitalisation.
     "market_cap_basis": "AAOIFI §3/4/2, §3/4/3 (market capitalisation)",
     "purification": "AAOIFI §3/4/6/1–§3/4/6/4",
@@ -36,14 +35,14 @@ MAX_STATEMENT_AGE_MONTHS = _DEFAULT_RULINGS.value("statement_age")
 
 # Which methods decide the headline verdict under each headline_basis variant.
 DECIDING_METHODS = {
-    "both_must_pass": ("aaoifi_book_method", "market_cap_method"),
+    "both_must_pass": ("total_assets_method", "market_cap_method"),
     "market_cap_only": ("market_cap_method",),
-    "total_assets_only": ("aaoifi_book_method",),
+    "total_assets_only": ("total_assets_method",),
 }
 HEADLINE_WORDING = {
     "both_must_pass": "both must pass",
     "market_cap_only": "market_cap_method decides",
-    "total_assets_only": "aaoifi_book_method decides",
+    "total_assets_only": "total_assets_method decides",
 }
 
 FINANCIAL_INPUTS = (
@@ -72,6 +71,14 @@ LIMIT_CITATIONS = (
     ("non_permissible_income_threshold", "non_perm_income"),
     ("tangible_assets_minimum", "tangible_assets"),
 )
+LIMIT_POINTS = {
+    spec["threshold_key"]: point
+    for point, spec in load_rulebook()["decision_points"].items()
+    if spec["kind"] == "threshold"
+}
+# SS 21 states debt and deposits against market cap only; the one source read that sets
+# 30% of total assets is Albilad's rule 505 (docs/RULINGS.md §3).
+TOTAL_ASSETS_CITATION = f"{load_rulebook()['sources']['ALBILAD']['name']} rule 505, p. 154 (total assets)"
 
 # What an unknown input leaves unknown; market_cap feeds only the market-cap method.
 UNKNOWN_INPUT_AFFECTS = {
@@ -246,8 +253,17 @@ class ScreenEngine:
         except (InvalidOperation, ZeroDivisionError):
             return None
 
-    def _breaches(self, ratio: Decimal, threshold: Decimal, is_minimum: bool) -> bool:
-        if self.rulings.value("limit_comparison") == "exclusive":
+    def _breaches(self, ratio: Decimal, threshold: Decimal, is_minimum: bool, screen: str) -> bool:
+        if threshold == 0 and not is_minimum:
+            # A zero limit forbids any amount, whatever the comparison at the limit.
+            return ratio > 0
+        strict = {
+            "inclusive": False,
+            "exclusive": True,
+            "exclusive_maximums": not is_minimum,
+            "exclusive_debt_deposits": screen in ("debt", "deposits"),
+        }[self.rulings.value("limit_comparison")]
+        if strict:
             return ratio <= threshold if is_minimum else ratio >= threshold
         return ratio < threshold if is_minimum else ratio > threshold
 
@@ -341,10 +357,10 @@ class ScreenEngine:
             )
         )
         if result.methodologies:
-            book = result.methodologies.get("aaoifi_book_method", {})
+            book = result.methodologies.get("total_assets_method", {})
             market = result.methodologies.get("market_cap_method", {})
             lines.append(
-                f"Methodologies ({HEADLINE_WORDING[result.headline_basis]}): aaoifi_book_method={book.get('status')}, "
+                f"Methodologies ({HEADLINE_WORDING[result.headline_basis]}): total_assets_method={book.get('status')}, "
                 f"market_cap_method={market.get('status')}."
             )
             failed = [
@@ -433,13 +449,20 @@ class ScreenEngine:
         for point, decision in self.rulings.decisions.items():
             source = "; ".join(decision.citations) or f"no source cited: {decision.pending_source}"
             parts.append(f"{point}={decision.variant} ({source})")
-        overrides = "".join(
-            f", {point} overridden" for point, d in self.rulings.stamp().items() if d["overridden"]
-        )
-        return (
+        stamp = self.rulings.stamp()
+        overrides = "".join(f", {point} overridden" for point, d in stamp.items() if d["overridden"])
+        text = (
             f"Methodology {self.rulings.methodology_version}, profile {self.rulings.profile}{overrides}: "
             + "; ".join(parts) + "."
         )
+        deviations = [f"{point}: {d['profile_deviation']}" for point, d in stamp.items() if d["profile_deviation"]]
+        if deviations:
+            text += " Not the profile source's own method: " + " ".join(deviations)
+            # Looser departures matter most: they can pass what the source would fail.
+            looser = [p for p, d in stamp.items() if (d["profile_deviation"] or "").startswith(("Looser", "Either way"))]
+            if looser:
+                text += f" Can be looser than the source of profile {self.rulings.profile} on: " + ", ".join(looser) + "."
+        return text
 
     def screen(
         self,
@@ -577,7 +600,7 @@ class ScreenEngine:
         period_note = " " + self._describe_period(period)
         stale_context = {
             "estimation_notes": getattr(financials, "estimation_notes", []),
-            "citation": AAOIFI_CITATIONS["statement_age"],
+            "citation": "; ".join(self.rulings.decisions["statement_age"].citations),
             **industry,
         }
         if period["age_months"] is None:
@@ -656,8 +679,12 @@ class ScreenEngine:
                 ratio = exact(numerator, denominator)
                 threshold = self.thresholds[threshold_key]
                 floor = financials.non_permissible_income_floor if numerator == "non_permissible_income" else None
-                if missing == [numerator] and floor is not None and self._breaches(
-                    self._exact_ratio(floor, getattr(financials, denominator)) or Decimal(0), threshold, False
+                if threshold is None:
+                    point = LIMIT_POINTS[threshold_key]
+                    status = "pass"
+                    reason = f"no limit under {point}={self.rulings.decisions[point].variant}"
+                elif missing == [numerator] and floor is not None and self._breaches(
+                    self._exact_ratio(floor, getattr(financials, denominator)) or Decimal(0), threshold, False, screen
                 ):
                     # Owner ruling 2026-12-17: the known part alone is over the limit, so the whole is too.
                     status = "fail"
@@ -668,7 +695,7 @@ class ScreenEngine:
                     reason = "; ".join(f"{n} unknown: {reasons[n]}" for n in missing)
                 elif ratio is None:
                     status, reason = "unknown", "ratio could not be calculated"
-                elif self._breaches(ratio, threshold, is_minimum):
+                elif self._breaches(ratio, threshold, is_minimum, screen):
                     status, reason = "fail", None
                     codes.append(fail_code)
                 else:
@@ -699,16 +726,23 @@ class ScreenEngine:
             "tangible_assets_pct": pct("tangible_assets", "total_assets"),
         }
 
-        citations = [] if self.headline_basis == "total_assets_only" else [AAOIFI_CITATIONS["market_cap_basis"]]
+        deciding = DECIDING_METHODS[self.headline_basis]
+        citations = [AAOIFI_CITATIONS["market_cap_basis"]] if "market_cap_method" in deciding else []
+        if "total_assets_method" in deciding:
+            citations.append(TOTAL_ASSETS_CITATION)
         for point, key in LIMIT_CITATIONS:
             decision = self.rulings.decisions[point]
-            # A limit is presented as AAOIFI's only when AAOIFI is all it cites.
+            # The short AAOIFI form stands only for the default variant, and only when AAOIFI is all it cites.
             if not decision.citations:
                 citations.append(f"{point}={decision.variant} ({self.rulings.value_text[point]}): no source cited")
-            elif all(c.startswith("AAOIFI ") for c in decision.citations):
+            elif decision.citations == _DEFAULT_RULINGS.decisions[point].citations and all(
+                c.startswith("AAOIFI ") for c in decision.citations
+            ):
                 citations.append(AAOIFI_CITATIONS[key])
             else:
                 citations.extend(decision.citations)
+        scope = self.rulings.decisions["deposits_scope"]
+        citations.append(f"deposits_scope={scope.variant}: " + "; ".join(scope.citations))
 
         book_status, book_codes, book_screens = evaluate_method("total_assets")
         market_status, market_codes, market_screens = evaluate_method("market_cap")
@@ -729,7 +763,7 @@ class ScreenEngine:
             )
 
         methodologies = {
-            "aaoifi_book_method": {
+            "total_assets_method": {
                 "compliant": book_status == "compliant",
                 "status": book_status,
                 "reason_codes": book_codes,
@@ -756,7 +790,6 @@ class ScreenEngine:
         }
 
         # The headline_basis ruling picks the methods that decide; the others are reported only.
-        deciding = DECIDING_METHODS[self.headline_basis]
         statuses = {name: methodologies[name]["status"] for name in deciding}
         failed = [name for name, s in statuses.items() if s == "non_compliant"]
         if failed:

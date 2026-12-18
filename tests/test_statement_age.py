@@ -57,7 +57,8 @@ def test_statements_older_than_eighteen_months_are_stale(balance_sheet_date, sta
     assert f"{age} months old" in result.report
     if status == "insufficient_data":
         assert result.reason_codes == ["stale_financials"]
-        assert result.citations == ["AAOIFI §3/4/5 (Data reference period; owner ruling 2026-12-17: at most 18 months)"]
+        # No source sets a maximum age (docs/RULINGS.md §9): the limit is the owner's own ruling.
+        assert result.citations == ["Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md) Statement age"]
         assert "over the 18-month limit" in result.report
         assert result.purification["status"] == "unknown"
         assert result.methodologies == {}

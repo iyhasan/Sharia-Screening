@@ -39,7 +39,7 @@ approval), not this library.
 
   5. RATIOS, under two methods. A ratio exactly at a limit passes.
 
-                               aaoifi_book_method    market_cap_method
+                               total_assets_method    market_cap_method
      interest-bearing debt     / total assets        / market cap      <= 30%
      interest-bearing deposits / total assets        / market cap      <= 30%
      non-permissible income    / total income        (both)            <=  5%

@@ -53,14 +53,13 @@ def test_tangible_assets_minimum_variants(variant, tangible, status):
     assert result.status == status
 
 
-def test_a_variant_pending_a_source_says_so_and_is_not_cited_as_aaoifi():
+def test_a_non_default_variant_cites_its_own_clause_not_the_default_one():
     result = screen(rulings={"tangible_assets_minimum": "thirty_percent"})
     assert result.profile == "owner_default"
     tangible = result.rulings["tangible_assets_minimum"]
-    assert tangible["citations"] == [] and tangible["pending_source"]
-    assert "tangible_assets_minimum=thirty_percent (0.30): no source cited" in result.citations
+    assert tangible["citations"] == ["AAOIFI SS 21 cl. 3/19, p. 567"] and tangible["pending_source"] is None
+    assert "AAOIFI SS 21 cl. 3/19, p. 567" in result.citations
     assert "AAOIFI §3/1 note, Basis B item 18" not in result.citations
-    assert "tangible_assets_minimum=thirty_percent (no source cited: " in result.report
 
 
 @pytest.mark.parametrize("comparison, debt, status", [
@@ -93,15 +92,15 @@ def test_headline_basis_variants(basis, status):
     assert (result.headline_basis, result.status) == (basis, status)
     # Both methods are still computed and reported.
     assert result.methodologies["market_cap_method"]["status"] == "non_compliant"
-    assert result.methodologies["aaoifi_book_method"]["status"] == "compliant"
+    assert result.methodologies["total_assets_method"]["status"] == "compliant"
 
 
 def test_total_assets_only_ignores_an_unknown_market_cap_and_drops_its_citation():
     result = screen(Stub(market_cap=None), rulings={"headline_basis": "total_assets_only"})
     assert result.status == "compliant"
-    assert {s["method"] for s in result.screens.values()} == {"aaoifi_book_method"}
+    assert {s["method"] for s in result.screens.values()} == {"total_assets_method"}
     assert "AAOIFI §3/4/2, §3/4/3 (market capitalisation)" not in result.citations
-    assert "Methodologies (aaoifi_book_method decides)" in result.report
+    assert "Methodologies (total_assets_method decides)" in result.report
 
 
 def test_market_cap_only_ignores_a_failing_book_method():
