@@ -736,6 +736,8 @@ class ScreenEngine:
                 citations.append(AAOIFI_CITATIONS[key])
             else:
                 citations.extend(decision.citations)
+        scope = self.rulings.decisions["deposits_scope"]
+        citations.append(f"deposits_scope={scope.variant}: " + "; ".join(scope.citations))
 
         book_status, book_codes, book_screens = evaluate_method("total_assets")
         market_status, market_codes, market_screens = evaluate_method("market_cap")
