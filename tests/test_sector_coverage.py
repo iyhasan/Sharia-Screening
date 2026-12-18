@@ -188,3 +188,18 @@ def test_defense_segment_is_not_non_permissible_revenue():
     segments = [{"name": "Defense Systems", "revenue": 70}, {"name": "Casino Gaming", "revenue": 30}]
     estimate = UnifiedProvider(sec_user_agent="test")._estimate_non_permissible_from_segments(segments)
     assert estimate == Decimal("30")
+
+
+def test_listed_weapons_maker_is_excluded_with_its_citation():
+    result = screen("Guided Missiles & Space Vehicles & Parts; Aerospace & Defense", "3760", ticker="LMT", cik="936468")
+    assert result.status == "non_compliant" and result.reason_codes == ["prohibited_activity"]
+    listed = [m for m in result.industry_matches if m["source"] == "company_list"]
+    assert listed[0]["category"] == "atrocity_complicity" and listed[0]["status"] == "proposed"
+    assert "A/HRC/59/23" in result.report
+    assert "weapons_review" in result.review_flags
+
+
+@pytest.mark.parametrize("ticker, cik", [("SWBI", "1092796"), ("RGR", "95029")])
+def test_unlisted_firearms_makers_are_not_excluded(ticker, cik):
+    result = screen("Ordnance & Accessories, (No Vehicles/Guided Missiles)", "3480", ticker=ticker, cik=cik)
+    assert result.status == "compliant" and result.review_flags == ["weapons_review"]
