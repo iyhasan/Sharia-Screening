@@ -189,8 +189,7 @@ def run_cli(monkeypatch, capsys, *args):
 def test_cli_default_profile_is_stamped(monkeypatch, capsys):
     result = run_cli(monkeypatch, capsys)
     assert (result["status"], result["profile"]) == ("compliant", "owner_default")
-    assert result["rulings"]["limit_comparison"]["citations"] == [
-        "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md) Limits"]
+    assert result["rulings"]["limit_comparison"]["citations"][0] == "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md) Limits"
 
 
 def test_cli_ruling_override(monkeypatch, capsys):

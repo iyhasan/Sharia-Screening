@@ -53,14 +53,13 @@ def test_tangible_assets_minimum_variants(variant, tangible, status):
     assert result.status == status
 
 
-def test_a_variant_pending_a_source_says_so_and_is_not_cited_as_aaoifi():
+def test_a_non_default_variant_cites_its_own_clause_not_the_default_one():
     result = screen(rulings={"tangible_assets_minimum": "thirty_percent"})
     assert result.profile == "owner_default"
     tangible = result.rulings["tangible_assets_minimum"]
-    assert tangible["citations"] == [] and tangible["pending_source"]
-    assert "tangible_assets_minimum=thirty_percent (0.30): no source cited" in result.citations
+    assert tangible["citations"] == ["AAOIFI SS 21 cl. 3/19, p. 567"] and tangible["pending_source"] is None
+    assert "AAOIFI SS 21 cl. 3/19, p. 567" in result.citations
     assert "AAOIFI §3/1 note, Basis B item 18" not in result.citations
-    assert "tangible_assets_minimum=thirty_percent (no source cited: " in result.report
 
 
 @pytest.mark.parametrize("comparison, debt, status", [

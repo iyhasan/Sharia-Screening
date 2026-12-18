@@ -10,7 +10,7 @@ from sharia_screener.exceptions import UpstreamDataError, ValidationError
 from sharia_screener.industry import classify_industry, describe, excluded_company, industry_unknown
 from sharia_screener.models import ScreeningResult
 from sharia_screener.providers.base import DataProvider
-from sharia_screener.rulings import resolve
+from sharia_screener.rulings import load_rulebook, resolve
 from sharia_screener.share_methods import describe as describe_share_methods, share_count_methods
 
 
@@ -72,6 +72,11 @@ LIMIT_CITATIONS = (
     ("non_permissible_income_threshold", "non_perm_income"),
     ("tangible_assets_minimum", "tangible_assets"),
 )
+LIMIT_POINTS = {
+    spec["threshold_key"]: point
+    for point, spec in load_rulebook()["decision_points"].items()
+    if spec["kind"] == "threshold"
+}
 
 # What an unknown input leaves unknown; market_cap feeds only the market-cap method.
 UNKNOWN_INPUT_AFFECTS = {
@@ -246,8 +251,17 @@ class ScreenEngine:
         except (InvalidOperation, ZeroDivisionError):
             return None
 
-    def _breaches(self, ratio: Decimal, threshold: Decimal, is_minimum: bool) -> bool:
-        if self.rulings.value("limit_comparison") == "exclusive":
+    def _breaches(self, ratio: Decimal, threshold: Decimal, is_minimum: bool, screen: str) -> bool:
+        if threshold == 0 and not is_minimum:
+            # A zero limit forbids any amount, whatever the comparison at the limit.
+            return ratio > 0
+        strict = {
+            "inclusive": False,
+            "exclusive": True,
+            "exclusive_maximums": not is_minimum,
+            "exclusive_debt_deposits": screen in ("debt", "deposits"),
+        }[self.rulings.value("limit_comparison")]
+        if strict:
             return ratio <= threshold if is_minimum else ratio >= threshold
         return ratio < threshold if is_minimum else ratio > threshold
 
@@ -659,8 +673,12 @@ class ScreenEngine:
                 ratio = exact(numerator, denominator)
                 threshold = self.thresholds[threshold_key]
                 floor = financials.non_permissible_income_floor if numerator == "non_permissible_income" else None
-                if missing == [numerator] and floor is not None and self._breaches(
-                    self._exact_ratio(floor, getattr(financials, denominator)) or Decimal(0), threshold, False
+                if threshold is None:
+                    point = LIMIT_POINTS[threshold_key]
+                    status = "pass"
+                    reason = f"no limit under {point}={self.rulings.decisions[point].variant}"
+                elif missing == [numerator] and floor is not None and self._breaches(
+                    self._exact_ratio(floor, getattr(financials, denominator)) or Decimal(0), threshold, False, screen
                 ):
                     # Owner ruling 2026-12-17: the known part alone is over the limit, so the whole is too.
                     status = "fail"
@@ -671,7 +689,7 @@ class ScreenEngine:
                     reason = "; ".join(f"{n} unknown: {reasons[n]}" for n in missing)
                 elif ratio is None:
                     status, reason = "unknown", "ratio could not be calculated"
-                elif self._breaches(ratio, threshold, is_minimum):
+                elif self._breaches(ratio, threshold, is_minimum, screen):
                     status, reason = "fail", None
                     codes.append(fail_code)
                 else:
@@ -705,10 +723,10 @@ class ScreenEngine:
         citations = [] if self.headline_basis == "total_assets_only" else [AAOIFI_CITATIONS["market_cap_basis"]]
         for point, key in LIMIT_CITATIONS:
             decision = self.rulings.decisions[point]
-            # A limit is presented as AAOIFI's only when AAOIFI is all it cites.
+            # The short AAOIFI form stands only for the default variant's own AAOIFI citation.
             if not decision.citations:
                 citations.append(f"{point}={decision.variant} ({self.rulings.value_text[point]}): no source cited")
-            elif all(c.startswith("AAOIFI ") for c in decision.citations):
+            elif decision.citations == _DEFAULT_RULINGS.decisions[point].citations:
                 citations.append(AAOIFI_CITATIONS[key])
             else:
                 citations.extend(decision.citations)
