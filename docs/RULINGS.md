@@ -727,7 +727,7 @@ comparators, as above, rather than one global setting.
 | `unknown_data.assume_permissible` | An undisclosed item is presumed absent | the default-permissibility maxim (SUYUTI, Shafi'i position). No screening source adopts it | No |
 | `estimates.stricter_only` | An estimate may be used only where it can only make the verdict stricter | ALBILAD p. 156 (presumption against "bank facilities" etc.) and ALBILAD 538 lean this way; not stated as such | Open question |
 | `statements.latest_any_period` | Latest statements of any period, audited or not | RAJHI; SPSH; MSCI | No |
-| `statements.latest_annual_audited` | Latest audited annual statements only | SC-MY; ALBILAD; OSAIMI | Close (the engine uses SEC annual and quarterly facts) |
+| `statements.latest_annual_audited` | Latest audited annual statements only | SC-MY; ALBILAD; OSAIMI | Unclear: the SEC source reads both 10-K and 10-Q facts |
 | `statement_age.max_18_months` | Statements older than 18 months give `insufficient_data` | Owner ruling 2026-12-17; no external source | **Yes** |
 
 ---
