@@ -85,7 +85,7 @@ def test_every_result_states_version_profile_and_each_ruling_with_its_citation()
     assert set(result.rulings) == set(load_rulebook()["decision_points"])
     assert result.rulings["debt_threshold"] == {
         "variant": "aaoifi_30pct", "overridden": False, "value": "0.30", "description": "Interest-bearing debt at most 30%.",
-        "citations": ["AAOIFI SS 21 §3/4/2"], "pending_source": None,
+        "citations": ["AAOIFI SS 21 §3/4/2"], "pending_source": None, "profile_deviation": None,
     }
     assert f"Methodology {result.methodology_version}, profile owner_default: " in result.report
     assert "debt_threshold=aaoifi_30pct (AAOIFI SS 21 §3/4/2)" in result.report

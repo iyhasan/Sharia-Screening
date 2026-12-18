@@ -433,13 +433,16 @@ class ScreenEngine:
         for point, decision in self.rulings.decisions.items():
             source = "; ".join(decision.citations) or f"no source cited: {decision.pending_source}"
             parts.append(f"{point}={decision.variant} ({source})")
-        overrides = "".join(
-            f", {point} overridden" for point, d in self.rulings.stamp().items() if d["overridden"]
-        )
-        return (
+        stamp = self.rulings.stamp()
+        overrides = "".join(f", {point} overridden" for point, d in stamp.items() if d["overridden"])
+        text = (
             f"Methodology {self.rulings.methodology_version}, profile {self.rulings.profile}{overrides}: "
             + "; ".join(parts) + "."
         )
+        deviations = [f"{point}: {d['profile_deviation']}" for point, d in stamp.items() if d["profile_deviation"]]
+        if deviations:
+            text += " Not the profile source's own method: " + " ".join(deviations)
+        return text
 
     def screen(
         self,
