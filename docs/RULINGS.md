@@ -539,3 +539,127 @@ What counts differs:
 | `tangible_scope.assets_benefits_rights` | Numerator: all non-monetary assets, intangibles and rights included | AAOIFI-21 3/19 | No |
 | `tangible_value.market` | Assets at market value | AAOIFI-21 3/19 | No (open question) |
 | `tangible_value.book` | Assets at book value | ALBILAD p. 155 (for its ratios generally); MSCI, FTSE-YAS, FR-IR, KMI in practice | **Yes** |
+
+---
+
+## 7. Does a ratio exactly at the limit pass?
+
+No source argues the point; it follows from each text's wording.
+
+| Source | Wording | Exactly at the limit |
+|---|---|---|
+| AAOIFI-21 3/4/2–3/4/4 | "does not exceed", "shall not exceed" | passes |
+| AAOIFI-21 3/19; fn. 1 to 3/1 | "should not be less than" | passes |
+| RAJHI; ALBILAD 505; OJK | not exceed / not more than | passes |
+| MSCI §2.2 | "None of the financial ratios may exceed" | passes |
+| MSCI §2.1; FTSE-IR §4.3.1 (revenue) | "more than 5%" excludes | passes |
+| FTSE-IR §4.4; FR-IR §5.1 | "exceeds" fails; "should not exceed" | passes |
+| SPSH; DJIM | "<"; "must be less than" | fails |
+| SC-MY | "must be less than" | fails |
+| KMI | "less than" (debt, investments, income); "at least" / "greater than or equal to" (illiquid assets, price vs net liquid assets) | fails for ratios; passes for minimums |
+| FTSE-YAS ground rules §4.3.2 | "less than" (debt, cash, receivables); "should not exceed" (income) | fails for ratios; passes for income |
+| FTSE-YAS board opinion | "less than" (debt, receivables); "should not exceed" (cash) | inconsistent with its own ground rules on cash |
+| USMANI (Hanafi view) | price "more than" the liquid assets | fails |
+
+### Variants
+
+| Variant id | What it does in the screen | Sources | Owner default |
+|---|---|---|---|
+| `at_limit.passes` | A maximum passes when not exceeded; a minimum passes when met | AAOIFI-21; RAJHI; ALBILAD; MSCI; FTSE-IR; FR-IR; OJK | **Yes** (owner ruling 2026-12-17) |
+| `at_limit.fails` | Strict comparison: a value exactly at the limit fails | SPSH; DJIM; SC-MY; KMI (ratios); FTSE-YAS (ratios) | No |
+
+A profile that copies one methodology should take that methodology's own
+comparators, as above, rather than one global setting.
+
+---
+
+## 8. Purification
+
+### What is purified
+
+- **All prohibited income attributable to the share.** AAOIFI-21 3/4/6/2: the
+  prohibited income "specific to the share whether or not the profits have
+  been distributed" and whether the company made a profit or a loss. 3/4/6/4:
+  total prohibited income ÷ number of shares × shares held. ALBILAD rule 537
+  (p. 161) and RAJHI say the same. ALBILAD rule 536: if the company has itself
+  purified, the holder need not. OSAIMI publishes an amount per share in SAR.
+- **A proportion of the dividend.** USMANI p. 143: if 5% of income is from
+  interest, 5% of the dividend goes to charity. MSCI §2.3 applies (prohibited
+  revenue plus interest) ÷ total income to reinvested dividends. SPSH and DJIM
+  publish dividends × non-permissible income ÷ total income, saying it "is not
+  a compliance ratio". KMI (PSX FAQ) gives dividend × non-compliant income ÷
+  total revenue. FTSE-YAS states "purification of dividends at 5%" with no
+  formula.
+
+### Capital gains
+
+- AAOIFI-21 does not mention them: the duty attaches to whoever holds the
+  share at the end of the financial period (3/4/6/1).
+- USMANI pp. 145–146 reports two views. Gains need purifying because the price
+  may reflect interest-derived assets; or they do not, because no part of the
+  price can be assigned to interest. He calls the second "not without force"
+  but prefers purifying gains as "more precautious and far from doubts", and
+  more equitable between unit-holders in an open-ended fund. It may be done at
+  an average interest percentage.
+- SC-MY (FAQ, 2013 revision): for shares reclassified as non-compliant,
+  dividends and capital gains received in the grace period may be kept. Its
+  general disposal rule (gains above the reclassification-date price go to
+  charity) is known only from a fund prospectus (S).
+- LAJNAH 8996: a holder of *forbidden* shares sells, keeps only his capital,
+  and gives the rest away. This is exit from a prohibited holding, not
+  purification of a compliant one.
+
+### Who purifies, and when
+
+- AAOIFI-21 3/4/6/1: the owner at the end of the financial period, payable when
+  the statements come out; "elimination is not obligatory for one who sells
+  the shares before the end of the financial period". 3/4/6/3: brokers and
+  agents need not purify their fees. 3/4/6/6: an institution trading for itself
+  or managing funds purifies; an intermediary must tell its client how.
+- ALBILAD p. 155: the owner on the day the profit falls due, the day of the
+  general assembly.
+- An Al Rajhi rule reported in an IslamOnline article (S): the owner when the
+  statements are issued. The article criticises this (one can sell the day
+  before and buy back) and reports a proposal to pro-rate by the holding period,
+  with no formula. A day-count method attributed to OSAIMI's calculator is
+  reported only on forums (S).
+- No standard-setter read pro-rates by days held.
+
+### Where it goes
+
+- AAOIFI-21 3/4/6/5: it may not be used "in any way whatsoever", "even if
+  this is through the payment of taxes". SS 21 does not name recipients.
+- ALBILAD p. 162: no use that brings the payer material or moral benefit, such
+  as taxes, fees or sponsorship in its name.
+- USMANI p. 143, MSCI §2.3, SPFAQ: to charity.
+- DARIFTA 4059 (haram money in general): to the poor and needy or public
+  interests of Muslims; the reward belongs to the original owner, not the
+  payer.
+- That it is not *sadaqah* in the payer's name and does not count as zakat is
+  reported only by secondary sources (S). No IIFA resolution on recipients was
+  found.
+
+### When the amount is unknown
+
+- ALBILAD rule 538 (p. 161): estimate 5% of the market rate of return for
+  portfolios of mixed shares, and **30%** of revenues the company did not
+  disclose. The page image reads 30%; IslamQA 383342 quotes the same rule as
+  3%. Unresolved.
+- RAJHI: estimate cautiously and consult experts.
+- IBN-UTH (S): if the riba proportion is unknown, give half the profit away as
+  a precaution.
+- Owner ruling 2026-12-17: no amount and no lower bound; status `unknown`.
+
+### Variants
+
+| Variant id | What it does | Sources | Owner default |
+|---|---|---|---|
+| `purification_base.prohibited_income_per_share` | Total prohibited income ÷ shares outstanding × shares held, whether or not dividends are paid | AAOIFI-21 3/4/6/2, 3/4/6/4; ALBILAD 537; RAJHI | **Yes** (`wash_amount_per_share`) |
+| `purification_base.dividend_ratio` | Dividend received × non-permissible income ÷ total income | USMANI; MSCI; SPSH; DJIM; KMI | Reported beside it (`wash_percentage`) |
+| `purification_gains.none` | Capital gains are not purified | AAOIFI-21 (silent; duty tied to period end); USMANI (first view, "not without force") | **Yes** |
+| `purification_gains.average_interest_pct` | Capital gains purified at the average interest percentage | USMANI pp. 145–146 (preferred) | No |
+| `purification_trigger.held_at_period_end` | Due from whoever holds at the end of the financial period | AAOIFI-21 3/4/6/1 | **Yes** (implicitly) |
+| `purification_trigger.held_at_agm` | Due from whoever holds on the general-assembly day | ALBILAD p. 155 | No |
+| `purification_trigger.pro_rata_days` | Pro-rated by days held in the period | proposal reported only (S) | Open question; no primary source |
+| `purification_unknown.no_amount` | Unknown prohibited income gives no amount | Owner ruling 2026-12-17 | **Yes** |
+| `purification_unknown.albilad_estimate` | Undisclosed revenue estimated at ALBILAD's rate (30% as printed) | ALBILAD 538 (conflict noted) | No |
