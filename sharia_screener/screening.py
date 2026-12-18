@@ -336,13 +336,13 @@ class ScreenEngine:
             book = result.methodologies.get("aaoifi_book_method", {})
             market = result.methodologies.get("market_cap_method", {})
             lines.append(
-                f"Methodologies (both must pass): aaoifi_book_method={book.get('status')}, "
+                f"Methodologies ({HEADLINE_WORDING[result.headline_basis]}): aaoifi_book_method={book.get('status')}, "
                 f"market_cap_method={market.get('status')}."
             )
             failed = [
                 f"{name} ({', '.join(m['reason_codes'])})"
                 for name, m in result.methodologies.items()
-                if m.get("status") == "non_compliant"
+                if m.get("status") == "non_compliant" and name in DECIDING_METHODS[result.headline_basis]
             ]
             if failed:
                 lines.append("Failed by: " + "; ".join(failed) + ".")
@@ -717,8 +717,9 @@ class ScreenEngine:
             },
         }
 
-        # Owner ruling 2026-12-17: a stock is compliant only if both methods pass.
-        statuses = {name: m["status"] for name, m in methodologies.items()}
+        # The headline_basis ruling picks the methods that decide; the others are reported only.
+        deciding = DECIDING_METHODS[self.headline_basis]
+        statuses = {name: methodologies[name]["status"] for name in deciding}
         failed = [name for name, s in statuses.items() if s == "non_compliant"]
         if failed:
             status = "non_compliant"
@@ -735,8 +736,7 @@ class ScreenEngine:
         rank = {"fail": 2, "unknown": 1, "pass": 0}
         screens = {
             name: max(
-                ({**book_screens[name], "method": "aaoifi_book_method"},
-                 {**market_screens[name], "method": "market_cap_method"}),
+                ({**methodologies[method]["screens"][name], "method": method} for method in deciding),
                 key=lambda s: rank[s["status"]],
             )
             for name in book_screens
