@@ -612,8 +612,8 @@ comparators, as above, rather than one global setting.
 ### Who purifies, and when
 
 - AAOIFI-21 3/4/6/1: the owner at the end of the financial period, payable when
-  the statements come out; "elimination is not obligatory for one who sells
-  the shares before the end of the financial period". 3/4/6/3: brokers and
+  the statements come out. One who sells before the end of the period owes
+  nothing. 3/4/6/3: brokers and
   agents need not purify their fees. 3/4/6/6: an institution trading for itself
   or managing funds purifies; an intermediary must tell its client how.
 - ALBILAD p. 155: the owner on the day the profit falls due, the day of the
