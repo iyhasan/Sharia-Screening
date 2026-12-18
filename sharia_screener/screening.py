@@ -782,6 +782,17 @@ class ScreenEngine:
                     investor_wash = (wash_amount_per_share * shares_held).quantize(
                         Decimal("0.0001"), rounding=ROUND_HALF_UP
                     )
+        methods = share_count_methods(financials, purification["status"] == "computed", shares_held)
+        if purification["status"] == "computed" and self.rulings.value("purification_share_basis") == "normalized":
+            normalized = methods["normalized"]
+            wash_amount_per_share = normalized["wash_amount_per_share"]
+            investor_wash = normalized["investor_wash_amount"]
+            if wash_amount_per_share is None:
+                # Never the equal-weight amount in its place: that is a different ruling.
+                purification = {
+                    "status": "unknown",
+                    "reason": f"normalized share count unknown: {normalized['unknown_reason']}; no per-share amount is given",
+                }
 
         result = ScreeningResult(
             ticker=ticker,
@@ -800,10 +811,10 @@ class ScreenEngine:
             industry_matches=industry_matches,
             review_flags=review_flags,
             screens=screens,
-            headline_basis=HEADLINE_BASIS,
+            headline_basis=self.headline_basis,
             unknown_inputs=self._unknown_inputs(unknown, reasons),
             purification=purification,
-            share_count_methods=share_count_methods(financials, purification["status"] == "computed", shares_held),
+            share_count_methods=methods,
             data_period=period,
         )
         result.report = self._report(result) + period_note + industry_note
