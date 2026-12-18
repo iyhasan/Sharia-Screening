@@ -58,7 +58,7 @@ MAXIMUM_CASES = [
 
 
 @pytest.mark.parametrize("method_key,denominators", [
-    ("aaoifi_book_method", BOOK),
+    ("total_assets_method", BOOK),
     ("market_cap_method", MARKET),
 ])
 @pytest.mark.parametrize("field,value,code,should_fail", MAXIMUM_CASES)
@@ -67,7 +67,7 @@ def test_debt_and_deposit_boundaries(method_key, denominators, field, value, cod
     method = result.methodologies[method_key]
     assert method["compliant"] is not should_fail
     assert (code in method["reason_codes"]) is should_fail
-    other_key = "market_cap_method" if method_key == "aaoifi_book_method" else "aaoifi_book_method"
+    other_key = "market_cap_method" if method_key == "total_assets_method" else "total_assets_method"
     assert result.methodologies[other_key]["compliant"] is True
     # Both methods must pass, so the method on its limit decides the headline either way.
     assert result.compliant is not should_fail
@@ -114,7 +114,7 @@ def test_reported_ratios_stay_rounded():
     assert str(result.ratios["debt_to_market_cap"]) == "0.3000"
     assert str(result.ratios["tangible_assets_pct"]) == "33.33"
     assert str(result.ratios["non_permissible_income_pct"]) == "5.00"
-    book_ratios = result.methodologies["aaoifi_book_method"]["ratios"]
+    book_ratios = result.methodologies["total_assets_method"]["ratios"]
     assert str(book_ratios["debt_to_total_assets"]) == "0.3000"
     assert "debt/market_cap=0.3000" in result.report
 

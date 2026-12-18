@@ -162,7 +162,7 @@ def test_json_output_carries_screens_unknown_inputs_and_purification():
         "threshold": "0.05",
         "comparison": "maximum",
         "reason": "non_permissible_income unknown: not provided by the data source",
-        "method": "aaoifi_book_method",
+        "method": "total_assets_method",
     }
     assert payload["screens"]["debt"]["ratio"] == "0.1000"
     assert payload["unknown_inputs"][0]["input"] == "non_permissible_income"

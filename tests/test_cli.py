@@ -36,7 +36,7 @@ def test_cli_prints_ratio_screen_results_as_json(monkeypatch, capsys):
     results = run_cli(monkeypatch, capsys, "--ticker", "AAPL", "--provider", "local", "--data", "data/example.json")
 
     assert results[0]["status"] == "non_compliant"
-    book = results[0]["methodologies"]["aaoifi_book_method"]
+    book = results[0]["methodologies"]["total_assets_method"]
     assert book["ratios"]["debt_to_total_assets"] == "0.3125"
 
 

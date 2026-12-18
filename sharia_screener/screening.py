@@ -36,14 +36,14 @@ MAX_STATEMENT_AGE_MONTHS = _DEFAULT_RULINGS.value("statement_age")
 
 # Which methods decide the headline verdict under each headline_basis variant.
 DECIDING_METHODS = {
-    "both_must_pass": ("aaoifi_book_method", "market_cap_method"),
+    "both_must_pass": ("total_assets_method", "market_cap_method"),
     "market_cap_only": ("market_cap_method",),
-    "total_assets_only": ("aaoifi_book_method",),
+    "total_assets_only": ("total_assets_method",),
 }
 HEADLINE_WORDING = {
     "both_must_pass": "both must pass",
     "market_cap_only": "market_cap_method decides",
-    "total_assets_only": "aaoifi_book_method decides",
+    "total_assets_only": "total_assets_method decides",
 }
 
 FINANCIAL_INPUTS = (
@@ -77,6 +77,9 @@ LIMIT_POINTS = {
     for point, spec in load_rulebook()["decision_points"].items()
     if spec["kind"] == "threshold"
 }
+# SS 21 states debt and deposits against market cap only; the one source read that sets
+# 30% of total assets is Albilad's rule 505 (docs/RULINGS.md §3).
+TOTAL_ASSETS_CITATION = f"{load_rulebook()['sources']['ALBILAD']['name']} rule 505, p. 154 (total assets)"
 
 # What an unknown input leaves unknown; market_cap feeds only the market-cap method.
 UNKNOWN_INPUT_AFFECTS = {
@@ -355,10 +358,10 @@ class ScreenEngine:
             )
         )
         if result.methodologies:
-            book = result.methodologies.get("aaoifi_book_method", {})
+            book = result.methodologies.get("total_assets_method", {})
             market = result.methodologies.get("market_cap_method", {})
             lines.append(
-                f"Methodologies ({HEADLINE_WORDING[result.headline_basis]}): aaoifi_book_method={book.get('status')}, "
+                f"Methodologies ({HEADLINE_WORDING[result.headline_basis]}): total_assets_method={book.get('status')}, "
                 f"market_cap_method={market.get('status')}."
             )
             failed = [
@@ -720,7 +723,10 @@ class ScreenEngine:
             "tangible_assets_pct": pct("tangible_assets", "total_assets"),
         }
 
-        citations = [] if self.headline_basis == "total_assets_only" else [AAOIFI_CITATIONS["market_cap_basis"]]
+        deciding = DECIDING_METHODS[self.headline_basis]
+        citations = [AAOIFI_CITATIONS["market_cap_basis"]] if "market_cap_method" in deciding else []
+        if "total_assets_method" in deciding:
+            citations.append(TOTAL_ASSETS_CITATION)
         for point, key in LIMIT_CITATIONS:
             decision = self.rulings.decisions[point]
             # The short AAOIFI form stands only for the default variant's own AAOIFI citation.
@@ -750,7 +756,7 @@ class ScreenEngine:
             )
 
         methodologies = {
-            "aaoifi_book_method": {
+            "total_assets_method": {
                 "compliant": book_status == "compliant",
                 "status": book_status,
                 "reason_codes": book_codes,
@@ -777,7 +783,6 @@ class ScreenEngine:
         }
 
         # The headline_basis ruling picks the methods that decide; the others are reported only.
-        deciding = DECIDING_METHODS[self.headline_basis]
         statuses = {name: methodologies[name]["status"] for name in deciding}
         failed = [name for name, s in statuses.items() if s == "non_compliant"]
         if failed:

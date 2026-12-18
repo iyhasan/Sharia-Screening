@@ -41,7 +41,7 @@ def test_book_passes_market_cap_fails_is_non_compliant():
     # A depressed share price: debt is 20% of total assets but twice the market cap.
     result = screen(interest_bearing_debt=Decimal("200"), interest_bearing_deposits=Decimal("10"), market_cap=Decimal("100"))
 
-    assert method_statuses(result) == {"aaoifi_book_method": "compliant", "market_cap_method": "non_compliant"}
+    assert method_statuses(result) == {"total_assets_method": "compliant", "market_cap_method": "non_compliant"}
     assert (result.status, result.compliant) == ("non_compliant", False)
     assert result.reason_codes == ["debt_ratio_exceeded"]
     assert result.screens["debt"]["status"] == "fail"
@@ -55,24 +55,24 @@ def test_book_passes_market_cap_fails_is_non_compliant():
 def test_market_cap_passes_book_fails_is_non_compliant():
     result = screen(interest_bearing_deposits=Decimal("400"), market_cap=Decimal("10000"))
 
-    assert method_statuses(result) == {"aaoifi_book_method": "non_compliant", "market_cap_method": "compliant"}
+    assert method_statuses(result) == {"total_assets_method": "non_compliant", "market_cap_method": "compliant"}
     assert result.status == "non_compliant"
     assert result.reason_codes == ["deposit_ratio_exceeded"]
-    assert result.screens["deposits"]["method"] == "aaoifi_book_method"
-    assert "Failed by: aaoifi_book_method (deposit_ratio_exceeded)." in result.report
+    assert result.screens["deposits"]["method"] == "total_assets_method"
+    assert "Failed by: total_assets_method (deposit_ratio_exceeded)." in result.report
 
 
 def test_codes_from_both_failed_methods_are_listed_once():
     result = screen(interest_bearing_debt=Decimal("400"), market_cap=Decimal("200"))
 
-    assert method_statuses(result) == {"aaoifi_book_method": "non_compliant", "market_cap_method": "non_compliant"}
+    assert method_statuses(result) == {"total_assets_method": "non_compliant", "market_cap_method": "non_compliant"}
     assert result.reason_codes == ["debt_ratio_exceeded", "deposit_ratio_exceeded"]
 
 
 def test_market_cap_unknown_with_book_compliant_is_insufficient_data():
     result = screen(market_cap=None)
 
-    assert method_statuses(result) == {"aaoifi_book_method": "compliant", "market_cap_method": "insufficient_data"}
+    assert method_statuses(result) == {"total_assets_method": "compliant", "market_cap_method": "insufficient_data"}
     assert (result.status, result.compliant) == ("insufficient_data", False)
     assert result.reason_codes == ["missing_required_data"]
     assert result.screens["debt"]["status"] == "unknown"
@@ -83,7 +83,7 @@ def test_market_cap_unknown_with_book_compliant_is_insufficient_data():
 def test_a_failed_method_outweighs_an_unknown_one():
     result = screen(market_cap=None, interest_bearing_debt=Decimal("400"))
 
-    assert method_statuses(result) == {"aaoifi_book_method": "non_compliant", "market_cap_method": "insufficient_data"}
+    assert method_statuses(result) == {"total_assets_method": "non_compliant", "market_cap_method": "insufficient_data"}
     assert result.status == "non_compliant"
     assert result.reason_codes == ["debt_ratio_exceeded"]
 
@@ -95,5 +95,5 @@ def test_purification_only_when_both_methods_pass():
     assert result.purification["status"] == "computed"
     assert result.wash_amount_per_share == Decimal("0.1000")
     assert result.investor_wash_amount == Decimal("1.0000")
-    assert "Methodologies (both must pass): aaoifi_book_method=compliant, market_cap_method=compliant." in result.report
+    assert "Methodologies (both must pass): total_assets_method=compliant, market_cap_method=compliant." in result.report
 

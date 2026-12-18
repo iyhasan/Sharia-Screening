@@ -92,15 +92,15 @@ def test_headline_basis_variants(basis, status):
     assert (result.headline_basis, result.status) == (basis, status)
     # Both methods are still computed and reported.
     assert result.methodologies["market_cap_method"]["status"] == "non_compliant"
-    assert result.methodologies["aaoifi_book_method"]["status"] == "compliant"
+    assert result.methodologies["total_assets_method"]["status"] == "compliant"
 
 
 def test_total_assets_only_ignores_an_unknown_market_cap_and_drops_its_citation():
     result = screen(Stub(market_cap=None), rulings={"headline_basis": "total_assets_only"})
     assert result.status == "compliant"
-    assert {s["method"] for s in result.screens.values()} == {"aaoifi_book_method"}
+    assert {s["method"] for s in result.screens.values()} == {"total_assets_method"}
     assert "AAOIFI §3/4/2, §3/4/3 (market capitalisation)" not in result.citations
-    assert "Methodologies (aaoifi_book_method decides)" in result.report
+    assert "Methodologies (total_assets_method decides)" in result.report
 
 
 def test_market_cap_only_ignores_a_failing_book_method():
