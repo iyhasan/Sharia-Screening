@@ -45,6 +45,8 @@
   "2070": {"title": "FATS & OILS", "classification": "permitted", "status": "proposed"},
   "2080": {"title": "BEVERAGES", "classification": "mixed", "reason": "Includes wine and spirits makers as well as soft drinks.", "status": "proposed"},
   "2082": {"title": "MALT BEVERAGES", "classification": "prohibited", "clause": "§2/1", "reason": "Alcohol is named among prohibited activities.", "status": "proposed"},
+  "2084": {"title": "WINES, BRANDY & BRANDY SPIRITS", "classification": "prohibited", "clause": "§2/1", "reason": "Alcohol is named among prohibited activities.", "status": "proposed", "origin": "SIC manual 1987; not on SEC's list, which files these under 2080"},
+  "2085": {"title": "DISTILLED & BLENDED LIQUORS", "classification": "prohibited", "clause": "§2/1", "reason": "Alcohol is named among prohibited activities.", "status": "proposed", "origin": "SIC manual 1987; not on SEC's list, which files these under 2080"},
   "2086": {"title": "BOTTLED & CANNED SOFT DRINKS & CARBONATED WATERS", "classification": "permitted", "status": "proposed"},
   "2090": {"title": "MISCELLANEOUS FOOD PREPARATIONS & KINDRED PRODUCTS", "classification": "permitted", "status": "proposed"},
   "2092": {"title": "PREPARED FRESH OR FROZEN FISH & SEAFOODS", "classification": "permitted", "status": "proposed"},
