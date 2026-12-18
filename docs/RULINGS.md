@@ -446,3 +446,95 @@ The owner's open questions, against the sources:
 | `npi_denominator.total_income` | Revenue plus other income (and share of associates' profit, in SC-MY) | SC-MY; KMI; OJK; FTSE-IR | Open question |
 | `npi_scope.include_noncompliant_dividends` | Dividends from non-compliant holdings count as non-permissible income | SC-MY; KMI; SPSH and DJIM (purification ratio) | Open question |
 | `npi_expense.albilad_5pct_expenses` | Interest cost ≤ 5% of total expenses, as an extra test | ALBILAD 505(2) | No |
+
+---
+
+## 6. Liquid assets against tangible (illiquid) assets
+
+A share stands for a part of the company's assets (AAOIFI-21 3/1). If those
+assets are mostly cash and receivables, selling the share is close to
+exchanging money for money (*sarf*) or selling debts (*bay' al-dayn*), which
+have their own conditions. The question is how much real, non-monetary
+property ("*'ayn*") a company must hold for its shares to trade freely.
+
+### What AAOIFI says, clause by clause
+
+- **AAOIFI-21 3/17:** a company whose assets are only cash trades only at
+  nominal value with delivery. **3/18:** one whose assets are only debts trades
+  only under the rules for dealing in debts.
+- **AAOIFI-21 3/19 (p. 567), the operative clause.** A company holding tangible
+  assets, benefits (usufructs), cash and debts is judged by its primary asset
+  and usual activity. If that activity is in tangible assets, benefits and
+  rights, its shares trade without the *sarf* and debt rules, on condition that
+  the total **market value** of "assets, benefits and rights should not be less
+  than 30%" of total assets, the total including cash, debts owed to it,
+  current accounts and bonds held. A company dealing in gold, silver or
+  currencies follows *sarf*.
+- **AAOIFI-21 footnote 1 to 3/1 (p. 562).** Cites the Shari'ah basis, item 18,
+  for a minimum of **one third**, and calls itself an explanatory note added
+  "to complete the text of the Standard".
+- **AAOIFI-21 Appendix B (pp. 576–577)** holds two items side by side:
+  - Debts and cash are secondary even above half of the assets, but if
+    tangible assets and benefits are "less than a third", the *sarf* and debt
+    rules apply.
+  - The next item allows trading shares of a company whose activity is in
+    goods and benefits "without regard for the percentage of debts and cash".
+    Its evidence: the hadith of Ibn 'Umar on a slave sold with his wealth, the
+    hadith on pollinated palms (Bukhari 2250, Muslim 1543, as the standard
+    numbers them), and the maxim that the subsidiary follows the principal.
+- **AAOIFI-59 section 8 (2018, PM).** The SBP copy reproduces a footnote of the
+  Arabic standard saying section 8 modifies SS 21 clauses 3/18 and 3/19.
+  - 8/1: an existing entity with ongoing permissible activity may be sold, or a
+    share in it, without the rules of sale of debt "whatever would be the ratio
+    of debts", so long as the debts arise from its business and it is not
+    entirely debt. Examples given: shares of joint-stock companies "including
+    Islamic banks".
+  - 8/2/2–8/2/3: for a separated pool that is not an operating business (a
+    portfolio or sukuk), tangible assets above 50%, never below 33% after
+    issue. (The SBP annotation reads 8/2/2 as at least 33%.)
+  - Not checked against AAOIFI's own Arabic or English text.
+
+So AAOIFI's own texts give **30% (3/19), one third (footnote and basis), and no
+minimum for an operating company (basis, second item; SS 59 8/1)**.
+
+### Other positions
+
+| Source | Rule | Numerator | Denominator | Value basis |
+|---|---|---|---|---|
+| USMANI pp. ~145–146 | three views reported: illiquid assets at least 51%; or 33%; or (Hanafi) any non-negligible amount, provided the share price exceeds the liquid assets per share | illiquid assets | total assets | not stated |
+| KMI brochure §1.1.1; PSX page | illiquid assets ≥ 25%; and share price ≥ net liquid assets per share | inventory, work in progress, PP&E, stores and spares, stock-in-trade | total assets | book |
+| MSCI §2.2 | receivables plus cash ≤ 70% (entry 46%); 33.33% until Apr 2025 | receivables plus cash | total assets | book |
+| MSCI M-Series | receivables plus cash ≤ 49% (entry 46%) | same | 36-month average market cap | market |
+| FTSE-YAS §4.3.2 | receivables plus cash < 50% | same | total assets | book |
+| FR-IR §5.1 | cash, deposits and receivables ≤ 67% | same | total assets | book |
+| SPSH | none since 15 Sep 2023 (receivables < 49% of 36-month market value before) | — | — | — |
+| DJIM | none since 17 Mar 2023 (receivables < 33% of 24-month market cap before) | — | — | — |
+| FTSE-IR; SC-MY; RAJHI; ALBILAD 505; OJK | no test | — | — | — |
+
+What counts differs:
+- AAOIFI-21 3/19 counts "assets, benefits and rights", which takes in
+  usufructs (right-of-use) and rights, not only physical assets.
+- KMI counts only physical illiquid assets.
+- MSCI, FTSE-YAS and FR-IR cap the liquid side instead, so everything that is
+  not cash or receivables, intangibles included, counts as non-liquid.
+- The owner's ruling (2026-12-17) counts physical assets only: PP&E,
+  inventory, right-of-use and other physical assets. Intangibles do not count.
+
+### Variants
+
+| Variant id | What it does in the screen | Sources | Owner default |
+|---|---|---|---|
+| `tangible_min.aaoifi_clause_30` | Tangible assets, benefits and rights ≥ 30% of total assets | AAOIFI-21 3/19 | No |
+| `tangible_min.aaoifi_basis_one_third` | ≥ exactly 1/3 | AAOIFI-21 fn. 1 to 3/1; Appendix B; USMANI (one view) | Near: the engine uses 0.3333, which lets 0.3333–0.33333… pass (open question) |
+| `tangible_min.usmani_majority_51` | Illiquid assets ≥ 51% | USMANI (one view) | No |
+| `tangible_min.kmi_25` | Illiquid assets ≥ 25% | KMI | No |
+| `tangible_min.none_operating_company` | No minimum for an operating company with a permissible business that is not entirely cash or debt | AAOIFI-59 8/1 (PM); AAOIFI-21 Appendix B second item; USMANI (Hanafi view) | No |
+| `price_vs_net_liquid_assets` | Fails if the share price is below net liquid assets per share | KMI; USMANI (Hanafi view's condition) | No |
+| `liquid_max.msci_70_total_assets` | Receivables plus cash ≤ 70% of total assets | MSCI | No |
+| `liquid_max.yasaar_50_total_assets` | Receivables plus cash < 50% of total assets | FTSE-YAS | No |
+| `liquid_max.fr_ir_67_total_assets` | Cash, deposits and receivables ≤ 67% of total assets | FR-IR | No |
+| `liquid_max.msci_m_49_mcap_avg36` | Receivables plus cash ≤ 49% of 36-month average market cap | MSCI M-Series | No |
+| `tangible_scope.physical_only` | Numerator: PP&E, inventory, right-of-use and other physical assets | Owner ruling 2026-12-17; KMI (close) | **Yes** |
+| `tangible_scope.assets_benefits_rights` | Numerator: all non-monetary assets, intangibles and rights included | AAOIFI-21 3/19 | No |
+| `tangible_value.market` | Assets at market value | AAOIFI-21 3/19 | No (open question) |
+| `tangible_value.book` | Assets at book value | ALBILAD p. 155 (for its ratios generally); MSCI, FTSE-YAS, FR-IR, KMI in practice | **Yes** |
