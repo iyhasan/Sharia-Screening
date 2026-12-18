@@ -186,3 +186,102 @@ completeness; no variant is proposed from it.
 Usmani's AGM objection and Al Rajhi's "only to the extent of need" are
 duties of the investor, not tests on the company; they belong in the report
 text, not in the verdict.
+
+---
+
+## 2. Prohibited business activities
+
+### How each source applies its list
+
+- **AAOIFI-21** has no list. 2/1 forbids companies whose objectives are
+  prohibited, naming "manufacturing of liquor, trading in swine or transactions
+  in Riba". 3/4/1 adds that the memorandum must not state an objective of
+  dealing in interest or prohibited goods "like pork". Anything else prohibited
+  is caught only through the 5% income limit (3/4/4). Note: the English 2/1
+  continues "If the objectives of the corporation are impermissible, the
+  formation of the corporation is permissible too", which contradicts its own
+  first sentence and Appendix B. It looks like a translation slip; the Arabic
+  was not read.
+- **SPSH, DJIM, KMI, RAJHI, OSAIMI, OJK** exclude the business itself; the 5%
+  non-permissible income test then applies to everyone else.
+- **MSCI, FTSE-YAS, FTSE-IR, SC-MY** exclude a company whose revenue from the
+  listed activities (with interest, in MSCI, SC-MY and FTSE-YAS) reaches the 5%
+  limit: a tolerance, not a core-business test.
+- **SC-MY** adds a qualitative test: the public perception or image of the
+  activity from the standpoint of Islamic teaching.
+
+### Activity by source
+
+Y = excluded; 5% = counted in a 5% revenue tolerance; — = not named.
+
+| Activity | AAOIFI-21 | SPSH | DJIM | MSCI | FTSE-YAS | FTSE-IR | FR-IR | SC-MY | RAJHI | OJK | KMI | Owner default |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Alcohol | Y (2/1) | Y | Y | 5% | 5% | 5% | Y | 5% | Y | Y | Y | Y |
+| Pork | Y (2/1, 3/4/1) | Y | Y (incl. venues selling pork) | 5% | 5% | 5% | Y | 5% | Y | Y | Y | Y |
+| Non-halal meat or food | — | — | — | — | 5% | 5% (non-Islamic slaughter) | — | 5% (incl. food without halal certification) | — | Y | Y | — |
+| Gambling | — | Y | Y | 5% | 5% | 5% | Y | 5% | Y | Y | Y | Y |
+| Conventional banking and lending | Y (riba, 2/1) | Y | Y | 5% | 5% | 5% | Y | 5% | Y | Y | Y | Y |
+| Conventional insurance | — | Y | Y | 5% | 5% | 5% | Y | 5% | — | Y | Y | Y |
+| Other conventional finance (asset management, brokerage, exchanges) | — | Y | Y | 5% | 5% | 5% | Y | 5% (share trading, stockbroking) | Y (bond funds, debt trading) | Y | Y | mixed (revenue check) |
+| Credit cards, card networks | — | variant only¹ | — | 5% ("credit cards") | — | 5% ("credit cards") | — | — | — | — | — | Y (V, MA, AXP by name) |
+| Tobacco | — | Y | Y | 5% | 5% | 5% | Y | 5% | Y | 5%² | Y ("ethical grounds") | Y |
+| Recreational cannabis | — | Y | Y | 5% | 5% | 5% | — | — | — | — | — | — |
+| Adult entertainment | — | Y | Y | 5% | 5% | 5% | Y | 5% | Y (immoral media) | Y | Y | Y |
+| Music | — | Y | Y | 5% (incl. instruments) | 5% | 5% | Y | 5%³ | — | — | Y³ | mixed |
+| Cinema, TV broadcasting | — | Y⁴ | Y | 5% | 5% (cinema) | 5% | Y | 5% (cinemas) | — | — | Y³ | mixed |
+| Hotels | — | — | via pork only | 5% (not in predominantly Muslim countries) | 5% | — | Y | removed 2016⁵ | — | — | — | mixed |
+| Weapons, defense | — | —⁶ | non-defense weapons only | 5% | 5% | 5% | Y | — | — | — | arms for impermissible use; explosives | listed companies only⁷ |
+| Advertising of prohibited goods | — | Y | — | — | — | 5% | — | — | — | — | — | — |
+| Deferred trading of gold and silver | — | Y | — | — | — | 5% (hedging) | — | — | — | — | — | — |
+
+1. Only the "S&P 500 Shariah Industry Exclusions" variant (SPSH p. 9) removes
+   GICS 40201060 Transaction & Payment Processing Services; the base S&P
+   Shariah screen does not.
+2. OJK counts cigarettes as non-halal income under its 5% income test; it does
+   not exclude the business.
+3. As "Shariah non-compliant entertainment" (SC-MY) or "non-compliant
+   entertainment" (KMI, citing Pakistan's Shariah Governance Regulations 2023).
+4. SPSH excepts news, sports, children's and educational channels.
+5. SC-MY FAQ: hotel and resort operations were removed from the old 20% list
+   by the SAC's 184th meeting (28 Apr 2016).
+6. SPSH's base list omits defense. Its "Industry Exclusions" variant removes
+   Aerospace & Defense. The outdated SPFAQ called weapons permissible.
+7. Owner ruling 2026-12-17: weapons are not prohibited in themselves; only
+   companies on the cited list in `docs/EXCLUDED-COMPANIES-REVIEW.md` are
+   excluded, others carry `weapons_review`. No fiqh source or methodology read
+   uses this criterion; its sources are UN and human-rights reports.
+
+### Islamic banks and insurers
+
+- **Exempt from the screens if certified:** MSCI (Appendix 3: separate entity
+  for Sharia-compliant dealings only, binding Sharia board, documented in
+  formation papers and audited accounts); FTSE-IR; SPSH (Shariah board over all
+  activities, all products and investments Islamic, and a pass on the ratio
+  screens); DJIM (incorporated Islamic banks and takaful; converting banks under
+  four conditions).
+- **Not exempt, but not caught:** SC-MY, KMI and FTSE-YAS exclude only
+  *conventional* finance and leave Islamic financing out of the ratios.
+- **Left off the list:** OSAIMI omits Islamic banks and compliant insurers
+  because their own boards handle purification.
+- **AAOIFI-59 8/1** names "shares of joint-stock companies, including Islamic
+  banks" as tradable despite their debts.
+- **Owner default:** an Islamic name alone does not exempt (pending the owner's
+  confirmation in `docs/OWNER-DECISIONS.md`).
+
+### Variants
+
+| Variant id | What it does in the screen | Sources | Owner default |
+|---|---|---|---|
+| `sector_list.owner` | The owner's table and keywords (`industry_classification.json`, `excluded_companies.json`) | Owner rulings 2026-12-17 | **Yes** |
+| `sector_list.aaoifi_named` | Excludes only what SS 21 names (liquor, swine, riba-based business); the rest is left to the 5% income test | AAOIFI-21 2/1, 3/4/1 | No |
+| `sector_list.sp_shariah` / `.djim` / `.msci` / `.ftse_yasaar` / `.ftse_idealratings` / `.fr_idealratings` / `.sc_malaysia` / `.ojk` / `.kmi` / `.al_rajhi` | That source's list, as in the table above | as named | No |
+| `sector_tolerance.core_business` | A listed activity excludes when it is the company's business (AAOIFI, S&P/DJIM, KMI, Saudi boards, OJK) | as above | **Yes** |
+| `sector_tolerance.revenue_5pct` | A listed activity excludes only when its revenue reaches the 5% limit | MSCI §2.1; FTSE-YAS §4.3.1; FTSE-IR §4.3; SC-MY | No |
+| `defense.excluded` | Defense and weapons makers are excluded | MSCI; FTSE-YAS; FTSE-IR; FR-IR | No |
+| `defense.non_defense_weapons_only` | Only weapons for other than defense (or impermissible use) are excluded | DJIM; KMI | No |
+| `defense.not_excluded` | Defense screens on ratios like any company | SPSH (base); SC-MY; AAOIFI-21 (not named) | No |
+| `defense.listed_companies_only` | Only companies on the owner's cited list are excluded; others flagged `weapons_review` | Owner ruling 2026-12-17 (no fiqh source) | **Yes** |
+| `card_networks.excluded` | Card networks and payment processors are excluded | Owner ruling; SPSH Industry Exclusions variant; MSCI and FTSE-IR list "credit cards" | **Yes** |
+| `card_networks.screen_by_ratios` | Screened like any company | SPSH base; DJIM; FTSE-YAS | No |
+| `islamic_fi.exempt_if_certified` | A certified Islamic bank or takaful insurer skips the business and ratio screens | MSCI App. 3; FTSE-IR; SPSH; DJIM | No |
+| `islamic_fi.no_exemption` | Islamic institutions are screened like anyone else | Owner default (pending confirmation) | **Yes** |
