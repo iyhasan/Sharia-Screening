@@ -1,7 +1,7 @@
 import pytest
 
 from sharia_screener import LocalJsonProvider, ScreenEngine
-from tests.test_industry_table import FINANCIALS
+from test_industry_table import FINANCIALS
 
 
 def local(profile, financials=FINANCIALS):

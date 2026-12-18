@@ -3,8 +3,8 @@ import pytest
 from sharia_screener import LocalJsonProvider, ScreenEngine
 from sharia_screener.datasources import yfinance_source
 from sharia_screener.datasources.yfinance_source import YFinanceSource
-from tests.test_industry_table import FINANCIALS
-from tests.test_unified_profile import provider  # noqa: F401  (fixture)
+from test_industry_table import FINANCIALS
+from test_unified_profile import provider  # noqa: F401  (fixture)
 
 
 def local(profile, financials=FINANCIALS):
