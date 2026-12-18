@@ -194,7 +194,12 @@ class UnifiedProvider(DataProvider):
             ticker, sec_fin.get("shares_outstanding"), estimation_notes
         )
         if outstanding_shares is None:
-            outstanding_shares = sec_or_yahoo("shares_outstanding", yf_market)
+            # Not sec_or_yahoo: _share_counts already set companyfacts aside, as it may count one class only.
+            outstanding_shares = yf_market.get("shares_outstanding")
+            if outstanding_shares is not None:
+                estimation_notes.append(
+                    "shares_outstanding taken from Yahoo Finance (no SEC figure); its period may differ from as_of"
+                )
         as_of = sec_fin.get("as_of")
 
         if market_cap is not None and as_of:
@@ -223,7 +228,9 @@ class UnifiedProvider(DataProvider):
         segment_estimate = self._estimate_non_permissible_from_segments(segments)
 
         non_permissible_income = None
+        non_permissible_income_floor = None
         if interest_income is None:
+            non_permissible_income_floor = segment_estimate or None
             reason = "the SEC filing reports no interest income, so it is unknown, not 0"
             if segment_estimate:
                 reason += f"; prohibited segment revenue of {segment_estimate} is only part of the total"
@@ -266,6 +273,7 @@ class UnifiedProvider(DataProvider):
                 estimation_notes=estimation_notes,
                 unknown_reasons=unknown_reasons,
                 share_classes=share_classes,
+                non_permissible_income_floor=_decimal_or_none(non_permissible_income_floor),
             )
         except Exception as exc:
             raise ValidationError(f"Invalid numeric data from unified provider for {ticker.upper()}") from exc

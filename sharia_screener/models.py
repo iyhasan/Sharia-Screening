@@ -56,6 +56,9 @@ class Financials:
     # Why each None input is unknown, keyed by input name.
     unknown_reasons: Dict[str, str] = field(default_factory=dict)
     share_classes: Optional[ShareClasses] = None
+    # The known part of a non_permissible_income that is unknown (e.g. prohibited segment
+    # revenue when interest income is not reported): enough to fail the screen, never to pass it.
+    non_permissible_income_floor: Optional[Decimal] = None
 
 
 @dataclass

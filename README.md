@@ -60,6 +60,9 @@ not disclose) is **unknown, never 0**. The screens that need it are `unknown`, a
   `insufficient_data` (reason `missing_required_data`), unless another screen fails,
   in which case `non_compliant` stands;
 - purification is not given as a number, not even as a lower bound, when its input is unknown.
+- one exception fails a screen whose input is unknown: when the known part of
+  non-permissible income (prohibited segment revenue) is alone over 5% of total income,
+  the `non_permissible_income` screen fails, though its ratio stays `null`.
 
 Fields added alongside the existing ones (nothing was removed or renamed):
 
