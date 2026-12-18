@@ -433,8 +433,11 @@ class ScreenEngine:
         for point, decision in self.rulings.decisions.items():
             source = "; ".join(decision.citations) or f"no source cited: {decision.pending_source}"
             parts.append(f"{point}={decision.variant} ({source})")
+        overrides = "".join(
+            f", {point} overridden" for point, d in self.rulings.stamp().items() if d["overridden"]
+        )
         return (
-            f"Methodology {self.rulings.methodology_version}, profile {self.rulings.profile}: "
+            f"Methodology {self.rulings.methodology_version}, profile {self.rulings.profile}{overrides}: "
             + "; ".join(parts) + "."
         )
 

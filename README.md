@@ -175,7 +175,7 @@ directly: a limit that differs from the profile's makes the result's profile `cu
 and that limit is listed as "no source cited" rather than under an AAOIFI clause.
 
 Every result states `methodology_version`, `profile` and, in `rulings`, each decision
-point's `variant`, `value`, `description`, `citations` and `pending_source`; the text
+point's `variant`, `overridden` (chosen apart from the profile), `value`, `description`, `citations` and `pending_source`; the text
 report ends with the same. Under `market_cap_only` or `total_assets_only` both
 methods are still computed and reported, but only the chosen one decides the verdict.
 With `normalized` purification and no per-class share counts, purification is

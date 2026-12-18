@@ -65,9 +65,10 @@ class Decision:
     citations: tuple
     pending_source: Optional[str] = None
 
-    def as_dict(self, text: str) -> dict:
+    def as_dict(self, text: str, overridden: bool) -> dict:
         return {
             "variant": self.variant,
+            "overridden": overridden,
             "value": text,
             "description": self.description,
             "citations": list(self.citations),
@@ -95,7 +96,11 @@ class Rulings:
         }
 
     def stamp(self) -> dict:
-        return {point: d.as_dict(self.value_text[point]) for point, d in self.decisions.items()}
+        # Overridden: chosen apart from the profile, by name or by a custom threshold.
+        return {
+            point: d.as_dict(self.value_text[point], point in self.overrides or d.variant == CUSTOM_VARIANT)
+            for point, d in self.decisions.items()
+        }
 
 
 def resolve(

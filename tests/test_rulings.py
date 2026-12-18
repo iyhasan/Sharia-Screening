@@ -84,7 +84,7 @@ def test_every_result_states_version_profile_and_each_ruling_with_its_citation()
     assert result.profile == "owner_default"
     assert set(result.rulings) == set(load_rulebook()["decision_points"])
     assert result.rulings["debt_threshold"] == {
-        "variant": "aaoifi_30pct", "value": "0.30", "description": "Interest-bearing debt at most 30%.",
+        "variant": "aaoifi_30pct", "overridden": False, "value": "0.30", "description": "Interest-bearing debt at most 30%.",
         "citations": ["AAOIFI SS 21 §3/4/2"], "pending_source": None,
     }
     assert f"Methodology {result.methodology_version}, profile owner_default: " in result.report
@@ -127,6 +127,8 @@ def test_unknown_names_raise(kwargs, message):
 def test_api_passes_profile_and_overrides_and_raises_on_unknown_names():
     result = screen_ticker("T", Stub(), rulings={"limit_comparison": "exclusive"}, fail_on_insufficient_data=False)
     assert result.rulings["limit_comparison"]["variant"] == "exclusive"
+    assert result.rulings["limit_comparison"]["overridden"] is True
+    assert "profile owner_default, limit_comparison overridden: " in result.report
     results = screen_many(["T"], Stub(), profile="owner_default", rulings={"headline_basis": "market_cap_only"})
     assert results[0].headline_basis == "market_cap_only"
     with pytest.raises(ConfigurationError):
@@ -139,7 +141,7 @@ def test_custom_threshold_marks_the_profile_custom_and_drops_the_aaoifi_citation
     result = screen(thresholds={"debt_to_market_cap": Decimal("0.25")})
     assert result.profile == "custom"
     debt = result.rulings["debt_threshold"]
-    assert (debt["variant"], debt["value"], debt["citations"]) == ("custom", "0.25", [])
+    assert (debt["variant"], debt["value"], debt["citations"], debt["overridden"]) == ("custom", "0.25", [], True)
     assert "AAOIFI §3/4/2" not in result.citations
     assert "debt_threshold=custom (0.25): no source cited" in result.citations
     # The other limits keep their sources.
