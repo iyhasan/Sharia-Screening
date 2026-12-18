@@ -36,7 +36,7 @@ results/
 screenshots/
 scripts/*.dot
 scripts/*.dot.*
-./*.egg-info
+*.egg-info/
 .venv/
 *.pyc
 
