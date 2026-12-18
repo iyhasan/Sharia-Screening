@@ -6,34 +6,26 @@ updated. Agents do not settle these.
 
 ## Blocking the Critical features
 
-- [ ] **Headline basis** (rule: Interest-bearing debt ratio). Does debt over
-  market cap (as §3/4/2 states) or over total assets decide the verdict, or must
-  a stock pass both? Today total assets decides, so debt at 2× market cap can
-  come out compliant.
 - [ ] **Industry classification** (rule: Prohibited activity exclusion). Which
-  industries are excluded (sign-off of `docs/INDUSTRY-TABLE-REVIEW.md`)? Should "financial services", "bank", "insurance" and "defense" stay
-  blanket exclusions? Which words cover brewers, wineries, distilleries and
-  firearms?
+  industries are excluded (sign-off of `docs/INDUSTRY-TABLE-REVIEW.md`)? Should
+  "financial services", "bank" and "insurance" stay blanket exclusions?
 - [ ] **Non-permissible income** (rule: Non-permissible income ratio). Interest income alone
   is a lower bound: may it support a compliant verdict and a purification
   amount? Do dividends count? Is total income revenue only?
 
 ## Other inputs and limits
 
-- [ ] **Statement age** (rule: Data reference period): the maximum age of a
-  filing before a screen is insufficient data.
 - [ ] **Debt** (rule: Interest-bearing debt ratio): do convertible notes, notes
   payable, credit lines and finance leases count?
 - [ ] **Deposits** (rule: Interest-bearing deposits ratio): do marketable debt
   securities and term deposits count, and is all cash interest-bearing?
-- [ ] **Tangible assets** (rule: Tangible assets composition): one third or 30%
-  (check against the standard's text), whether receivables count, and whether
-  0.3333 or exactly 1/3 is the limit.
-- [ ] **Limits**: confirm a ratio exactly at a limit passes, for all four screens.
+- [ ] **Tangible assets minimum** (rule: Tangible assets composition): one third
+  or 30%, and 0.3333 or exactly 1/3? An agent is finding the standard's text to
+  report back with the citation; 0.3333 stays meanwhile.
 - [ ] **Estimates** (rule: Missing data is a hard stop): may an estimate that
   can only make the verdict stricter be used by default?
-- [ ] **Purification** (rule: Purification amount): compute it when only the
-  market-cap method passes? Pro-rate by holding period or by dividends received?
+- [ ] **Purification** (rule: Purification amount): pro-rate by holding period
+  or by dividends received?
 - [ ] **Market-cap date** (rule: Data reference period): take market cap at the
   statement date rather than today?
 
@@ -65,6 +57,19 @@ updated. Agents do not settle these.
   and a company not in it gets normalized `unknown`. Equal dividend rights are
   enough for weight 1 (GHC). When no complete SEC count exists, Yahoo's count is
   used as an estimate, flagged in `estimation_notes`.
+- [x] **Headline basis** (2026-12-17, rule: Interest-bearing debt ratio). A
+  stock must pass both the market-cap and the total-assets method.
+- [x] **Statement age** (2026-12-17, rule: Data reference period). At most 18
+  months; older is `insufficient_data` (`stale_financials`).
+- [x] **Limits** (2026-12-17). A ratio exactly at a limit passes.
+- [x] **Tangible assets composition** (2026-12-17). Real assets only: PP&E,
+  inventory, right-of-use and other physical assets. Cash and receivables don't
+  count, and net tangible assets is never used.
+- [x] **Sector coverage** (2026-12-17, rule: Prohibited activity exclusion).
+  Exclude alcohol producers, interest-based lenders and card networks. Weapons
+  are not prohibited in themselves: only companies on a hand-kept, cited list
+  (products contributing to genocide and similar) are excluded; other weapons
+  and defense companies screen on their ratios with a `weapons_review` flag.
 
 ## Behaviour already coded, needs confirmation
 
