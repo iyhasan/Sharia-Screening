@@ -76,8 +76,8 @@ def build(sec, yahoo=None):
     return unified
 
 
-def yahoo_notes(financials):
-    return [n for n in financials.estimation_notes if "Yahoo" in n]
+def yahoo_notes(financials, field):
+    return [n for n in financials.estimation_notes if "Yahoo" in n and n.startswith(field)]
 
 
 @pytest.mark.parametrize(
@@ -88,7 +88,7 @@ def test_reported_sec_zero_is_kept_not_replaced_by_yahoo(sec_field, result_field
     financials = build(FakeSec(sec_financials(**{sec_field: Decimal("0")}))).get_financials("TEST")
 
     assert getattr(financials, result_field) == Decimal("0")
-    assert yahoo_notes(financials) == []
+    assert yahoo_notes(financials, sec_field) == []
 
 
 @pytest.mark.parametrize(
@@ -106,7 +106,7 @@ def test_missing_sec_figure_falls_back_to_yahoo_with_a_note(sec_field, result_fi
     financials = build(FakeSec(sec_financials(**{sec_field: None}))).get_financials("TEST")
 
     assert getattr(financials, result_field) == yahoo_value
-    assert yahoo_notes(financials) == [
+    assert yahoo_notes(financials, sec_field) == [
         f"{sec_field} taken from Yahoo Finance (no SEC figure); its period may differ from as_of"
     ]
 
@@ -142,6 +142,15 @@ def test_reported_interest_income_still_screens():
 
     assert result.status == "compliant"
     assert result.ratios["non_permissible_income_pct"] == Decimal("0.50")
+
+
+def test_companyfacts_set_aside_by_the_filing_check_does_not_come_back():
+    # Without a filing to confirm one class, companyfacts may count one class only:
+    # the fallback is Yahoo's count, flagged (owner ruling 2026-12-17), not companyfacts.
+    financials = build(FakeSec(sec_financials(shares_outstanding=Decimal("10")))).get_financials("TEST")
+
+    assert financials.outstanding_shares == Decimal("94")
+    assert len(yahoo_notes(financials, "shares_outstanding")) == 1
 
 
 def test_prohibited_segment_revenue_without_interest_income_is_only_part_of_the_total():

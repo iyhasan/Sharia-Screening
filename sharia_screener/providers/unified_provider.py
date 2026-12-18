@@ -194,7 +194,12 @@ class UnifiedProvider(DataProvider):
             ticker, sec_fin.get("shares_outstanding"), estimation_notes
         )
         if outstanding_shares is None:
-            outstanding_shares = sec_or_yahoo("shares_outstanding", yf_market)
+            # Not sec_or_yahoo: _share_counts already set companyfacts aside, as it may count one class only.
+            outstanding_shares = yf_market.get("shares_outstanding")
+            if outstanding_shares is not None:
+                estimation_notes.append(
+                    "shares_outstanding taken from Yahoo Finance (no SEC figure); its period may differ from as_of"
+                )
         as_of = sec_fin.get("as_of")
 
         if market_cap is not None and as_of:
