@@ -141,7 +141,9 @@ Scholars and standard-setters differ on several points of the screen, so you pic
 ruling you follow. `docs/RULINGS.md` sets out the positions and their sources. The
 rulebook, `sharia_screener/data/rulings.json`, turns them into **decision points**,
 each with named **variants** (a value, a short description and citations: source,
-clause and page, marked "(mirror copy)" when the text was read only in a copy), and
+clause and page, marked "(mirror copy)" when the text was read only in a copy; a
+position that is the owner's own cites only the owner's ruling, with any related clause
+in its description), and
 named **profiles** that choose one variant per decision point. `owner_default` (the
 default) is the owner's rulings of 2026-12-17 and gives the behaviour described above.
 
@@ -153,6 +155,8 @@ default) is the owner's rulings of 2026-12-17 and gives the behaviour described 
 | `deposits_threshold` | the same, plus `none` (no deposits test) |
 | `deposits_scope` | `cash_and_equivalents`; `cash_plus_interest_bearing_securities`†, `interest_bearing_only`† |
 | `non_permissible_income_threshold` | `aaoifi_5pct`, `five_pct`, `zero` |
+| `npi_denominator` | `revenue` (what the providers give as `total_income`); `revenue_plus_interest`†, `total_income`† |
+| `npi_scope` | `interest_and_prohibited_revenue`; `include_noncompliant_dividends`† |
 | `tangible_assets_minimum` | `one_third_4dp` (0.3333), `exact_one_third`, `thirty_percent`, `kmi_25pct`, `majority_51pct`, `none_operating_company`, `no_test` |
 | `tangible_scope`, `tangible_value` | `physical_only`, `book`; `assets_benefits_rights`†, `market`† |
 | `liquid_assets_maximum` | `no_test`; `msci_70pct`†, `yasaar_50pct`†, `fr_ir_67pct`† |
@@ -168,29 +172,31 @@ default) is the owner's rulings of 2026-12-17 and gives the behaviour described 
 
 † **Unsupported**: the position needs data the providers do not give (averaged market
 cap, enterprise value, receivables, share price, dividends received, capital gains,
-intangibles, deposits apart from cash). Choosing one raises `ConfigurationError`; the
+intangibles, deposits apart from cash, income other than revenue). Choosing one raises `ConfigurationError`; the
 screener never computes something else in its place. A variant whose source is not yet
 cited would carry `pending_source`, could only be chosen explicitly, and would be
 cited as "no source cited".
 
-| Profile | What it follows | Where it departs from its source (stated in each result) |
+| Profile | What it follows | Main departures from its source (all are stated in each result) |
 |---|---|---|
 | `owner_default` | The owner's rulings of 2026-12-17 | — |
-| `aaoifi_ss21` | SS 21 as written: market cap decides, 30% tangible minimum (cl. 3/19) | deposits are all cash; physical assets at book value; owner's sector table and 18-month age |
-| `sp_djim` | S&P Shariah / DJIM: under 30% of market cap, 5% income, no tangible test | market cap of the day, not 36/24-month averages; no buffers |
-| `msci` | MSCI Islamic: 33.33% of total assets | no 70% liquid-assets cap; no entry/exit buffers |
-| `ftse_yasaar` | FTSE Yasaar: under 33.333% of total assets | no 50% liquid-assets cap; no two-quarter band |
-| `sc_malaysia` | SC Malaysia: under 33% of total assets | deposits are all cash, not conventional cash only |
-| `kmi` | Pakistan KMI: under 33% of total assets, illiquid assets at least 25% | no share-price vs net liquid assets test |
-| `al_rajhi` | Al Rajhi board: debt 33%, no deposits test | total assets instead of enterprise value (stricter) |
-| `albilad` | Albilad rule 505: 30% of total assets | no 5%-of-expenses interest test |
-| `ojk` | Indonesia OJK: debt 45% of total assets, no deposits test | — beyond the sector table and statement age |
-| `fr_idealratings` | FR IdealRatings: 30% of market cap | market cap of the day, not a 12-month average; no 67% liquid cap |
-| `pure_no_riba` | IIFA Res. 63, the Permanent Committee, Ibn Baz, al-Usaimi: no riba at all | all cash counts as deposits, so any cash fails |
+| `aaoifi_ss21` | SS 21 as written: market cap decides, 30% tangible minimum (cl. 3/19) | deposits are all cash (either way); revenue as total income (stricter); physical assets at book value |
+| `sp_djim` | S&P Shariah / DJIM: under 30% of market cap, 5% income, no tangible test | **looser**: deposits leave out interest-bearing securities; sector list (cannabis, gold trading); day's market cap, not 36/24-month averages |
+| `msci` | MSCI Islamic: 33.33% of total assets | **looser**: no 70% liquid-assets cap; deposits; sector list (defense, cannabis) |
+| `ftse_yasaar` | FTSE Yasaar: under 33.333% of total assets | **looser**: no 50% liquid-assets cap; deposits; sector list (defense, non-halal food) |
+| `sc_malaysia` | SC Malaysia: under 33% of total assets | **looser**: dividends from non-compliant holdings not counted; sector list (non-halal food) |
+| `kmi` | Pakistan KMI: under 33% of total assets, illiquid assets at least 25% | **looser**: no share-price test; right-of-use assets count as tangible; non-compliant dividends not counted |
+| `al_rajhi` | Al Rajhi board: debt 33%, no deposits test | stricter only: total assets instead of enterprise value; owner's sector table |
+| `albilad` | Albilad rule 505: 30% of total assets | **looser**: no 5%-of-expenses interest test |
+| `ojk` | Indonesia OJK: debt 45% of total assets, no deposits test | **looser**: sector list (non-halal food); revenue as total income (stricter) |
+| `fr_idealratings` | FR IdealRatings: 30% of market cap | **looser**: no 67% liquid cap; deposits; day's market cap, not a 12-month average |
+| `pure_no_riba` | IIFA Res. 63, the Permanent Committee, Ibn Baz, al-Usaimi: no riba at all | any cash fails, as all cash counts as deposits; stricter than al-Usaimi on non-riba income |
 
 Every profile except `owner_default` uses the owner's sector table and 18-month statement
-age; each result names these departures in `rulings.<point>.profile_deviation` and in a
-"Not the profile source's own method" sentence at the end of the report.
+age. Each departure starts with which way it cuts (`Stricter`, `Looser` or `Either way`)
+and is in `rulings.<point>.profile_deviation` and in a "Not the profile source's own
+method" sentence at the end of the report, followed by "Can be looser than the source of
+profile ... on:" listing the points that may pass a stock the source would fail.
 
 ```python
 engine = ScreenEngine(provider, profile="msci")

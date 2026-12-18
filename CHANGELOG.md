@@ -23,6 +23,12 @@ or tracker record they implement. Results carry `methodology_version`.
   `owner_default` gives the same verdicts as before.
 - Every result states `methodology_version`, `profile` and the variant, citations and
   any profile deviation for each decision point (feature 6b20c6f4b2a8db9df80a14c4).
+- Citations name only what each source says: positions that are the owner's own
+  (18-month statement age, both methods must pass, 0.3333 tangible minimum, market cap
+  of the day) cite the owner's ruling alone, and every departure of a named profile from
+  its source says whether it is stricter, looser or either.
+- New decision points `npi_denominator` (revenue, as the providers give it) and
+  `npi_scope`; their other positions are unsupported.
 - Custom `thresholds=` make the profile `custom` and are no longer cited as AAOIFI's.
 - The deposits figure (all cash and cash equivalents) is cited to the index providers'
   scope, decision point `deposits_scope`, not to AAOIFI §3/4/3, which counts
