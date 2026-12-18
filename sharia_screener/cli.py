@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from dataclasses import asdict
+from datetime import date
 from decimal import Decimal
 from typing import Dict
 
@@ -19,6 +20,8 @@ def _decimal_to_str(value: object) -> str:
     # Strings, not floats, so money and ratios keep their exact Decimal value.
     if isinstance(value, Decimal):
         return str(value)
+    if isinstance(value, date):
+        return value.isoformat()
     raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
 
 

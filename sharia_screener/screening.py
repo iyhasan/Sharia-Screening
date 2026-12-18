@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import calendar
 import re
+from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Optional
 
@@ -18,6 +20,7 @@ AAOIFI_CITATIONS = {
     "non_perm_income": "AAOIFI §3/4/4",
     "tangible_assets": "AAOIFI §3/1 note, Basis B item 18",
     "data_period": "AAOIFI §3/4/5",
+    "statement_age": "AAOIFI §3/4/5 (Data reference period; owner ruling 2026-12-17: at most 18 months)",
     # §3/4/2 and §3/4/3 state the debt and deposits limits against market capitalisation.
     "market_cap_basis": "AAOIFI §3/4/2, §3/4/3 (market capitalisation)",
     "purification": "AAOIFI §3/4/6/1–§3/4/6/4",
@@ -33,6 +36,10 @@ DEFAULT_THRESHOLDS = {
 # Owner ruling 2026-12-17: compliant only when both the total-assets (book) and the
 # market-cap method pass.
 HEADLINE_BASIS = "both_must_pass"
+
+# Owner ruling 2026-12-17 (rule: Data reference period): statements older than this
+# at screening time give insufficient_data (stale_financials).
+MAX_STATEMENT_AGE_MONTHS = 18
 
 FINANCIAL_INPUTS = (
     "market_cap",
@@ -63,6 +70,7 @@ UNKNOWN_INPUT_AFFECTS = {
     "total_assets": ["debt", "deposits", "tangible_assets"],
     "tangible_assets": ["tangible_assets"],
     "outstanding_shares": ["purification"],
+    "statement_date": ["debt", "deposits", "non_permissible_income", "tangible_assets", "purification"],
 }
 
 PROHIBITED_KEYWORDS = {
@@ -127,10 +135,57 @@ def matches_keyword(text: str, keywords) -> bool:
     return any(re.search(_keyword_pattern(keyword.lower()), text) for keyword in keywords)
 
 
+def _today() -> date:
+    return date.today()
+
+
+def _add_months(day: date, months: int) -> date:
+    month_index = day.month - 1 + months
+    year, month = day.year + month_index // 12, month_index % 12 + 1
+    return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
+
+
+def _whole_months(start: date, end: date) -> int:
+    months = (end.year - start.year) * 12 + end.month - start.month
+    return months - 1 if _add_months(start, months) > end else months
+
+
 class ScreenEngine:
-    def __init__(self, provider: DataProvider, thresholds: Optional[dict] = None):
+    def __init__(self, provider: DataProvider, thresholds: Optional[dict] = None, *, today: Optional[date] = None):
         self.provider = provider
         self.thresholds = {**DEFAULT_THRESHOLDS, **(thresholds or {})}
+        # None reads the clock at each screen.
+        self.today = today
+
+    def _data_period(self, financials) -> dict:
+        today = self.today or _today()
+        balance, income = financials.balance_sheet_date, financials.income_period_end
+        period = {
+            "balance_sheet_date": balance,
+            "income_period_end": income,
+            "screened_on": today,
+            "age_months": None,
+            "max_age_months": MAX_STATEMENT_AGE_MONTHS,
+            "stale": None,
+        }
+        if balance is not None:
+            # The older statement decides: income for a year ending before the balance sheet is that old.
+            oldest = min(d for d in (balance, income) if d is not None)
+            period["age_months"] = _whole_months(oldest, today)
+            period["stale"] = today > _add_months(oldest, MAX_STATEMENT_AGE_MONTHS)
+        return period
+
+    def _describe_period(self, period: dict) -> str:
+        dates = f"balance sheet {period['balance_sheet_date'] or 'unknown'}"
+        if period["income_period_end"] is not None:
+            dates += f", income period ended {period['income_period_end']}"
+        if period["age_months"] is None:
+            age = "age unknown"
+        else:
+            age = f"{period['age_months']} months old"
+            if period["stale"]:
+                age += f", over the {period['max_age_months']}-month limit,"
+        return f"Statements: {dates}; {age} on {period['screened_on']} (limit {period['max_age_months']} months)."
 
     def _exact_ratio(self, numerator: Decimal, denominator: Decimal) -> Optional[Decimal]:
         try:
@@ -424,6 +479,52 @@ class ScreenEngine:
                 **industry,
             )
 
+        period = self._data_period(financials)
+        period_note = " " + self._describe_period(period)
+        stale_context = {
+            "estimation_notes": getattr(financials, "estimation_notes", []),
+            "citation": AAOIFI_CITATIONS["statement_age"],
+            **industry,
+        }
+        if period["age_months"] is None:
+            # Owner ruling 2026-12-17: an undated statement cannot show it is recent enough.
+            if fail_on_insufficient_data:
+                raise UpstreamDataError(
+                    f"Statement date of {ticker} is unknown; its age cannot be checked",
+                    missing_inputs=["statement_date"],
+                )
+            result = self._insufficient_data_result(
+                ticker,
+                "statement_date_unknown",
+                missing_inputs=["statement_date"],
+                detail=(getattr(financials, "unknown_reasons", {}) or {}).get(
+                    "statement_date", "no balance-sheet date was given"
+                ) + "; the statements' age cannot be checked.",
+                **stale_context,
+            )
+        elif any(d is not None and d > period["screened_on"] for d in (
+            financials.balance_sheet_date, financials.income_period_end
+        )):
+            if fail_on_insufficient_data:
+                raise ValidationError(f"Statement date of {ticker} is after the screening date")
+            result = self._insufficient_data_result(
+                ticker, "invalid_financial_data", detail="Invalid: statement date is after the screening date.",
+                **stale_context,
+            )
+        elif period["stale"]:
+            if fail_on_insufficient_data:
+                raise UpstreamDataError(
+                    f"Financials of {ticker} are {period['age_months']} months old, "
+                    f"over the {MAX_STATEMENT_AGE_MONTHS}-month limit"
+                )
+            result = self._insufficient_data_result(ticker, "stale_financials", **stale_context)
+        else:
+            result = None
+        if result is not None:
+            result.data_period = period
+            result.report += period_note
+            return result
+
         unknown = [name for name in FINANCIAL_INPUTS if getattr(financials, name) is None]
         given = getattr(financials, "unknown_reasons", {}) or {}
         reasons = {n: given.get(n) or "not provided by the data source" for n in unknown}
@@ -636,6 +737,7 @@ class ScreenEngine:
             unknown_inputs=self._unknown_inputs(unknown, reasons),
             purification=purification,
             share_count_methods=share_count_methods(financials, purification["status"] == "computed", shares_held),
+            data_period=period,
         )
-        result.report = self._report(result) + industry_note
+        result.report = self._report(result) + period_note + industry_note
         return result
