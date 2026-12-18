@@ -10,6 +10,7 @@ from sharia_screener.exceptions import UpstreamDataError, ValidationError
 from sharia_screener.industry import classify_industry, describe, excluded_company, industry_unknown
 from sharia_screener.models import ScreeningResult
 from sharia_screener.providers.base import DataProvider
+from sharia_screener.rulings import resolve
 from sharia_screener.share_methods import describe as describe_share_methods, share_count_methods
 
 
@@ -26,20 +27,24 @@ AAOIFI_CITATIONS = {
     "purification": "AAOIFI §3/4/6/1–§3/4/6/4",
 }
 
-DEFAULT_THRESHOLDS = {
-    "debt_to_market_cap": Decimal("0.30"),
-    "deposits_to_market_cap": Decimal("0.30"),
-    "non_perm_income_pct": Decimal("0.05"),
-    "tangible_assets_pct": Decimal("0.3333"),
+# The default profile's choices, kept as names for callers; the rulebook
+# (data/rulings.json) is their source and each engine reads its own profile.
+_DEFAULT_RULINGS = resolve()
+DEFAULT_THRESHOLDS = _DEFAULT_RULINGS.thresholds()
+HEADLINE_BASIS = _DEFAULT_RULINGS.value("headline_basis")
+MAX_STATEMENT_AGE_MONTHS = _DEFAULT_RULINGS.value("statement_age")
+
+# Which methods decide the headline verdict under each headline_basis variant.
+DECIDING_METHODS = {
+    "both_must_pass": ("aaoifi_book_method", "market_cap_method"),
+    "market_cap_only": ("market_cap_method",),
+    "total_assets_only": ("aaoifi_book_method",),
 }
-
-# Owner ruling 2026-12-17: compliant only when both the total-assets (book) and the
-# market-cap method pass.
-HEADLINE_BASIS = "both_must_pass"
-
-# Owner ruling 2026-12-17 (rule: Data reference period): statements older than this
-# at screening time give insufficient_data (stale_financials).
-MAX_STATEMENT_AGE_MONTHS = 18
+HEADLINE_WORDING = {
+    "both_must_pass": "both must pass",
+    "market_cap_only": "market_cap_method decides",
+    "total_assets_only": "aaoifi_book_method decides",
+}
 
 FINANCIAL_INPUTS = (
     "market_cap",
@@ -175,9 +180,23 @@ def _whole_months(start: date, end: date) -> int:
 
 
 class ScreenEngine:
-    def __init__(self, provider: DataProvider, thresholds: Optional[dict] = None, *, today: Optional[date] = None):
+    def __init__(
+        self,
+        provider: DataProvider,
+        thresholds: Optional[dict] = None,
+        *,
+        today: Optional[date] = None,
+        profile: Optional[str] = None,
+        rulings: Optional[dict] = None,
+    ):
+        """profile names a rulings profile (default owner_default); rulings overrides
+        single decision points by variant name. thresholds, kept for callers, sets
+        limits directly: any that differ make the profile 'custom', with no citation."""
         self.provider = provider
-        self.thresholds = {**DEFAULT_THRESHOLDS, **(thresholds or {})}
+        self.rulings = resolve(profile, rulings, thresholds)
+        self.thresholds = self.rulings.thresholds()
+        self.max_age_months = self.rulings.value("statement_age")
+        self.headline_basis = self.rulings.value("headline_basis")
         # None reads the clock at each screen.
         self.today = today
 
@@ -189,14 +208,14 @@ class ScreenEngine:
             "income_period_end": income,
             "screened_on": today,
             "age_months": None,
-            "max_age_months": MAX_STATEMENT_AGE_MONTHS,
+            "max_age_months": self.max_age_months,
             "stale": None,
         }
         if balance is not None:
             # The older statement decides: income for a year ending before the balance sheet is that old.
             oldest = min(d for d in (balance, income) if d is not None)
             period["age_months"] = _whole_months(oldest, today)
-            period["stale"] = today > _add_months(oldest, MAX_STATEMENT_AGE_MONTHS)
+            period["stale"] = today > _add_months(oldest, self.max_age_months)
         return period
 
     def _describe_period(self, period: dict) -> str:
@@ -218,6 +237,11 @@ class ScreenEngine:
             return numerator / denominator
         except (InvalidOperation, ZeroDivisionError):
             return None
+
+    def _breaches(self, ratio: Decimal, threshold: Decimal, is_minimum: bool) -> bool:
+        if self.rulings.value("limit_comparison") == "exclusive":
+            return ratio <= threshold if is_minimum else ratio >= threshold
+        return ratio < threshold if is_minimum else ratio > threshold
 
     def _round_ratio(self, ratio: Optional[Decimal]) -> Optional[Decimal]:
         if ratio is None:
@@ -550,7 +574,7 @@ class ScreenEngine:
             if fail_on_insufficient_data:
                 raise UpstreamDataError(
                     f"Financials of {ticker} are {period['age_months']} months old, "
-                    f"over the {MAX_STATEMENT_AGE_MONTHS}-month limit"
+                    f"over the {self.max_age_months}-month limit"
                 )
             result = self._insufficient_data_result(ticker, "stale_financials", **stale_context)
         else:
@@ -597,9 +621,9 @@ class ScreenEngine:
                 ratio = exact(numerator, denominator)
                 threshold = self.thresholds[threshold_key]
                 floor = financials.non_permissible_income_floor if numerator == "non_permissible_income" else None
-                if missing == [numerator] and floor is not None and (
-                    self._exact_ratio(floor, getattr(financials, denominator)) or 0
-                ) > threshold:
+                if missing == [numerator] and floor is not None and self._breaches(
+                    self._exact_ratio(floor, getattr(financials, denominator)) or Decimal(0), threshold, False
+                ):
                     # Owner ruling 2026-12-17: the known part alone is over the limit, so the whole is too.
                     status = "fail"
                     reason = f"{numerator} unknown: {reasons[numerator]}; its known part ({floor}) alone is over the limit"
@@ -609,7 +633,7 @@ class ScreenEngine:
                     reason = "; ".join(f"{n} unknown: {reasons[n]}" for n in missing)
                 elif ratio is None:
                     status, reason = "unknown", "ratio could not be calculated"
-                elif (ratio < threshold) if is_minimum else (ratio > threshold):
+                elif self._breaches(ratio, threshold, is_minimum):
                     status, reason = "fail", None
                     codes.append(fail_code)
                 else:
