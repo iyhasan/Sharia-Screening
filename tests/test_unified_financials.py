@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -220,3 +221,37 @@ def test_prohibited_segment_revenue_over_the_limit_fails_without_interest_income
     if status == "non_compliant":
         assert result.reason_codes == ["non_permissible_income_exceeded"]
         assert result.purification["status"] == "not_applicable"
+
+
+def test_statement_dates_come_from_sec():
+    financials = build(FakeSec(sec_financials())).get_financials("TEST")
+
+    assert (financials.balance_sheet_date, financials.income_period_end) == (date(2026, 9, 30), date(2026, 9, 30))
+
+
+@pytest.mark.parametrize("sec_field, balance, income", [
+    # Yahoo's balance sheet is dated 2026-06-30 and its income statement 2025-12-31.
+    ("total_assets", date(2026, 6, 30), date(2026, 9, 30)),
+    ("cash_equivalents", date(2026, 6, 30), date(2026, 9, 30)),
+    ("total_income", date(2026, 9, 30), date(2025, 12, 31)),
+])
+def test_a_yahoo_figure_brings_in_its_older_statement_date(sec_field, balance, income):
+    financials = build(FakeSec(sec_financials(**{sec_field: None}))).get_financials("TEST")
+
+    assert (financials.balance_sheet_date, financials.income_period_end) == (balance, income)
+
+
+@pytest.mark.parametrize("sec, yahoo", [
+    ({"balance_sheet_date": None}, {}),
+    ({"income_period_end": None}, {}),
+    ({"total_assets": None}, {"balance_sheet_date": None}),
+])
+def test_an_undated_figure_leaves_the_statement_date_unknown(sec, yahoo):
+    provider = build(FakeSec(sec_financials(**sec)), FakeYahoo(financials={**YAHOO_FINANCIALS, **yahoo}))
+    financials = provider.get_financials("TEST")
+
+    assert financials.balance_sheet_date is None
+    result = ScreenEngine(provider).screen("TEST", fail_on_insufficient_data=False)
+    assert (result.status, result.reason_codes) == ("insufficient_data", ["statement_date_unknown"])
+    assert result.unknown_inputs[0]["input"] == "statement_date"
+    assert "has no date; the statements' age cannot be checked" in result.report
