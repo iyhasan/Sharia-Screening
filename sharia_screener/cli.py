@@ -6,7 +6,7 @@ import os
 from dataclasses import asdict
 from datetime import date
 from decimal import Decimal
-from typing import Dict
+from typing import Dict, List
 
 from sharia_screener.api import normalize_holdings, screen_many
 from sharia_screener.exceptions import ConfigurationError, ScreeningError, ValidationError
@@ -34,6 +34,19 @@ def parse_holdings(value: str) -> Dict[str, Decimal]:
     if not isinstance(payload, dict):
         raise ValidationError("--holdings must be a JSON object of ticker to share count")
     return normalize_holdings(payload)
+
+
+def parse_rulings(values: List[str]) -> Dict[str, str]:
+    """--ruling POINT=VARIANT pairs; the names themselves are checked against the rulebook."""
+    rulings: Dict[str, str] = {}
+    for value in values:
+        point, sep, variant = value.partition("=")
+        if not sep or not point.strip() or not variant.strip():
+            raise ValidationError(f"--ruling must be DECISION_POINT=VARIANT, got {value!r}")
+        if point.strip() in rulings:
+            raise ValidationError(f"--ruling gives {point.strip()} more than once")
+        rulings[point.strip()] = variant.strip()
+    return rulings
 
 
 def load_json_file(path: str | None) -> dict:
@@ -88,6 +101,20 @@ def main() -> None:
         help="JSON map of holdings, e.g. '{""AAPL"": 10}'",
     )
 
+    parser.add_argument(
+        "--profile",
+        type=str,
+        default=None,
+        help="Rulings profile from sharia_screener/data/rulings.json (default owner_default)",
+    )
+    parser.add_argument(
+        "--ruling",
+        action="append",
+        default=[],
+        metavar="DECISION_POINT=VARIANT",
+        help="Replace one decision point's variant, e.g. --ruling headline_basis=market_cap_only; repeatable",
+    )
+
     args = parser.parse_args()
 
     tickers = []
@@ -100,6 +127,7 @@ def main() -> None:
 
     try:
         holdings = parse_holdings(args.holdings) if args.holdings else {}
+        rulings = parse_rulings(args.ruling)
         if args.provider == "local":
             if args.json:
                 try:
@@ -115,7 +143,10 @@ def main() -> None:
             segment_rules = load_json_file(args.segment_rules)
             provider = UnifiedProvider(sec_user_agent=args.sec_user_agent, segment_rules=segment_rules)
 
-        results = screen_many(tickers, provider, holdings=holdings, fail_on_insufficient_data=False)
+        results = screen_many(
+            tickers, provider, holdings=holdings, fail_on_insufficient_data=False,
+            profile=args.profile, rulings=rulings,
+        )
         print(json.dumps({"results": [asdict(r) for r in results]}, indent=2, default=_decimal_to_str))
     except ScreeningError as exc:
         raise SystemExit(f"Screening failed: {exc}") from exc

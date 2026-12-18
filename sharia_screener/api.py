@@ -28,9 +28,14 @@ def screen_ticker(
     *,
     shares_held: Optional[Decimal] = None,
     fail_on_insufficient_data: bool = True,
+    profile: Optional[str] = None,
+    rulings: Optional[Mapping[str, str]] = None,
 ) -> ScreeningResult:
-    """Screen a single ticker using the provided data provider."""
-    engine = ScreenEngine(provider=provider)
+    """Screen a single ticker using the provided data provider.
+
+    profile names a rulings profile (default owner_default); rulings maps decision
+    points to variant names that replace the profile's choice."""
+    engine = ScreenEngine(provider=provider, profile=profile, rulings=rulings)
     return engine.screen(
         ticker,
         shares_held=shares_held,
@@ -44,9 +49,11 @@ def screen_many(
     *,
     holdings: Optional[Mapping[str, Decimal]] = None,
     fail_on_insufficient_data: bool = True,
+    profile: Optional[str] = None,
+    rulings: Optional[Mapping[str, str]] = None,
 ) -> list[ScreeningResult]:
-    """Screen multiple tickers using a shared provider."""
-    engine = ScreenEngine(provider=provider)
+    """Screen multiple tickers using a shared provider, under one profile and overrides."""
+    engine = ScreenEngine(provider=provider, profile=profile, rulings=rulings)
     results: list[ScreeningResult] = []
     # Checked before any ticker is screened, so bad input stops the batch at once.
     holdings = normalize_holdings(holdings or {})
