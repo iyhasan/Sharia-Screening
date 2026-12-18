@@ -204,33 +204,36 @@ text, not in the verdict.
   was not read.
 - **SPSH, DJIM, KMI, RAJHI, OSAIMI, OJK** exclude the business itself; the 5%
   non-permissible income test then applies to everyone else.
-- **MSCI, FTSE-YAS, FTSE-IR, SC-MY** exclude a company whose revenue from the
-  listed activities (with interest, in MSCI, SC-MY and FTSE-YAS) reaches the 5%
+- **FTSE-YAS, FTSE-IR, SC-MY** exclude a company whose revenue from the
+  listed activities (with interest, in SC-MY and FTSE-YAS) reaches the 5%
   limit: a tolerance, not a core-business test.
+- **MSCI §2.1** does both: it excludes companies "directly active in, or derive
+  more than 5% of their revenue" from the listed activities.
 - **SC-MY** adds a qualitative test: the public perception or image of the
   activity from the standpoint of Islamic teaching.
 
 ### Activity by source
 
-Y = excluded; 5% = counted in a 5% revenue tolerance; — = not named.
+Y = excluded as a business; 5% = counted in a 5% revenue tolerance; Y or 5% = either
+(MSCI); — = not named.
 
 | Activity | AAOIFI-21 | SPSH | DJIM | MSCI | FTSE-YAS | FTSE-IR | FR-IR | SC-MY | RAJHI | OJK | KMI | Owner default |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Alcohol | Y (2/1) | Y | Y | 5% | 5% | 5% | Y | 5% | Y | Y | Y | Y |
-| Pork | Y (2/1, 3/4/1) | Y | Y (incl. venues selling pork) | 5% | 5% | 5% | Y | 5% | Y | Y | Y | Y |
+| Alcohol | Y (2/1) | Y | Y | Y or 5% | 5% | 5% | Y | 5% | Y | Y | Y | Y |
+| Pork | Y (2/1, 3/4/1) | Y | Y (incl. venues selling pork) | Y or 5% | 5% | 5% | Y | 5% | Y | Y | Y | Y |
 | Non-halal meat or food | — | — | — | — | 5% | 5% (non-Islamic slaughter) | — | 5% (incl. food without halal certification) | — | Y | Y | — |
-| Gambling | — | Y | Y | 5% | 5% | 5% | Y | 5% | Y | Y | Y | Y |
-| Conventional banking and lending | Y (riba, 2/1) | Y | Y | 5% | 5% | 5% | Y | 5% | Y | Y | Y | Y |
-| Conventional insurance | — | Y | Y | 5% | 5% | 5% | Y | 5% | — | Y | Y | Y |
-| Other conventional finance (asset management, brokerage, exchanges) | — | Y | Y | 5% | 5% | 5% | Y | 5% (share trading, stockbroking) | Y (bond funds, debt trading) | Y | Y | mixed (revenue check) |
-| Credit cards, card networks | — | variant only¹ | — | 5% ("credit cards") | — | 5% ("credit cards") | — | — | — | — | — | Y (V, MA, AXP by name) |
-| Tobacco | — | Y | Y | 5% | 5% | 5% | Y | 5% | Y | 5%² | Y ("ethical grounds") | Y |
-| Recreational cannabis | — | Y | Y | 5% | 5% | 5% | — | — | — | — | — | — |
-| Adult entertainment | — | Y | Y | 5% | 5% | 5% | Y | 5% | Y (immoral media) | Y | Y | Y |
-| Music | — | Y | Y | 5% (incl. instruments) | 5% | 5% | Y | 5%³ | — | — | Y³ | mixed |
-| Cinema, TV broadcasting | — | Y⁴ | Y | 5% | 5% (cinema) | 5% | Y | 5% (cinemas) | — | — | Y³ | mixed |
-| Hotels | — | — | via pork only | 5% (not in predominantly Muslim countries) | 5% | — | Y | removed 2016⁵ | — | — | — | mixed |
-| Weapons, defense | — | —⁶ | non-defense weapons only | 5% | 5% | 5% | Y | — | — | — | arms for impermissible use; explosives | listed companies only⁷ |
+| Gambling | — | Y | Y | Y or 5% | 5% | 5% | Y | 5% | Y | Y | Y | Y |
+| Conventional banking and lending | Y (riba, 2/1) | Y | Y | Y or 5% | 5% | 5% | Y | 5% | Y | Y | Y | Y |
+| Conventional insurance | — | Y | Y | Y or 5% | 5% | 5% | Y | 5% | — | Y | Y | Y |
+| Other conventional finance (asset management, brokerage, exchanges) | — | Y | Y | Y or 5% | 5% | 5% | Y | 5% (share trading, stockbroking) | Y (bond funds, debt trading) | Y | Y | mixed (revenue check) |
+| Credit cards, card networks | — | variant only¹ | — | Y or 5% ("credit cards") | — | 5% ("credit cards") | — | — | — | — | — | Y (V, MA, AXP by name) |
+| Tobacco | — | Y | Y | Y or 5% | 5% | 5% | Y | 5% | Y | 5%² | Y ("ethical grounds") | Y |
+| Recreational cannabis | — | Y | Y | Y or 5% | 5% | 5% | — | — | — | — | — | — |
+| Adult entertainment | — | Y | Y | Y or 5% | 5% | 5% | Y | 5% | Y (immoral media) | Y | Y | Y |
+| Music | — | Y | Y | Y or 5% (incl. instruments) | 5% | 5% | Y | 5%³ | — | — | Y³ | mixed |
+| Cinema, TV broadcasting | — | Y⁴ | Y | Y or 5% | 5% (cinema) | 5% | Y | 5% (cinemas) | — | — | Y³ | mixed |
+| Hotels | — | — | via pork only | Y or 5% (not in predominantly Muslim countries) | 5% | — | Y | removed 2016⁵ | — | — | — | mixed |
+| Weapons, defense | — | —⁶ | non-defense weapons only | Y or 5% | 5% | 5% | Y | — | — | — | arms for impermissible use; explosives | listed companies only⁷ |
 | Advertising of prohibited goods | — | Y | — | — | — | 5% | — | — | — | — | — | — |
 | Deferred trading of gold and silver | — | Y | — | — | — | 5% (hedging) | — | — | — | — | — | — |
 
@@ -275,8 +278,8 @@ Y = excluded; 5% = counted in a 5% revenue tolerance; — = not named.
 | `sector_list.owner` | The owner's table and keywords (`industry_classification.json`, `excluded_companies.json`) | Owner rulings 2026-12-17 | **Yes** |
 | `sector_list.aaoifi_named` | Excludes only what SS 21 names (liquor, swine, riba-based business); the rest is left to the 5% income test | AAOIFI-21 2/1, 3/4/1 | No |
 | `sector_list.sp_shariah` / `.djim` / `.msci` / `.ftse_yasaar` / `.ftse_idealratings` / `.fr_idealratings` / `.sc_malaysia` / `.ojk` / `.kmi` / `.al_rajhi` | That source's list, as in the table above | as named | No |
-| `sector_tolerance.core_business` | A listed activity excludes when it is the company's business (AAOIFI, S&P/DJIM, KMI, Saudi boards, OJK) | as above | **Yes** |
-| `sector_tolerance.revenue_5pct` | A listed activity excludes only when its revenue reaches the 5% limit | MSCI §2.1; FTSE-YAS §4.3.1; FTSE-IR §4.3; SC-MY | No |
+| `sector_tolerance.core_business` | A listed activity excludes when it is the company's business | AAOIFI-21 2/1, 3/4/1; SPSH; DJIM; MSCI §2.1; KMI; RAJHI; OJK | **Yes** |
+| `sector_tolerance.revenue_5pct` | A listed activity excludes only when its revenue reaches the 5% limit | FTSE-YAS §4.3.1; FTSE-IR §4.3.1; SC-MY (MSCI §2.1 applies both tests) | No |
 | `defense.excluded` | Defense and weapons makers are excluded | MSCI; FTSE-YAS; FTSE-IR; FR-IR | No |
 | `defense.non_defense_weapons_only` | Only weapons for other than defense (or impermissible use) are excluded | DJIM; KMI | No |
 | `defense.not_excluded` | Defense screens on ratios like any company | SPSH (base); SC-MY; AAOIFI-21 (not named) | No |
