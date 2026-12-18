@@ -68,7 +68,20 @@ class YFinanceSource:
             return _finite_decimal(df.loc[key].iloc[0])
 
         total_assets = _latest_value(balance_sheet, "Total Assets")
-        tangible_assets = _latest_value(balance_sheet, "Net Tangible Assets")
+        # Owner ruling 2026-12-17: real assets only, never "Net Tangible Assets" (equity less
+        # intangibles). Net PPE may already hold lease ROU assets, so no lease row is added.
+        net_ppe = _latest_value(balance_sheet, "Net PPE")
+        inventory = _latest_value(balance_sheet, "Inventory")
+        if net_ppe is None:
+            tangible_assets = None
+            tangible_notes = ["tangible_assets unknown: Yahoo Finance has no Net PPE"]
+        elif inventory is None:
+            tangible_assets = net_ppe
+            tangible_notes = [f"tangible_assets = real assets only: Yahoo Net PPE {net_ppe}",
+                              "tangible_assets: no inventory reported, counted as none"]
+        else:
+            tangible_assets = net_ppe + inventory
+            tangible_notes = [f"tangible_assets = real assets only: Yahoo Net PPE {net_ppe} + Inventory {inventory}"]
         cash_equivalents = _latest_value(balance_sheet, "Cash And Cash Equivalents") or _latest_value(
             balance_sheet, "Cash And Cash Equivalents At Carrying Value"
         )
@@ -104,6 +117,7 @@ class YFinanceSource:
             "total_income": total_income,
             "total_assets": total_assets,
             "tangible_assets": tangible_assets,
+            "tangible_assets_notes": tangible_notes,
             "cash_equivalents": cash_equivalents,
             "interest_bearing_debt": interest_bearing_debt,
         }

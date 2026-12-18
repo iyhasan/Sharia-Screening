@@ -8,15 +8,15 @@ from sharia_screener.datasources.yfinance_source import YFinanceSource
 
 M = Decimal("1000000")
 
-# Latest annual column of each recorded balance sheet, in $m.
+# Latest annual column of each recorded balance sheet, in $m; tangible assets are Net PPE + Inventory.
 EXPECTED = {
-    "AAPL": dict(total_assets=404548 * M, tangible_assets=91815 * M, cash_equivalents=36305 * M,
+    "AAPL": dict(total_assets=404548 * M, tangible_assets=(52084 + 14541) * M, cash_equivalents=36305 * M,
                  interest_bearing_debt=(11903 + 68208) * M),
-    "MSFT": dict(total_assets=758376 * M, tangible_assets=304127 * M, cash_equivalents=20935 * M,
+    "MSFT": dict(total_assets=758376 * M, tangible_assets=(337253 + 1397) * M, cash_equivalents=20935 * M,
                  interest_bearing_debt=(9227 + 31067) * M),
-    "NVDA": dict(total_assets=206803 * M, tangible_assets=133155 * M, cash_equivalents=10605 * M,
+    "NVDA": dict(total_assets=206803 * M, tangible_assets=(13250 + 21403) * M, cash_equivalents=10605 * M,
                  interest_bearing_debt=(999 + 7469) * M),
-    "GHC": dict(total_assets=Decimal("8395713000"), tangible_assets=Decimal("2975923000"),
+    "GHC": dict(total_assets=Decimal("8395713000"), tangible_assets=Decimal("992252000") + Decimal("303370000"),
                 cash_equivalents=Decimal("266988000"),
                 interest_bearing_debt=Decimal("175138000") + Decimal("705618000")),
 }

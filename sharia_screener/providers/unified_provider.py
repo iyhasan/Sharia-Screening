@@ -215,6 +215,11 @@ class UnifiedProvider(DataProvider):
                 )
         as_of = sec_fin.get("as_of")
 
+        # How the figure was built, and on a Yahoo fallback why SEC gave none.
+        estimation_notes.extend(sec_fin.get("tangible_assets_notes", []))
+        if sec_fin.get("tangible_assets") is None:
+            estimation_notes.extend(yf_fin.get("tangible_assets_notes", []))
+
         if market_cap is not None and as_of:
             estimation_notes.append(f"market cap is current; financials as of {as_of}")
 

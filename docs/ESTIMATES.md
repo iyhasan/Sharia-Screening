@@ -22,13 +22,36 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 **Rationale:** Interest income is explicitly reported in filings and is a legitimate non‑permissible component. Segment-level revenue provides a more precise split when available. A keyword guess (formerly 5% on a match, else 0%) put an unmeasured figure exactly on, or far under, the 5% threshold, so it decided the screen and the wash amount without data.
 
 ## 3) Tangible assets
-**Goal:** Determine tangible assets for the 33.33% asset‑composition screen.
+**Goal:** Determine tangible assets for the asset‑composition screen (minimum 0.3333 of total assets; see AAOIFI SS 21 clause 3/19 below).
 
-**Heuristic:**
-- Use **Net Tangible Assets** when reported.
-- Otherwise, sum **PPE + Inventory + Receivables + Operating Lease ROU Assets** when available.
+**Owner ruling (2026‑12‑17):** tangible assets are **real assets only**: PP&E, inventory, right‑of‑use and other physical assets. Cash, receivables, securities, goodwill, intangibles and deferred tax never count. "Net tangible assets" (equity minus intangibles, net of liabilities) is never used: SEC `NetTangibleAssets` and Yahoo's "Net Tangible Assets" rows are not read.
 
-**Rationale:** This uses reported line items to approximate tangible/operating assets without manual input.
+**SEC (us‑gaap tags, read at the one balance‑sheet date of section 4):**
+
+| Component | Tags | Meaning |
+|---|---|---|
+| Property (required) | `PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization` | PP&E plus finance‑lease ROU assets, net of depreciation, as one figure |
+| | `PropertyPlantAndEquipmentNet` | PP&E net of depreciation (may or may not include finance‑lease ROU) |
+| | `PublicUtilitiesPropertyPlantAndEquipmentNet` | utility plant, net |
+| | `FinanceLeaseRightOfUseAsset` | finance‑lease ROU assets, net |
+| | `RealEstateInvestmentPropertyNet` | real estate held for investment (REITs), net |
+| | `OilAndGasPropertyFullCostMethodNet`, `OilAndGasPropertySuccessfulEffortMethodNet` | oil and gas properties, net |
+| | `MineralPropertiesNet` | mineral properties, net |
+| Inventory | `InventoryNet`, else `InventoryNetOfAllowancesCustomerAdvancesAndProgressBillings` | inventory net of reserves (the second, used by GHC, is also net of customer advances) |
+| Operating‑lease ROU | `OperatingLeaseRightOfUseAsset` | operating‑lease right‑of‑use assets |
+
+**Rules:**
+- **Property counts the largest reported property tag once, never their sum.** The tags can overlap: Apple's `PropertyPlantAndEquipmentNet` already includes its finance‑lease ROU (also tagged `FinanceLeaseRightOfUseAsset`), while Walmart reports it as a separate line, and companyfacts cannot say which. Taking the largest never double‑counts. When the parts are separate it understates, which can only fail a company, never pass it. Every tag left out is named in `estimation_notes`.
+- **Tangible assets = property + inventory + operating‑lease ROU.** These are separate balance‑sheet lines (current inventory, non‑current PP&E). The operating‑lease ROU asset is assumed not to be inside PP&E. ASC 842 lets a filer put it in another line and only disclose which line (an XBRL extensible‑list fact that companyfacts does not carry), so this is an open question on the rule.
+- **Missing data:**
+  - No property tag at the balance‑sheet date: tangible assets are **unknown**. Every operating company has some PP&E, so a missing tag means a tag the screener does not read, not zero.
+  - No inventory or no operating‑lease ROU tag at that date: **counted as none**, with a note (`no inventory reported, counted as none`). A software company has no inventory line and a company without leases has no ROU line. Counting them as none can only understate tangible assets. This is a judgement call, recorded as an open question on the "Tangible assets composition" rule.
+  - A component reported at that date with conflicting values is **unknown**, not none.
+- Biological assets and timber have no general us‑gaap tag here; filers under IFRS (20‑F) are not covered by this tag set.
+
+**Yahoo Finance fallback** (only when SEC gives no figure; noted as taken from Yahoo): `Net PPE` + `Inventory` from the latest annual balance sheet. Yahoo's `Net PPE` sometimes already includes lease ROU assets (GHC's does), so no lease row is added. No `Net PPE` row means unknown; no `Inventory` row counts as none with a note.
+
+**AAOIFI text:** SS 21 clause 3/19 (trading in shares of a company whose assets mix tangible assets, benefits, cash and debts) requires the market value of tangible assets, benefits and rights to be "not be less than 30% of the total assets value". The footnote to clause 3/1 and the Shari'ah basis (Appendix (b), item 18) say one third. The screener keeps 0.3333 of total assets at book value until the owner decides (open question on the rule). SS 59 (Sale of Debt, 2018) clause 8/1, read in an SBP-annotated copy, appears to lift the minimum for operating companies; this is not applied.
 
 ## 4) SEC periods and tag precedence
 **Goal:** Every ratio input comes from one consistent filing period, and no amount is counted twice.

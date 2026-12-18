@@ -50,14 +50,17 @@ def test_nvda_financials(unified):
     assert fin.total_income == 215938 * M
     assert fin.non_permissible_income == 2300 * M
     assert fin.total_assets == 372188 * M
-    assert fin.tangible_assets == 146367 * M
+    assert fin.tangible_assets == (19227 + 39724 + 6383) * M
     assert fin.outstanding_shares == Decimal("24000000000")
     assert not [n for n in fin.estimation_notes if "Yahoo" in n]
 
 
-def test_nvda_screens_compliant(unified):
+def test_nvda_fails_tangible_assets_once_receivables_no_longer_count(unified):
+    # It passed at 39.33% when receivables counted; real assets alone are 17.55% (bug 6b20bd325d56a6b033f2eb18).
     result = ScreenEngine(unified).screen("NVDA")
-    assert result.status == "compliant"
+    assert result.status == "non_compliant"
+    assert result.reason_codes == ["tangible_assets_below_threshold"]
+    assert result.ratios["tangible_assets_pct"] == Decimal("17.55")
     assert result.ratios["debt_to_market_cap"] == Decimal("0.0109")
     assert result.ratios["non_permissible_income_pct"] == Decimal("1.07")
 
@@ -165,11 +168,11 @@ def test_an_unreadable_filing_falls_back_to_yahoo_with_a_note(unified, monkeypat
 
 
 def test_ghc_fails_the_tangible_asset_screen(unified):
-    # Tangible assets are estimated as PP&E + inventory + receivables + lease assets (docs/ESTIMATES.md).
+    # Real assets only (docs/ESTIMATES.md): PP&E + inventory + operating-lease ROU.
     result = ScreenEngine(unified).screen("GHC")
     assert result.status == "non_compliant"
     assert result.reason_codes == ["tangible_assets_below_threshold"]
-    assert result.ratios["tangible_assets_pct"] == Decimal("17.74")
+    assert result.ratios["tangible_assets_pct"] == Decimal("16.08")
 
 
 @pytest.mark.parametrize("ticker, industry", [
