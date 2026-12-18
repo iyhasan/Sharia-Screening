@@ -702,11 +702,13 @@ class ScreenEngine:
         citations = [] if self.headline_basis == "total_assets_only" else [AAOIFI_CITATIONS["market_cap_basis"]]
         for point, key in LIMIT_CITATIONS:
             decision = self.rulings.decisions[point]
-            # A limit with no cited source must not be presented as AAOIFI's.
-            citations.append(
-                AAOIFI_CITATIONS[key] if decision.citations
-                else f"{point}={decision.variant} ({self.rulings.value_text[point]}): no source cited"
-            )
+            # A limit is presented as AAOIFI's only when AAOIFI is all it cites.
+            if not decision.citations:
+                citations.append(f"{point}={decision.variant} ({self.rulings.value_text[point]}): no source cited")
+            elif all(c.startswith("AAOIFI ") for c in decision.citations):
+                citations.append(AAOIFI_CITATIONS[key])
+            else:
+                citations.extend(decision.citations)
 
         book_status, book_codes, book_screens = evaluate_method("total_assets")
         market_status, market_codes, market_screens = evaluate_method("market_cap")

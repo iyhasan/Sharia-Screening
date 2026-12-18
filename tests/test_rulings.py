@@ -149,6 +149,22 @@ def test_custom_threshold_marks_the_profile_custom_and_drops_the_aaoifi_citation
     assert "profile custom" in result.report
 
 
+def test_a_limit_cited_to_another_source_is_not_presented_as_aaoifi(monkeypatch):
+    import copy
+    import sharia_screener.rulings as rulings_module
+
+    book = copy.deepcopy(load_rulebook())
+    book["decision_points"]["debt_threshold"]["variants"]["other_33pct"] = {
+        "value": "0.33", "description": "Test variant.",
+        "citations": [{"source": "Other standard", "clause": "§1"}],
+    }
+    monkeypatch.setattr(rulings_module, "load_rulebook", lambda: book)
+    result = screen(rulings={"debt_threshold": "other_33pct"})
+    assert "Other standard §1" in result.citations
+    assert "AAOIFI §3/4/2" not in result.citations
+    assert "AAOIFI §3/4/3" in result.citations
+
+
 def test_a_threshold_equal_to_the_profile_value_stays_cited():
     result = screen(thresholds={"debt_to_market_cap": Decimal("0.3")})
     assert result.profile == "owner_default"
