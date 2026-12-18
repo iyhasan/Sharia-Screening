@@ -65,6 +65,14 @@ SCREENS = (
     ("tangible_assets", "tangible_assets", "tangible_assets_pct", True, "tangible_assets_below_threshold"),
 )
 
+# The decision point that sets each limit, and the AAOIFI citation it carries when cited.
+LIMIT_CITATIONS = (
+    ("debt_threshold", "debt_ratio"),
+    ("deposits_threshold", "deposits_ratio"),
+    ("non_permissible_income_threshold", "non_perm_income"),
+    ("tangible_assets_minimum", "tangible_assets"),
+)
+
 # What an unknown input leaves unknown; market_cap feeds only the market-cap method.
 UNKNOWN_INPUT_AFFECTS = {
     "market_cap": ["market_cap_method.debt", "market_cap_method.deposits"],
@@ -420,12 +428,36 @@ class ScreenEngine:
             ticker, reason, missing_inputs=exc.missing_inputs, detail=str(exc), **context
         )
 
+    def _describe_rulings(self) -> str:
+        parts = []
+        for point, decision in self.rulings.decisions.items():
+            source = "; ".join(decision.citations) or f"no source cited: {decision.pending_source}"
+            parts.append(f"{point}={decision.variant} ({source})")
+        return (
+            f"Methodology {self.rulings.methodology_version}, profile {self.rulings.profile}: "
+            + "; ".join(parts) + "."
+        )
+
     def screen(
         self,
         ticker: str,
         shares_held: Optional[Decimal] = None,
         *,
         fail_on_insufficient_data: bool = True,
+    ) -> ScreeningResult:
+        result = self._screen(ticker, shares_held, fail_on_insufficient_data=fail_on_insufficient_data)
+        result.methodology_version = self.rulings.methodology_version
+        result.profile = self.rulings.profile
+        result.rulings = self.rulings.stamp()
+        result.report += " " + self._describe_rulings()
+        return result
+
+    def _screen(
+        self,
+        ticker: str,
+        shares_held: Optional[Decimal],
+        *,
+        fail_on_insufficient_data: bool,
     ) -> ScreeningResult:
         ticker = ticker.upper()
         if shares_held is not None:
@@ -664,13 +696,14 @@ class ScreenEngine:
             "tangible_assets_pct": pct("tangible_assets", "total_assets"),
         }
 
-        citations = [
-            AAOIFI_CITATIONS["market_cap_basis"],
-            AAOIFI_CITATIONS["debt_ratio"],
-            AAOIFI_CITATIONS["deposits_ratio"],
-            AAOIFI_CITATIONS["non_perm_income"],
-            AAOIFI_CITATIONS["tangible_assets"],
-        ]
+        citations = [] if self.headline_basis == "total_assets_only" else [AAOIFI_CITATIONS["market_cap_basis"]]
+        for point, key in LIMIT_CITATIONS:
+            decision = self.rulings.decisions[point]
+            # A limit with no cited source must not be presented as AAOIFI's.
+            citations.append(
+                AAOIFI_CITATIONS[key] if decision.citations
+                else f"{point}={decision.variant} ({self.rulings.value_text[point]}): no source cited"
+            )
 
         book_status, book_codes, book_screens = evaluate_method("total_assets")
         market_status, market_codes, market_screens = evaluate_method("market_cap")
