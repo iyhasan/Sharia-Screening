@@ -1,6 +1,7 @@
 """An unknown input makes its screen unknown, and the verdict and purification carry it."""
 import json
 from dataclasses import asdict
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -33,7 +34,7 @@ class Stub(DataProvider):
         return CompanyProfile(ticker=ticker, name="Clean Co", sector="Technology", industry="Software - Infrastructure")
 
     def get_financials(self, ticker):
-        return Financials(**self.figures, as_of="2026-09-30", unknown_reasons=self.reasons)
+        return Financials(**self.figures, as_of="2026-09-30", balance_sheet_date=date(2026, 9, 30), unknown_reasons=self.reasons)
 
 
 def screen(provider, **kwargs):

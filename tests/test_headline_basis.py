@@ -1,4 +1,5 @@
 """Owner ruling 2026-12-17: a stock is compliant only if both methods are compliant."""
+from datetime import date
 from decimal import Decimal
 
 from sharia_screener import ScreenEngine
@@ -25,7 +26,7 @@ class Stub(DataProvider):
         return CompanyProfile(ticker=ticker, name="Clean Co", sector="Technology", industry="Software - Infrastructure")
 
     def get_financials(self, ticker):
-        return Financials(**self.figures, as_of="2026-09-30")
+        return Financials(**self.figures, as_of="2026-09-30", balance_sheet_date=date(2026, 9, 30))
 
 
 def screen(**overrides):

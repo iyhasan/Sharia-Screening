@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -43,7 +44,7 @@ CLEAN_FINANCIALS = Financials(
     total_assets=Decimal("1000"),
     tangible_assets=Decimal("500"),
     outstanding_shares=Decimal("100"),
-    as_of="2025-12-31",
+    as_of="2025-12-31", balance_sheet_date=date(2025, 12, 31),
 )
 
 
