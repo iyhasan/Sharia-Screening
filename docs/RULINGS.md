@@ -30,7 +30,7 @@ choose; `docs/OWNER-DECISIONS.md` records what the owner has chosen so far.
 
 | Key | Source | Date | Where | Status |
 |---|---|---|---|---|
-| AAOIFI-21 | AAOIFI Shari'ah Standard No. 21, *Financial Paper (Shares and Bonds)*, English edition; book pages 557–580 of the collected standards | adopted 15–20 May 2004 (Shari'ah Board meeting 12, Madinah) | https://aaoifi.com/wp-content/uploads/2020/08/SS-21-Financial-Paper-Shares-and-Bonds.pdf | P (English; the Arabic original was not read) |
+| AAOIFI-21 | AAOIFI Shari'ah Standard No. 21, *Financial Paper (Shares and Bonds)*, English edition; book pages 557–581 of the collected standards | adopted 15–20 May 2004 (Shari'ah Board meeting 12, Madinah) | https://aaoifi.com/wp-content/uploads/2020/08/SS-21-Financial-Paper-Shares-and-Bonds.pdf | P (English; the Arabic original was not read) |
 | AAOIFI-59 | AAOIFI Shari'ah Standard No. 59, *Sale of Debt*, section 8 | issued 29 Dec 2018 | State Bank of Pakistan annotated copy: https://pkic.com/wp-content/uploads/2025/07/SS-59-Sale-of-Debt.pdf | PM |
 | IIFA-63 | International Islamic Fiqh Academy (OIC), Resolution 63 (1/7), *Financial Markets* | 7th session, Jeddah, 9–14 May 1992 | https://iifa-aifi.org/en/32438.html | P (official English) |
 | IIFA-77 | IIFA Resolution 77 (8/8), *Shareholding in Joint-Stock Companies Dealing with Riba* | 8th session, Brunei, 21–27 Jun 1993 | https://iifa-aifi.org/en/32481.html | P |
@@ -110,7 +110,9 @@ interest, or earns some prohibited income.
   it.
 - **RAJHI (P).** Three classes: permissible, prohibited, mixed. Mixed shares
   are allowed under the board's ratio controls, and only to the extent of
-  need: if compliant companies meet the need, use them. The board calls its
+  need: if compliant companies meet the need, use them. (The page applies the
+  need limit to "type two", which is its prohibited class; read here as a
+  slip for type three, the mixed class.) The board calls its
   ratios *ijtihad* open to revision.
 - **ALBILAD rule 505 (p. 154, P).** Permits shares of companies whose original
   activity is lawful despite some prohibited dealings, within four limits (see
@@ -164,16 +166,16 @@ completeness; no variant is proposed from it.
 ### The underlying fiqh
 
 - **For permission:** removal of hardship (Qur'an 2:185); general need and
-  widespread affliction; "the little is overlooked"; the majority takes the
+  widespread affliction; *the little is overlooked*; the majority takes the
   ruling of the whole (*al-'ibra bi al-ghalib*); the subsidiary follows the
-  principal (*al-tabi' tabi'*); the hadith "a third, and a third is much"
+  principal (*al-tabi' tabi'*); the hadith *a third, and a third is much*
   (Bukhari 2742, Muslim 1628) used by analogy to treat less than a third as
   little. Summary of the arguments: al-'Usaymi, *al-Ashum al-Mukhtalita*, via
   https://saaid.org/fatwa/sahm/102.htm (S). No classical text was found applying
   the one-third rule to mixed holdings: it is a modern analogy from bequests.
 - **Against:** Qur'an 2:278–279, 3:130, 5:2; Muslim 1598; the board acts as the
   shareholders' agent, so they are parties to its riba (MWL-14 reasoning, S);
-  "what intoxicates in large amounts is forbidden in small amounts" applied to
+  *what intoxicates in large amounts is forbidden in small amounts* applied to
   riba; and the rebuttal that the one-third hadith concerns bequests, not riba.
 
 ### Variants
@@ -183,7 +185,7 @@ completeness; no variant is proposed from it.
 | `mixed_companies.permit_with_screens` | Mixed companies pass if they meet the ratio screens; purification applies | AAOIFI-21 3/4; USMANI; RAJHI; ALBILAD 505; all index providers and regulators | **Yes** |
 | `mixed_companies.forbid_any_riba` | Any interest-bearing debt, interest-bearing deposit or interest/prohibited income above zero fails the stock (only "pure" companies pass) | IIFA-63 1.3; LAJNAH 6823, 8996; IBNBAZ 19/327; MWL-14 (S); IBN-UTH (S); ISLAMQA; OSAIMI | No |
 
-Usmani's AGM objection and Al Rajhi's "only to the extent of need" are
+Usmani's AGM objection and Al Rajhi's need limit are
 duties of the investor, not tests on the company; they belong in the report
 text, not in the verdict.
 
@@ -204,9 +206,9 @@ text, not in the verdict.
   was not read.
 - **SPSH, DJIM, KMI, RAJHI, OSAIMI, OJK** exclude the business itself; the 5%
   non-permissible income test then applies to everyone else.
-- **FTSE-YAS, FTSE-IR, SC-MY** exclude a company whose revenue from the
-  listed activities (with interest, in SC-MY and FTSE-YAS) reaches the 5%
-  limit: a tolerance, not a core-business test.
+- **FTSE-YAS, FTSE-IR, FR-IR, SC-MY** exclude a company whose revenue from
+  the listed activities (with interest, in SC-MY, FTSE-YAS and FR-IR) goes over
+  5% (SC-MY: reaches 5%): a tolerance, not a core-business test.
 - **MSCI §2.1** does both: it excludes companies "directly active in, or derive
   more than 5% of their revenue" from the listed activities.
 - **SC-MY** adds a qualitative test: the public perception or image of the
@@ -219,22 +221,22 @@ Y = excluded as a business; 5% = counted in a 5% revenue tolerance; Y or 5% = ei
 
 | Activity | AAOIFI-21 | SPSH | DJIM | MSCI | FTSE-YAS | FTSE-IR | FR-IR | SC-MY | RAJHI | OJK | KMI | Owner default |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Alcohol | Y (2/1) | Y | Y | Y or 5% | 5% | 5% | Y | 5% | Y | Y | Y | Y |
-| Pork | Y (2/1, 3/4/1) | Y | Y (incl. venues selling pork) | Y or 5% | 5% | 5% | Y | 5% | Y | Y | Y | Y |
+| Alcohol | Y (2/1) | Y | Y | Y or 5% | 5% | 5% | 5% | 5% | Y | Y | Y | Y |
+| Pork | Y (2/1, 3/4/1) | Y | Y (incl. venues selling pork) | Y or 5% | 5% | 5% | 5% | 5% | Y | Y | Y | Y |
 | Non-halal meat or food | — | — | — | — | 5% | 5% (non-Islamic slaughter) | — | 5% (incl. food without halal certification) | — | Y | Y | — |
-| Gambling | — | Y | Y | Y or 5% | 5% | 5% | Y | 5% | Y | Y | Y | Y |
-| Conventional banking and lending | Y (riba, 2/1) | Y | Y | Y or 5% | 5% | 5% | Y | 5% | Y | Y | Y | Y |
-| Conventional insurance | — | Y | Y | Y or 5% | 5% | 5% | Y | 5% | — | Y | Y | Y |
-| Other conventional finance (asset management, brokerage, exchanges) | — | Y | Y | Y or 5% | 5% | 5% | Y | 5% (share trading, stockbroking) | Y (bond funds, debt trading) | Y | Y | mixed (revenue check) |
+| Gambling | — | Y | Y | Y or 5% | 5% | 5% | 5% | 5% | Y | Y | Y | Y |
+| Conventional banking and lending | Y (riba, 2/1) | Y | Y | Y or 5% | 5% | 5% | 5% | 5% | Y | Y | Y | Y |
+| Conventional insurance | — | Y | Y | Y or 5% | 5% | 5% | 5% | 5% | — | Y | Y | Y |
+| Other conventional finance (asset management, brokerage, exchanges) | — | Y | Y | Y or 5% | 5% | 5% | 5% | 5% (share trading, stockbroking) | Y (bond funds, debt trading) | — | Y | mixed (revenue check) |
 | Credit cards, card networks | — | variant only¹ | — | Y or 5% ("credit cards") | — | 5% ("credit cards") | — | — | — | — | — | Y (V, MA, AXP by name) |
-| Tobacco | — | Y | Y | Y or 5% | 5% | 5% | Y | 5% | Y | 5%² | Y ("ethical grounds") | Y |
+| Tobacco | — | Y | Y | Y or 5% | 5% | 5% | 5% | 5% | Y | 5%² | Y ("ethical grounds") | Y |
 | Recreational cannabis | — | Y | Y | Y or 5% | 5% | 5% | — | — | — | — | — | — |
-| Adult entertainment | — | Y | Y | Y or 5% | 5% | 5% | Y | 5% | Y (immoral media) | Y | Y | Y |
-| Music | — | Y | Y | Y or 5% (incl. instruments) | 5% | 5% | Y | 5%³ | — | — | Y³ | mixed |
-| Cinema, TV broadcasting | — | Y⁴ | Y | Y or 5% | 5% (cinema) | 5% | Y | 5% (cinemas) | — | — | Y³ | mixed |
-| Hotels | — | — | via pork only | Y or 5% (not in predominantly Muslim countries) | 5% | — | Y | removed 2016⁵ | — | — | — | mixed |
-| Weapons, defense | — | —⁶ | non-defense weapons only | Y or 5% | 5% | 5% | Y | — | — | — | arms for impermissible use; explosives | listed companies only⁷ |
-| Advertising of prohibited goods | — | Y | — | — | — | 5% | — | — | — | — | — | — |
+| Adult entertainment | — | Y | Y | Y or 5% | 5% | 5% | 5% | 5% | Y (immoral media) | Y | Y | Y |
+| Music | — | Y | Y | Y or 5% (incl. instruments) | 5% | 5% | 5% | 5%³ | — | — | Y³ | mixed |
+| Cinema, TV broadcasting | — | Y⁴ | Y | Y or 5% | 5% (cinema) | 5% | 5% | 5% (cinemas) | — | — | Y³ | mixed |
+| Hotels | — | — | via pork only | Y or 5% (not in predominantly Muslim countries) | 5% | — | 5% | removed 2016⁵ | — | — | — | mixed |
+| Weapons, defense | — | —⁶ | non-defense weapons only | Y or 5% | 5% | 5% | 5% | — | — | — | arms for impermissible use; explosives | listed companies only⁷ |
+| Advertising | — | Y (of prohibited goods, or contrary to Islam) | — | — | — | 5% (advertising services generally) | — | — | — | — | — | — |
 | Deferred trading of gold and silver | — | Y | — | — | — | 5% (hedging) | — | — | — | — | — | — |
 
 1. Only the "S&P 500 Shariah Industry Exclusions" variant (SPSH p. 9) removes
@@ -262,8 +264,10 @@ Y = excluded as a business; 5% = counted in a 5% revenue tolerance; Y or 5% = ei
   activities, all products and investments Islamic, and a pass on the ratio
   screens); DJIM (incorporated Islamic banks and takaful; converting banks under
   four conditions).
-- **Not exempt, but not caught:** SC-MY, KMI and FTSE-YAS exclude only
-  *conventional* finance and leave Islamic financing out of the ratios.
+- **Not exempt, but not caught:** SC-MY and KMI exclude only *conventional*
+  finance and leave Islamic financing out of the ratios. FTSE-YAS excludes
+  "non-Islamic" banking, finance and insurance but says nothing about Islamic
+  financing in its ratios.
 - **Left off the list:** OSAIMI omits Islamic banks and compliant insurers
   because their own boards handle purification.
 - **AAOIFI-59 8/1** names "shares of joint-stock companies, including Islamic
@@ -279,8 +283,8 @@ Y = excluded as a business; 5% = counted in a 5% revenue tolerance; Y or 5% = ei
 | `sector_list.aaoifi_named` | Excludes only what SS 21 names (liquor, swine, riba-based business); the rest is left to the 5% income test | AAOIFI-21 2/1, 3/4/1 | No |
 | `sector_list.sp_shariah` / `.djim` / `.msci` / `.ftse_yasaar` / `.ftse_idealratings` / `.fr_idealratings` / `.sc_malaysia` / `.ojk` / `.kmi` / `.al_rajhi` | That source's list, as in the table above | as named | No |
 | `sector_tolerance.core_business` | A listed activity excludes when it is the company's business | AAOIFI-21 2/1, 3/4/1; SPSH; DJIM; MSCI §2.1; KMI; RAJHI; OJK | **Yes** |
-| `sector_tolerance.revenue_5pct` | A listed activity excludes only when its revenue reaches the 5% limit | FTSE-YAS §4.3.1; FTSE-IR §4.3.1; SC-MY (MSCI §2.1 applies both tests) | No |
-| `defense.excluded` | Defense and weapons makers are excluded | MSCI; FTSE-YAS; FTSE-IR; FR-IR | No |
+| `sector_tolerance.revenue_5pct` | A listed activity excludes only when its revenue passes the 5% limit | FTSE-YAS §4.3.1; FTSE-IR §4.3.1; FR-IR §5.1.1; SC-MY (MSCI §2.1 applies both tests) | No |
+| `defense.excluded` | Defense and weapons makers are excluded (or counted in the 5% tolerance) | MSCI; FTSE-YAS; FTSE-IR; FR-IR | No |
 | `defense.non_defense_weapons_only` | Only weapons for other than defense (or impermissible use) are excluded | DJIM; KMI | No |
 | `defense.not_excluded` | Defense screens on ratios like any company | SPSH (base); SC-MY; AAOIFI-21 (not named) | No |
 | `defense.listed_companies_only` | Only companies on the owner's cited list are excluded; others flagged `weapons_review` | Owner ruling 2026-12-17 (no fiqh source) | **Yes** |
@@ -300,7 +304,7 @@ Y = excluded as a business; 5% = counted in a 5% revenue tolerance; Y or 5% = ei
 | AAOIFI-21 3/4/2 | 30% | passes ("does not exceed") | market capitalisation (the date or averaging is not stated) | "loan on interest – whether long-term or short-term" |
 | SPSH p. 7 | 30% (33% until 18 Sep 2026) | fails ("<") | 36-month average market value of equity | debt; per the outdated SPFAQ, interest-bearing borrowings incl. overdrafts, not Islamic debt |
 | DJIM App. A | 30% (33% until 18 Sep 2026) | fails ("must be less than") | trailing 24-month average market cap | interest-bearing debt |
-| MSCI §2.2 (Islamic Series) | 33.33%; new entrants 30%; members kept up to 35% for at most three reviews if the four-period average is within 33.33% | passes ("None of the financial ratios may exceed") | total assets | total debt; Sharia-compliant debt left out only for GCC, Bangladesh, Egypt, Indonesia, Malaysia, Pakistan, Turkey |
+| MSCI §2.2 (Islamic Series) | 33.33%; new entrants 30%; a member between 33.33% and 35% is kept while its average ratio stays within 33.33%, and fails after three consecutive reviews above 33.33% | passes (members kept while ratios "do not exceed" the threshold) | total assets | total debt; Sharia-compliant debt left out only for GCC, Bangladesh, Egypt, Indonesia, Malaysia, Pakistan, Turkey |
 | MSCI (M-Series) | 33.33%; entry 30% | passes | 36-month average market cap | as above |
 | FTSE-YAS §4.3.2 | 33.333%; status changes only after two quarters outside 31.667–35% | fails ("less than") | total assets | debt |
 | FTSE-IR §4.4 | 33% | passes (fails if it "exceeds 33%") | 24-month average daily market cap, or total assets if larger | conventional debt |
@@ -308,16 +312,16 @@ Y = excluded as a business; 5% = counted in a 5% revenue tolerance; Y or 5% = ei
 | SC-MY | 33% | fails ("less than") | total assets | interest-bearing debt only; Islamic financing and sukuk excluded |
 | KMI (PSX/N-244) | 33% from the Nov 2026 recomposition (37% before) | fails ("less than") | total assets | bonds, TFCs, commercial paper, conventional bank loans, finance leases, hire purchase, issued preference shares (brochure §1.1.1) |
 | OJK Art. 2 | 45%, to fall to 33% within ten years (Arts. 2(2), 35) | passes ("does not exceed") | total assets | interest-based debt |
-| RAJHI (current page) | 33% | passes ("not exceed") | enterprise value, unless it is lower than total assets; EV is not defined | riba borrowing, long or short term |
+| RAJHI (current page) | 33% | passes (not exceed; our translation) | enterprise value, unless it is lower than total assets; EV is not defined | riba borrowing, long or short term |
 | RAJHI-2024 (S) | 30% | passes | market value, averaged per quarter, unless lower than book value | riba borrowing |
-| ALBILAD rule 505 | 30%; and interest cost or other prohibited expense within 5% of total expenses | passes ("not more than") | total assets (p. 155: classification uses assets, not market value) | prohibited financing; p. 156: bank facilities, bonds and bank commissions in the accounts are presumed prohibited unless shown otherwise |
+| ALBILAD rule 505 | 30%; and interest cost or other prohibited expense within 5% of total expenses | passes (not more than; our translation) | total assets (p. 155: classification uses assets, not market value) | prohibited financing; p. 156: bank facilities, bonds and bank commissions in the accounts are presumed prohibited unless shown otherwise |
 | ALBILAD-2019 (S) | 33% | passes | total assets | prohibited loans |
 | OSAIMI; IIFA-63; LAJNAH; IBNBAZ; ISLAMQA | zero | — | — | any riba borrowing |
 
 Notes:
 - **Why 30% or a third.** AAOIFI-21's basis appendix does not explain the
-  figure. Secondary literature traces both to the hadith "a third, and a third
-  is much" by analogy (see §1; S).
+  figure. Secondary literature traces both to the hadith *a third, and a third
+  is much* by analogy (see §1; S).
 - **The owner's "book method".** The engine labels its total-assets method
   `aaoifi_book_method`, but AAOIFI-21 states debt and deposits against market
   capitalisation only. The only source read that sets **30% of total assets**
@@ -328,7 +332,7 @@ Notes:
   market cap; RAJHI-2024 (S) averages each quarter.
 - **What counts as debt** (open question on the Methodology Rule): no source
   names convertible notes or credit lines. KMI counts finance leases, hire
-  purchase and issued preference shares. ALBILAD presumes "bank facilities"
+  purchase and issued preference shares. ALBILAD presumes bank facilities
   prohibited unless shown otherwise.
 
 ### Variants
@@ -501,8 +505,8 @@ minimum for an operating company (basis, second item; SS 59 8/1)**.
 
 | Source | Rule | Numerator | Denominator | Value basis |
 |---|---|---|---|---|
-| USMANI pp. 144–146 | three views reported: illiquid assets at least 51% (the majority takes the ruling of the whole); or 33%; or (Hanafi) any amount that is not negligible, provided the share price is more than the liquid assets it represents (equal is not enough) | illiquid assets | total assets | not stated |
-| KMI brochure §1.1.1; PSX page | illiquid assets ≥ 25%; and share price ≥ net liquid assets per share | inventory, work in progress, PP&E, stores and spares, stock-in-trade | total assets | book |
+| USMANI p. 144 (the Hanafi example runs to p. 145) | three views reported: illiquid assets at least 51% (the majority takes the ruling of the whole); or 33%; or (Hanafi) any amount that is not negligible, provided the share price is more than the liquid assets it represents (equal is not enough) | illiquid assets | total assets | not stated |
+| KMI brochure §1.1.1; PSX page | illiquid assets ≥ 25%; and share price ≥ net liquid assets per share (the PSX FAQ says "greater than", which is strict) | inventory, work in progress, PP&E, stores and spares, stock-in-trade | total assets | book |
 | MSCI §2.2 | receivables plus cash ≤ 70% (entry 46%); 33.33% until Apr 2025 | receivables plus cash | total assets | book |
 | MSCI M-Series | receivables plus cash ≤ 49% (entry 46%) | same | 36-month average market cap | market |
 | FTSE-YAS §4.3.2 | receivables plus cash < 50% | same | total assets | book |
@@ -530,7 +534,7 @@ What counts differs:
 | `tangible_min.kmi_25` | Illiquid assets ≥ 25% | KMI | No |
 | `tangible_min.none_operating_company` | No minimum for an operating company with a permissible business that is not entirely cash or debt | AAOIFI-59 8/1 (PM); AAOIFI-21 Appendix B second item; USMANI (Hanafi view) | No |
 | `price_vs_liquid_assets.kmi` | Fails if the share price is below net liquid assets per share (total assets − illiquid assets − liabilities, per share) | KMI | No |
-| `price_vs_liquid_assets.usmani_hanafi` | Fails unless the share price is more than the liquid assets per share | USMANI pp. 145–146 (Hanafi view) | No |
+| `price_vs_liquid_assets.usmani_hanafi` | Fails unless the share price is more than the liquid assets per share | USMANI pp. 144–145 (Hanafi view) | No |
 | `liquid_max.msci_70_total_assets` | Receivables plus cash ≤ 70% of total assets | MSCI | No |
 | `liquid_max.yasaar_50_total_assets` | Receivables plus cash < 50% of total assets | FTSE-YAS | No |
 | `liquid_max.fr_ir_67_total_assets` | Cash, deposits and receivables ≤ 67% of total assets | FR-IR | No |
@@ -551,7 +555,7 @@ No source argues the point; it follows from each text's wording.
 | AAOIFI-21 3/4/2–3/4/4 | "does not exceed", "shall not exceed" | passes |
 | AAOIFI-21 3/19; fn. 1 to 3/1 | "should not be less than" | passes |
 | RAJHI; ALBILAD 505; OJK | not exceed / not more than | passes |
-| MSCI §2.2 | "None of the financial ratios may exceed" | passes |
+| MSCI §2.2.1 | kept while ratios "do not exceed" the threshold; fail if one "exceeds" it | passes |
 | MSCI §2.1; FTSE-IR §4.3.1 (revenue) | "more than 5%" excludes | passes |
 | FTSE-IR §4.4; FR-IR §5.1 | "exceeds" fails; "should not exceed" | passes |
 | SPSH; DJIM | "<"; "must be less than" | fails |
@@ -583,7 +587,7 @@ comparators, as above, rather than one global setting.
   total prohibited income ÷ number of shares × shares held. ALBILAD rule 537
   (p. 161) and RAJHI say the same. ALBILAD rule 536: if the company has itself
   purified, the holder need not. OSAIMI publishes an amount per share in SAR.
-- **A proportion of the dividend.** USMANI p. 143: if 5% of income is from
+- **A proportion of the dividend.** USMANI pp. 143–144: if 5% of income is from
   interest, 5% of the dividend goes to charity. MSCI §2.3 applies (prohibited
   revenue plus interest) ÷ total income to reinvested dividends. SPSH and DJIM
   publish dividends × non-permissible income ÷ total income, saying it "is not
@@ -631,7 +635,7 @@ comparators, as above, rather than one global setting.
   this is through the payment of taxes". SS 21 does not name recipients.
 - ALBILAD p. 162: no use that brings the payer material or moral benefit, such
   as taxes, fees or sponsorship in its name.
-- USMANI p. 143, MSCI §2.3, SPFAQ: to charity.
+- USMANI pp. 143–144, MSCI §2.3, SPFAQ: to charity.
 - DARIFTA 4059 (haram money in general): to the poor and needy or public
   interests of Muslims; the reward belongs to the original owner, not the
   payer.
@@ -715,7 +719,7 @@ comparators, as above, rather than one global setting.
   as prohibition.
 - **When lawful and unlawful combine, the unlawful prevails.** SUYUTI vol. 1
   reports it as weak as a hadith, but sound as a rule per Ibn al-Subki.
-- **"Leave what makes you doubt for what does not"** (Tirmidhi 2518; graded
+- ***Leave what makes you doubt for what does not*** (Tirmidhi 2518; graded
   sahih by al-Albani; Tirmidhi's own grading not verified). LAJNAH 6823 cites
   it: when in doubt about riba in a company, do not invest.
 
@@ -725,7 +729,7 @@ comparators, as above, rather than one global setting.
 |---|---|---|---|
 | `unknown_data.not_compliant` | A screen that cannot be computed never yields compliant (`insufficient_data`) | AAOIFI-21 3/4, 3/4/8; MSCI §2; LAJNAH 6823 (abstain when in doubt) | **Yes** |
 | `unknown_data.assume_permissible` | An undisclosed item is presumed absent | the default-permissibility maxim (SUYUTI, Shafi'i position). No screening source adopts it | No |
-| `estimates.stricter_only` | An estimate may be used only where it can only make the verdict stricter | ALBILAD p. 156 (presumption against "bank facilities" etc.) and ALBILAD 538 lean this way; not stated as such | Open question |
+| `estimates.stricter_only` | An estimate may be used only where it can only make the verdict stricter | ALBILAD p. 156 (presumption against bank facilities etc.) and ALBILAD 538 lean this way; not stated as such | Open question |
 | `statements.latest_any_period` | Latest statements of any period, audited or not | RAJHI; SPSH; MSCI | No |
 | `statements.latest_annual_audited` | Latest audited annual statements only | SC-MY; ALBILAD; OSAIMI | Unclear: the SEC source reads both 10-K and 10-Q facts |
 | `statement_age.max_18_months` | Statements older than 18 months give `insufficient_data` | Owner ruling 2026-12-17; no external source | **Yes** |
@@ -770,7 +774,7 @@ comparators, as above, rather than one global setting.
 
 - **Buffers before a status change.** SPSH and DJIM keep a member that
   breaches a limit by no more than 2 points until three consecutive breaches.
-  MSCI has entry levels below the limit and an exit band to 35%. FTSE-YAS
+  MSCI has entry levels below the limit and an exit band to 35% (three consecutive reviews above the limit fail). FTSE-YAS
   changes status only after two quarters outside 31.667–35%. AAOIFI-21 3/4/8
   has none: the conditions must hold throughout. Variants: `buffer.none`
   (owner default), `buffer.sp_2pt_3_periods`, `buffer.msci_entry_exit`,
