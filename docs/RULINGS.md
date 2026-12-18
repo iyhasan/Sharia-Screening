@@ -40,7 +40,7 @@ choose; `docs/OWNER-DECISIONS.md` records what the owner has chosen so far.
 | LAJNAH | *Fatawa al-Lajnah al-Da'imah*, first collection (ed. al-Duwaysh): fatwa 6823 (vol. 14 pp. 310–311), fatwa 8996 (vol. 13 p. 508) | — | https://shamela.ws/book/8381/10533, https://shamela.ws/book/8381/9996 | PM |
 | IBNBAZ | *Majmu' Fatawa wa Maqalat Ibn Baz* 19/143 and 19/327 | 19/327 answered 5/10/1419 AH | https://binbaz.org.sa/fatwas/18074, https://binbaz.org.sa/fatwas/18813 | P |
 | IBN-UTH | Ibn Uthaymeen, *Liqa' al-Bab al-Maftuh* tape 2 (transcription); *Majmu' Fatawa* 18 Q.119 as quoted by IslamQA 45929 | — | https://al-fatawa.com/fatwa/36236 | S |
-| USMANI | Muhammad Taqi Usmani, *An Introduction to Islamic Finance*, chapter "Islamic Investment Funds" (equity fund; conditions for investment in shares), pp. ~142–146 of the scanned edition; publisher of the scan not confirmed | foreword dated Karachi, 29 Jun 1998 | https://archive.org/download/EnglishislamicBooks_MAE/219IntroductionToIslamicFinance.pdf | PM |
+| USMANI | Muhammad Taqi Usmani, *An Introduction to Islamic Finance*, chapter "Islamic Investment Funds" (equity fund; conditions for investment in shares), book pp. 142–146 of the scanned edition; publisher of the scan not confirmed | foreword dated Karachi, 29 Jun 1998 | https://archive.org/download/EnglishislamicBooks_MAE/219IntroductionToIslamicFinance.pdf | PM |
 | ISLAMQA | IslamQA (Shaykh M. S. al-Munajjid), fatwas 349427 (8 Jan 2022), 112445 (28 May 2013), 383342 (22 Sep 2022) | — | https://islamqa.info/ar/answers/349427 etc. | P (as that site's position) |
 | ISLAMWEB | Islamweb fatwa centre, fatwa 66665 | 4 Sep 2005 | islamweb.net | P (as that site's position) |
 | DARIFTA | Dar al-Ifta al-Misriyya, fatwa 5111 (bank interest, 25 Aug 2020) and fatwa 4059 (disposing of haram money, 24 Jul 2017) | — | https://www.dar-alifta.org/ar/fatwa/details/15661/, https://www.dar-alifta.org/ar/fatwa/details/13909 | P |
@@ -99,7 +99,7 @@ interest, or earns some prohibited income.
     *al-Muwafaqat* 1:37, Ibn al-Arabi *Ahkam al-Qur'an* 4:1804, Ibn 'Abd
     al-Salam *Qawa'id al-Ahkam* 1:18, 41–45; Ibn Nujaym *al-Ashbah* pp. 112–114;
     Ibn Taymiyya *Majmu' al-Fatawa* 29:48.
-- **USMANI (pp. ~142–146).** Permits shares of a company whose main business
+- **USMANI (pp. 142–145).** Permits shares of a company whose main business
   is lawful, even if it borrows or deposits at interest. His argument: company
   decisions are taken by the majority, so a dissenting shareholder has not
   consented to them. Conditions: the main business is lawful; the shareholder
@@ -501,7 +501,7 @@ minimum for an operating company (basis, second item; SS 59 8/1)**.
 
 | Source | Rule | Numerator | Denominator | Value basis |
 |---|---|---|---|---|
-| USMANI pp. ~145–146 | three views reported: illiquid assets at least 51%; or 33%; or (Hanafi) any non-negligible amount, provided the share price exceeds the liquid assets per share | illiquid assets | total assets | not stated |
+| USMANI pp. 144–146 | three views reported: illiquid assets at least 51% (the majority takes the ruling of the whole); or 33%; or (Hanafi) any amount that is not negligible, provided the share price is more than the liquid assets it represents (equal is not enough) | illiquid assets | total assets | not stated |
 | KMI brochure §1.1.1; PSX page | illiquid assets ≥ 25%; and share price ≥ net liquid assets per share | inventory, work in progress, PP&E, stores and spares, stock-in-trade | total assets | book |
 | MSCI §2.2 | receivables plus cash ≤ 70% (entry 46%); 33.33% until Apr 2025 | receivables plus cash | total assets | book |
 | MSCI M-Series | receivables plus cash ≤ 49% (entry 46%) | same | 36-month average market cap | market |
@@ -529,7 +529,8 @@ What counts differs:
 | `tangible_min.usmani_majority_51` | Illiquid assets ≥ 51% | USMANI (one view) | No |
 | `tangible_min.kmi_25` | Illiquid assets ≥ 25% | KMI | No |
 | `tangible_min.none_operating_company` | No minimum for an operating company with a permissible business that is not entirely cash or debt | AAOIFI-59 8/1 (PM); AAOIFI-21 Appendix B second item; USMANI (Hanafi view) | No |
-| `price_vs_net_liquid_assets` | Fails if the share price is below net liquid assets per share | KMI; USMANI (Hanafi view's condition) | No |
+| `price_vs_liquid_assets.kmi` | Fails if the share price is below net liquid assets per share (total assets − illiquid assets − liabilities, per share) | KMI | No |
+| `price_vs_liquid_assets.usmani_hanafi` | Fails unless the share price is more than the liquid assets per share | USMANI pp. 145–146 (Hanafi view) | No |
 | `liquid_max.msci_70_total_assets` | Receivables plus cash ≤ 70% of total assets | MSCI | No |
 | `liquid_max.yasaar_50_total_assets` | Receivables plus cash < 50% of total assets | FTSE-YAS | No |
 | `liquid_max.fr_ir_67_total_assets` | Cash, deposits and receivables ≤ 67% of total assets | FR-IR | No |
