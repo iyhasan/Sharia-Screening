@@ -22,6 +22,9 @@ import yfinance as yf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from sharia_screener.datasources.sec_filing_source import READ_CONCEPTS  # noqa: E402
+from sharia_screener.datasources.sec_xbrl_source import (  # noqa: E402
+    INVENTORY_TAGS, OPERATING_ROU_TAGS, PROPERTY_TAGS,
+)
 
 FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
 TICKERS = ["AAPL", "MSFT", "NVDA", "GHC", "GOOGL", "BRK-B"]
@@ -34,12 +37,8 @@ SEC_TAGS = {
     "dei": ["EntityCommonStockSharesOutstanding"],
     "us-gaap": [
         "Revenues", "SalesRevenueNet", "RevenueFromContractWithCustomerExcludingAssessedTax",
-        "Assets", "NetTangibleAssets",
-        "PropertyPlantAndEquipmentNet", "PropertyPlantAndEquipmentNetIncludingCapitalizedInterest",
-        "InventoryNet", "InventoryFinishedGoods",
-        "AccountsReceivableNetCurrent", "AccountsReceivableNet", "ReceivablesNetCurrent",
-        "OperatingLeaseRightOfUseAsset", "CashAndCashEquivalentsAtCarryingValue",
-        "Goodwill", "IntangibleAssets",
+        "Assets", *PROPERTY_TAGS, *INVENTORY_TAGS, *OPERATING_ROU_TAGS,
+        "CashAndCashEquivalentsAtCarryingValue",
         "LongTermDebt", "LongTermDebtCurrent", "LongTermDebtNoncurrent", "DebtCurrent",
         "ShortTermBorrowings", "CommercialPaper",
         "InterestAndDividendIncomeOperating", "InterestIncome", "InvestmentIncomeInterest",
@@ -52,7 +51,7 @@ KEEP_FROM = "2025-01-01"
 SUBMISSION_FILINGS = 5
 
 YAHOO_BALANCE_ROWS = [
-    "Total Assets", "Net Tangible Assets", "Cash And Cash Equivalents",
+    "Total Assets", "Net PPE", "Inventory", "Cash And Cash Equivalents",
     "Cash And Cash Equivalents At Carrying Value", "Current Debt", "Short Long Term Debt",
     "Short Term Debt", "Long Term Debt", "Long Term Debt And Capital Lease Obligation",
 ]

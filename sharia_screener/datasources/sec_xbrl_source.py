@@ -14,6 +14,20 @@ from sharia_screener.exceptions import ConfigurationError, UpstreamDataError
 
 ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A"}
 
+# Real (physical) assets for the tangible-asset screen; see docs/ESTIMATES.md section 3.
+PROPERTY_TAGS = [
+    "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization",
+    "PropertyPlantAndEquipmentNet",
+    "PublicUtilitiesPropertyPlantAndEquipmentNet",
+    "FinanceLeaseRightOfUseAsset",
+    "RealEstateInvestmentPropertyNet",
+    "OilAndGasPropertyFullCostMethodNet",
+    "OilAndGasPropertySuccessfulEffortMethodNet",
+    "MineralPropertiesNet",
+]
+INVENTORY_TAGS = ["InventoryNet", "InventoryNetOfAllowancesCustomerAdvancesAndProgressBillings"]
+OPERATING_ROU_TAGS = ["OperatingLeaseRightOfUseAsset"]
+
 
 class SecXbrlSource:
     TICKER_MAP_URL = "https://www.sec.gov/files/company_tickers.json"
@@ -142,6 +156,39 @@ class SecXbrlSource:
         parts = [p for p in (long_term, short_term) if p is not None]
         return sum(parts, Decimal("0")) if parts else None
 
+    def _tangible_assets(self, facts: dict, on: Optional[str]) -> tuple[Optional[Decimal], list[str]]:
+        # Owner ruling 2026-12-17: real assets only; cash, receivables and net tangible
+        # assets never count. docs/ESTIMATES.md section 3 gives each tag's meaning.
+        # The property tags can overlap (PP&E often already holds finance-lease ROU or
+        # mineral properties), so the largest one counts, never their sum: an understatement
+        # can only fail a company, an overstatement could pass it.
+        reported = {t: v for t in PROPERTY_TAGS if (v := self._instant(facts, [t], on)) is not None}
+        if not reported:
+            return None, ["tangible_assets unknown: no PP&E or other property tag at the balance-sheet date"]
+        tag, prop = max(reported.items(), key=lambda kv: kv[1])
+        parts = [f"{tag} {prop}"]
+        notes = []
+        for other, value in reported.items():
+            if other != tag:
+                notes.append(f"tangible_assets leaves out {other} {value}: it may already be inside {tag}")
+        total = prop
+        for label, tags in (("inventory", INVENTORY_TAGS), ("operating-lease ROU", OPERATING_ROU_TAGS)):
+            value = self._instant(facts, tags, on)
+            if value is None:
+                dated = any(
+                    not e.get("start") and e.get("end") == on
+                    for t in tags for e in facts.get(t, {}).get("units", {}).get("USD", [])
+                )
+                if dated:
+                    # Reported at that date with conflicting values: unknown, not none.
+                    return None, [f"tangible_assets unknown: conflicting {label} figures at the balance-sheet date"]
+                notes.append(f"tangible_assets: no {label} reported, counted as none")
+                continue
+            total += value
+            parts.append(f"{label} {value}")
+        notes.insert(0, "tangible_assets = real assets only: " + " + ".join(parts))
+        return total, notes
+
     def get_financials(self, ticker: str) -> dict:
         facts_payload = self.get_company_facts(ticker)
         if not facts_payload:
@@ -171,39 +218,8 @@ class SecXbrlSource:
         )
         balance_date = assets["end"] if assets else None
         total_assets = Decimal(str(assets["val"])) if assets else None
-        tangible_assets = self._instant(facts, ["NetTangibleAssets"], balance_date)
-
-        # Components for tangible assets (fallback)
-        ppe = self._instant(
-            facts,
-            [
-                "PropertyPlantAndEquipmentNet",
-                "PropertyPlantAndEquipmentNetIncludingCapitalizedInterest",
-            ],
-            balance_date,
-        )
-        inventory = self._instant(facts, ["InventoryNet", "InventoryFinishedGoods"], balance_date)
-        receivables = self._instant(
-            facts,
-            [
-                "AccountsReceivableNetCurrent",
-                "AccountsReceivableNet",
-                "ReceivablesNetCurrent",
-            ],
-            balance_date,
-        )
-        operating_lease_assets = self._instant(facts, ["OperatingLeaseRightOfUseAsset"], balance_date)
+        tangible_assets, tangible_notes = self._tangible_assets(facts, balance_date)
         cash = self._instant(facts, ["CashAndCashEquivalentsAtCarryingValue"], balance_date)
-
-        goodwill = self._instant(facts, ["Goodwill"], balance_date)
-        intangibles = self._instant(facts, ["IntangibleAssets"], balance_date)
-
-        if tangible_assets is None:
-            parts = [p for p in [ppe, inventory, receivables, operating_lease_assets] if p is not None]
-            if parts:
-                tangible_assets = sum(parts)
-            elif total_assets is not None and goodwill is not None and intangibles is not None:
-                tangible_assets = total_assets - goodwill - intangibles
 
         interest_bearing_debt = self._interest_bearing_debt(facts, balance_date)
 
@@ -240,6 +256,7 @@ class SecXbrlSource:
             "total_income": total_income,
             "total_assets": total_assets,
             "tangible_assets": tangible_assets,
+            "tangible_assets_notes": tangible_notes,
             "interest_bearing_debt": interest_bearing_debt,
             "cash_equivalents": cash,
             "shares_outstanding": shares_outstanding,
