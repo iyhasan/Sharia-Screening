@@ -18,6 +18,8 @@ AAOIFI_CITATIONS = {
     "non_perm_income": "AAOIFI §3/4/4",
     "tangible_assets": "AAOIFI §3/1 note, Basis B item 18",
     "data_period": "AAOIFI §3/4/5",
+    # §3/4/2 and §3/4/3 state the debt and deposits limits against market capitalisation.
+    "market_cap_basis": "AAOIFI §3/4/2, §3/4/3 (market capitalisation)",
     "purification": "AAOIFI §3/4/6/1–§3/4/6/4",
 }
 
@@ -27,6 +29,10 @@ DEFAULT_THRESHOLDS = {
     "non_perm_income_pct": Decimal("0.05"),
     "tangible_assets_pct": Decimal("0.3333"),
 }
+
+# Owner ruling 2026-12-17: compliant only when both the total-assets (book) and the
+# market-cap method pass.
+HEADLINE_BASIS = "both_must_pass"
 
 FINANCIAL_INPUTS = (
     "market_cap",
@@ -225,8 +231,16 @@ class ScreenEngine:
             book = result.methodologies.get("aaoifi_book_method", {})
             market = result.methodologies.get("market_cap_method", {})
             lines.append(
-                f"Methodologies: aaoifi_book_method={book.get('status')}, market_cap_method={market.get('status')}"
+                f"Methodologies (both must pass): aaoifi_book_method={book.get('status')}, "
+                f"market_cap_method={market.get('status')}."
             )
+            failed = [
+                f"{name} ({', '.join(m['reason_codes'])})"
+                for name, m in result.methodologies.items()
+                if m.get("status") == "non_compliant"
+            ]
+            if failed:
+                lines.append("Failed by: " + "; ".join(failed) + ".")
         if result.wash_percentage is not None:
             lines.append(f"Wash %: {result.wash_percentage}")
         if result.wash_amount_per_share is not None:
@@ -483,6 +497,7 @@ class ScreenEngine:
         }
 
         citations = [
+            AAOIFI_CITATIONS["market_cap_basis"],
             AAOIFI_CITATIONS["debt_ratio"],
             AAOIFI_CITATIONS["deposits_ratio"],
             AAOIFI_CITATIONS["non_perm_income"],
@@ -534,12 +549,30 @@ class ScreenEngine:
             },
         }
 
-        # Book-value (total assets) compliance is the headline verdict.
-        status = book_status
+        # Owner ruling 2026-12-17: a stock is compliant only if both methods pass.
+        statuses = {name: m["status"] for name, m in methodologies.items()}
+        failed = [name for name, s in statuses.items() if s == "non_compliant"]
+        if failed:
+            status = "non_compliant"
+        elif "insufficient_data" in statuses.values():
+            status = "insufficient_data"
+        else:
+            status = "compliant"
         compliant = status == "compliant"
-        reason_codes = book_codes if status == "non_compliant" else (
-            ["missing_required_data"] if status == "insufficient_data" else []
-        )
+        if failed:
+            reason_codes = list(dict.fromkeys(c for name in failed for c in methodologies[name]["reason_codes"]))
+        else:
+            reason_codes = ["missing_required_data"] if status == "insufficient_data" else []
+        # Each headline screen is the worse of the two methods' (fail, then unknown); book on a tie.
+        rank = {"fail": 2, "unknown": 1, "pass": 0}
+        screens = {
+            name: max(
+                ({**book_screens[name], "method": "aaoifi_book_method"},
+                 {**market_screens[name], "method": "market_cap_method"}),
+                key=lambda s: rank[s["status"]],
+            )
+            for name in book_screens
+        }
 
         if status == "insufficient_data" and fail_on_insufficient_data:
             raise UpstreamDataError(
@@ -598,7 +631,8 @@ class ScreenEngine:
             missing_inputs=unknown,
             industry_matches=industry_matches,
             review_flags=review_flags,
-            screens=book_screens,
+            screens=screens,
+            headline_basis=HEADLINE_BASIS,
             unknown_inputs=self._unknown_inputs(unknown, reasons),
             purification=purification,
             share_count_methods=share_count_methods(financials, purification["status"] == "computed", shares_held),

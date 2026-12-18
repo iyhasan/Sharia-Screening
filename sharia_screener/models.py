@@ -82,3 +82,5 @@ class ScreeningResult:
     unknown_inputs: List[dict] = field(default_factory=list)
     purification: dict = field(default_factory=dict)
     share_count_methods: Dict[str, object] = field(default_factory=dict)
+    # How the two methods combine into the headline verdict; empty when no method ran.
+    headline_basis: str = ""
