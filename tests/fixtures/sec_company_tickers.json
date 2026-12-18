@@ -28,5 +28,15 @@
   "cik_str": 1067983,
   "ticker": "BRK-B",
   "title": "BERKSHIRE HATHAWAY INC"
+ },
+ "569": {
+  "cik_str": 1300514,
+  "ticker": "LVS",
+  "title": "LAS VEGAS SANDS CORP"
+ },
+ "1176": {
+  "cik_str": 24545,
+  "ticker": "TAP",
+  "title": "MOLSON COORS BEVERAGE CO"
  }
 }

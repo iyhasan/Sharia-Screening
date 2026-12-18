@@ -1,0 +1,83 @@
+{
+ "info": {
+  "shortName": "Molson Coors Beverage Company",
+  "longName": "Molson Coors Beverage Company",
+  "sector": "Consumer Defensive",
+  "industry": "Beverages - Brewers",
+  "longBusinessSummary": "Molson Coors Beverage Company manufactures, markets, distributes, and sells beer and other malt beverage products in the Americas, Europe, the Middle East, Africa, and the Asia Pacific. It offers flavored malt beverages including hard seltzers, craft, spirits, and ready to drink beverages. The company also provides non-alcoholic beverages including premium mixers and energy drinks. It offers its products under Arnold Palmer Spiked, Aspall Cider, Blue Moon, Beck's, Blue Run Spirits, Cobra, Corona Extra, Coors Original, Fever-Tree, Heineken, Hidra, Leinenkugel's, Madri, Miller Genuine Draft, Molson Ultra, Peroni Nastro Azurro, Pilsner Urquell, Redd's, Rekorderlig, Sharp's, Simply Spiked, Staropramen, Stella Artois, Topo Chico Hard Seltzer, ZOA Energy, and Vizzy Hard Seltzer above premium brands; Bergenbier, Borsodi, Burgasko, Carling, Coors Banquet, Coors Light, Jelen, Miller Lite, Molson Canadian brands, Niksicko, and O\u009eujsko under the premium brands; and Branik, Icehouse, Keystone, Lowenbrau, Miller High Life, Milwaukee's Best, and Steel Reserve under the economy brands. The company was formerly known as Molson Coors Brewing Company and changed its name to Molson Coors Beverage Company in January 2020. Molson Coors Beverage Company was founded in 1774 and is based in Golden, Colorado.",
+  "marketCap": 6880325632,
+  "sharesOutstanding": 173017657,
+  "impliedSharesOutstanding": 185353600
+ },
+ "balance_sheet": {
+  "columns": [
+   "2025-12-31",
+   "2024-12-31",
+   "2023-12-31",
+   "2022-12-31",
+   "2021-12-31"
+  ],
+  "rows": {
+   "Total Assets": [
+    22738400000.0,
+    26064300000.0,
+    26375100000.0,
+    25868300000.0,
+    null
+   ],
+   "Net Tangible Assets": [
+    -3705500000.0,
+    -4685100000.0,
+    -4743900000.0,
+    -5402300000.0,
+    null
+   ],
+   "Cash And Cash Equivalents": [
+    896500000.0,
+    969300000.0,
+    868900000.0,
+    600000000.0,
+    null
+   ],
+   "Current Debt": [
+    2434100000.0,
+    32200000.0,
+    911800000.0,
+    397100000.0,
+    null
+   ],
+   "Long Term Debt": [
+    3865400000.0,
+    6113900000.0,
+    5312100000.0,
+    6165200000.0,
+    null
+   ],
+   "Long Term Debt And Capital Lease Obligation": [
+    3865400000.0,
+    6113900000.0,
+    5312100000.0,
+    6165200000.0,
+    null
+   ]
+  }
+ },
+ "financials": {
+  "columns": [
+   "2025-12-31",
+   "2024-12-31",
+   "2023-12-31",
+   "2022-12-31",
+   "2021-12-31"
+  ],
+  "rows": {
+   "Operating Revenue": [
+    13040300000.0,
+    13734300000.0,
+    13884600000.0,
+    12807500000.0,
+    null
+   ]
+  }
+ }
+}
