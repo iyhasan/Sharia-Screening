@@ -5,7 +5,11 @@
 AAOIFI-based Sharia compliance screening tool. Provides a CLI and a Python library for evaluating tickers against AAOIFI Shari’ah Standard No. 21 criteria.
 
 ## Features
-- Sector/activity exclusions (hard rules)
+- Sector/activity exclusions: an industry table keyed by SEC SIC code and Yahoo
+  industry (`sharia_screener/data/industry_classification.json`), keywords, and a
+  cited list of companies excluded by name (`sharia_screener/data/excluded_companies.json`)
+- Weapons and defense makers are not excluded for that alone: they screen on their
+  ratios and the result carries the review flag `weapons_review` (owner ruling 2026-12-17)
 - Financial ratio screens (30% / 30% / 5% / 33.33%)
 - Purification (wash) calculations
 - Machine-readable JSON output + human-readable report
@@ -95,7 +99,9 @@ The unified provider pulls **market data from yfinance** and **financials from S
 
 Output includes `methodologies.aaoifi_book_method` (ratios vs total assets) and `methodologies.market_cap_method` (ratios vs market cap). Tangible assets always use **total assets** in both methodologies.
 
-Edit `data/segment_rules.json` to tune prohibited/allowed keywords (e.g., remove weapons/defense if you don’t want to exclude them).
+Edit `data/segment_rules.json` to tune the prohibited/allowed keywords used on revenue segment names.
+
+`review_flags` in the JSON (and "Review flags:" in the report) name things a person should check that do not change the verdict: `weapons_review` (weapons or defense maker), `industry_needs_revenue_check` (mixed industry) and `industry_unmapped`.
 
 ## Library usage
 ```python
