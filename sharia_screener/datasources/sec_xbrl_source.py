@@ -93,6 +93,7 @@ class SecXbrlSource:
             "name": submissions.get("name") or "",
             "industry": submissions.get("sicDescription") or "",
             "sic": str(submissions.get("sic") or ""),
+            "cik": str(int(cik)),
             "sector": "",
         }
 

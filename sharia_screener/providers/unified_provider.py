@@ -87,6 +87,7 @@ class UnifiedProvider(DataProvider):
             industry="; ".join(industries),
             prohibited_activities=[],
             sic_code=sec_profile.get("sic") or "",
+            cik=sec_profile.get("cik") or "",
             industry_sources=industry_sources,
         )
 

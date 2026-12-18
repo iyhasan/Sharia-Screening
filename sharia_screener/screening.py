@@ -7,7 +7,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Optional
 
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
-from sharia_screener.industry import classify_industry, describe, industry_unknown
+from sharia_screener.industry import classify_industry, describe, excluded_company, industry_unknown
 from sharia_screener.models import ScreeningResult
 from sharia_screener.providers.base import DataProvider
 from sharia_screener.share_methods import describe as describe_share_methods, share_count_methods
@@ -76,9 +76,17 @@ UNKNOWN_INPUT_AFFECTS = {
 PROHIBITED_KEYWORDS = {
     "alcohol",
     "liquor",
+    "brewer",
     "brewery",
+    "breweries",
+    "distiller",
     "distillery",
+    "distilleries",
     "winery",
+    "wineries",
+    "malt beverage",
+    "brandy",
+    "distilled spirits",
     "pork",
     "swine",
     "bacon",
@@ -97,12 +105,13 @@ PROHIBITED_KEYWORDS = {
     "mortgage",
     "credit card",
     "payday",
+    "credit services",
+    "personal credit",
+    "business credit",
+    "savings institution",
     "adult entertainment",
     "pornography",
     "tobacco",
-    "weapons",
-    "arms",
-    "defense",
 }
 
 ALLOWED_KEYWORDS = {
@@ -252,6 +261,8 @@ class ScreenEngine:
         lines = [f"{result.ticker}: {verdict}."]
         if result.reason_codes:
             lines.append("Reasons: " + ", ".join(result.reason_codes) + ".")
+        if result.review_flags:
+            lines.append("Review flags: " + ", ".join(result.review_flags) + ".")
         if result.unknown_inputs:
             lines.append(
                 "UNKNOWN inputs: "
@@ -328,6 +339,8 @@ class ScreenEngine:
             report += " Missing: " + ", ".join(missing_inputs) + "."
         if detail:
             report += f" {detail}"
+        if review_flags:
+            report += " Review flags: " + ", ".join(review_flags) + "."
         if industry_matches:
             report += " Industry table: " + "; ".join(describe(m) for m in industry_matches) + "."
         return ScreeningResult(
@@ -404,7 +417,7 @@ class ScreenEngine:
             profile_text = re.sub(rf"\b{re.escape(phrase)}{_KEYWORD_SUFFIX}\b", " ", profile_text)
         # While the table's entries are only proposed it may make the screen stricter,
         # never looser: a prohibited entry excludes, but nothing in it lifts a keyword hit.
-        industry_matches = classify_industry(profile)
+        industry_matches = classify_industry(profile) + excluded_company(profile)
         table_hits = [m for m in industry_matches if m["classification"] == "prohibited"]
         # How mixed and unmapped industries affect the verdict awaits the owner's
         # ruling (Methodology Rule "Prohibited activity exclusion"), so they only flag.
@@ -413,6 +426,11 @@ class ScreenEngine:
             review_flags.append("industry_needs_revenue_check")
         if any(m["classification"] == "unmapped" for m in industry_matches):
             review_flags.append("industry_unmapped")
+        # Owner ruling 2026-12-17: a "review" industry (weapons) does not stop the
+        # screen; the stock screens on its ratios and the result carries the entry's flag.
+        for m in industry_matches:
+            if m["classification"] == "review" and m["flag"] not in review_flags:
+                review_flags.append(m["flag"])
         industry_note = " Industry table: " + "; ".join(describe(m) for m in industry_matches) + "."
 
         if declared or table_hits or matches_keyword(profile_text, PROHIBITED_KEYWORDS):

@@ -70,6 +70,7 @@ def test_sec_profile_uses_sic_description_from_submissions(monkeypatch):
         "industry": "National Commercial Banks",
         "sector": "",
         "sic": "6021",
+        "cik": "19617",
     }
 
 
