@@ -1,9 +1,10 @@
 """Named profiles, and the two citation fixes from the rulings research."""
+import json
 from decimal import Decimal
 
 import pytest
 
-from sharia_screener.rulings import load_rulebook, resolve
+from sharia_screener.rulings import RULEBOOK_PATH, load_rulebook, resolve
 from test_ruling_variants import Stub, screen
 
 PROFILES = sorted(load_rulebook()["profiles"])
@@ -87,3 +88,71 @@ def test_the_deposits_scope_is_cited_beside_the_deposits_limit():
     scope = next(c for c in result.citations if c.startswith("deposits_scope="))
     assert scope.startswith("deposits_scope=cash_and_equivalents: S&P Shariah Indices Methodology (Nov 2026) p. 7")
     assert "AAOIFI" not in scope
+
+
+# The rulebook cites only what each source says (docs/RULINGS.md).
+RAW = json.loads(RULEBOOK_PATH.read_text(encoding="utf-8"))
+
+
+def all_variants():
+    for point, spec in RAW["decision_points"].items():
+        for name, variant in spec["variants"].items():
+            yield point, name, variant
+
+
+def test_every_citation_names_a_register_key_and_a_clause():
+    for point, name, variant in all_variants():
+        for citation in variant["citations"]:
+            assert set(citation) == {"key", "clause"}, (point, name, citation)
+            assert citation["key"] in RAW["sources"] and citation["clause"], (point, name)
+
+
+def test_the_owner_is_labelled_as_the_owner_not_as_a_fiqh_source():
+    assert RAW["sources"]["OWNER"]["status"] == "OWNER"
+
+
+# Positions docs/RULINGS.md attributes to the owner alone: no external source sets them.
+OWNER_ONLY = {
+    ("statement_age", "max_18_months"), ("headline_basis", "both_must_pass"),
+    ("tangible_assets_minimum", "one_third_4dp"), ("market_cap_date", "provider_current"),
+    ("sector_list", "owner"), ("purification_share_basis", "normalized"),
+}
+# Owner rulings that docs/RULINGS.md also finds in an external source (§6, §7, §9, §10).
+OWNER_AND_SOURCES = {
+    ("tangible_scope", "physical_only"), ("limit_comparison", "inclusive"),
+    ("unknown_data", "unknown_is_not_zero"), ("purification_share_basis", "equal_weight"),
+}
+
+
+def test_owner_positions_cite_the_owner_alone_unless_the_research_found_a_source():
+    for point, name, variant in all_variants():
+        keys = {c["key"] for c in variant["citations"]}
+        if (point, name) in OWNER_ONLY:
+            assert keys == {"OWNER"}, (point, name)
+        elif "OWNER" in keys:
+            assert (point, name) in OWNER_AND_SOURCES, (point, name)
+
+
+def test_al_usaimi_is_not_cited_for_zero_tolerance_of_all_non_permissible_income():
+    zero = RAW["decision_points"]["non_permissible_income_threshold"]["variants"]["zero"]
+    assert "OSAIMI" not in {c["key"] for c in zero["citations"]}
+    assert "al-Usaimi" in zero["description"]
+
+
+@pytest.mark.parametrize("profile", PROFILES)
+def test_every_deviation_says_which_way_it_cuts(profile):
+    for point, note in RAW["profiles"][profile].get("deviations", {}).items():
+        assert note.startswith(("Stricter", "Looser", "Either way")), (profile, point)
+
+
+def test_the_report_names_where_a_profile_can_be_looser_than_its_source():
+    result = screen(profile="kmi")
+    assert result.rulings["npi_scope"]["profile_deviation"].startswith("Looser: ")
+    assert "Can be looser than the source of profile kmi on: " in result.report
+    assert "npi_scope" in result.report.split("Can be looser")[1]
+    assert "Can be looser" not in screen(profile="al_rajhi").report
+
+
+@pytest.mark.parametrize("profile", ["sp_djim", "msci", "fr_idealratings", "kmi", "ojk", "sc_malaysia", "aaoifi_ss21"])
+def test_profiles_whose_income_denominator_is_larger_than_revenue_say_so(profile):
+    assert screen(profile=profile).rulings["npi_denominator"]["profile_deviation"].startswith("Stricter: ")
