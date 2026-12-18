@@ -1,0 +1,41 @@
+{
+  "about": "Companies excluded by name, whatever SIC code or industry label they carry (owner ruling 2026-12-17, Methodology Rule 'Prohibited activity exclusion'). Keyed by zero-padded SEC CIK; a company is matched by CIK or by one of its tickers. Each entry gives its category, reason, clause and sources. status: proposed until the owner signs the entry off, then approved. The list can only exclude: it never lifts another exclusion. Review sheet: docs/EXCLUDED-COMPANIES-REVIEW.md.",
+  "companies": {
+    "0001403161": {
+      "name": "Visa Inc.",
+      "tickers": ["V"],
+      "category": "card_network",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Card network. SEC files it under SIC 7389 (Business Services, NEC), which is too broad to classify, so it is listed by name.",
+      "sources": [
+        {"title": "Owner ruling 2026-12-17, Sector coverage: exclude card networks (Visa, Mastercard, AmEx)", "ref": "docs/OWNER-DECISIONS.md"},
+        {"title": "Visa Inc. Form 10-K for fiscal 2026, Item 1 Business", "url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000134/v-20260930.htm"}
+      ],
+      "status": "approved"
+    },
+    "0001141391": {
+      "name": "Mastercard Inc",
+      "tickers": ["MA"],
+      "category": "card_network",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Card network. SEC files it under SIC 7389 (Business Services, NEC), which is too broad to classify, so it is listed by name.",
+      "sources": [
+        {"title": "Owner ruling 2026-12-17, Sector coverage: exclude card networks (Visa, Mastercard, AmEx)", "ref": "docs/OWNER-DECISIONS.md"},
+        {"title": "Mastercard Inc Form 10-K for 2025, Item 1 Business", "url": "https://www.sec.gov/Archives/edgar/data/1141391/000114139126000013/ma-20251231.htm"}
+      ],
+      "status": "approved"
+    },
+    "0000004962": {
+      "name": "American Express Co",
+      "tickers": ["AXP"],
+      "category": "card_network",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Card network and card lender. SEC files it under SIC 6199 (Finance Services), which the table marks mixed, so it is listed by name.",
+      "sources": [
+        {"title": "Owner ruling 2026-12-17, Sector coverage: exclude card networks (Visa, Mastercard, AmEx)", "ref": "docs/OWNER-DECISIONS.md"},
+        {"title": "American Express Co Form 10-K for 2025, Item 1 Business", "url": "https://www.sec.gov/Archives/edgar/data/4962/000000496226000080/axp-20251231.htm"}
+      ],
+      "status": "approved"
+    }
+  }
+}

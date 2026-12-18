@@ -9,6 +9,7 @@ from pathlib import Path
 from sharia_screener.models import CompanyProfile
 
 TABLE_PATH = Path(__file__).parent / "data" / "industry_classification.json"
+EXCLUSIONS_PATH = Path(__file__).parent / "data" / "excluded_companies.json"
 
 
 def _normalize(label: str) -> str:
@@ -97,6 +98,36 @@ def classify_industry(profile: CompanyProfile, table: dict | None = None) -> lis
     return matches
 
 
+@lru_cache(maxsize=None)
+def load_exclusions(path: Path = EXCLUSIONS_PATH) -> dict:
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)["companies"]
+
+
+def excluded_company(profile: CompanyProfile, companies: dict | None = None) -> list[dict]:
+    """A prohibited match for each listed company the profile is, by CIK or ticker.
+    Either is enough: a ticker reused by another company is excluded wrongly, which
+    is safer than missing a listed company whose source gave no CIK."""
+    companies = load_exclusions() if companies is None else companies
+    cik = (profile.cik or "").strip().lstrip("0")
+    matches = []
+    for key, entry in companies.items():
+        by = []
+        if cik and cik == key.lstrip("0"):
+            by.append(f"CIK {cik}")
+        if profile.ticker.upper() in entry["tickers"]:
+            by.append(f"ticker {profile.ticker.upper()}")
+        if by:
+            matches.append({
+                "source": "company_list", "key": key, "title": entry["name"],
+                "classification": "prohibited", "category": entry["category"],
+                "clause": entry["clause"], "reason": entry["reason"],
+                "status": entry["status"], "sources": entry["sources"],
+                "from": "excluded_companies.json by " + " and ".join(by),
+            })
+    return matches
+
+
 def industry_unknown(matches: list[dict]) -> str:
     """Why the matches do not identify the company's industry, or "" if they do.
 
@@ -117,6 +148,8 @@ def describe(match: dict) -> str:
     label = match.get("title") or match["key"]
     if match["source"] == "sic":
         label = f"SIC {match['key']} {label}".strip()
+    elif match["source"] == "company_list":
+        label = f"Excluded company {label} (CIK {match['key'].lstrip('0')}): {match['reason']}"
     text = f"{label} -> {match['classification']}"
     if match.get("clause"):
         text += f" ({match['clause']})"
@@ -124,4 +157,8 @@ def describe(match: dict) -> str:
         text += f" [{match['status']}]"
     if match.get("from"):
         text += f" from {match['from']}"
+    if match.get("sources"):
+        text += ", citing " + "; ".join(
+            f"{s['title']} ({s.get('url') or s.get('ref')})" for s in match["sources"]
+        )
     return text

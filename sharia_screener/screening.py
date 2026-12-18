@@ -5,7 +5,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Optional
 
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
-from sharia_screener.industry import classify_industry, describe, industry_unknown
+from sharia_screener.industry import classify_industry, describe, excluded_company, industry_unknown
 from sharia_screener.models import ScreeningResult
 from sharia_screener.providers.base import DataProvider
 from sharia_screener.share_methods import describe as describe_share_methods, share_count_methods
@@ -347,7 +347,7 @@ class ScreenEngine:
             profile_text = re.sub(rf"\b{re.escape(phrase)}{_KEYWORD_SUFFIX}\b", " ", profile_text)
         # While the table's entries are only proposed it may make the screen stricter,
         # never looser: a prohibited entry excludes, but nothing in it lifts a keyword hit.
-        industry_matches = classify_industry(profile)
+        industry_matches = classify_industry(profile) + excluded_company(profile)
         table_hits = [m for m in industry_matches if m["classification"] == "prohibited"]
         # How mixed and unmapped industries affect the verdict awaits the owner's
         # ruling (Methodology Rule "Prohibited activity exclusion"), so they only flag.
