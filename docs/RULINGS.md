@@ -1,0 +1,188 @@
+# Rulings: recognised positions for every screening decision
+
+As of 2026-12-18. Tracker: Feature "Fiqh sources for every screening decision"
+(`6b2546f57854e197ae6e8833`). The owner directed on 2026-12-18 that every rule be
+grounded in Islamic jurisprudence and that the tool support multiple rulings
+users can choose between. This file lists, for each decision the screen makes,
+the positions held by standard-setters, index providers, national boards and
+scholars, each with its source. **It decides nothing.** The owner and users
+choose; `docs/OWNER-DECISIONS.md` records what the owner has chosen so far.
+
+## How to read this file
+
+- Every position names its source key (see the register below) and the
+  clause, section or page.
+- **Status of each source:**
+  - **P**: primary text read in full or in the relevant part.
+  - **PM**: primary text read in a mirror or archive copy (Wayback, a
+    third-party upload, or an annotated copy), not on the issuer's own site.
+  - **S**: **secondary, unverified**. The position is reported by someone else;
+    the original was not read. Do not build a default on an S source alone.
+- Quotes are exact and short. Arabic, Malay and Indonesian texts are summarised
+  in our own words, never put in quotation marks as if they were the source.
+- Each decision point ends with a table of **variant ids** (`point.variant`)
+  for the selectable-rulings engine, what the variant does, its sources, and
+  whether the owner's current default uses it.
+- "Owner default" means the behaviour coded after the owner's rulings of
+  2026-12-17. Where an owner ruling matches no source exactly, the table says so.
+
+## Source register
+
+| Key | Source | Date | Where | Status |
+|---|---|---|---|---|
+| AAOIFI-21 | AAOIFI Shari'ah Standard No. 21, *Financial Paper (Shares and Bonds)*, English edition; book pages 557–580 of the collected standards | adopted 15–20 May 2004 (Shari'ah Board meeting 12, Madinah) | https://aaoifi.com/wp-content/uploads/2020/08/SS-21-Financial-Paper-Shares-and-Bonds.pdf | P (English; the Arabic original was not read) |
+| AAOIFI-59 | AAOIFI Shari'ah Standard No. 59, *Sale of Debt*, section 8 | issued 29 Dec 2018 | State Bank of Pakistan annotated copy: https://pkic.com/wp-content/uploads/2025/07/SS-59-Sale-of-Debt.pdf | PM |
+| IIFA-63 | International Islamic Fiqh Academy (OIC), Resolution 63 (1/7), *Financial Markets* | 7th session, Jeddah, 9–14 May 1992 | https://iifa-aifi.org/en/32438.html | P (official English) |
+| IIFA-77 | IIFA Resolution 77 (8/8), *Shareholding in Joint-Stock Companies Dealing with Riba* | 8th session, Brunei, 21–27 Jun 1993 | https://iifa-aifi.org/en/32481.html | P |
+| IIFA-87 | IIFA Resolution 87 (4/9), *Investment in Shares and Investment Units* | 9th session, Abu Dhabi, 1–6 Apr 1995 | https://iifa-aifi.org/en/32514.html | P |
+| IIFA-130 | IIFA Resolution 130 (4/14), *Modern Companies: Holding and Other Companies* | 14th session, Doha, Jan 2003 | https://iifa-aifi.org/en/32864.html | P |
+| MWL-14 | Islamic Fiqh Council of the Muslim World League, 14th session, Resolution 4 | Makkah, Jan 1995 | reproduced at https://erej.org/الأسهم-المختلطة/ and Islamweb fatwa 66665 | S |
+| LAJNAH | *Fatawa al-Lajnah al-Da'imah*, first collection (ed. al-Duwaysh): fatwa 6823 (vol. 14 pp. 310–311), fatwa 8996 (vol. 13 p. 508) | — | https://shamela.ws/book/8381/10533, https://shamela.ws/book/8381/9996 | PM |
+| IBNBAZ | *Majmu' Fatawa wa Maqalat Ibn Baz* 19/143 and 19/327 | 19/327 answered 5/10/1419 AH | https://binbaz.org.sa/fatwas/18074, https://binbaz.org.sa/fatwas/18813 | P |
+| IBN-UTH | Ibn Uthaymeen, *Liqa' al-Bab al-Maftuh* tape 2 (transcription); *Majmu' Fatawa* 18 Q.119 as quoted by IslamQA 45929 | — | https://al-fatawa.com/fatwa/36236 | S |
+| USMANI | Muhammad Taqi Usmani, *An Introduction to Islamic Finance*, chapter "Islamic Investment Funds" (equity fund; conditions for investment in shares), pp. ~142–146 of the scanned edition; publisher of the scan not confirmed | foreword dated Karachi, 29 Jun 1998 | https://archive.org/download/EnglishislamicBooks_MAE/219IntroductionToIslamicFinance.pdf | PM |
+| ISLAMQA | IslamQA (Shaykh M. S. al-Munajjid), fatwas 349427 (8 Jan 2022), 112445 (28 May 2013), 383342 (22 Sep 2022) | — | https://islamqa.info/ar/answers/349427 etc. | P (as that site's position) |
+| ISLAMWEB | Islamweb fatwa centre, fatwa 66665 | 4 Sep 2005 | islamweb.net | P (as that site's position) |
+| DARIFTA | Dar al-Ifta al-Misriyya, fatwa 5111 (bank interest, 25 Aug 2020) and fatwa 4059 (disposing of haram money, 24 Jul 2017) | — | https://www.dar-alifta.org/ar/fatwa/details/15661/, https://www.dar-alifta.org/ar/fatwa/details/13909 | P |
+| SPSH | S&P Shariah Indices Methodology | Nov 2026 | spglobal.com (403 to automated clients); Wayback copy http://web.archive.org/web/20261204034409/https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-shariah-indices.pdf | PM |
+| DJIM | Dow Jones Islamic Market Indices Methodology, Appendix A | Sep 2026 | https://www.spglobal.com/spdji/en/documents/methodologies/methodology-dj-islamic-market-indices.pdf (Wayback copy of 2026-10-16) | PM |
+| SPFAQ | S&P Shariah Indices Methodology FAQ. **Outdated** (c. 2012; contradicts the current methodology); used for definitions only | c. 2012 | https://www.spglobal.com/spdji/en/documents/additional-material/faq-shariah-indices-methodology.pdf | PM |
+| MSCI | MSCI Islamic Index Series Methodology (Islamic Series and Islamic M-Series) | Jul 2025; Oct 2024 version for history | https://www.msci.com/documents/10199/11c651fc-44a0-2740-be99-2163f074fcce | P |
+| FTSE-YAS | FTSE Yasaar Global Equity Shariah Index Series Ground Rules v4.6, and the Yasaar Shariah board's opinion for the series | Feb 2026; opinion Feb 2024 | https://www.lseg.com/content/dam/ftse-russell/en_us/documents/ground-rules/ftse-yasaar-global-equity-shariah-index-series-ground-rules.pdf; .../documents/other/ftse-global-equity-shariah-index-series-fatwa.pdf | P |
+| FTSE-IR | FTSE IdealRatings Islamic Index Series Ground Rules v1.7, and Screening Guide v1.4 | Jul 2026; Mar 2026 | https://www.lseg.com/content/dam/ftse-russell/en_us/documents/ground-rules/ftse-idealratings-islamic-index-series-ground-rules.pdf | P |
+| FR-IR | FR IdealRatings Islamic Indices Methodology v1.1 (former Refinitiv family; states an AAOIFI basis) | Mar 2024 | https://www.lseg.com/content/dam/ftse-russell/en_us/documents/methodology/idealratings-islamic-indices-methodology.pdf | P |
+| SC-MY | Securities Commission Malaysia, Shariah Advisory Council: current screening methodology page; FAQ on the 2013 revision; SAC 281st meeting (11 Jul 2024); SAC 288th/296th meetings (24 Feb and 13 Nov 2025) | 2013–2025 | https://www.sc.com.my/development/icm/shariah-compliant-securities/shariah-compliant-securities-screening-methodology | P |
+| RAJHI | Al Rajhi Bank Shari'ah Board controls for trading in securities, as published by Al Rajhi Capital (no resolution number or date on the page) | live Dec 2026 | https://alrajhi-capital.sa/shariah-group/about-us-guidelines | P |
+| RAJHI-2024 | Argaam report of Al Rajhi Capital's list citing board resolution 485 | 6 May 2024 | https://argaam.com/ar/article/articledetail/id/1751741 | S |
+| ALBILAD | Bank Albilad Shari'ah Board, *al-Dawabit al-Mustakhlasa min Qararat al-Hay'a al-Shar'iyya*, Dar al-Maiman, 1st ed. 1434 AH, rules 503–538 (pp. 146–162) | 2013 | https://saaid.org/book/19/12822.pdf | P (pp. 154 and 161 checked on the page image) |
+| ALBILAD-2019 | Argaam report of Albilad's Q1-2019 list | 3 Jul 2019 | https://argaam.com/ar/article/articledetail/id/1298979 | S |
+| OSAIMI | Dr. Muhammad bin Saud al-Usaimi (Almaqased Center), *al-Manhajiyya al-Maliyya al-Shar'iyya* (2 pp.), and the 2020 list with purification per share | c. 2012; list Jul 2021 | https://static.mubasher.info/File.Story_File/المنهجية%20المالية%20الشرعية.pdf; https://argaamplus.s3.amazonaws.com/961f4bd9-3eae-4505-852f-50e007306613.pdf | PM |
+| OJK | Indonesia, POJK No. 8 of 2025 on the Sharia Securities List (OJK's English translation; Indonesian prevails). Revokes POJK 35/2017 | 25 Apr 2025 | https://www.ojk.go.id/en/regulasi/Documents/Pages/POJK-8-2025/ | P |
+| DSN-40 | DSN-MUI Fatwa 40/DSN-MUI/X/2003, capital market | 2003 | https://tafsirq.com/index.php/id/fatwa/dsn-mui/pasar-modal-dan-pedoman-umum-penerapan-prinsip-syariah-di-bidang-pasar-modal | PM |
+| KMI | Pakistan Stock Exchange KMI indices (Meezan Bank Shariah adviser): notice PSX/N-244 (26 Feb 2026); All Shares Islamic Index brochure (c. 2015) §1.1.1; PSX Islamic Capital Market page and FAQ | 2015–2026 | https://dps.psx.com.pk/download/attachment/271129-1.pdf; https://www.psx.com.pk/psx/resources-and-tools/islamic-capital-market | P |
+| UAE-HSA | UAE Higher Shari'ah Authority Resolution 18/3/2018: AAOIFI standards binding on UAE Islamic financial institutions from 1 Sep 2018 | 4 Jul 2018 | https://www.centralbank.ae/media/rg0l3wlg/the-higher-shari-ah-authority-resolution-no-18-3-2018.pdf | P |
+| MAJALLA | *Majallat al-Ahkam al-'Adliyya*, arts. 4–10, 72–73 | 1869–76 | OpenITI text | PM |
+| SUYUTI | al-Suyuti, *al-Ashbah wa al-Naza'ir*, vol. 1 | d. 911 AH | OpenITI text (Shamela 0021719) | PM |
+
+Not read, so nothing below rests on them: the Arabic original of AAOIFI-21;
+AAOIFI SS 12 (Sharikah) except through SS 21's cross-references; Al Rajhi
+resolution 485 itself (and the "No. 48, 23/8/1422 AH" resolution SS 21 cites);
+SC Malaysia's list PDF and its disposal notes; Alinma; the European Council
+for Fatwa and Research (no resolution found); STOXX, Nasdaq and HSBC Islamic
+indices; the primary texts of al-Qaradawi and Bin Bayyah.
+
+---
+
+## 1. May one invest in mixed companies at all?
+
+A mixed company has a permissible core business but borrows or deposits at
+interest, or earns some prohibited income.
+
+### Positions
+
+**Permit, under conditions.**
+- **AAOIFI-21 3/4 (p. 563).** The rule starts from prohibition: "The
+  fundamental rule is that of prohibition". Mixed companies are then exempted
+  when 3/4/1–3/4/4 hold: no prohibited objective in the memorandum, interest
+  debt and interest deposits each within 30% of market capitalisation, and
+  prohibited income within 5%. Both 3/4/2 and 3/4/3 add that borrowing or
+  depositing at interest remains prohibited whatever the amount. 3/4/8: the
+  conditions must hold throughout the holding, or the investment must be given
+  up.
+  - Basis (Appendix B, pp. 573–574): removal of hardship, general need,
+    widespread practice, and the principles of surplus, shortage and
+    predominance. It also cites the permissibility of dealing with someone most
+    of whose wealth is lawful, and separation of bargains (*tafriq al-safqa*)
+    "according to some Jurists". It says most fatwa bodies and Islamic banks'
+    boards hold this view, naming the Al Rajhi board's resolution 48 of
+    23/8/1422 AH. Classical sources it footnotes: al-Qarafi *al-Furuq* 4:104,
+    *al-Muwafaqat* 1:37, Ibn al-Arabi *Ahkam al-Qur'an* 4:1804, Ibn 'Abd
+    al-Salam *Qawa'id al-Ahkam* 1:18, 41–45; Ibn Nujaym *al-Ashbah* pp. 112–114;
+    Ibn Taymiyya *Majmu' al-Fatawa* 29:48.
+- **USMANI (pp. ~142–146).** Permits shares of a company whose main business
+  is lawful, even if it borrows or deposits at interest. His argument: company
+  decisions are taken by the majority, so a dissenting shareholder has not
+  consented to them. Conditions: the main business is lawful; the shareholder
+  voices disapproval of interest dealings, preferably at the annual general
+  meeting; the interest share of the dividend goes to charity; and the company
+  holds some illiquid assets (see §6). He reports that a strict view forbids
+  such shares and that "a large number of the present day scholars" do not hold
+  it.
+- **RAJHI (P).** Three classes: permissible, prohibited, mixed. Mixed shares
+  are allowed under the board's ratio controls, and only to the extent of
+  need: if compliant companies meet the need, use them. The board calls its
+  ratios *ijtihad* open to revision.
+- **ALBILAD rule 505 (p. 154, P).** Permits shares of companies whose original
+  activity is lawful despite some prohibited dealings, within four limits (see
+  §3–§5). The shareholder must object to the prohibited dealings and push the
+  company to correct them where possible.
+- **Index providers and regulators** (SPSH, DJIM, MSCI, FTSE-YAS, FTSE-IR,
+  FR-IR, SC-MY, OJK, KMI) all screen mixed companies by ratios rather than
+  excluding them. **UAE-HSA** makes AAOIFI standards, so SS 21, binding on UAE
+  Islamic institutions.
+- **Reported permitters (S):** Shaykh Abdullah al-Mani' (general need,
+  purification required), Dr. Ali al-Qaradaghi, Wahbah al-Zuhayli, Jordan
+  Islamic Bank's board, the al-Baraka symposium, Kuwait Finance House fatwa 692
+  (only to reform the company); al-Qaradawi is said to permit in *Fatawa
+  Mu'asira* vol. 3, and Bin Bayyah is listed among permitters. Sources:
+  islamonline.net/23494, erej.org, Islamweb 66665. Unverified.
+
+**Forbid.**
+- **IIFA-63, First, clause 1.3 (P).** The primary judgment on joint-stock
+  companies that "may sometimes engage in prohibited transactions" such as
+  riba is prohibition, even when their main activities are lawful. The Academy
+  twice referred the question of a need-based exception for further study
+  (IIFA-77, IIFA-87) and never adopted one. IIFA-130 forbids shares where the
+  main business is forbidden and sets no tolerance.
+- **MWL-14, Resolution 4 (S).** No Muslim may buy shares of companies or banks
+  that deal partly in riba if he knows it; one who learns after buying must
+  exit. The resolution's text is consistent across reproductions but was not
+  read on the League's site.
+- **LAJNAH fatwas 6823 and 8996 (PM).** Investing in companies that deal in
+  riba or anything prohibited is forbidden; when in doubt, abstain. One who
+  holds such shares sells, keeps his capital and gives the rest to charity.
+- **IBNBAZ 19/327 (P).** Not permitted to invest in riba banks or in companies
+  that deal with them; he cites Qur'an 5:2 and the hadith cursing all parties
+  to riba (Muslim 1598).
+- **IBN-UTH (S).** Bank shares forbidden outright; other companies forbidden if
+  they deposit or borrow at interest. For someone already holding them: give
+  away the riba proportion, or half the profit as a precaution if it is
+  unknown. No primary support was found for the claim that he permitted buying
+  mixed shares with purification.
+- **ISLAMQA 349427 (P).** Mixed shares are forbidden however small the riba;
+  the 30%/5% thresholds are called a weaker view, and purification does not
+  remove the sin. ISLAMWEB 66665 takes the same view.
+- **OSAIMI (PM).** His "pure" list admits no riba financing and no riba
+  investment at all: a zero-tolerance screen. His later lists also report a
+  "mixed" class, which, per his methodology, is not endorsed.
+
+**A distinct premise.** DARIFTA fatwa 5111 holds dealing with banks and taking
+their interest permissible. It does not rule on mixed shares, but on its
+premise interest deposits would not taint a company. Recorded for
+completeness; no variant is proposed from it.
+
+### The underlying fiqh
+
+- **For permission:** removal of hardship (Qur'an 2:185); general need and
+  widespread affliction; "the little is overlooked"; the majority takes the
+  ruling of the whole (*al-'ibra bi al-ghalib*); the subsidiary follows the
+  principal (*al-tabi' tabi'*); the hadith "a third, and a third is much"
+  (Bukhari 2742, Muslim 1628) used by analogy to treat less than a third as
+  little. Summary of the arguments: al-'Usaymi, *al-Ashum al-Mukhtalita*, via
+  https://saaid.org/fatwa/sahm/102.htm (S). No classical text was found applying
+  the one-third rule to mixed holdings: it is a modern analogy from bequests.
+- **Against:** Qur'an 2:278–279, 3:130, 5:2; Muslim 1598; the board acts as the
+  shareholders' agent, so they are parties to its riba (MWL-14 reasoning, S);
+  "what intoxicates in large amounts is forbidden in small amounts" applied to
+  riba; and the rebuttal that the one-third hadith concerns bequests, not riba.
+
+### Variants
+
+| Variant id | What it does in the screen | Sources | Owner default |
+|---|---|---|---|
+| `mixed_companies.permit_with_screens` | Mixed companies pass if they meet the ratio screens; purification applies | AAOIFI-21 3/4; USMANI; RAJHI; ALBILAD 505; all index providers and regulators | **Yes** |
+| `mixed_companies.forbid_any_riba` | Any interest-bearing debt, interest-bearing deposit or interest/prohibited income above zero fails the stock (only "pure" companies pass) | IIFA-63 1.3; LAJNAH 6823, 8996; IBNBAZ 19/327; MWL-14 (S); IBN-UTH (S); ISLAMQA; OSAIMI | No |
+
+Usmani's AGM objection and Al Rajhi's "only to the extent of need" are
+duties of the investor, not tests on the company; they belong in the report
+text, not in the verdict.
