@@ -459,6 +459,10 @@ class ScreenEngine:
         deviations = [f"{point}: {d['profile_deviation']}" for point, d in stamp.items() if d["profile_deviation"]]
         if deviations:
             text += " Not the profile source's own method: " + " ".join(deviations)
+            # Looser departures matter most: they can pass what the source would fail.
+            looser = [p for p, d in stamp.items() if (d["profile_deviation"] or "").startswith(("Looser", "Either way"))]
+            if looser:
+                text += f" Can be looser than the source of profile {self.rulings.profile} on: " + ", ".join(looser) + "."
         return text
 
     def screen(

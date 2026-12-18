@@ -22,7 +22,10 @@ DEFAULT_PROFILE = "owner_default"
 CUSTOM_PROFILE = "custom"
 CUSTOM_VARIANT = "custom"
 # How a citation read only in a mirror copy, or only as reported by others, is marked.
-STATUS_NOTES = {"P": "", "PM": " (mirror copy)", "S": " (secondary, unverified)"}
+# OWNER is the owner's own ruling, not a fiqh source; its name says so.
+STATUS_NOTES = {"P": "", "PM": " (mirror copy)", "S": " (secondary, unverified)", "OWNER": ""}
+# Every profile deviation says which way it cuts against the profile's source.
+DEVIATION_DIRECTIONS = ("Stricter", "Looser", "Either way")
 
 
 def _parse(kind: str, text: str):
@@ -39,10 +42,8 @@ def _parse(kind: str, text: str):
 
 
 def _cite(citation: dict, sources: dict) -> str:
-    if "key" in citation:
-        source = sources[citation["key"]]
-        return f"{source['name']} {citation['clause']}{STATUS_NOTES[source['status']]}"
-    return f"{citation['source']} {citation['clause']}"
+    source = sources[citation["key"]]
+    return f"{source['name']} {citation['clause']}{STATUS_NOTES[source['status']]}"
 
 
 def _profile_rulings(book: dict, name: str) -> dict:
@@ -53,8 +54,8 @@ def _profile_rulings(book: dict, name: str) -> dict:
 
 def _check_variant(book: dict, point: str, name: str, variant: dict) -> None:
     for citation in variant["citations"]:
-        if "key" in citation and citation["key"] not in book["sources"]:
-            raise ConfigurationError(f"Rulebook variant {point}={name} cites unknown source {citation['key']}")
+        if citation.get("key") not in book["sources"]:
+            raise ConfigurationError(f"Rulebook variant {point}={name} cites a source not in the register: {citation}")
     if not variant["citations"] and not variant.get("pending_source"):
         raise ConfigurationError(f"Rulebook variant {point}={name} has neither a citation nor pending_source")
     for implied, implied_name in variant.get("implies", {}).items():
@@ -77,15 +78,20 @@ def _check_profile(book: dict, profile: str) -> None:
         for implied, implied_name in variant.get("implies", {}).items():
             if rulings[implied] != implied_name:
                 raise ConfigurationError(f"Rulebook profile {profile}: {point}={name} needs {implied}={implied_name}")
-    for point in book["profiles"][profile].get("deviations", {}):
+    for point, note in book["profiles"][profile].get("deviations", {}).items():
         if point not in points:
             raise ConfigurationError(f"Rulebook profile {profile} notes unknown decision point {point}")
+        if not note.startswith(DEVIATION_DIRECTIONS):
+            raise ConfigurationError(f"Rulebook profile {profile}: the {point} deviation must say which way it cuts")
 
 
 @lru_cache(maxsize=None)
 def load_rulebook(path: Path = RULEBOOK_PATH) -> dict:
     with open(path, encoding="utf-8") as fh:
         book = json.load(fh)
+    for key, source in book["sources"].items():
+        if source["status"] not in STATUS_NOTES:
+            raise ConfigurationError(f"Rulebook source {key} has unknown status {source['status']}")
     for point, spec in book["decision_points"].items():
         for name, variant in spec["variants"].items():
             _check_variant(book, point, name, variant)
@@ -182,7 +188,7 @@ def resolve(
         if reason:
             raise ConfigurationError(f"{point}={name} is not supported: {reason}")
 
-    sources = book.get("sources", {})
+    sources = book["sources"]
     decisions, texts = {}, {}
     for point, name in chosen.items():
         kind, variant = points[point]["kind"], points[point]["variants"][name]

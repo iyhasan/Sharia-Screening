@@ -12,7 +12,7 @@
     },
     "OWNER": {
       "name": "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md)",
-      "status": "P"
+      "status": "OWNER"
     },
     "IIFA-63": {
       "name": "IIFA Resolution 63 (1/7), 1992",
@@ -63,7 +63,7 @@
       "status": "P"
     },
     "SC-MY": {
-      "name": "Securities Commission Malaysia, Shariah Advisory Council screening methodology",
+      "name": "Securities Commission Malaysia, Shariah Advisory Council",
       "status": "P"
     },
     "KMI": {
@@ -94,13 +94,13 @@
           "citations": [
             {"key": "AAOIFI-21", "clause": "§3/4, p. 563"},
             {"key": "USMANI", "clause": "pp. 142-145"},
-            {"key": "RAJHI", "clause": "mixed shares"},
+            {"key": "RAJHI", "clause": "controls page (mixed shares)"},
             {"key": "ALBILAD", "clause": "rule 505, p. 154"}
           ]
         },
         "forbid_any_riba": {
           "value": "forbid_any_riba",
-          "description": "Only 'pure' companies pass: any interest-bearing debt, interest-bearing deposit or non-permissible income above zero fails. Sets the debt, deposits and non-permissible income limits to zero.",
+          "description": "Only 'pure' companies pass: any interest-bearing debt, interest-bearing deposit or non-permissible income above zero fails. Sets the debt, deposits and non-permissible income limits to zero. al-Usaimi forbids riba debt, deposits and income but purifies other doubtful income; the income figure does not separate them, so this is stricter than his list on income.",
           "citations": [
             {"key": "IIFA-63", "clause": "First, clause 1.3"},
             {"key": "LAJNAH", "clause": "fatwas 6823 (vol. 14 pp. 310-311) and 8996 (vol. 13 p. 508)"},
@@ -152,7 +152,7 @@
             {"key": "FTSE-YAS", "clause": "§4.3.1"},
             {"key": "FTSE-IR", "clause": "§4.3.1"},
             {"key": "FR-IR", "clause": "§5.1.1"},
-            {"key": "SC-MY", "clause": "business activity benchmark"}
+            {"key": "SC-MY", "clause": "screening methodology page"}
           ],
           "unsupported": "only the owner's industry table is coded, and segment revenue is not known for every activity"
         }
@@ -190,10 +190,10 @@
           "value": "0.33",
           "description": "Interest-bearing debt at most 33%. Applies to the headline basis's denominators (market cap and/or total assets).",
           "citations": [
-            {"key": "SC-MY", "clause": "financial ratio benchmarks"},
+            {"key": "SC-MY", "clause": "screening methodology page"},
             {"key": "KMI", "clause": "notice PSX/N-244"},
             {"key": "FTSE-IR", "clause": "§4.4"},
-            {"key": "RAJHI", "clause": "debt control (33%, of enterprise value)"}
+            {"key": "RAJHI", "clause": "controls page (debt: 33%, of enterprise value)"}
           ]
         },
         "msci_one_third": {
@@ -262,8 +262,8 @@
           "value": "0.33",
           "description": "Deposits at most 33%. Applies to the headline basis's denominators (market cap and/or total assets).",
           "citations": [
-            {"key": "SC-MY", "clause": "financial ratio benchmarks"},
-            {"key": "KMI", "clause": "notice PSX/N-244"},
+            {"key": "SC-MY", "clause": "screening methodology page"},
+            {"key": "KMI", "clause": "screening criteria (no clause recorded in docs/RULINGS.md)"},
             {"key": "FTSE-IR", "clause": "§4.4"}
           ]
         },
@@ -285,7 +285,7 @@
           "value": "none",
           "description": "No deposits test; deposits count only through the interest they earn.",
           "citations": [
-            {"key": "RAJHI", "clause": "controls (no deposits ratio)"},
+            {"key": "RAJHI", "clause": "controls page (no deposits ratio)"},
             {"key": "OJK", "clause": "Art. 2 (no deposits ratio)"}
           ]
         },
@@ -308,14 +308,14 @@
       "variants": {
         "cash_and_equivalents": {
           "value": "cash_and_equivalents",
-          "description": "All cash and cash equivalents, as the data providers report it (docs/ESTIMATES.md §1). The index providers count all cash; they also add interest-bearing securities, which the data providers do not give apart.",
+          "description": "All cash and cash equivalents, as the data providers report it (docs/ESTIMATES.md §1): a subset of the index providers' scope, which also adds interest-bearing securities the data providers do not give apart, so it can be looser than theirs.",
           "citations": [
-            {"key": "SPSH", "clause": "p. 7"},
-            {"key": "DJIM", "clause": "Appendix A"},
-            {"key": "MSCI", "clause": "§2.2"},
-            {"key": "FTSE-YAS", "clause": "§4.3.2"},
-            {"key": "FTSE-IR", "clause": "§4.4"},
-            {"key": "FR-IR", "clause": "§5.1"}
+            {"key": "SPSH", "clause": "p. 7 (all cash counts; interest-bearing securities too)"},
+            {"key": "DJIM", "clause": "Appendix A (all cash counts; interest-bearing securities too)"},
+            {"key": "MSCI", "clause": "§2.2 (all cash counts; interest-bearing securities too)"},
+            {"key": "FTSE-YAS", "clause": "§4.3.2 (all cash counts; interest-bearing securities too)"},
+            {"key": "FTSE-IR", "clause": "§4.4 (all cash counts; interest-bearing securities too)"},
+            {"key": "FR-IR", "clause": "§5.1 (all cash counts; interest-bearing securities too)"}
           ]
         },
         "cash_plus_interest_bearing_securities": {
@@ -336,7 +336,7 @@
           "description": "Interest-bearing (conventional) deposits and securities only.",
           "citations": [
             {"key": "AAOIFI-21", "clause": "§3/4/3"},
-            {"key": "SC-MY", "clause": "financial ratio benchmarks"},
+            {"key": "SC-MY", "clause": "screening methodology page"},
             {"key": "KMI", "clause": "brochure §1.1.1"},
             {"key": "ALBILAD", "clause": "rule 505(3), p. 154"}
           ],
@@ -366,23 +366,83 @@
             {"key": "FTSE-YAS", "clause": "§4.3.2"},
             {"key": "FTSE-IR", "clause": "§4.4"},
             {"key": "FR-IR", "clause": "§5.1"},
-            {"key": "SC-MY", "clause": "business activity benchmark"},
-            {"key": "KMI", "clause": "notice PSX/N-244"},
+            {"key": "SC-MY", "clause": "screening methodology page"},
+            {"key": "KMI", "clause": "screening criteria (no clause recorded in docs/RULINGS.md)"},
             {"key": "OJK", "clause": "Arts. 2, 34"},
-            {"key": "RAJHI", "clause": "income control"},
+            {"key": "RAJHI", "clause": "controls page (income)"},
             {"key": "ALBILAD", "clause": "rule 505(4), p. 154"}
           ]
         },
         "zero": {
           "value": "0",
-          "description": "Any interest or other non-permissible income fails.",
+          "description": "Any interest or other non-permissible income fails. Not al-Usaimi's position: he forbids riba income only and purifies other doubtful income, a split the income figure cannot make.",
           "citations": [
             {"key": "IIFA-63", "clause": "First, clause 1.3"},
             {"key": "LAJNAH", "clause": "fatwas 6823 (vol. 14 pp. 310-311) and 8996 (vol. 13 p. 508)"},
-            {"key": "IBNBAZ", "clause": "19/327"},
-            {"key": "ISLAMQA", "clause": "fatwa 349427"},
-            {"key": "OSAIMI", "clause": "'pure' list"}
+            {"key": "IBNBAZ", "clause": "19/327 (riba: the interest part)"},
+            {"key": "ISLAMQA", "clause": "fatwa 349427 (riba: the interest part)"}
           ]
+        }
+      }
+    },
+    "npi_denominator": {
+      "description": "What non-permissible income is divided by (docs/RULINGS.md §5).",
+      "kind": "behaviour",
+      "variants": {
+        "revenue": {
+          "value": "revenue",
+          "description": "Revenue, as the data providers give total_income; the owner's question (is total income revenue only?) is open.",
+          "citations": [
+            {"key": "RAJHI", "clause": "controls page (total company revenue)"},
+            {"key": "ALBILAD", "clause": "rule 505(4), p. 154 (total revenues)"},
+            {"key": "FTSE-YAS", "clause": "§4.3.2 (total revenue)"}
+          ]
+        },
+        "revenue_plus_interest": {
+          "value": "revenue_plus_interest",
+          "description": "Revenue plus all interest income.",
+          "citations": [
+            {"key": "SPSH", "clause": "p. 7"},
+            {"key": "DJIM", "clause": "Appendix A"},
+            {"key": "MSCI", "clause": "§2.1 fn. 4"},
+            {"key": "FR-IR", "clause": "§5.1"}
+          ],
+          "unsupported": "the data providers give revenue only as total_income"
+        },
+        "total_income": {
+          "value": "total_income",
+          "description": "Revenue plus other income (and share of associates' profit, in SC Malaysia).",
+          "citations": [
+            {"key": "AAOIFI-21", "clause": "§3/4/4 ('total income of the corporation')"},
+            {"key": "SC-MY", "clause": "screening methodology page"},
+            {"key": "KMI", "clause": "screening criteria (no clause recorded in docs/RULINGS.md)"},
+            {"key": "OJK", "clause": "Arts. 2, 34"},
+            {"key": "FTSE-IR", "clause": "§4.4"}
+          ],
+          "unsupported": "the data providers give revenue only as total_income"
+        }
+      }
+    },
+    "npi_scope": {
+      "description": "What counts as non-permissible income (docs/RULINGS.md §5).",
+      "kind": "behaviour",
+      "variants": {
+        "interest_and_prohibited_revenue": {
+          "value": "interest_and_prohibited_revenue",
+          "description": "Interest income plus revenue of prohibited segments, as the data providers give them (docs/ESTIMATES.md §2).",
+          "citations": [
+            {"key": "AAOIFI-21", "clause": "§3/4/4 (income from a prohibited activity or asset)"},
+            {"key": "MSCI", "clause": "§2.1 fn. 4 (prohibited revenue plus interest income)"}
+          ]
+        },
+        "include_noncompliant_dividends": {
+          "value": "include_noncompliant_dividends",
+          "description": "Dividends from non-compliant holdings count as non-permissible income too.",
+          "citations": [
+            {"key": "SC-MY", "clause": "screening methodology page"},
+            {"key": "KMI", "clause": "screening criteria (no clause recorded in docs/RULINGS.md)"}
+          ],
+          "unsupported": "dividends the company receives from its holdings are not an input"
         }
       }
     },
@@ -393,9 +453,9 @@
       "variants": {
         "one_third_4dp": {
           "value": "0.3333",
-          "description": "One third, held at 0.3333 until the owner decides between one third and 30%.",
+          "description": "The owner's approximation of one third (AAOIFI SS 21 footnote 1 to §3/1 and Basis B item 18), kept until the owner decides between one third and 30%; it lets 0.3333 to 0.33333... pass.",
           "citations": [
-            {"source": "AAOIFI SS 21", "clause": "§3/1 note, Basis B item 18"}
+            {"key": "OWNER", "clause": "Tangible assets minimum (open question; 0.3333 stays meanwhile)"}
           ]
         },
         "exact_one_third": {
@@ -443,11 +503,11 @@
           "citations": [
             {"key": "SPSH", "clause": "p. 7 (no test since 15 Sep 2023)"},
             {"key": "DJIM", "clause": "Appendix A (no test since 17 Mar 2023)"},
-            {"key": "FTSE-IR", "clause": "§4.4"},
-            {"key": "SC-MY", "clause": "financial ratio benchmarks"},
-            {"key": "RAJHI", "clause": "controls"},
-            {"key": "ALBILAD", "clause": "rule 505"},
-            {"key": "OJK", "clause": "Art. 2"}
+            {"key": "FTSE-IR", "clause": "§4.4 (no such test)"},
+            {"key": "SC-MY", "clause": "screening methodology page (no such test)"},
+            {"key": "RAJHI", "clause": "controls page (no such test)"},
+            {"key": "ALBILAD", "clause": "rule 505 (no such test)"},
+            {"key": "OJK", "clause": "Art. 2 (no such test)"}
           ]
         }
       }
@@ -461,7 +521,7 @@
           "description": "PP&E, inventory, right-of-use and other physical assets; intangibles never count.",
           "citations": [
             {"key": "OWNER", "clause": "Tangible assets composition"},
-            {"key": "KMI", "clause": "brochure §1.1.1"}
+            {"key": "KMI", "clause": "brochure §1.1.1 (close: it names no right-of-use assets)"}
           ]
         },
         "assets_benefits_rights": {
@@ -482,7 +542,7 @@
           "value": "book",
           "description": "Book value from the statements; the owner's question on market value is open.",
           "citations": [
-            {"key": "ALBILAD", "clause": "p. 155"}
+            {"key": "ALBILAD", "clause": "p. 155 (for its ratios generally)"}
           ]
         },
         "market": {
@@ -503,11 +563,13 @@
           "value": "no_test",
           "description": "No liquid-assets cap; the owner has not ruled on one.",
           "citations": [
-            {"key": "FTSE-IR", "clause": "§4.4"},
-            {"key": "SC-MY", "clause": "financial ratio benchmarks"},
-            {"key": "RAJHI", "clause": "controls"},
-            {"key": "ALBILAD", "clause": "rule 505"},
-            {"key": "OJK", "clause": "Art. 2"}
+            {"key": "SPSH", "clause": "p. 7 (none since 15 Sep 2023)"},
+            {"key": "DJIM", "clause": "Appendix A (none since 17 Mar 2023)"},
+            {"key": "FTSE-IR", "clause": "§4.4 (no such test)"},
+            {"key": "SC-MY", "clause": "screening methodology page (no such test)"},
+            {"key": "RAJHI", "clause": "controls page (no such test)"},
+            {"key": "ALBILAD", "clause": "rule 505 (no such test)"},
+            {"key": "OJK", "clause": "Art. 2 (no such test)"}
           ]
         },
         "msci_70pct": {
@@ -544,7 +606,7 @@
           "value": "no_test",
           "description": "No share-price test; asset composition is judged by the tangible-assets minimum.",
           "citations": [
-            {"key": "AAOIFI-21", "clause": "cl. 3/19, p. 567"}
+            {"key": "AAOIFI-21", "clause": "cl. 3/17-3/19 (judge shares by asset composition; silent on a share-price test)"}
           ]
         },
         "kmi": {
@@ -571,11 +633,9 @@
       "variants": {
         "both_must_pass": {
           "value": "both_must_pass",
-          "description": "Compliant only when both the market-cap and the total-assets method pass.",
+          "description": "Compliant only when both the market-cap method (AAOIFI SS 21 §3/4/2-§3/4/3) and the total-assets method (Albilad rule 505) pass. No external source requires both.",
           "citations": [
-            {"key": "OWNER", "clause": "Headline basis"},
-            {"key": "AAOIFI-21", "clause": "§3/4/2, §3/4/3 (market capitalisation)"},
-            {"key": "ALBILAD", "clause": "rule 505, p. 154 (total assets)"}
+            {"key": "OWNER", "clause": "Headline basis"}
           ]
         },
         "market_cap_only": {
@@ -592,7 +652,7 @@
             {"key": "ALBILAD", "clause": "rule 505, p. 154; p. 155"},
             {"key": "MSCI", "clause": "§2.2"},
             {"key": "FTSE-YAS", "clause": "§4.3.2"},
-            {"key": "SC-MY", "clause": "financial ratio benchmarks"},
+            {"key": "SC-MY", "clause": "screening methodology page"},
             {"key": "KMI", "clause": "notice PSX/N-244"},
             {"key": "OJK", "clause": "Art. 2"}
           ]
@@ -621,9 +681,9 @@
       "variants": {
         "provider_current": {
           "value": "provider_current",
-          "description": "Market cap as the data provider gives it on the screening day. SS 21 states market capitalisation without a date; no source read takes today's price, and the owner's question on the date is open.",
+          "description": "Market cap as the data provider gives it on the screening day. SS 21 states market capitalisation without a date and no source read takes today's price (docs/RULINGS.md §3); the owner's question on the date is open.",
           "citations": [
-            {"key": "AAOIFI-21", "clause": "§3/4/2, §3/4/3 (market capitalisation)"}
+            {"key": "OWNER", "clause": "Market-cap date (open question)"}
           ]
         },
         "statement_date": {
@@ -676,7 +736,7 @@
             {"key": "FTSE-IR", "clause": "§4.4"},
             {"key": "FR-IR", "clause": "§5.1"},
             {"key": "OJK", "clause": "Art. 2"},
-            {"key": "RAJHI", "clause": "controls"},
+            {"key": "RAJHI", "clause": "controls page"},
             {"key": "ALBILAD", "clause": "rule 505"}
           ]
         },
@@ -686,14 +746,14 @@
           "citations": [
             {"key": "SPSH", "clause": "p. 7"},
             {"key": "DJIM", "clause": "Appendix A"},
-            {"key": "SC-MY", "clause": "financial ratio benchmarks"}
+            {"key": "SC-MY", "clause": "screening methodology page"}
           ]
         },
         "exclusive_maximums": {
           "value": "exclusive_maximums",
           "description": "A maximum fails at the limit ('less than'); a minimum passes at it ('at least').",
           "citations": [
-            {"key": "KMI", "clause": "notice PSX/N-244; brochure §1.1.1"}
+            {"key": "KMI", "clause": "notice PSX/N-244 (debt, 'less than'); brochure §1.1.1 (illiquid assets, 'at least')"}
           ]
         },
         "exclusive_debt_deposits": {
@@ -711,9 +771,8 @@
       "variants": {
         "max_18_months": {
           "value": "18",
-          "description": "Statements at most 18 months old; older is insufficient_data (stale_financials).",
+          "description": "Statements at most 18 months old; older is insufficient_data (stale_financials). AAOIFI SS 21 §3/4/5 takes the last statements; no source read sets a maximum age (docs/RULINGS.md §9).",
           "citations": [
-            {"source": "AAOIFI SS 21", "clause": "§3/4/5"},
             {"key": "OWNER", "clause": "Statement age"}
           ]
         }
@@ -729,7 +788,7 @@
           "citations": [
             {"key": "AAOIFI-21", "clause": "§3/4/6/2, §3/4/6/4"},
             {"key": "ALBILAD", "clause": "rule 537, p. 161"},
-            {"key": "RAJHI", "clause": "purification"}
+            {"key": "RAJHI", "clause": "controls page (purification)"}
           ]
         },
         "dividend_ratio": {
@@ -816,6 +875,8 @@
         "deposits_threshold": "aaoifi_30pct",
         "deposits_scope": "cash_and_equivalents",
         "non_permissible_income_threshold": "aaoifi_5pct",
+        "npi_denominator": "revenue",
+        "npi_scope": "interest_and_prohibited_revenue",
         "tangible_assets_minimum": "one_third_4dp",
         "tangible_scope": "physical_only",
         "tangible_value": "book",
@@ -839,16 +900,17 @@
         "tangible_assets_minimum": "thirty_percent"
       },
       "deviations": {
-        "deposits_scope": "Deposits are all cash and cash equivalents; SS 21 §3/4/3 counts interest-bearing deposits only, so this is stricter.",
-        "market_cap_date": "SS 21 states no date for market capitalisation; the screening day's is used.",
-        "tangible_scope": "SS 21 cl. 3/19 counts assets, benefits and rights; physical assets only are used, which is stricter.",
-        "tangible_value": "SS 21 cl. 3/19 takes market value; book value is used.",
-        "statement_age": "The 18-month statement age is the owner's rule; SS 21 (§3/4/5: the last statements) sets none.",
-        "sector_list": "Sector exclusions use the owner's industry table, not SS 21's own list. SS 21 names only liquor, swine and riba, so this is stricter."
+        "deposits_scope": "Either way: SS 21 §3/4/3 counts interest-bearing deposits of any term only; all cash and cash equivalents are used here, which counts permissible cash (stricter) but leaves out medium- and long-term interest deposits outside cash equivalents (looser).",
+        "market_cap_date": "Either way: SS 21 states no date for market capitalisation; the screening day's is used.",
+        "tangible_scope": "Stricter: cl. 3/19 counts assets, benefits and rights; physical assets only are counted here.",
+        "tangible_value": "Either way: cl. 3/19 takes market value; book value is used here.",
+        "npi_denominator": "Stricter: SS 21 §3/4/4 divides non-permissible income by the company's total income; revenue alone is used here, a smaller denominator.",
+        "statement_age": "Stricter: SS 21 §3/4/5 takes the last statements and sets no maximum age; statements over 18 months old give insufficient_data here.",
+        "sector_list": "Stricter: SS 21 names only liquor, swine and riba; the owner's table excludes more."
       }
     },
     "sp_djim": {
-      "description": "S&P Shariah and Dow Jones Islamic Market indices: 30% of market cap for debt and cash, 5% income, strict limits, no tangible test.",
+      "description": "S&P Shariah and Dow Jones Islamic Market indices: under 30% of market cap for debt and cash, under 5% income, no tangible test.",
       "extends": "owner_default",
       "rulings": {
         "debt_threshold": "index_30pct",
@@ -859,11 +921,13 @@
         "limit_comparison": "exclusive"
       },
       "deviations": {
-        "market_cap_date": "S&P averages market cap over 36 months and DJIM over 24; the market cap on the screening day is used, as no history is an input.",
-        "deposits_scope": "Deposits are all cash and cash equivalents; S&P and DJIM counts cash plus interest-bearing securities.",
-        "limit_comparison": "The 2-point buffer kept for three periods before a status change is not modelled.",
-        "sector_list": "Sector exclusions use the owner's industry table, not S&P and DJIM's own list.",
-        "statement_age": "The 18-month statement age is the owner's rule; S&P (latest statement) sets none."
+        "market_cap_date": "Either way: S&P averages market cap over 36 months and DJIM over 24; the screening day's market cap is used, as no history is an input.",
+        "deposits_scope": "Looser: S&P and DJIM counts cash plus interest-bearing securities; only cash and cash equivalents are counted here.",
+        "npi_denominator": "Stricter: S&P and DJIM divides non-permissible income by revenue plus all interest income; revenue alone is used here, a smaller denominator.",
+        "purification_base": "Either way: S&P and DJIM give dividends times the non-permissible income ratio; the amount per share is given instead (wash_percentage is the ratio to apply).",
+        "limit_comparison": "Stricter: the 2-point buffer kept for three periods before a status change is not modelled.",
+        "sector_list": "Either way: the owner's table is looser on recreational cannabis, (S&P) advertising of prohibited goods and deferred trading of gold and silver, and (DJIM) non-defense weapons; it is stricter on card networks and on certified Islamic banks, which both exempt under conditions.",
+        "statement_age": "Stricter: S&P (latest statement of any period) sets no maximum age; statements over 18 months old give insufficient_data here (the owner's rule)."
       }
     },
     "msci": {
@@ -877,12 +941,14 @@
         "headline_basis": "total_assets_only"
       },
       "deviations": {
-        "liquid_assets_maximum": "MSCI caps receivables plus cash at 70% of total assets; not applied, as receivables are not an input.",
-        "limit_comparison": "MSCI's entry levels and exit band are not modelled.",
-        "deposits_scope": "Deposits are all cash and cash equivalents; MSCI counts cash plus interest-bearing securities.",
-        "purification_base": "MSCI purifies reinvested dividends by the income ratio; the amount per share is given instead (wash_percentage is the ratio).",
-        "sector_list": "Sector exclusions use the owner's industry table, not MSCI's own list. MSCI also excludes over 5% of revenue from a listed activity.",
-        "statement_age": "The 18-month statement age is the owner's rule; MSCI sets none."
+        "liquid_assets_maximum": "Looser: MSCI caps receivables plus cash at 70% of total assets; not applied, as receivables are not an input.",
+        "limit_comparison": "Either way: MSCI applies 30% to new entrants and keeps members up to 35% for three reviews; 33.33% applies to every stock here.",
+        "deposits_scope": "Looser: MSCI counts cash plus interest-bearing securities; only cash and cash equivalents are counted here.",
+        "debt_threshold": "Stricter: MSCI leaves Sharia-compliant debt out for GCC, Bangladesh, Egypt, Indonesia, Malaysia, Pakistan and Turkey; the provider's debt figure is used as given.",
+        "npi_denominator": "Stricter: MSCI divides non-permissible income by total income including operating and non-operating interest; revenue alone is used here, a smaller denominator.",
+        "purification_base": "Either way: MSCI purifies reinvested dividends by the income ratio; the amount per share is given instead (wash_percentage is the ratio to apply).",
+        "sector_list": "Either way: the owner's table is looser on defense and weapons, recreational cannabis and MSCI's over-5%-of-revenue test, and stricter on certified Islamic banks, which MSCI exempts.",
+        "statement_age": "Stricter: MSCI (latest annual and interim filings) sets no maximum age; statements over 18 months old give insufficient_data here (the owner's rule)."
       }
     },
     "ftse_yasaar": {
@@ -897,11 +963,12 @@
         "limit_comparison": "exclusive_debt_deposits"
       },
       "deviations": {
-        "liquid_assets_maximum": "FTSE Yasaar caps receivables plus cash under 50% of total assets; not applied, as receivables are not an input.",
-        "limit_comparison": "Status changes only after two quarters outside 31.667-35% in FTSE Yasaar; not modelled.",
-        "deposits_scope": "Deposits are all cash and cash equivalents; FTSE Yasaar counts cash and interest-bearing items.",
-        "sector_list": "Sector exclusions use the owner's industry table, not FTSE Yasaar's own list. FTSE Yasaar applies a 5% revenue tolerance instead.",
-        "statement_age": "The 18-month statement age is the owner's rule; FTSE Yasaar sets none."
+        "liquid_assets_maximum": "Looser: FTSE Yasaar caps receivables plus cash under 50% of total assets; not applied, as receivables are not an input.",
+        "limit_comparison": "Either way: FTSE Yasaar changes status only after two quarters outside 31.667-35%; each screen stands alone here.",
+        "deposits_scope": "Looser: FTSE Yasaar counts cash and interest-bearing items such as certificates of deposit; only cash and cash equivalents are counted here.",
+        "purification_base": "Either way: FTSE Yasaar purifies dividends at 5% with no formula; the amount per share is given instead.",
+        "sector_list": "Either way: FTSE Yasaar excludes only over 5% of revenue from a listed activity, where the owner's table excludes the business outright (stricter here), and it lists defense, recreational cannabis and non-halal food, which the owner's table does not (looser here); card networks it screens by ratios (stricter here).",
+        "statement_age": "Stricter: FTSE Yasaar sets no maximum age; statements over 18 months old give insufficient_data here (the owner's rule)."
       }
     },
     "sc_malaysia": {
@@ -916,11 +983,12 @@
         "limit_comparison": "exclusive"
       },
       "deviations": {
-        "deposits_scope": "Deposits are all cash and cash equivalents; SC Malaysia counts cash in conventional accounts and instruments only, so this is stricter.",
-        "debt_threshold": "SC Malaysia leaves Islamic financing out of debt; the provider's debt figure may include it, which is stricter.",
-        "non_permissible_income_threshold": "SC Malaysia's total income adds other income and share of profit and counts dividends from non-compliant holdings; the provider's figures are used.",
-        "sector_list": "Sector exclusions use the owner's industry table, not SC Malaysia's own list. SC Malaysia applies a 5% revenue tolerance and a public-image test.",
-        "statement_age": "The 18-month statement age is the owner's rule; SC Malaysia (latest audited annual) sets none."
+        "deposits_scope": "Either way: SC Malaysia counts cash in conventional accounts and instruments only; all cash and cash equivalents are used here, which counts permissible cash (stricter) but leaves out conventional instruments outside cash equivalents (looser).",
+        "debt_threshold": "Stricter: SC Malaysia leaves Islamic financing and sukuk out of debt; the provider's debt figure may include them.",
+        "npi_denominator": "Stricter: SC Malaysia divides non-permissible income by revenue plus other income and share of profit; revenue alone is used here, a smaller denominator.",
+        "npi_scope": "Looser: SC Malaysia counts dividends from non-compliant investments as non-permissible income; they are not an input.",
+        "sector_list": "Either way: SC Malaysia applies a 5% revenue tolerance and a public-image test and counts non-halal food (looser here); the owner's table excludes listed businesses outright and card networks (stricter here).",
+        "statement_age": "Either way: SC Malaysia uses the latest audited annual statements; any statements up to 18 months old are read here, and older ones give insufficient_data."
       }
     },
     "kmi": {
@@ -935,15 +1003,19 @@
         "limit_comparison": "exclusive_maximums"
       },
       "deviations": {
-        "price_vs_liquid_assets": "KMI requires the share price to be at least the net liquid assets per share; not applied, as share price and liabilities are not inputs.",
-        "deposits_scope": "Deposits are all cash and cash equivalents; KMI counts non-compliant investments only, so this is stricter.",
-        "debt_threshold": "KMI's debt counts finance leases, hire purchase and issued preference shares; the provider's debt figure is used.",
-        "sector_list": "Sector exclusions use the owner's industry table, not KMI's own list.",
-        "statement_age": "The 18-month statement age is the owner's rule; KMI (31 Dec and 30 Jun accounts) sets none."
+        "price_vs_liquid_assets": "Looser: KMI requires the share price to be at least the net liquid assets per share; not applied, as share price and liabilities are not inputs.",
+        "deposits_scope": "Either way: KMI counts non-compliant investments (interest-bearing deposits, bonds, T-bills, conventional funds, shares of non-compliant companies) only; all cash and cash equivalents are used here, which counts permissible cash (stricter) but leaves out bonds, T-bills and funds outside cash equivalents (looser).",
+        "debt_threshold": "Either way: KMI's debt counts finance leases, hire purchase and issued preference shares; the provider's debt figure is used as given.",
+        "tangible_scope": "Looser: physical assets here include right-of-use assets, which KMI's list (inventory, work in progress, PP&E, stores and spares, stock-in-trade) does not name.",
+        "npi_denominator": "Stricter: KMI divides non-permissible income by gross revenue plus other income; revenue alone is used here, a smaller denominator.",
+        "npi_scope": "Looser: KMI counts dividends from non-compliant companies as non-compliant income; they are not an input.",
+        "purification_base": "Either way: KMI purifies dividends by the non-compliant income ratio; the amount per share is given instead (wash_percentage is the ratio to apply).",
+        "sector_list": "Either way: the owner's table is looser on non-halal food and on arms for impermissible use and explosives, and stricter on card networks.",
+        "statement_age": "Either way: KMI uses the 31 Dec and 30 Jun accounts; any statements up to 18 months old are read here, and older ones give insufficient_data."
       }
     },
     "al_rajhi": {
-      "description": "Al Rajhi Bank Shari'ah Board: debt at most 33%, income at most 5%, no deposits test.",
+      "description": "Al Rajhi Bank Shari'ah Board: debt at most 33%, income at most 5% of revenue, no deposits test.",
       "extends": "owner_default",
       "rulings": {
         "debt_threshold": "thirty_three_pct",
@@ -953,13 +1025,13 @@
         "headline_basis": "total_assets_only"
       },
       "deviations": {
-        "headline_basis": "Al Rajhi divides debt by enterprise value, or total assets when that is lower; enterprise value is undefined and not an input, so total assets alone is used, which can only be stricter.",
-        "sector_list": "Sector exclusions use the owner's industry table, not Al Rajhi's own list.",
-        "statement_age": "The 18-month statement age is the owner's rule; Al Rajhi (latest statements) sets none."
+        "headline_basis": "Stricter: Al Rajhi divides debt by enterprise value, or total assets when that is lower; enterprise value is undefined and not an input, so total assets alone is used.",
+        "sector_list": "Stricter: the owner's table also excludes conventional insurance and card networks, which Al Rajhi's list does not name.",
+        "statement_age": "Stricter: Al Rajhi (latest statements of any period) sets no maximum age; statements over 18 months old give insufficient_data here (the owner's rule)."
       }
     },
     "albilad": {
-      "description": "Bank Albilad Shari'ah Board rule 505: debt and prohibited investments at most 30% of total assets, prohibited revenue at most 5%.",
+      "description": "Bank Albilad Shari'ah Board rule 505: debt and prohibited investments at most 30% of total assets, prohibited revenue at most 5% of revenues.",
       "extends": "owner_default",
       "rulings": {
         "debt_threshold": "albilad_30pct",
@@ -969,10 +1041,10 @@
         "headline_basis": "total_assets_only"
       },
       "deviations": {
-        "non_permissible_income_threshold": "Rule 505 also caps interest cost at 5% of total expenses and divides income by revenue; neither is applied, as expenses are not an input.",
-        "deposits_scope": "Deposits are all cash and cash equivalents; Albilad counts prohibited investments only, so this is stricter.",
-        "sector_list": "Sector exclusions use the owner's industry table, not Albilad's own list.",
-        "statement_age": "The 18-month statement age is the owner's rule; Albilad (audited annual statements) sets none."
+        "non_permissible_income_threshold": "Looser: rule 505(2) also caps interest cost and other prohibited expense at 5% of total expenses; not applied, as expenses are not an input.",
+        "deposits_scope": "Either way: Albilad rule 505(3) counts prohibited investments only; all cash and cash equivalents are used here, which counts permissible cash (stricter) but leaves out prohibited investments outside cash equivalents (looser).",
+        "sector_list": "Either way: Albilad's list is not set out in docs/RULINGS.md, so the direction is not known.",
+        "statement_age": "Either way: Albilad uses the audited annual statements; any statements up to 18 months old are read here, and older ones give insufficient_data."
       }
     },
     "ojk": {
@@ -986,8 +1058,9 @@
         "headline_basis": "total_assets_only"
       },
       "deviations": {
-        "sector_list": "Sector exclusions use the owner's industry table, not OJK's own list.",
-        "statement_age": "The 18-month statement age is the owner's rule; OJK sets none."
+        "npi_denominator": "Stricter: OJK divides non-permissible income by total operating income plus other income; revenue alone is used here, a smaller denominator.",
+        "sector_list": "Either way: the owner's table is looser on non-halal food, which OJK excludes, and stricter on tobacco (OJK counts it in the 5% income test) and card networks.",
+        "statement_age": "Stricter: OJK sets no maximum age; statements over 18 months old give insufficient_data here (the owner's rule)."
       }
     },
     "fr_idealratings": {
@@ -1001,11 +1074,12 @@
         "headline_basis": "market_cap_only"
       },
       "deviations": {
-        "market_cap_date": "FR IdealRatings averages market cap over 12 months; the market cap on the screening day is used, as no history is an input.",
-        "liquid_assets_maximum": "FR IdealRatings caps cash, deposits and receivables at 67% of total assets; not applied, as receivables are not an input.",
-        "deposits_scope": "Deposits are all cash and cash equivalents; FR IdealRatings counts cash, deposits and interest-bearing investments.",
-        "sector_list": "Sector exclusions use the owner's industry table, not FR IdealRatings's own list. It applies a 5% revenue tolerance instead.",
-        "statement_age": "The 18-month statement age is the owner's rule; FR IdealRatings sets none."
+        "market_cap_date": "Either way: FR IdealRatings averages market cap over 12 months; the screening day's market cap is used, as no history is an input.",
+        "liquid_assets_maximum": "Looser: FR IdealRatings caps cash, deposits and receivables at 67% of total assets; not applied, as receivables are not an input.",
+        "deposits_scope": "Looser: FR IdealRatings counts cash, deposits and interest-bearing investments; only cash and cash equivalents are counted here.",
+        "npi_denominator": "Stricter: FR IdealRatings divides non-permissible income by revenue plus operating and non-operating interest; revenue alone is used here, a smaller denominator.",
+        "sector_list": "Either way: FR IdealRatings excludes only over 5% of revenue from listed activities (stricter here) and counts defense in it (looser here); card networks are excluded only here (stricter).",
+        "statement_age": "Stricter: FR IdealRatings sets no maximum age; statements over 18 months old give insufficient_data here (the owner's rule)."
       }
     },
     "pure_no_riba": {
@@ -1018,7 +1092,8 @@
         "non_permissible_income_threshold": "zero"
       },
       "deviations": {
-        "deposits_scope": "All cash and cash equivalents count as deposits, so a company holding any cash fails; the sources forbid interest-bearing deposits, which the data providers do not give apart."
+        "deposits_scope": "Either way: the sources forbid interest-bearing deposits; all cash counts here, so any cash fails (stricter), while interest-bearing investments outside cash equivalents are not seen (looser).",
+        "non_permissible_income_threshold": "Stricter than al-Usaimi: his pure list forbids riba income only and purifies other doubtful income; the income figure does not separate them, so any non-permissible income fails."
       }
     }
   }
