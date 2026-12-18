@@ -488,7 +488,7 @@
   "Consulting Services": {"classification": "permitted", "status": "proposed"},
   "Consumer Electronics": {"classification": "permitted", "status": "proposed"},
   "Copper": {"classification": "permitted", "status": "proposed"},
-  "Credit Services": {"classification": "mixed", "reason": "Mixes consumer lenders (riba) with payment networks.", "status": "proposed"},
+  "Credit Services": {"classification": "prohibited", "clause": "§2/1, §3/4/1", "reason": "Consumer lenders, card issuers and card networks; owner ruling 2026-12-17 excludes interest-based lenders and card networks.", "status": "proposed"},
   "Department Stores": {"classification": "permitted", "status": "proposed"},
   "Diagnostics & Research": {"classification": "permitted", "status": "proposed"},
   "Discount Stores": {"classification": "mixed", "reason": "General merchandisers sell alcohol, tobacco and lottery tickets.", "status": "proposed"},

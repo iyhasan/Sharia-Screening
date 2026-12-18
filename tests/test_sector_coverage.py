@@ -75,3 +75,32 @@ def test_soft_drinks_still_pass():
 @pytest.mark.parametrize("text", ["Winnebago Industries", "Twine Holdings", "Beerline Capital"])
 def test_alcohol_words_stay_whole_words(text):
     assert not matches_keyword(text, PROHIBITED_KEYWORDS)
+
+
+# Owner ruling 2026-12-17: interest-based lenders are excluded.
+@pytest.mark.parametrize(
+    "industry, sic_code",
+    [
+        ("Credit Services", ""),
+        ("Mortgage Finance", ""),
+        ("Savings Institution, Federally Chartered", "6035"),
+        ("Savings Institutions, Not Federally Chartered", "6036"),
+        ("Personal Credit Institutions", "6141"),
+        ("Short-Term Business Credit Institutions", "6153"),
+        ("Miscellaneous Business Credit Institution", "6159"),
+        ("Mortgage Bankers & Loan Correspondents", "6162"),
+        ("Finance Services; Credit Services", "6199"),  # SoFi, Synchrony
+    ],
+)
+def test_lenders_are_excluded(industry, sic_code):
+    assert screen(industry, sic_code).status == "non_compliant"
+    assert matches_keyword(industry, PROHIBITED_KEYWORDS)
+
+
+@pytest.mark.parametrize("sic_code", ["6035", "6036", "6141", "6153", "6159", "6162"])
+def test_lender_codes_exclude_without_a_label(sic_code):
+    assert screen("", sic_code).status == "non_compliant"
+
+
+def test_credit_reporting_is_not_caught_by_the_credit_keywords():
+    assert not matches_keyword("Services-Consumer Credit Reporting, Collection Agencies", PROHIBITED_KEYWORDS)
