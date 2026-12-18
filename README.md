@@ -9,7 +9,8 @@ AAOIFI-based Sharia compliance screening tool. Provides a CLI and a Python libra
 - Financial ratio screens (30% / 30% / 5% / 33.33%)
 - Purification (wash) calculations
 - Machine-readable JSON output + human-readable report
-- Dual methodology outputs (book-value vs market-cap for tangible assets)
+- Two methods, both must pass: debt and deposits against total assets (book) and against market cap
+- Statements more than 18 months old are never screened (`stale_financials`)
 - Explicit failure on missing or invalid data (no fabricated defaults)
 
 ## Install
@@ -68,10 +69,12 @@ Fields added alongside the existing ones (nothing was removed or renamed):
 
 | Field | Content |
 |---|---|
-| `screens` | Headline (book) method, one entry per screen (`debt`, `deposits`, `non_permissible_income`, `tangible_assets`): `status` (`pass` / `fail` / `unknown`), `ratio` (a fraction, 4 dp; `null` when unknown), `threshold`, `comparison` (`maximum` / `minimum`), `reason` (why it is unknown, else `null`). |
+| `screens` | Headline, one entry per screen (`debt`, `deposits`, `non_permissible_income`, `tangible_assets`): the worse of the two methods' entries (`fail`, then `unknown`; the book method's on a tie), with `status` (`pass` / `fail` / `unknown`), `ratio` (a fraction, 4 dp; `null` when unknown), `threshold`, `comparison` (`maximum` / `minimum`), `reason` (why it is unknown, else `null`) and `method` (which method the entry is from). |
 | `methodologies.<method>.screens` | The same per method. A method's `status` can now also be `insufficient_data`. |
 | `unknown_inputs` | One entry per unknown input: `input`, `reason`, `affects` (screens and/or `purification`). |
 | `missing_inputs` | Names of the unknown inputs, now also on results that have a verdict. |
+| `headline_basis` | `both_must_pass`: how the methods combine into the verdict (see Headline verdict). |
+| `data_period` | `balance_sheet_date`, `income_period_end`, `screened_on`, `age_months`, `max_age_months` (18), `stale`. |
 | `purification` | `status`: `computed`, `not_required` (no non-permissible income), `not_applicable` (not compliant) or `unknown`, with a `reason`. |
 
 `ratios` values are `null` for a ratio whose input is unknown. The text `report` lists
@@ -85,6 +88,9 @@ User-Agent) stopped the run · `2` invalid arguments.
 
 ## Data input format
 The CLI supports a **local JSON** data source. See `data/example.json` for the expected structure.
+Each company's `financials` must declare `balance_sheet_date` (`YYYY-MM-DD`), and
+`income_period_end` when the income figures end on another date; without
+`balance_sheet_date` the screen is `insufficient_data` (`statement_date_unknown`).
 
 Template files live in `config/`:
 - `config/supplemental.template.json`
@@ -94,6 +100,33 @@ Template files live in `config/`:
 The unified provider pulls **market data from yfinance** and **financials from SEC**, then applies documented heuristics for fields not explicitly reported. See `docs/ESTIMATES.md` for full details.
 
 Output includes `methodologies.aaoifi_book_method` (ratios vs total assets) and `methodologies.market_cap_method` (ratios vs market cap). Tangible assets always use **total assets** in both methodologies.
+
+### Headline verdict
+
+Owner ruling 2026-12-17: a stock is `compliant` only if **both** methods are compliant.
+AAOIFI §3/4/2 and §3/4/3 state the debt and deposits limits against market
+capitalisation; the total-assets (book) method must pass as well.
+
+- Either method `non_compliant` → `non_compliant`, with the reason codes of every
+  method that failed; the report's `Failed by:` line names each method and its codes.
+- Otherwise either method `insufficient_data` → `insufficient_data`.
+- Purification is computed only when the headline is `compliant`.
+- A ratio exactly at a limit passes (maximums: not exceeding 30% / 30% / 5%; tangible
+  assets: meeting 33.33%). The exact ratio is compared, so 30.00004% fails though it
+  is reported rounded as `0.3000`. `docs/FLOWCHART.txt` has the full decision order.
+
+### Statement age
+
+Owner ruling 2026-12-17 (AAOIFI §3/4/5, Data reference period): statements may be at
+most **18 months** old (`MAX_STATEMENT_AGE_MONTHS` in `sharia_screener/screening.py`).
+The age runs from the older of the balance-sheet date and the income period end to the
+screening date; exactly 18 months passes.
+
+- Older → `insufficient_data`, reason `stale_financials`, whatever the ratios say.
+- No balance-sheet date → `insufficient_data`, reason `statement_date_unknown`, with
+  `statement_date` in `unknown_inputs`. It never passes.
+- The dates and the age are in `data_period` and on the report's `Statements:` line.
+- The screening date is today unless you pass one: `ScreenEngine(provider, today=date(2026, 12, 17))`.
 
 Edit `data/segment_rules.json` to tune prohibited/allowed keywords (e.g., remove weapons/defense if you don’t want to exclude them).
 
