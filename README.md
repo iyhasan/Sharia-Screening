@@ -37,7 +37,8 @@ sharia-screener --ticker AAPL --provider local --json '{"companies": {"AAPL": {"
 # Multiple tickers
 sharia-screener --tickers AAPL,MSFT --provider local --data data/example.json
 
-# Provide holdings (per-ticker share count)
+# Provide holdings (per-ticker share count; keys are case-insensitive, and a negative,
+# non-numeric or above-outstanding count is refused)
 sharia-screener --tickers AAPL,MSFT --provider local --data data/example.json --holdings '{"AAPL": 120, "MSFT": 50}'
 
 # Use unified provider (SEC + yfinance)
