@@ -84,3 +84,81 @@ def _reported(tags, instant, dated):
         elif dated(tag):
             conflicting.append(tag)
     return lines, conflicting
+
+
+def interest_bearing_debt(instant: Callable, dated: Callable) -> Debt:
+    table = tag_table()["debt"]
+    concepts = table["concepts"]
+    values, conflicting = _reported(concepts, instant, dated)
+    if conflicting:
+        return Debt(problem="conflicting figures at the balance-sheet date for " + ", ".join(conflicting))
+    if not values:
+        return Debt(problem=NO_DEBT_TAG)
+
+    derived, notes = {}, []
+    for total, current, noncurrent in table["identities"]:
+        present = [t for t in (total, current, noncurrent) if t in values]
+        if len(present) == 3 and values[total] != values[current] + values[noncurrent]:
+            # The parts are the balance-sheet lines; a differing total is a note figure (e.g. face value).
+            notes.append(f"{total} {values.pop(total)} differs from {current} + {noncurrent}; the parts are used")
+        for known, missing in ((current, noncurrent), (noncurrent, current)):
+            if present == sorted([total, known], key=[total, current, noncurrent].index):
+                part = values[total] - values[known]
+                if part < 0:
+                    return Debt(problem=f"{known} {values[known]} exceeds {total} {values[total]}")
+                derived[f"{total} - {known}"] = (part, missing)
+
+    def line(tag, value, as_tag=None):
+        return Line(tag, value, frozenset(concepts[as_tag or tag]["cells"]))
+
+    totals = [line(t, v) for t, v in values.items() if concepts[t]["level"] == "total"]
+    totals += [line(label, v, as_tag) for label, (v, as_tag) in derived.items()]
+    chosen, problem = _one_cover(totals, "debt totals")
+    if problem:
+        return Debt(problem=problem)
+    covered = frozenset().union(*(line.cells for line in chosen))
+
+    details = [line(t, v) for t, v in values.items() if concepts[t]["level"] == "detail"]
+    # A reported zero adds nothing wherever it sits.
+    partial = [d for d in details if d.value and d.cells & covered and not d.cells <= covered]
+    if partial:
+        return Debt(problem="cannot tell whether " + ", ".join(f"{d.tag} {d.value}" for d in partial)
+                    + " is inside the debt totals or a separate line")
+    detail_chosen, problem = _one_cover([d for d in details if d.value and not d.cells & covered], "debt instruments")
+    if problem:
+        return Debt(problem=problem)
+    chosen = list(chosen) + list(detail_chosen)
+    covered = frozenset().union(*(line.cells for line in chosen))
+
+    inside = [ln for ln in totals + details if ln not in chosen and ln.tag not in derived]
+    for ln in inside:
+        holding = sum((c.value for c in chosen if c.cells & ln.cells), Decimal("0"))
+        if ln.value > holding:
+            return Debt(problem=f"{ln.tag} {ln.value} exceeds the debt lines that should hold it ({holding})")
+
+    total = sum((c.value for c in chosen), Decimal("0"))
+    leases = sum((c.value for c in chosen if c.cells <= LEASE_CELLS), Decimal("0"))
+    borrowings = total - leases
+    notes.insert(0, "interest_bearing_debt = " + (" + ".join(f"{c.tag} {c.value}" for c in chosen)
+                                                  or "0: every debt tag reported is zero"))
+    mixed = [c for c in chosen if c.value and c.cells & LEASE_CELLS and not c.cells <= LEASE_CELLS]
+    if mixed:
+        lease_cells = frozenset().union(*(c.cells & LEASE_CELLS for c in mixed))
+        lease_lines = [ln for ln in inside if ln.cells <= lease_cells]
+        cover, _ = _one_cover(lease_lines, "finance-lease lines")
+        if cover and frozenset().union(*(ln.cells for ln in cover)) == lease_cells:
+            part = sum((ln.value for ln in cover), Decimal("0"))
+            borrowings -= part
+            leases += part
+            notes.append("finance leases inside " + ", ".join(c.tag for c in mixed) + ": "
+                         + " + ".join(f"{ln.tag} {ln.value}" for ln in cover)
+                         + " (the taxonomy defines those totals to include them)")
+        else:
+            notes.append("borrowings may include finance leases: " + ", ".join(c.tag for c in mixed)
+                         + " hold them and no finance-lease tag gives the part")
+    if inside:
+        notes.append("inside the figures above: " + ", ".join(ln.tag for ln in inside))
+    for cell, name in CELL_NAMES.items():
+        if cell not in covered:
+            notes.append(f"no {name} tag at the balance-sheet date, counted as none")
+    return Debt(total, borrowings, leases, [(c.tag, c.value) for c in chosen], notes)
