@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from sharia_screener.datasources.balance_sheet import interest_bearing_debt, tag_table
+from sharia_screener.datasources.balance_sheet import interest_bearing_debt, reports_no_debt, tag_table
 
 
 def debt(**tags):
@@ -90,3 +90,32 @@ def test_convertible_notes_are_debt_and_a_reported_zero_adds_nothing():
 def test_no_debt_tag_is_not_no_debt():
     d = debt()
     assert d.total is None and d.problem == "no debt tag at the balance-sheet date"
+
+
+LIABILITIES = dict(Liabilities=900, LiabilitiesCurrent=600, AccountsPayableCurrent=400, AccruedLiabilitiesCurrent=200,
+                   OtherLiabilitiesNoncurrent=250, OperatingLeaseLiabilityNoncurrent=50)
+
+
+def no_debt(**tags):
+    values = {t: Decimal(v) for t, v in tags.items()}
+    return reports_no_debt(values.get)
+
+
+def test_liabilities_that_add_up_without_a_debt_line_show_no_debt():
+    none, note = no_debt(**LIABILITIES)
+    assert none and note.startswith("reports no debt")
+
+
+@pytest.mark.parametrize("change", [
+    {"LiabilitiesCurrent": 650},  # 50 of current liabilities under a tag the table does not know
+    {"Liabilities": None},  # nothing to add up to
+])
+def test_liabilities_that_do_not_add_up_leave_debt_unknown(change):
+    tags = {k: v for k, v in {**LIABILITIES, **change}.items() if v is not None}
+    none, reason = no_debt(**tags)
+    assert not none and reason
+
+
+def test_total_liabilities_can_come_from_the_balance_sheet_total_less_equity():
+    tags = {k: v for k, v in LIABILITIES.items() if k != "Liabilities"}
+    assert no_debt(**tags, LiabilitiesAndStockholdersEquity=1500, StockholdersEquity=600)[0]

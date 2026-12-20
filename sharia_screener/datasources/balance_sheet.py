@@ -162,3 +162,42 @@ def interest_bearing_debt(instant: Callable, dated: Callable) -> Debt:
         if cell not in covered:
             notes.append(f"no {name} tag at the balance-sheet date, counted as none")
     return Debt(total, borrowings, leases, [(c.tag, c.value) for c in chosen], notes)
+
+
+def _adds_up(lines: dict, total: Decimal) -> Optional[list]:
+    """Some of the lines that sum exactly to total, or None."""
+    for size in range(1, len(lines) + 1):
+        for combo in combinations(lines, size):
+            if sum((lines[t] for t in combo), Decimal("0")) == total:
+                return list(combo)
+    return None
+
+
+def reports_no_debt(instant: Callable) -> tuple:
+    """(True, note) when the liabilities add up without a debt line; else (False, reason).
+
+    A filer that tags no debt concept may still borrow under a tag of its own, which
+    companyfacts leaves out, so no tag alone is never read as no debt.
+    """
+    spec = tag_table()["no_debt"]
+    current = instant("LiabilitiesCurrent")
+    total = instant("Liabilities")
+    if total is None:
+        both = instant("LiabilitiesAndStockholdersEquity")
+        equity = instant("StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest")
+        equity = equity if equity is not None else instant("StockholdersEquity")
+        total = None if both is None or equity is None else both - equity
+    if current is None or total is None:
+        return False, "no total or current liabilities to check that no debt line is left out"
+    found = []
+    for side, tags, amount in (("current", spec["current_lines"], current),
+                               ("non-current", spec["noncurrent_lines"], total - current)):
+        lines = {t: v for t in tags if (v := instant(t)) is not None}
+        if len(lines) > spec["max_lines"]:
+            return False, f"too many {side} liability lines to check"
+        used = [] if amount == 0 else _adds_up(lines, amount)
+        if used is None:
+            return False, (f"{side} liabilities of {amount} do not add up from the non-debt lines tagged, "
+                           "so a debt line under a tag of the filer's own cannot be ruled out")
+        found.append(f"{side} {amount} = " + (" + ".join(f"{t} {lines[t]}" for t in used) or "0"))
+    return True, "reports no debt: no debt tag, and the liabilities add up without one (" + "; ".join(found) + ")"
