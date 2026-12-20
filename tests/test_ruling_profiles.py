@@ -161,3 +161,11 @@ def test_profiles_whose_income_denominator_is_larger_than_computed_say_so(profil
 @pytest.mark.parametrize("profile", ["sp_djim", "msci", "fr_idealratings"])
 def test_index_profiles_divide_by_revenue_plus_interest(profile):
     assert screen(profile=profile).rulings["npi_denominator"]["variant"] == "revenue_plus_interest"
+
+
+def test_msci_m_follows_msci_on_everything_but_the_market_cap_basis():
+    # Both apply MSCI's Islamic methodology; only the denominator differs (M-Series: average market cap).
+    msci, msci_m = resolve("msci"), resolve("msci_m")
+    for point in ("debt_threshold", "deposits_threshold", "deposits_scope", "non_permissible_income_threshold",
+                  "npi_denominator", "tangible_assets_minimum", "limit_comparison"):
+        assert msci_m.decisions[point].variant == msci.decisions[point].variant, point
