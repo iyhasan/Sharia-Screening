@@ -96,3 +96,26 @@ def test_both_methods_reach_the_report_and_the_json():
     payload = json.loads(json.dumps(asdict(result), default=_decimal_to_str))
     assert payload["share_count_methods"]["normalized"]["wash_amount_per_share"] == "0.0100"
     assert payload["share_count_methods"]["market_cap_basis"].startswith("company-wide market cap")
+
+
+# Bug 6b24bd74b2a8db9df80a2195: rounding per share first scaled the error by the holding.
+def plain(npi, shares):
+    return replace(financials(None), non_permissible_income=Decimal(npi), outstanding_shares=Decimal(shares),
+                   total_income=Decimal("100000000"))
+
+
+@pytest.mark.parametrize("basis", ["equal_weight", "normalized"])
+def test_investor_amount_is_rounded_once_from_the_exact_figure(basis):
+    fin = replace(plain("1000000", "3000000"), share_classes=ShareClasses(
+        [ShareClass(B, Decimal("3000000"), Decimal("1"))], Decimal("3000000"), B, Decimal("1")))
+    result = screen(fin, shares_held=Decimal("1000000"))
+    # 1,000,000 / 3,000,000 * 1,000,000 = 333,333.33...: not 333,300 from 0.3333 per share.
+    assert result.share_count_methods[basis]["investor_wash_amount"] == Decimal("333333.3334")
+    assert result.investor_wash_amount == Decimal("333333.3334")
+
+
+def test_a_positive_amount_owed_is_never_shown_as_zero():
+    result = screen(plain("1", "80000"), shares_held=Decimal("1000"))
+    # Exact: 0.0000125 per share, 0.0125 for the holding.
+    assert result.wash_amount_per_share == Decimal("0.0001")
+    assert result.investor_wash_amount == Decimal("0.0125")

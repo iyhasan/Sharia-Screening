@@ -11,7 +11,7 @@ from sharia_screener.industry import classify_industry, describe, excluded_compa
 from sharia_screener.models import ScreeningResult
 from sharia_screener.providers.base import DataProvider
 from sharia_screener.rulings import load_rulebook, resolve
-from sharia_screener.share_methods import describe as describe_share_methods, share_count_methods
+from sharia_screener.share_methods import describe as describe_share_methods, share_count_methods, wash_amounts
 
 
 AAOIFI_CITATIONS = {
@@ -846,13 +846,9 @@ class ScreenEngine:
                 }
             else:
                 purification = {"status": "computed", "reason": None}
-                wash_amount_per_share = (npi / financials.outstanding_shares).quantize(
-                    Decimal("0.0001"), rounding=ROUND_HALF_UP
+                wash_amount_per_share, investor_wash = wash_amounts(
+                    npi, Decimal("1"), financials.outstanding_shares, shares_held
                 )
-                if shares_held is not None:
-                    investor_wash = (wash_amount_per_share * shares_held).quantize(
-                        Decimal("0.0001"), rounding=ROUND_HALF_UP
-                    )
         methods = share_count_methods(financials, purification["status"] == "computed", shares_held)
         if purification["status"] == "computed" and self.rulings.value("purification_share_basis") == "normalized":
             normalized = methods["normalized"]
