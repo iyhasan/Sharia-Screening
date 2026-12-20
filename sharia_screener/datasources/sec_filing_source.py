@@ -15,6 +15,7 @@ from typing import Optional
 from sharia_screener.datasources.sec_xbrl_source import ANNUAL_FORMS, SecXbrlSource
 from sharia_screener.exceptions import UpstreamDataError
 
+PERIOD_FORMS = {"10-K", "10-KT", "10-Q"}
 _XBRLI = "{http://www.xbrl.org/2003/instance}"
 _XBRLDI = "{http://xbrl.org/2006/xbrldi}"
 _XSI_NIL = "{http://www.w3.org/2001/XMLSchema-instance}nil"
@@ -127,6 +128,22 @@ class SecFilingSource:
                 continue
             return filing
         return None
+
+    def filing_for_period(self, ticker: str, report_date: str) -> tuple[Optional[Filing], Optional[str]]:
+        """The original 10-K or 10-Q for the period ending report_date, and its filing date."""
+        cik = self.sec._get_cik(ticker)
+        if not cik:
+            return None, None
+        recent = (
+            self.sec._fetch_json(SecXbrlSource.SUBMISSIONS_URL.format(cik=cik))
+            .get("filings", {}).get("recent", {})
+        )
+        rows = zip(recent.get("form", []), recent.get("accessionNumber", []),
+                   recent.get("reportDate", []), recent.get("filingDate", []))
+        for form, accession, period, filed in rows:
+            if form in PERIOD_FORMS and period == report_date:
+                return self._load(cik, form, accession, period), filed
+        return None, None
 
     def _load(self, cik: str, form: str, accession: str, report_date: str) -> Optional[Filing]:
         base = self.ARCHIVE_URL.format(cik=int(cik), accession=accession.replace("-", ""))
