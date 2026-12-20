@@ -14,6 +14,13 @@ or tracker record they implement. Results carry `methodology_version`.
   Read either key while migrating: `result.methodologies.get("total_assets_method") or
   result.methodologies.get("aaoifi_book_method")`.
 
+### Fixed
+
+- Purification amounts are rounded once from the exact figure, and up, to 4 decimal
+  places. The investor amount was the per-share amount (already rounded) times the
+  holding, so the error grew with the holding (1,000,000 shares: 333,300 instead of
+  333,333.33), and a small positive amount could show as 0 (bug 6b24bd74b2a8db9df80a2195).
+
 ### Methodology
 
 - Selectable rulings: decision points with cited variants and named profiles

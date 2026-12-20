@@ -67,7 +67,8 @@ def run_cli(monkeypatch, holdings):
 def test_cli_matches_a_mixed_case_fractional_holding(monkeypatch, capsys):
     run_cli(monkeypatch, '{"Clean": 2.123456789012345678}')
     result = json.loads(capsys.readouterr().out)["results"][0]
-    assert result["investor_wash_amount"] == "0.2123"
+    # Exact 0.21234...; an amount owed rounds up, never down.
+    assert result["investor_wash_amount"] == "0.2124"
 
 
 @pytest.mark.parametrize("holdings, message", [
