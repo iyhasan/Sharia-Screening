@@ -201,3 +201,82 @@ def reports_no_debt(instant: Callable) -> tuple:
                            "so a debt line under a tag of the filer's own cannot be ruled out")
         found.append(f"{side} {amount} = " + (" + ".join(f"{t} {lines[t]}" for t in used) or "0"))
     return True, "reports no debt: no debt tag, and the liabilities add up without one (" + "; ".join(found) + ")"
+
+
+def _one_line(side: str, lines: dict) -> tuple:
+    """(value, None) when the side's tags give one figure; else (None, problem)."""
+    lines = {t: v for t, v in lines.items() if v}  # a reported zero adds nothing
+    if not lines:
+        return Decimal("0"), None
+    values = sorted(set(lines.values()))
+    if len(values) == 1:
+        return values[0], None
+    # The largest may be the total of the others (e.g. short-term investments holding time deposits).
+    rest = sum((v for t, v in lines.items() if v != values[-1]), Decimal("0"))
+    if rest == values[-1]:
+        return values[-1], None
+    return None, f"the {side} investment tags do not add up to one figure: " + ", ".join(
+        f"{t} {v}" for t, v in lines.items())
+
+
+def _side(spec: dict, instant: Callable) -> tuple:
+    """The side's balance-sheet line tags, else its note-level tags, and whether they are note-level."""
+    lines = {t: v for t in spec["lines"] if (v := instant(t)) is not None}
+    if lines:
+        return lines, False
+    return {t: v for t in spec["note_tags"] if (v := instant(t)) is not None}, True
+
+
+def interest_bearing_securities(instant: Callable, dated: Callable, cash: Optional[Decimal]) -> tuple:
+    """(value, notes, problem): investments held apart from cash, current and non-current.
+
+    AvailableForSaleSecuritiesDebtSecurities and other note totals also hold the securities
+    counted in cash equivalents, so they are never added to cash.
+    """
+    spec = tag_table()["deposits"]
+    sides = (spec["current"], spec["noncurrent"])
+    tags = [t for s in sides for t in s["lines"] + s["note_tags"]]
+    tags += spec["mixed_investments"] + [spec["cash_and_short_term_investments"]]
+    _, conflicting = _reported(tags, instant, dated)
+    if conflicting:
+        return None, [], "conflicting figures at the balance-sheet date for " + ", ".join(conflicting)
+    current, current_notes = _side(spec["current"], instant)
+    noncurrent, noncurrent_notes = _side(spec["noncurrent"], instant)
+    mixed = {t: v for t in spec["mixed_investments"] if (v := instant(t)) is not None and v}
+
+    subtotal = instant(spec["cash_and_short_term_investments"])
+    if subtotal is not None and cash is not None and not current_notes:
+        current_value = subtotal - cash
+        if current_value < 0 or any(v > current_value for v in current.values()):
+            return None, [], (f"{spec['cash_and_short_term_investments']} {subtotal} less cash {cash} "
+                              f"does not hold the current investment tags {current}")
+        current_label = f"{spec['cash_and_short_term_investments']} {subtotal} - cash {cash}"
+    else:
+        current_value, problem = _one_line("current", current)
+        if problem:
+            return None, [], problem
+        current_label = " = ".join(f"{t} {v}" for t, v in current.items() if v == current_value)
+    if mixed and not noncurrent:
+        return None, [], ("long-term investments " + ", ".join(f"{t} {v}" for t, v in mixed.items())
+                          + " may hold debt securities and cannot be separated from equity holdings")
+    noncurrent_value, problem = _one_line("non-current", noncurrent)
+    if problem:
+        return None, [], problem
+    noncurrent_label = " = ".join(f"{t} {v}" for t, v in noncurrent.items() if v == noncurrent_value)
+
+    notes = []
+    for label, side, note_level in ((current_label, "current", current_notes),
+                                    (noncurrent_label, "non-current", noncurrent_notes)):
+        if not label:
+            notes.append(f"interest-bearing securities, {side}: none reported, counted as none")
+            continue
+        notes.append(f"interest-bearing securities, {side}: {label}")
+        if note_level:
+            notes.append(f"{label.split()[0]} is a note figure (no {side} investments line is tagged); "
+                         "it may also hold securities counted in cash equivalents")
+    if mixed:
+        notes.append("not counted: " + ", ".join(f"{t} {v}" for t, v in mixed.items())
+                     + " (other long-term investments beside the securities lines)")
+    notes.append("marketable securities and short-term investments may include equity securities, "
+                 "which earn no interest; they are counted")
+    return current_value + noncurrent_value, notes, None
