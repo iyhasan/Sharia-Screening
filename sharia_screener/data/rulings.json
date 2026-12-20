@@ -230,6 +230,30 @@
         }
       }
     },
+    "debt_scope": {
+      "description": "What the interest-bearing debt figure counts (docs/RULINGS.md §3; tag table in docs/ESTIMATES.md §4b).",
+      "kind": "behaviour",
+      "variants": {
+        "borrowings": {
+          "value": "borrowings",
+          "description": "Interest-bearing borrowings: bank loans, notes, bonds, convertible notes, commercial paper and drawn credit lines. Finance-lease liabilities are left out where the filing tags them apart; a total that holds them with no lease figure to subtract is counted whole.",
+          "citations": [
+            {"key": "AAOIFI-21", "clause": "§3/4/2 (\"loan on interest\"; leases not named)"},
+            {"key": "DJIM", "clause": "Appendix A (interest-bearing debt; leases not named)"},
+            {"key": "FR-IR", "clause": "§5.1 (interest-bearing debt; leases not named)"},
+            {"key": "SC-MY", "clause": "screening methodology page (interest-bearing debt; leases not named)"},
+            {"key": "OJK", "clause": "Art. 2 (interest-based debt; leases not named)"}
+          ]
+        },
+        "borrowings_and_finance_leases": {
+          "value": "borrowings_and_finance_leases",
+          "description": "Borrowings plus finance-lease liabilities, current and non-current.",
+          "citations": [
+            {"key": "KMI", "clause": "brochure §1.1.1 (finance leases and hire purchase count as debt)"}
+          ]
+        }
+      }
+    },
     "deposits_threshold": {
       "description": "Maximum deposits (scope set by deposits_scope), as a fraction of the headline basis.",
       "kind": "threshold",
@@ -308,7 +332,7 @@
       "variants": {
         "cash_and_equivalents": {
           "value": "cash_and_equivalents",
-          "description": "All cash and cash equivalents, as the data providers report it (docs/ESTIMATES.md §1): a subset of the index providers' scope, which also adds interest-bearing securities the data providers do not give apart, so it can be looser than theirs.",
+          "description": "All cash and cash equivalents, as the data providers report it (docs/ESTIMATES.md §1): a subset of the index providers' scope, which also adds interest-bearing securities (cash_plus_interest_bearing_securities), so it can be looser than theirs.",
           "citations": [
             {"key": "SPSH", "clause": "p. 7 (all cash counts; interest-bearing securities too)"},
             {"key": "DJIM", "clause": "Appendix A (all cash counts; interest-bearing securities too)"},
@@ -320,7 +344,7 @@
         },
         "cash_plus_interest_bearing_securities": {
           "value": "cash_plus_interest_bearing_securities",
-          "description": "All cash plus interest-bearing securities.",
+          "description": "All cash and cash equivalents plus the securities and short-term investments held apart from cash, current and non-current, at the same balance-sheet date (docs/ESTIMATES.md §1). Unknown when other long-term investments may hold debt securities.",
           "citations": [
             {"key": "SPSH", "clause": "p. 7"},
             {"key": "DJIM", "clause": "Appendix A"},
@@ -328,8 +352,7 @@
             {"key": "FTSE-YAS", "clause": "§4.3.2"},
             {"key": "FTSE-IR", "clause": "§4.4"},
             {"key": "FR-IR", "clause": "§5.1"}
-          ],
-          "unsupported": "the data providers do not give interest-bearing securities apart from cash"
+          ]
         },
         "interest_bearing_only": {
           "value": "interest_bearing_only",
@@ -340,7 +363,7 @@
             {"key": "KMI", "clause": "brochure §1.1.1"},
             {"key": "ALBILAD", "clause": "rule 505(3), p. 154"}
           ],
-          "unsupported": "the data providers report cash and cash equivalents, not interest-bearing deposits apart"
+          "unsupported": "filings do not split cash and cash equivalents into interest-bearing and other holdings: demand deposits are not tagged by whether they earn interest, and cash equivalents mix money-market funds, Treasury bills and commercial paper with other balances"
         }
       }
     },
@@ -872,6 +895,7 @@
         "mixed_companies": "permit_with_screens",
         "sector_list": "owner",
         "debt_threshold": "aaoifi_30pct",
+        "debt_scope": "borrowings",
         "deposits_threshold": "aaoifi_30pct",
         "deposits_scope": "cash_and_equivalents",
         "non_permissible_income_threshold": "aaoifi_5pct",

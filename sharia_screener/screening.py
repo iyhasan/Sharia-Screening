@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import calendar
+import dataclasses
 import re
 from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
@@ -79,6 +80,12 @@ LIMIT_POINTS = {
 # SS 21 states debt and deposits against market cap only; the one source read that sets
 # 30% of total assets is Albilad's rule 505 (docs/RULINGS.md §3).
 TOTAL_ASSETS_CITATION = f"{load_rulebook()['sources']['ALBILAD']['name']} rule 505, p. 154 (total assets)"
+
+# The scope variants that add a part to the provider's figure, by the part they add.
+SCOPE_PARTS = {
+    "borrowings_and_finance_leases": "finance_leases",
+    "cash_plus_interest_bearing_securities": "interest_bearing_securities",
+}
 
 # What an unknown input leaves unknown; market_cap feeds only the market-cap method.
 UNKNOWN_INPUT_AFFECTS = {
@@ -280,6 +287,32 @@ class ScreenEngine:
         if ratio is None:
             return None
         return (ratio * Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+    def _apply_scopes(self, financials):
+        """The debt and deposits figures counted under the debt_scope and deposits_scope rulings."""
+        reasons = dict(getattr(financials, "unknown_reasons", {}) or {})
+        notes = list(getattr(financials, "estimation_notes", []) or [])
+        changes = {}
+        for point, field, part, components in (
+            ("debt_scope", "interest_bearing_debt", "finance_leases", financials.debt_components),
+            ("deposits_scope", "interest_bearing_deposits", "interest_bearing_securities",
+             financials.deposit_components),
+        ):
+            variant = self.rulings.decisions[point].variant
+            if variant not in SCOPE_PARTS:
+                continue
+            base, extra = getattr(financials, field), (components or {}).get(part)
+            if base is not None and extra is not None:
+                changes[field] = base + extra
+                notes.append(f"{field} adds {part.replace('_', ' ')} of {extra} ({point}={variant})")
+                continue
+            changes[field] = None
+            if base is not None:
+                reasons[field] = f"{part.replace('_', ' ')} unknown ({point}={variant}): " + reasons.get(
+                    part, "the data source gives no figure for them apart")
+        if not changes:
+            return financials
+        return dataclasses.replace(financials, **changes, unknown_reasons=reasons, estimation_notes=notes)
 
     def _invalid_financials(self, financials) -> list[str]:
         # An unknown (None) input is not invalid: its screen reports it as unknown.
@@ -584,6 +617,7 @@ class ScreenEngine:
                 raise UpstreamDataError(f"Missing financial data for {ticker}")
             return self._insufficient_data_result(ticker, "missing_required_data", **industry)
 
+        financials = self._apply_scopes(financials)
         problems = self._invalid_financials(financials)
         if problems:
             if fail_on_insufficient_data:
@@ -741,8 +775,9 @@ class ScreenEngine:
                 citations.append(AAOIFI_CITATIONS[key])
             else:
                 citations.extend(decision.citations)
-        scope = self.rulings.decisions["deposits_scope"]
-        citations.append(f"deposits_scope={scope.variant}: " + "; ".join(scope.citations))
+        for point in ("debt_scope", "deposits_scope"):
+            scope = self.rulings.decisions[point]
+            citations.append(f"{point}={scope.variant}: " + "; ".join(scope.citations))
 
         book_status, book_codes, book_screens = evaluate_method("total_assets")
         market_status, market_codes, market_screens = evaluate_method("market_cap")

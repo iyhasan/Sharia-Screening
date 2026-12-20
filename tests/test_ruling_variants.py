@@ -19,6 +19,9 @@ CLEAN = {
     "total_assets": Decimal("1000"),
     "tangible_assets": Decimal("500"),
     "outstanding_shares": Decimal("100"),
+    # The parts the leases and securities scope variants add: none here.
+    "debt_components": {"finance_leases": Decimal("0")},
+    "deposit_components": {"interest_bearing_securities": Decimal("0")},
 }
 
 
