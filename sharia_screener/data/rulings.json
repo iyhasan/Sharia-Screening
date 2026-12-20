@@ -230,6 +230,30 @@
         }
       }
     },
+    "debt_scope": {
+      "description": "What the interest-bearing debt figure counts (docs/RULINGS.md §3; tag table in docs/ESTIMATES.md §4b).",
+      "kind": "behaviour",
+      "variants": {
+        "borrowings": {
+          "value": "borrowings",
+          "description": "Interest-bearing borrowings: bank loans, notes, bonds, convertible notes, commercial paper and drawn credit lines. Finance-lease liabilities are left out where the filing tags them apart; a total that holds them with no lease figure to subtract is counted whole.",
+          "citations": [
+            {"key": "AAOIFI-21", "clause": "§3/4/2 (\"loan on interest\"; leases not named)"},
+            {"key": "DJIM", "clause": "Appendix A (interest-bearing debt; leases not named)"},
+            {"key": "FR-IR", "clause": "§5.1 (interest-bearing debt; leases not named)"},
+            {"key": "SC-MY", "clause": "screening methodology page (interest-bearing debt; leases not named)"},
+            {"key": "OJK", "clause": "Art. 2 (interest-based debt; leases not named)"}
+          ]
+        },
+        "borrowings_and_finance_leases": {
+          "value": "borrowings_and_finance_leases",
+          "description": "Borrowings plus finance-lease liabilities, current and non-current.",
+          "citations": [
+            {"key": "KMI", "clause": "brochure §1.1.1 (finance leases and hire purchase count as debt)"}
+          ]
+        }
+      }
+    },
     "deposits_threshold": {
       "description": "Maximum deposits (scope set by deposits_scope), as a fraction of the headline basis.",
       "kind": "threshold",
@@ -308,7 +332,7 @@
       "variants": {
         "cash_and_equivalents": {
           "value": "cash_and_equivalents",
-          "description": "All cash and cash equivalents, as the data providers report it (docs/ESTIMATES.md §1): a subset of the index providers' scope, which also adds interest-bearing securities the data providers do not give apart, so it can be looser than theirs.",
+          "description": "All cash and cash equivalents, as the data providers report it (docs/ESTIMATES.md §1): a subset of the index providers' scope, which also adds interest-bearing securities (cash_plus_interest_bearing_securities), so it can be looser than theirs.",
           "citations": [
             {"key": "SPSH", "clause": "p. 7 (all cash counts; interest-bearing securities too)"},
             {"key": "DJIM", "clause": "Appendix A (all cash counts; interest-bearing securities too)"},
@@ -320,7 +344,7 @@
         },
         "cash_plus_interest_bearing_securities": {
           "value": "cash_plus_interest_bearing_securities",
-          "description": "All cash plus interest-bearing securities.",
+          "description": "All cash and cash equivalents plus the securities and short-term investments held apart from cash, current and non-current, at the same balance-sheet date (docs/ESTIMATES.md §1). Unknown when other long-term investments may hold debt securities.",
           "citations": [
             {"key": "SPSH", "clause": "p. 7"},
             {"key": "DJIM", "clause": "Appendix A"},
@@ -328,8 +352,7 @@
             {"key": "FTSE-YAS", "clause": "§4.3.2"},
             {"key": "FTSE-IR", "clause": "§4.4"},
             {"key": "FR-IR", "clause": "§5.1"}
-          ],
-          "unsupported": "the data providers do not give interest-bearing securities apart from cash"
+          ]
         },
         "interest_bearing_only": {
           "value": "interest_bearing_only",
@@ -340,7 +363,7 @@
             {"key": "KMI", "clause": "brochure §1.1.1"},
             {"key": "ALBILAD", "clause": "rule 505(3), p. 154"}
           ],
-          "unsupported": "the data providers report cash and cash equivalents, not interest-bearing deposits apart"
+          "unsupported": "filings do not split cash and cash equivalents into interest-bearing and other holdings: demand deposits are not tagged by whether they earn interest, and cash equivalents mix money-market funds, Treasury bills and commercial paper with other balances"
         }
       }
     },
@@ -872,6 +895,7 @@
         "mixed_companies": "permit_with_screens",
         "sector_list": "owner",
         "debt_threshold": "aaoifi_30pct",
+        "debt_scope": "borrowings",
         "deposits_threshold": "aaoifi_30pct",
         "deposits_scope": "cash_and_equivalents",
         "non_permissible_income_threshold": "aaoifi_5pct",
@@ -915,6 +939,7 @@
       "rulings": {
         "debt_threshold": "index_30pct",
         "deposits_threshold": "index_30pct",
+        "deposits_scope": "cash_plus_interest_bearing_securities",
         "non_permissible_income_threshold": "five_pct",
         "tangible_assets_minimum": "no_test",
         "headline_basis": "market_cap_only",
@@ -922,7 +947,7 @@
       },
       "deviations": {
         "market_cap_date": "Either way: S&P averages market cap over 36 months and DJIM over 24; the screening day's market cap is used, as no history is an input.",
-        "deposits_scope": "Looser: S&P and DJIM counts cash plus interest-bearing securities; only cash and cash equivalents are counted here.",
+        "deposits_scope": "Either way: S&P and DJIM count cash plus interest-bearing securities; marketable securities and short-term investments are counted here even where they hold equity securities, which earn no interest (stricter), and the figure is unknown when other long-term investments may hold debt securities; debt securities in other assets are not seen (looser).",
         "npi_denominator": "Stricter: S&P and DJIM divides non-permissible income by revenue plus all interest income; revenue alone is used here, a smaller denominator.",
         "purification_base": "Either way: S&P and DJIM give dividends times the non-permissible income ratio; the amount per share is given instead (wash_percentage is the ratio to apply).",
         "limit_comparison": "Stricter: the 2-point buffer kept for three periods before a status change is not modelled.",
@@ -936,6 +961,7 @@
       "rulings": {
         "debt_threshold": "msci_one_third",
         "deposits_threshold": "msci_one_third",
+        "deposits_scope": "cash_plus_interest_bearing_securities",
         "non_permissible_income_threshold": "five_pct",
         "tangible_assets_minimum": "no_test",
         "headline_basis": "total_assets_only"
@@ -943,7 +969,7 @@
       "deviations": {
         "liquid_assets_maximum": "Looser: MSCI caps receivables plus cash at 70% of total assets; not applied, as receivables are not an input.",
         "limit_comparison": "Either way: MSCI applies 30% to new entrants and keeps members up to 35% for three reviews; 33.33% applies to every stock here.",
-        "deposits_scope": "Looser: MSCI counts cash plus interest-bearing securities; only cash and cash equivalents are counted here.",
+        "deposits_scope": "Either way: MSCI counts cash plus interest-bearing securities; marketable securities and short-term investments are counted here even where they hold equity securities, which earn no interest (stricter), and the figure is unknown when other long-term investments may hold debt securities; debt securities in other assets are not seen (looser).",
         "debt_threshold": "Stricter: MSCI leaves Sharia-compliant debt out for GCC, Bangladesh, Egypt, Indonesia, Malaysia, Pakistan and Turkey; the provider's debt figure is used as given.",
         "npi_denominator": "Stricter: MSCI divides non-permissible income by total income including operating and non-operating interest; revenue alone is used here, a smaller denominator.",
         "purification_base": "Either way: MSCI purifies reinvested dividends by the income ratio; the amount per share is given instead (wash_percentage is the ratio to apply).",
@@ -957,6 +983,7 @@
       "rulings": {
         "debt_threshold": "yasaar_one_third",
         "deposits_threshold": "yasaar_one_third",
+        "deposits_scope": "cash_plus_interest_bearing_securities",
         "non_permissible_income_threshold": "five_pct",
         "tangible_assets_minimum": "no_test",
         "headline_basis": "total_assets_only",
@@ -965,7 +992,7 @@
       "deviations": {
         "liquid_assets_maximum": "Looser: FTSE Yasaar caps receivables plus cash under 50% of total assets; not applied, as receivables are not an input.",
         "limit_comparison": "Either way: FTSE Yasaar changes status only after two quarters outside 31.667-35%; each screen stands alone here.",
-        "deposits_scope": "Looser: FTSE Yasaar counts cash and interest-bearing items such as certificates of deposit; only cash and cash equivalents are counted here.",
+        "deposits_scope": "Either way: FTSE Yasaar counts cash and interest-bearing items such as certificates of deposit; marketable securities and short-term investments are counted here even where they hold equity securities, which earn no interest (stricter), and the figure is unknown when other long-term investments may hold debt securities; debt securities in other assets are not seen (looser).",
         "purification_base": "Either way: FTSE Yasaar purifies dividends at 5% with no formula; the amount per share is given instead.",
         "sector_list": "Either way: FTSE Yasaar excludes only over 5% of revenue from a listed activity, where the owner's table excludes the business outright (stricter here), and it lists defense, recreational cannabis and non-halal food, which the owner's table does not (looser here); card networks it screens by ratios (stricter here).",
         "statement_age": "Stricter: FTSE Yasaar sets no maximum age; statements over 18 months old give insufficient_data here (the owner's rule)."
@@ -996,6 +1023,7 @@
       "extends": "owner_default",
       "rulings": {
         "debt_threshold": "thirty_three_pct",
+        "debt_scope": "borrowings_and_finance_leases",
         "deposits_threshold": "thirty_three_pct",
         "non_permissible_income_threshold": "five_pct",
         "tangible_assets_minimum": "kmi_25pct",
@@ -1005,7 +1033,7 @@
       "deviations": {
         "price_vs_liquid_assets": "Looser: KMI requires the share price to be at least the net liquid assets per share; not applied, as share price and liabilities are not inputs.",
         "deposits_scope": "Either way: KMI counts non-compliant investments (interest-bearing deposits, bonds, T-bills, conventional funds, shares of non-compliant companies) only; all cash and cash equivalents are used here, which counts permissible cash (stricter) but leaves out bonds, T-bills and funds outside cash equivalents (looser).",
-        "debt_threshold": "Either way: KMI's debt counts finance leases, hire purchase and issued preference shares; the provider's debt figure is used as given.",
+        "debt_scope": "Looser: KMI's debt also counts hire purchase and issued preference shares; borrowings and finance leases are counted here, the others are not inputs.",
         "tangible_scope": "Looser: physical assets here include right-of-use assets, which KMI's list (inventory, work in progress, PP&E, stores and spares, stock-in-trade) does not name.",
         "npi_denominator": "Stricter: KMI divides non-permissible income by gross revenue plus other income; revenue alone is used here, a smaller denominator.",
         "npi_scope": "Looser: KMI counts dividends from non-compliant companies as non-compliant income; they are not an input.",
@@ -1069,6 +1097,7 @@
       "rulings": {
         "debt_threshold": "index_30pct",
         "deposits_threshold": "index_30pct",
+        "deposits_scope": "cash_plus_interest_bearing_securities",
         "non_permissible_income_threshold": "five_pct",
         "tangible_assets_minimum": "no_test",
         "headline_basis": "market_cap_only"
@@ -1076,7 +1105,7 @@
       "deviations": {
         "market_cap_date": "Either way: FR IdealRatings averages market cap over 12 months; the screening day's market cap is used, as no history is an input.",
         "liquid_assets_maximum": "Looser: FR IdealRatings caps cash, deposits and receivables at 67% of total assets; not applied, as receivables are not an input.",
-        "deposits_scope": "Looser: FR IdealRatings counts cash, deposits and interest-bearing investments; only cash and cash equivalents are counted here.",
+        "deposits_scope": "Either way: FR IdealRatings counts cash, deposits and interest-bearing investments; marketable securities and short-term investments are counted here even where they hold equity securities, which earn no interest (stricter), and the figure is unknown when other long-term investments may hold debt securities; debt securities in other assets are not seen (looser).",
         "npi_denominator": "Stricter: FR IdealRatings divides non-permissible income by revenue plus operating and non-operating interest; revenue alone is used here, a smaller denominator.",
         "sector_list": "Either way: FR IdealRatings excludes only over 5% of revenue from listed activities (stricter here) and counts defense in it (looser here); card networks are excluded only here (stricter).",
         "statement_age": "Stricter: FR IdealRatings sets no maximum age; statements over 18 months old give insufficient_data here (the owner's rule)."

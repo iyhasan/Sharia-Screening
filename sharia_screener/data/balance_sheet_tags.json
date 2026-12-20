@@ -1,0 +1,72 @@
+{
+  "notes": "us-gaap tags for interest-bearing debt and deposits, read at one balance-sheet date (docs/ESTIMATES.md sections 1 and 4b). Each debt concept lists the cells of debt it holds by its taxonomy definition: short_term (borrowings due within a year), long_term_current and long_term_noncurrent (long-term debt), lease_current and lease_noncurrent (finance-lease obligations). 'total' concepts are balance-sheet totals; 'detail' concepts name one kind of instrument and may be a separate line or a note figure inside a total.",
+  "debt": {
+    "concepts": {
+      "DebtAndCapitalLeaseObligations": {"level": "total", "cells": ["short_term", "long_term_current", "long_term_noncurrent", "lease_current", "lease_noncurrent"]},
+      "DebtCurrent": {"level": "total", "cells": ["short_term", "long_term_current", "lease_current"]},
+      "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": {"level": "total", "cells": ["long_term_current", "long_term_noncurrent", "lease_current", "lease_noncurrent"]},
+      "LongTermDebtAndCapitalLeaseObligations": {"level": "total", "cells": ["long_term_noncurrent", "lease_noncurrent"]},
+      "LongTermDebtAndCapitalLeaseObligationsCurrent": {"level": "total", "cells": ["long_term_current", "lease_current"]},
+      "LongTermDebt": {"level": "total", "cells": ["long_term_current", "long_term_noncurrent"]},
+      "LongTermDebtCurrent": {"level": "total", "cells": ["long_term_current"]},
+      "LongTermDebtNoncurrent": {"level": "total", "cells": ["long_term_noncurrent"]},
+      "ShortTermBorrowings": {"level": "total", "cells": ["short_term"]},
+      "FinanceLeaseLiability": {"level": "total", "cells": ["lease_current", "lease_noncurrent"]},
+      "FinanceLeaseLiabilityCurrent": {"level": "total", "cells": ["lease_current"]},
+      "FinanceLeaseLiabilityNoncurrent": {"level": "total", "cells": ["lease_noncurrent"]},
+      "CapitalLeaseObligations": {"level": "total", "cells": ["lease_current", "lease_noncurrent"]},
+      "CapitalLeaseObligationsCurrent": {"level": "total", "cells": ["lease_current"]},
+      "CapitalLeaseObligationsNoncurrent": {"level": "total", "cells": ["lease_noncurrent"]},
+      "CommercialPaper": {"level": "detail", "cells": ["short_term"]},
+      "OtherShortTermBorrowings": {"level": "detail", "cells": ["short_term"]},
+      "LinesOfCreditCurrent": {"level": "detail", "cells": ["short_term"]},
+      "LineOfCredit": {"level": "detail", "cells": ["short_term", "long_term_current", "long_term_noncurrent"]},
+      "LongTermLineOfCredit": {"level": "detail", "cells": ["long_term_noncurrent"]},
+      "NotesPayable": {"level": "detail", "cells": ["short_term", "long_term_current", "long_term_noncurrent"]},
+      "NotesPayableCurrent": {"level": "detail", "cells": ["short_term", "long_term_current"]},
+      "LongTermNotesPayable": {"level": "detail", "cells": ["long_term_noncurrent"]},
+      "LongTermNotesPayableCurrent": {"level": "detail", "cells": ["long_term_current"]},
+      "LoansPayable": {"level": "detail", "cells": ["short_term", "long_term_current", "long_term_noncurrent"]},
+      "LoansPayableCurrent": {"level": "detail", "cells": ["short_term", "long_term_current"]},
+      "LongTermLoansPayable": {"level": "detail", "cells": ["long_term_noncurrent"]},
+      "NotesAndLoansPayable": {"level": "detail", "cells": ["short_term", "long_term_current", "long_term_noncurrent"]},
+      "NotesAndLoansPayableCurrent": {"level": "detail", "cells": ["short_term", "long_term_current"]},
+      "LongTermNotesAndLoans": {"level": "detail", "cells": ["long_term_noncurrent"]},
+      "SeniorNotes": {"level": "detail", "cells": ["long_term_current", "long_term_noncurrent"]},
+      "SeniorNotesCurrent": {"level": "detail", "cells": ["long_term_current"]},
+      "SeniorNotesNoncurrent": {"level": "detail", "cells": ["long_term_noncurrent"]},
+      "ConvertibleNotesPayable": {"level": "detail", "cells": ["long_term_current", "long_term_noncurrent"]},
+      "ConvertibleNotesPayableCurrent": {"level": "detail", "cells": ["long_term_current"]},
+      "ConvertibleLongTermNotesPayable": {"level": "detail", "cells": ["long_term_noncurrent"]},
+      "ConvertibleDebt": {"level": "detail", "cells": ["long_term_current", "long_term_noncurrent"]},
+      "ConvertibleDebtCurrent": {"level": "detail", "cells": ["long_term_current"]},
+      "ConvertibleDebtNoncurrent": {"level": "detail", "cells": ["long_term_noncurrent"]},
+      "OtherLongTermDebt": {"level": "detail", "cells": ["long_term_current", "long_term_noncurrent"]},
+      "OtherLongTermDebtCurrent": {"level": "detail", "cells": ["long_term_current"]},
+      "OtherLongTermDebtNoncurrent": {"level": "detail", "cells": ["long_term_noncurrent"]},
+      "SecuredDebt": {"level": "detail", "cells": ["long_term_current", "long_term_noncurrent"]},
+      "UnsecuredDebt": {"level": "detail", "cells": ["long_term_current", "long_term_noncurrent"]},
+      "LongtermCommercialPaperCurrentAndNoncurrent": {"level": "detail", "cells": ["long_term_current", "long_term_noncurrent"]}
+    },
+    "identities": [
+      ["LongTermDebt", "LongTermDebtCurrent", "LongTermDebtNoncurrent"],
+      ["FinanceLeaseLiability", "FinanceLeaseLiabilityCurrent", "FinanceLeaseLiabilityNoncurrent"],
+      ["CapitalLeaseObligations", "CapitalLeaseObligationsCurrent", "CapitalLeaseObligationsNoncurrent"],
+      ["LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities", "LongTermDebtAndCapitalLeaseObligationsCurrent", "LongTermDebtAndCapitalLeaseObligations"]
+    ]
+  },
+  "no_debt": {
+    "notes": "A filer that tags no debt concept reports no debt only when its liabilities add up without one: some of these lines sum exactly to LiabilitiesCurrent, and some to total liabilities less LiabilitiesCurrent.",
+    "current_lines": ["AccountsPayableCurrent", "AccruedLiabilitiesCurrent", "AccountsPayableAndAccruedLiabilitiesCurrent", "EmployeeRelatedLiabilitiesCurrent", "AccruedEmployeeBenefitsCurrent", "AccruedSalariesCurrent", "AccruedIncomeTaxesCurrent", "TaxesPayableCurrent", "ContractWithCustomerLiabilityCurrent", "DeferredRevenueCurrent", "OperatingLeaseLiabilityCurrent", "OtherLiabilitiesCurrent", "OtherAccruedLiabilitiesCurrent", "DividendsPayableCurrent", "AccruedMarketingCostsCurrent", "CustomerRefundLiabilityCurrent", "DepositLiabilityCurrent", "InterestPayableCurrent", "AccruedRoyaltiesCurrent", "SalesAndExciseTaxPayableCurrent"],
+    "noncurrent_lines": ["AccruedIncomeTaxesNoncurrent", "DeferredIncomeTaxLiabilitiesNet", "DeferredTaxLiabilitiesNoncurrent", "ContractWithCustomerLiabilityNoncurrent", "DeferredRevenueNoncurrent", "OperatingLeaseLiabilityNoncurrent", "OtherLiabilitiesNoncurrent", "OtherAccruedLiabilitiesNoncurrent", "LiabilitiesOtherThanLongtermDebtNoncurrent", "PensionAndOtherPostretirementDefinedBenefitPlansLiabilitiesNoncurrent", "AssetRetirementObligationsNoncurrent", "EmployeeRelatedLiabilitiesNoncurrent"],
+    "max_lines": 16
+  },
+  "deposits": {
+    "notes": "Each side reads its balance-sheet line tags; only when none is tagged does it read the note-level tags (which may also hold securities counted in cash equivalents, so they can overstate). Mixed long-term investments make the figure unknown unless a non-current securities line is tagged.",
+    "cash": "CashAndCashEquivalentsAtCarryingValue",
+    "cash_and_short_term_investments": "CashCashEquivalentsAndShortTermInvestments",
+    "current": {"lines": ["MarketableSecuritiesCurrent", "ShortTermInvestments", "OtherShortTermInvestments", "DebtSecuritiesCurrent"], "note_tags": ["AvailableForSaleSecuritiesDebtSecuritiesCurrent", "HeldToMaturitySecuritiesCurrent", "TimeDepositsAtCarryingValue", "CertificatesOfDepositAtCarryingValue"]},
+    "noncurrent": {"lines": ["MarketableSecuritiesNoncurrent", "DebtSecuritiesNoncurrent"], "note_tags": ["AvailableForSaleSecuritiesDebtSecuritiesNoncurrent", "HeldToMaturitySecuritiesNoncurrent"]},
+    "mixed_investments": ["LongTermInvestments", "OtherLongTermInvestments", "Investments", "MarketableSecurities"]
+  }
+}

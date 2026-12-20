@@ -334,6 +334,11 @@ Notes:
   names convertible notes or credit lines. KMI counts finance leases, hire
   purchase and issued preference shares. ALBILAD presumes bank facilities
   prohibited unless shown otherwise.
+- **Finance leases** are where the sources differ: KMI counts them, and the
+  others name loans or "debt" without naming leases. Hence `debt_scope` below.
+  Convertible notes and credit lines are loans, so every variant counts them;
+  no source distinguishes a zero-coupon convertible (open owner question).
+  The tag table that reads each kind is in `docs/ESTIMATES.md` §4b.
 
 ### Variants
 
@@ -354,6 +359,8 @@ Notes:
 | `debt.ojk_45_total_assets` | ≤ 45% of total assets | OJK | No |
 | `debt.rajhi_33_enterprise_value` | ≤ 33% of EV (total assets if EV is lower). Not implementable until EV is defined | RAJHI | No |
 | `debt.zero` | Any interest-bearing debt fails | OSAIMI; forbidders in §1 | No |
+| `debt_scope.borrowings` | Loans, notes, bonds, convertibles, commercial paper and drawn credit lines; finance leases left out where the filing separates them | AAOIFI-21 3/4/2 ("loan on interest"); DJIM; FR-IR; SC-MY; OJK (none names leases) | **Yes** (as before; open question) |
+| `debt_scope.borrowings_and_finance_leases` | Borrowings plus finance-lease liabilities | KMI brochure §1.1.1 | No (KMI profile) |
 | `market_cap_date.screen_date` | Market cap at the screening date | none found | **Yes** (open question) |
 | `market_cap_date.statement_date` | Market cap at the balance-sheet date | AAOIFI-21 3/4/5 read with 3/4/2 (inference, not stated) | No |
 | `market_cap_date.average_12m` / `_24m` / `_36m` | Average market cap over 12, 24 or 36 months | FR-IR; DJIM, FTSE-IR; SPSH, MSCI M-Series | No |
@@ -402,8 +409,9 @@ from interest-taking deposits, as cash liquidity.
 | `deposits.kmi_33_total_assets` | Non-compliant investments < 33% of total assets | KMI | No |
 | `deposits.none` | No deposits test | RAJHI; OJK | No |
 | `deposits.zero` | Any interest-bearing deposit or investment fails | OSAIMI; forbidders in §1 | No |
-| `deposits_scope.interest_bearing_only` | Numerator is interest-bearing (conventional) deposits and securities only | AAOIFI-21 3/4/3; SC-MY; KMI; ALBILAD | Intended (the field is `interest_bearing_deposits`) |
-| `deposits_scope.all_cash` | Numerator is all cash and deposits plus interest-bearing securities | SPSH; DJIM; MSCI; FTSE-YAS; FTSE-IR; FR-IR | **In practice**: cash and cash equivalents stand in for deposits (`docs/ESTIMATES.md` §1); open question |
+| `deposits_scope.interest_bearing_only` | Numerator is interest-bearing (conventional) deposits and securities only | AAOIFI-21 3/4/3; SC-MY; KMI; ALBILAD | No. Unsupported: filings do not split cash by whether it earns interest (`docs/ESTIMATES.md` §1) |
+| `deposits_scope.cash_plus_interest_bearing_securities` | Numerator is all cash plus the securities and short-term investments held apart from cash, at the same date | SPSH; DJIM; MSCI; FTSE-YAS; FTSE-IR; FR-IR | No (the index profiles) |
+| `deposits_scope.cash_and_equivalents` | Numerator is cash and cash equivalents only, a subset of the index providers' scope | as above | **Yes** (open question) |
 
 ---
 

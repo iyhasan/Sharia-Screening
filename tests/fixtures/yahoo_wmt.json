@@ -1,0 +1,90 @@
+{
+ "info": {
+  "shortName": "Walmart Inc.",
+  "longName": "Walmart Inc.",
+  "sector": "Consumer Defensive",
+  "industry": "Discount Stores",
+  "longBusinessSummary": "Walmart Inc. engages in the operation of retail and wholesale stores and clubs, ecommerce websites, and mobile applications worldwide. The company operates through three segments: Walmart U.S., Walmart International, and Sam's Club U.S. It operates supercenters, supermarkets, warehouse clubs, cash and carry stores, and discount stores under Walmart and Walmart Neighborhood Market brands; membership-only warehouse clubs; and ecommerce websites, such as walmart.com.mx, walmart.ca, flipkart.com, PhonePe and other sites. It offers grocery items, including dry grocery, snacks, dairy, meat, produce, deli and bakery, frozen foods, alcoholic and nonalcoholic beverages, as well as consumables, such as health and beauty aids, pet supplies, household chemicals, paper goods, and baby products; and fuel and other categories. In addition, it is involved in the provision of health and wellness products covering pharmacy, optical and hearing services, over-the-counter drugs, and protein and nutrition products; and home, hardlines, and seasonal items, including home improvement, outdoor living, gardening, furniture, apparel, jewelry, tools and power equipment, housewares, toys, and mattresses. Further, the company offers consumer electronics and accessories, software, video games, office supplies, appliances, and third-party gift cards. Additionally, it operates digital payment platforms; offers financial services and related products, including money transfers, bill payments, money orders, check cashing, prepaid access, co-branded credit cards, installment lending, and earned wage access; and markets lines of merchandise under private and licensed brands. The company was formerly known as Wal-Mart Stores, Inc. and changed its name to Walmart Inc. in February 2018. Walmart Inc. was founded in 1945 and is based in Bentonville, Arkansas.",
+  "marketCap": 964311252992,
+  "sharesOutstanding": 7918469898,
+  "impliedSharesOutstanding": 7918469898
+ },
+ "balance_sheet": {
+  "columns": [
+   "2026-01-31",
+   "2025-01-31",
+   "2024-01-31",
+   "2023-01-31",
+   "2022-01-31"
+  ],
+  "rows": {
+   "Total Assets": [
+    284668000000.0,
+    260823000000.0,
+    252399000000.0,
+    243197000000.0,
+    null
+   ],
+   "Net PPE": [
+    156956000000.0,
+    139704000000.0,
+    130338000000.0,
+    119234000000.0,
+    null
+   ],
+   "Inventory": [
+    58851000000.0,
+    56435000000.0,
+    54892000000.0,
+    56576000000.0,
+    null
+   ],
+   "Cash And Cash Equivalents": [
+    10727000000.0,
+    9037000000.0,
+    9867000000.0,
+    8625000000.0,
+    null
+   ],
+   "Current Debt": [
+    10138000000.0,
+    5666000000.0,
+    4325000000.0,
+    4563000000.0,
+    null
+   ],
+   "Long Term Debt": [
+    34624000000.0,
+    33401000000.0,
+    36132000000.0,
+    34649000000.0,
+    null
+   ],
+   "Long Term Debt And Capital Lease Obligation": [
+    54470000000.0,
+    52149000000.0,
+    54784000000.0,
+    52320000000.0,
+    null
+   ]
+  }
+ },
+ "financials": {
+  "columns": [
+   "2026-01-31",
+   "2025-01-31",
+   "2024-01-31",
+   "2023-01-31",
+   "2022-01-31"
+  ],
+  "rows": {
+   "Operating Revenue": [
+    713163000000.0,
+    680985000000.0,
+    648125000000.0,
+    611289000000.0,
+    null
+   ]
+  }
+ }
+}

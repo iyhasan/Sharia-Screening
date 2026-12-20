@@ -23,6 +23,22 @@ or tracker record they implement. Results carry `methodology_version`.
 
 ### Methodology
 
+- Interest-bearing debt is read from a documented us-gaap tag table
+  (`sharia_screener/data/balance_sheet_tags.json`, `docs/ESTIMATES.md` §4b): notes,
+  convertibles, credit lines, `LongTermDebtAndCapitalLeaseObligations*` and finance leases
+  are now read, each tag counted once. A structure the table cannot settle is unknown,
+  never a partial sum; a filer with no debt tag reports no debt only when its liabilities
+  add up without one. Every component is listed in `estimation_notes`. Verdicts can change:
+  debt that was missed is now counted (feature 6b21239557747c61ea7eb65c).
+- New decision point `debt_scope`: `borrowings` (default, as before: finance leases left
+  out where the filing separates them) or `borrowings_and_finance_leases` (KMI, which now
+  uses it).
+- `deposits_scope=cash_plus_interest_bearing_securities` is supported: cash plus the
+  marketable securities and short-term investments held apart from cash, at the same
+  balance-sheet date. `sp_djim`, `msci`, `ftse_yasaar` and `fr_idealratings` now use it, so
+  their deposits screens can fail where they passed (feature 6b20c6f4b2a8db9df80a14c0).
+  `owner_default` keeps cash and cash equivalents. `interest_bearing_only` stays unsupported:
+  filings do not split cash by whether it earns interest.
 - Selectable rulings: decision points with cited variants and named profiles
   (`owner_default`, `aaoifi_ss21`, `sp_djim`, `msci`, `ftse_yasaar`, `sc_malaysia`, `kmi`,
   `al_rajhi`, `albilad`, `ojk`, `fr_idealratings`, `pure_no_riba`), chosen with

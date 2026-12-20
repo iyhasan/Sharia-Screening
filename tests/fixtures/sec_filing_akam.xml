@@ -1,0 +1,847 @@
+<?xml version='1.0' encoding='utf-8'?>
+<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:dei="http://xbrl.sec.gov/dei/2025" xmlns:us-gaap="http://fasb.org/us-gaap/2025" xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xml:lang="en-US">
+  <context id="c-1">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-3">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+    </entity>
+    <period>
+      <instant>2026-02-16</instant>
+    </period>
+  </context>
+  <context id="c-5">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-6">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-7">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-8">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-9">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+    </entity>
+    <period>
+      <instant>2023-12-31</instant>
+    </period>
+  </context>
+  <context id="c-11">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementEquityComponentsAxis">us-gaap:CommonStockMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2022-12-31</instant>
+    </period>
+  </context>
+  <context id="c-21">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementEquityComponentsAxis">us-gaap:CommonStockMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2023-12-31</instant>
+    </period>
+  </context>
+  <context id="c-31">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementEquityComponentsAxis">us-gaap:CommonStockMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-41">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementEquityComponentsAxis">us-gaap:CommonStockMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-49">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:BankTimeDepositsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-50">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:DomesticCorporateDebtSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-51">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:BankTimeDepositsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-52">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:DomesticCorporateDebtSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-53">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:USGovernmentAgenciesDebtSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-54">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:CashAndCashEquivalentsAxis">us-gaap:MoneyMarketFundsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-55">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:CashAndCashEquivalentsAxis">us-gaap:MoneyMarketFundsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel1Member</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-56">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:CashAndCashEquivalentsAxis">us-gaap:MoneyMarketFundsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel2Member</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-62">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel1Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:DomesticCorporateDebtSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-63">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel2Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:DomesticCorporateDebtSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-64">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:MutualFundMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-65">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel1Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:MutualFundMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-66">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel2Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:MutualFundMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-69">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:CashAndCashEquivalentsAxis">us-gaap:MoneyMarketFundsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-70">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:CashAndCashEquivalentsAxis">us-gaap:MoneyMarketFundsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel1Member</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-71">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:CashAndCashEquivalentsAxis">us-gaap:MoneyMarketFundsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel2Member</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-74">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel1Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:DomesticCorporateDebtSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-75">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel2Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:DomesticCorporateDebtSecuritiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-78">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:MutualFundMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-79">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel1Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:MutualFundMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-80">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FairValueByFairValueHierarchyLevelAxis">us-gaap:FairValueInputsLevel2Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:FinancialInstrumentAxis">us-gaap:MutualFundMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-178">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:DebtInstrumentAxis">akam:ConvertibleSeniorNotesDue2027Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:LongtermDebtTypeAxis">us-gaap:ConvertibleDebtMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-180">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:DebtInstrumentAxis">akam:ConvertibleSeniorNotesDue2033Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:LongtermDebtTypeAxis">us-gaap:ConvertibleDebtMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-181">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:DebtInstrumentAxis">akam:ConvertibleSeniorNotesDue2029Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:LongtermDebtTypeAxis">us-gaap:ConvertibleDebtMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-193">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:DebtInstrumentAxis">akam:ConvertibleSeniorNotesDue2025Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:LongtermDebtTypeAxis">us-gaap:ConvertibleDebtMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-194">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:LongtermDebtTypeAxis">us-gaap:ConvertibleDebtMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-195">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:DebtInstrumentAxis">akam:ConvertibleSeniorNotesDue2033Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:LongtermDebtTypeAxis">us-gaap:ConvertibleDebtMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-196">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:DebtInstrumentAxis">akam:ConvertibleSeniorNotesDue2029Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:LongtermDebtTypeAxis">us-gaap:ConvertibleDebtMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-197">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:DebtInstrumentAxis">akam:ConvertibleSeniorNotesDue2027Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:LongtermDebtTypeAxis">us-gaap:ConvertibleDebtMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-198">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:DebtInstrumentAxis">akam:ConvertibleSeniorNotesDue2025Member</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:LongtermDebtTypeAxis">us-gaap:ConvertibleDebtMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-199">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:LongtermDebtTypeAxis">us-gaap:ConvertibleDebtMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-202">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:CreditFacilityAxis">akam:A2025CreditAgreementMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-213">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:CreditFacilityAxis">akam:A2022CreditAgreementMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-257">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">country:US</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-258">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">country:US</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-259">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">country:US</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-260">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">us-gaap:NonUsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-261">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">us-gaap:NonUsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-262">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">us-gaap:NonUsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-263">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:ContractWithCustomerSalesChannelAxis">akam:SecurityMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-264">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:ContractWithCustomerSalesChannelAxis">akam:SecurityMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-265">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:ContractWithCustomerSalesChannelAxis">akam:SecurityMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-266">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:ContractWithCustomerSalesChannelAxis">akam:DeliveryMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-267">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:ContractWithCustomerSalesChannelAxis">akam:DeliveryMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-268">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:ContractWithCustomerSalesChannelAxis">akam:DeliveryMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-269">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:ContractWithCustomerSalesChannelAxis">akam:CloudComputingMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-270">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:ContractWithCustomerSalesChannelAxis">akam:CloudComputingMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-271">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:ContractWithCustomerSalesChannelAxis">akam:CloudComputingMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-272">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:ContractWithCustomerSalesChannelAxis">akam:CloudInfrastructureServicesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-273">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:ContractWithCustomerSalesChannelAxis">akam:CloudInfrastructureServicesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-274">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:ContractWithCustomerSalesChannelAxis">akam:CloudInfrastructureServicesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-353">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">akam:ReportableSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-354">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">akam:ReportableSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-355">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001086222</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">akam:ReportableSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <unit id="usd">
+    <measure>iso4217:USD</measure>
+  </unit>
+  <unit id="shares">
+    <measure>shares</measure>
+  </unit>
+  <dei:EntityCommonStockSharesOutstanding contextRef="c-3" decimals="INF" id="f-30" unitRef="shares">144888114</dei:EntityCommonStockSharesOutstanding>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="c-5" decimals="-3" id="f-55" unitRef="usd">930231000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="c-6" decimals="-3" id="f-56" unitRef="usd">517707000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:MarketableSecuritiesCurrent contextRef="c-5" decimals="-3" id="f-57" unitRef="usd">256302000</us-gaap:MarketableSecuritiesCurrent>
+  <us-gaap:MarketableSecuritiesCurrent contextRef="c-6" decimals="-3" id="f-58" unitRef="usd">1078876000</us-gaap:MarketableSecuritiesCurrent>
+  <us-gaap:MarketableSecuritiesNoncurrent contextRef="c-5" decimals="-3" id="f-67" unitRef="usd">733228000</us-gaap:MarketableSecuritiesNoncurrent>
+  <us-gaap:MarketableSecuritiesNoncurrent contextRef="c-6" decimals="-3" id="f-68" unitRef="usd">275592000</us-gaap:MarketableSecuritiesNoncurrent>
+  <us-gaap:CommonStockSharesOutstanding contextRef="c-5" decimals="INF" id="f-128" unitRef="shares">144711094</us-gaap:CommonStockSharesOutstanding>
+  <us-gaap:CommonStockSharesOutstanding contextRef="c-6" decimals="INF" id="f-130" unitRef="shares">150025096</us-gaap:CommonStockSharesOutstanding>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-1" decimals="-3" id="f-147" unitRef="usd">4208175000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-7" decimals="-3" id="f-148" unitRef="usd">3991168000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-8" decimals="-3" id="f-149" unitRef="usd">3811920000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="c-5" decimals="-3" id="f-354" unitRef="usd">930231000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="c-6" decimals="-3" id="f-355" unitRef="usd">517707000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="c-9" decimals="-3" id="f-356" unitRef="usd">489468000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+  <us-gaap:CommonStockSharesOutstanding contextRef="c-11" decimals="INF" id="f-363" unitRef="shares">156494816</us-gaap:CommonStockSharesOutstanding>
+  <us-gaap:CommonStockSharesOutstanding contextRef="c-21" decimals="INF" id="f-398" unitRef="shares">151232908</us-gaap:CommonStockSharesOutstanding>
+  <us-gaap:CommonStockSharesOutstanding contextRef="c-31" decimals="INF" id="f-424" unitRef="shares">150025096</us-gaap:CommonStockSharesOutstanding>
+  <us-gaap:CommonStockSharesOutstanding contextRef="c-31" decimals="INF" id="f-431" unitRef="shares">150025096</us-gaap:CommonStockSharesOutstanding>
+  <us-gaap:CommonStockSharesOutstanding contextRef="c-41" decimals="INF" id="f-469" unitRef="shares">144711094</us-gaap:CommonStockSharesOutstanding>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-49" decimals="-3" id="f-521" unitRef="usd">31035000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecuritiesCurrent contextRef="c-49" decimals="-3" id="f-522" unitRef="usd">31035000</us-gaap:AvailableForSaleSecuritiesDebtSecuritiesCurrent>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecuritiesNoncurrent contextRef="c-49" decimals="-3" id="f-523" unitRef="usd">0</us-gaap:AvailableForSaleSecuritiesDebtSecuritiesNoncurrent>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-50" decimals="-3" id="f-527" unitRef="usd">923936000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecuritiesCurrent contextRef="c-50" decimals="-3" id="f-528" unitRef="usd">217139000</us-gaap:AvailableForSaleSecuritiesDebtSecuritiesCurrent>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecuritiesNoncurrent contextRef="c-50" decimals="-3" id="f-529" unitRef="usd">706797000</us-gaap:AvailableForSaleSecuritiesDebtSecuritiesNoncurrent>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-5" decimals="-3" id="f-533" unitRef="usd">954971000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecuritiesCurrent contextRef="c-5" decimals="-3" id="f-534" unitRef="usd">248174000</us-gaap:AvailableForSaleSecuritiesDebtSecuritiesCurrent>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecuritiesNoncurrent contextRef="c-5" decimals="-3" id="f-535" unitRef="usd">706797000</us-gaap:AvailableForSaleSecuritiesDebtSecuritiesNoncurrent>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-51" decimals="-3" id="f-539" unitRef="usd">11330000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecuritiesCurrent contextRef="c-51" decimals="-3" id="f-540" unitRef="usd">11330000</us-gaap:AvailableForSaleSecuritiesDebtSecuritiesCurrent>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecuritiesNoncurrent contextRef="c-51" decimals="-3" id="f-541" unitRef="usd">0</us-gaap:AvailableForSaleSecuritiesDebtSecuritiesNoncurrent>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-52" decimals="-3" id="f-545" unitRef="usd">1004977000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecuritiesCurrent contextRef="c-52" decimals="-3" id="f-546" unitRef="usd">808800000</us-gaap:AvailableForSaleSecuritiesDebtSecuritiesCurrent>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecuritiesNoncurrent contextRef="c-52" decimals="-3" id="f-547" unitRef="usd">196177000</us-gaap:AvailableForSaleSecuritiesDebtSecuritiesNoncurrent>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-53" decimals="-3" id="f-551" unitRef="usd">304347000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecuritiesCurrent contextRef="c-53" decimals="-3" id="f-552" unitRef="usd">249318000</us-gaap:AvailableForSaleSecuritiesDebtSecuritiesCurrent>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecuritiesNoncurrent contextRef="c-53" decimals="-3" id="f-553" unitRef="usd">55029000</us-gaap:AvailableForSaleSecuritiesDebtSecuritiesNoncurrent>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-6" decimals="-3" id="f-557" unitRef="usd">1320654000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecuritiesCurrent contextRef="c-6" decimals="-3" id="f-558" unitRef="usd">1069448000</us-gaap:AvailableForSaleSecuritiesDebtSecuritiesCurrent>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecuritiesNoncurrent contextRef="c-6" decimals="-3" id="f-559" unitRef="usd">251206000</us-gaap:AvailableForSaleSecuritiesDebtSecuritiesNoncurrent>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-5" decimals="-3" id="f-566" unitRef="usd">954971000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-6" decimals="-3" id="f-567" unitRef="usd">1320654000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:CashAndCashEquivalentsFairValueDisclosure contextRef="c-54" decimals="-3" id="f-569" unitRef="usd">409326000</us-gaap:CashAndCashEquivalentsFairValueDisclosure>
+  <us-gaap:CashAndCashEquivalentsFairValueDisclosure contextRef="c-55" decimals="-3" id="f-570" unitRef="usd">409326000</us-gaap:CashAndCashEquivalentsFairValueDisclosure>
+  <us-gaap:CashAndCashEquivalentsFairValueDisclosure contextRef="c-56" decimals="-3" id="f-571" unitRef="usd">0</us-gaap:CashAndCashEquivalentsFairValueDisclosure>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-50" decimals="-3" id="f-578" unitRef="usd">923936000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-62" decimals="-3" id="f-579" unitRef="usd">0</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-63" decimals="-3" id="f-580" unitRef="usd">923936000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-64" decimals="-3" id="f-581" unitRef="usd">28981000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-65" decimals="-3" id="f-582" unitRef="usd">28981000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-66" decimals="-3" id="f-583" unitRef="usd">0</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:CashAndCashEquivalentsFairValueDisclosure contextRef="c-69" decimals="-3" id="f-587" unitRef="usd">163722000</us-gaap:CashAndCashEquivalentsFairValueDisclosure>
+  <us-gaap:CashAndCashEquivalentsFairValueDisclosure contextRef="c-70" decimals="-3" id="f-588" unitRef="usd">163722000</us-gaap:CashAndCashEquivalentsFairValueDisclosure>
+  <us-gaap:CashAndCashEquivalentsFairValueDisclosure contextRef="c-71" decimals="-3" id="f-589" unitRef="usd">0</us-gaap:CashAndCashEquivalentsFairValueDisclosure>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-52" decimals="-3" id="f-593" unitRef="usd">1004977000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-74" decimals="-3" id="f-594" unitRef="usd">0</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-75" decimals="-3" id="f-595" unitRef="usd">1004977000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-78" decimals="-3" id="f-599" unitRef="usd">26580000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-79" decimals="-3" id="f-600" unitRef="usd">26580000</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:AvailableForSaleSecuritiesDebtSecurities contextRef="c-80" decimals="-3" id="f-601" unitRef="usd">0</us-gaap:AvailableForSaleSecuritiesDebtSecurities>
+  <us-gaap:LongTermDebt contextRef="c-180" decimals="-3" id="f-967" unitRef="usd">1703610000</us-gaap:LongTermDebt>
+  <us-gaap:LongTermDebt contextRef="c-181" decimals="-3" id="f-968" unitRef="usd">1254813000</us-gaap:LongTermDebt>
+  <us-gaap:LongTermDebt contextRef="c-178" decimals="-3" id="f-969" unitRef="usd">1146932000</us-gaap:LongTermDebt>
+  <us-gaap:LongTermDebt contextRef="c-193" decimals="-3" id="f-970" unitRef="usd">0</us-gaap:LongTermDebt>
+  <us-gaap:LongTermDebt contextRef="c-194" decimals="-3" id="f-971" unitRef="usd">4105355000</us-gaap:LongTermDebt>
+  <us-gaap:LongTermDebt contextRef="c-195" decimals="-3" id="f-987" unitRef="usd">0</us-gaap:LongTermDebt>
+  <us-gaap:LongTermDebt contextRef="c-196" decimals="-3" id="f-988" unitRef="usd">1251646000</us-gaap:LongTermDebt>
+  <us-gaap:LongTermDebt contextRef="c-197" decimals="-3" id="f-989" unitRef="usd">1145049000</us-gaap:LongTermDebt>
+  <us-gaap:LongTermDebt contextRef="c-198" decimals="-3" id="f-990" unitRef="usd">1149116000</us-gaap:LongTermDebt>
+  <us-gaap:LongTermDebt contextRef="c-199" decimals="-3" id="f-991" unitRef="usd">3545811000</us-gaap:LongTermDebt>
+  <us-gaap:LineOfCredit contextRef="c-202" decimals="INF" id="f-1013" unitRef="usd">0</us-gaap:LineOfCredit>
+  <us-gaap:LineOfCredit contextRef="c-213" decimals="INF" id="f-1026" unitRef="usd">0</us-gaap:LineOfCredit>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-257" decimals="-3" id="f-1200" unitRef="usd">2139173000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-258" decimals="-3" id="f-1201" unitRef="usd">2075533000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-259" decimals="-3" id="f-1202" unitRef="usd">1968779000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-260" decimals="-3" id="f-1203" unitRef="usd">2069002000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-261" decimals="-3" id="f-1204" unitRef="usd">1915635000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-262" decimals="-3" id="f-1205" unitRef="usd">1843141000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-1" decimals="-3" id="f-1206" unitRef="usd">4208175000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-7" decimals="-3" id="f-1207" unitRef="usd">3991168000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-8" decimals="-3" id="f-1208" unitRef="usd">3811920000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-263" decimals="-3" id="f-1210" unitRef="usd">2243404000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-264" decimals="-3" id="f-1211" unitRef="usd">2042661000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-265" decimals="-3" id="f-1212" unitRef="usd">1765267000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-266" decimals="-3" id="f-1213" unitRef="usd">1256721000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-267" decimals="-3" id="f-1214" unitRef="usd">1318131000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-268" decimals="-3" id="f-1215" unitRef="usd">1542434000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-269" decimals="-3" id="f-1216" unitRef="usd">708050000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-270" decimals="-3" id="f-1217" unitRef="usd">630376000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-271" decimals="-3" id="f-1218" unitRef="usd">504219000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-1" decimals="-3" id="f-1219" unitRef="usd">4208175000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-7" decimals="-3" id="f-1220" unitRef="usd">3991168000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-8" decimals="-3" id="f-1221" unitRef="usd">3811920000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-272" decimals="-5" id="f-1222" unitRef="usd">313900000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-273" decimals="-5" id="f-1223" unitRef="usd">230000000.0</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-274" decimals="-5" id="f-1224" unitRef="usd">174400000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-353" decimals="-3" id="f-1697" unitRef="usd">4208175000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-354" decimals="-3" id="f-1698" unitRef="usd">3991168000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+  <us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax contextRef="c-355" decimals="-3" id="f-1699" unitRef="usd">3811920000</us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax>
+</xbrl>

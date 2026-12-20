@@ -1,0 +1,25 @@
+{
+ "directory": {
+  "name": "/Archives/edgar/data/1596532/000159653226000013",
+  "item": [
+   {
+    "name": "anet-20251231_cal.xml"
+   },
+   {
+    "name": "anet-20251231_def.xml"
+   },
+   {
+    "name": "anet-20251231_htm.xml"
+   },
+   {
+    "name": "anet-20251231_lab.xml"
+   },
+   {
+    "name": "anet-20251231_pre.xml"
+   },
+   {
+    "name": "FilingSummary.xml"
+   }
+  ]
+ }
+}

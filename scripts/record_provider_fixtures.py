@@ -21,6 +21,7 @@ from pathlib import Path
 import yfinance as yf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from sharia_screener.datasources.balance_sheet import tag_table  # noqa: E402
 from sharia_screener.datasources.sec_filing_source import READ_CONCEPTS  # noqa: E402
 from sharia_screener.datasources.sec_xbrl_source import (  # noqa: E402
     INVENTORY_TAGS, OPERATING_ROU_TAGS, PROPERTY_TAGS,
@@ -28,9 +29,10 @@ from sharia_screener.datasources.sec_xbrl_source import (  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
 # TAP (brewer) and LVS (casino) are sector-excluded: the screen reads only their profile.
-TICKERS = ["AAPL", "MSFT", "NVDA", "GHC", "GOOGL", "BRK-B", "TAP", "LVS"]
+# AKAM (convertible notes), WMT (finance leases) and ANET (no debt) cover the debt tag table.
+TICKERS = ["AAPL", "MSFT", "NVDA", "GHC", "GOOGL", "BRK-B", "TAP", "LVS", "AKAM", "WMT", "ANET"]
 # Tickers whose latest annual filing is recorded for SecFilingSource.
-FILING_TICKERS = {"AAPL", "MSFT", "NVDA", "GHC", "GOOGL", "BRK-B"}
+FILING_TICKERS = {"AAPL", "MSFT", "NVDA", "GHC", "GOOGL", "BRK-B", "AKAM", "WMT", "ANET"}
 ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A"}
 
 # Every tag SecXbrlSource.get_financials reads, by taxonomy.
@@ -46,6 +48,24 @@ SEC_TAGS = {
         "InterestIncomeNonoperating",
     ],
 }
+
+
+def _balance_sheet_tags() -> list[str]:
+    # The debt and deposits tag table (data/balance_sheet_tags.json), and the liabilities
+    # the no-debt check adds up.
+    table = tag_table()
+    deposits = table["deposits"]
+    tags = list(table["debt"]["concepts"])
+    tags += ["Liabilities", "LiabilitiesCurrent", "LiabilitiesAndStockholdersEquity",
+             "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", "StockholdersEquity"]
+    tags += table["no_debt"]["current_lines"] + table["no_debt"]["noncurrent_lines"]
+    tags += [deposits["cash_and_short_term_investments"], *deposits["mixed_investments"]]
+    for side in ("current", "noncurrent"):
+        tags += deposits[side]["lines"] + deposits[side]["note_tags"]
+    return tags
+
+
+SEC_TAGS["us-gaap"] += [t for t in _balance_sheet_tags() if t not in SEC_TAGS["us-gaap"]]
 # Entries ending before this are dropped; a tag with none left keeps its latest two,
 # so stale-tag handling stays testable.
 KEEP_FROM = "2025-01-01"

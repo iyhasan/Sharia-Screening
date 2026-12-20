@@ -3,13 +3,32 @@
 The **unified provider** uses SEC filings + yfinance market data. Some required fields are not explicitly reported in public filings, so we apply transparent, documented heuristics. These estimates are always flagged in the output under `estimation_notes`.
 
 ## 1) Interest‑bearing deposits
-**Goal:** Estimate interest‑bearing deposits for the AAOIFI ratio screen.
+**Goal:** The deposits figure for the deposits screen, in the scope the `deposits_scope` ruling chooses (`docs/RULINGS.md` §4).
 
-**Heuristic:**
-- Use **cash and cash equivalents** (SEC, else Yahoo Finance; see §5) as the deposits figure, flagged in `estimation_notes`.
-- If no cash figure is available, deposits are **unknown**: the deposits screen is `unknown` and named in `unknown_inputs`, so the stock can be `non_compliant` on another screen but never `compliant`. They are never assumed to be 0.
+**Components, all read at the one balance‑sheet date of section 4** (tags in `sharia_screener/data/balance_sheet_tags.json`, `deposits`):
 
-**Rationale:** Public filings don’t provide a clean “interest‑bearing deposits” tag for non‑financial companies. Cash equivalents are the closest observable proxy. Without it there is nothing to estimate from, and a 0 would pass the deposits screen on no data.
+| Component | Tags | Notes |
+|---|---|---|
+| Cash | `CashAndCashEquivalentsAtCarryingValue` (SEC, else Yahoo; see §5) | demand deposits, money‑market funds, Treasury bills and commercial paper within three months |
+| Current securities and deposits | `CashCashEquivalentsAndShortTermInvestments` less cash, else the balance‑sheet lines `MarketableSecuritiesCurrent`, `ShortTermInvestments`, `OtherShortTermInvestments`, `DebtSecuritiesCurrent`; only when none is tagged, the note figures `AvailableForSaleSecuritiesDebtSecuritiesCurrent`, `HeldToMaturitySecuritiesCurrent`, `TimeDepositsAtCarryingValue`, `CertificatesOfDepositAtCarryingValue` | time deposits are usually inside short‑term investments, so they are read only when no line is tagged |
+| Non‑current securities | the lines `MarketableSecuritiesNoncurrent`, `DebtSecuritiesNoncurrent`; else the note figures `AvailableForSaleSecuritiesDebtSecuritiesNoncurrent`, `HeldToMaturitySecuritiesNoncurrent` | |
+
+**By scope:**
+- `cash_and_equivalents` (`owner_default`): cash only, flagged in `estimation_notes`. Unchanged.
+- `cash_plus_interest_bearing_securities` (`sp_djim`, `msci`, `ftse_yasaar`, `fr_idealratings`): cash + current + non‑current securities. Each part is listed in `estimation_notes`.
+- `interest_bearing_only` (AAOIFI SS 21 §3/4/3, SC Malaysia, KMI, Albilad): **unsupported**. Filings do not split cash by whether it earns interest: demand deposits are not tagged as interest‑bearing or not, and cash equivalents mix money‑market funds, Treasury bills and commercial paper with other balances. A figure for it would be a guess.
+
+**Rules:**
+- **Note totals are never added to cash.** `AvailableForSaleSecuritiesDebtSecurities` and its maturity breakdowns also hold the securities a filer counts in cash equivalents (NVDA 2026‑10‑25: 36,200m of AFS debt securities against 24,423m on the marketable‑securities line). They are read only when the filer tags no balance‑sheet investment line, with a note that they may overstate.
+- Two current (or non‑current) tags that give different figures, neither the sum of the others, make the securities **unknown** (BA tags `ShortTermInvestments` 11,216m and `OtherShortTermInvestments` 10,660m). So does a cash‑and‑short‑term subtotal that cannot hold the lines tagged.
+- `LongTermInvestments`, `OtherLongTermInvestments`, `Investments` or the undivided `MarketableSecurities`, with no non‑current securities line beside them: the securities are **unknown**. These lines mix equity stakes with debt securities and the filing does not separate them (MSFT's `LongTermInvestments` 37,808m). With a securities line beside them, they are named as not counted.
+- No investment tag at the date: securities **counted as none**, with a note (most companies hold none).
+- Marketable securities and short‑term investments can hold equity securities, which earn no interest. They are counted, which can only make the screen stricter; a note says so.
+- Securities are added only to an SEC cash figure of the same date. When cash comes from Yahoo, the securities are unknown for the wider scope, never added across sources.
+- Unknown securities make the deposits screen `unknown` under the wider scope, never a cash‑only pass.
+- If no cash figure is available, deposits are **unknown** under every scope: the screen is `unknown` and named in `unknown_inputs`. They are never assumed to be 0.
+
+**Open (owner):** whether marketable debt securities and term deposits count for the owner's own scope, and whether all cash is interest‑bearing (Methodology Rule "Interest‑bearing deposits ratio"). `owner_default` keeps cash and cash equivalents until the owner decides.
 
 ## 2) Non‑permissible income
 **Goal:** Estimate non‑permissible income for purification and the 5% screen.
@@ -69,9 +88,7 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 - `as_of` names both periods, e.g. `balance sheet 2026-09-30; income FY 2025-07-01 to 2026-06-30`. The same dates are on `Financials` as `balance_sheet_date` and `income_period_end`, which the 18-month age check reads (README, Statement age).
 - On an equal date, a later filing (restatement) wins. Differing values for the same tag, date and filing date make the figure undetermined (`None`).
 
-**Interest-bearing debt** (all at the balance-sheet date):
-1. If `DebtCurrent` is reported: `DebtCurrent` + non-current long-term debt (`LongTermDebtNoncurrent`, else `LongTermDebt − LongTermDebtCurrent`). If the non-current part can't be determined, debt is undetermined (`None`), because `DebtCurrent` already holds the current portion of long-term debt.
-2. Otherwise: long-term debt (`LongTermDebt`, which includes its current portion; else `LongTermDebtCurrent` + `LongTermDebtNoncurrent` as reported) + short-term borrowings (`ShortTermBorrowings`, else `CommercialPaper`).
+**Interest-bearing debt:** see section 4b.
 
 **Interest income** (annual period): the first tag reported, most inclusive first — `InterestAndDividendIncomeOperating`, `InterestIncome`, `InvestmentIncomeInterest`, `InterestIncomeNonoperating`. Tags are never added together.
 
@@ -90,6 +107,34 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 - Output: `share_count_methods` in each computed result (JSON) holds `equal_weight` and `normalized` (shares, wash per share, investor wash amount, and for normalized the class and its weight), the per-class counts and weights, and `market_cap_basis`; the report has one line with both.
 
 **Open (owner):** which method is the headline `wash_amount_per_share`; whether liquidation rights must be stated (GHC's 10-K states equal dividends only); whether Yahoo's implied count (market cap / price of the screened class, itself a market-weighted normalized count in that class's units) may stand in as either count.
+
+## 4b) Interest-bearing debt: the tag table
+**Goal:** Count every interest-bearing debt line once, and say so when the tags cannot show that.
+
+**Tag table:** `sharia_screener/data/balance_sheet_tags.json`, `debt`. Each us-gaap concept lists the parts of debt it holds by its taxonomy definition. The parts are short-term borrowings, current long-term debt, non-current long-term debt, current finance leases and non-current finance leases.
+
+| Kind | Concepts (parts held) |
+|---|---|
+| Totals | `DebtAndCapitalLeaseObligations` (all five); `DebtCurrent` (short-term, current long-term, current leases); `LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities` (long-term and leases, both sides); `LongTermDebtAndCapitalLeaseObligations` / `…Current` (one side, with leases); `LongTermDebt` (both sides), `LongTermDebtCurrent`, `LongTermDebtNoncurrent`; `ShortTermBorrowings`; `FinanceLeaseLiability` / `…Current` / `…Noncurrent`, and the pre-ASC 842 `CapitalLeaseObligations*` |
+| Instruments | short-term: `CommercialPaper`, `OtherShortTermBorrowings`, `LinesOfCreditCurrent`; any term: `LineOfCredit`, `NotesPayable`, `LoansPayable`, `NotesAndLoansPayable` (and their `…Current`); long-term: `LongTermLineOfCredit`, `LongTermNotesPayable`, `LongTermLoansPayable`, `LongTermNotesAndLoans`, `SeniorNotes*`, `ConvertibleNotesPayable*`, `ConvertibleLongTermNotesPayable`, `ConvertibleDebt*`, `OtherLongTermDebt*`, `SecuredDebt`, `UnsecuredDebt`, `LongtermCommercialPaperCurrentAndNoncurrent` |
+
+`BankOverdrafts` is not read: filers use it for book overdrafts held in accounts payable (GHC 10-Q 2026-09-30: "Cash overdrafts of $2.6 million … are included in accounts payable"). Disclosure concepts (`DebtInstrumentCarryingAmount`, fair values, maturities) are never read.
+
+**Rules** (all tags at the one balance-sheet date of section 4):
+1. **Identities.** `LongTermDebt = LongTermDebtCurrent + LongTermDebtNoncurrent`, and likewise for `FinanceLeaseLiability`, `CapitalLeaseObligations` and `LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities`. A missing part is derived from the total and the other part, e.g. `LongTermDebt − LongTermDebtCurrent` beside `DebtCurrent`. When all three are reported and the total differs (AMZN, QCOM), the parts are used, as they are the balance-sheet lines; a note names the total left out.
+2. **Totals first.** The reported totals must split into non-overlapping sets that cover every part any of them holds. If no such set exists, debt is **unknown**: TSLA tags `DebtCurrent` and `LongTermDebt` with no current portion, so the current debt could be counted twice. It is also unknown when the possible sets give different sums (HON's two readings differ by its finance leases). Otherwise the chosen totals are summed.
+3. **Instruments.** An instrument wholly within the chosen totals' parts is taken to be inside them (HD's `SeniorNotes`), and must not exceed them. An instrument that spans covered and uncovered parts is **unknown**: KO's `NotesAndLoansPayable` may be a separate short-term line or its long-term notes again, and nothing says which. Instruments outside the totals are added when they do not overlap, as AKAM's current and long-term convertible notes are. A reported zero adds nothing, wherever it sits.
+4. **Finance leases** are a separate component. Lease-only lines are counted under `debt_scope=borrowings_and_finance_leases` and left out under `borrowings` (the default, as before). Some totals hold leases by definition (`DebtCurrent`, `LongTermDebtAndCapitalLeaseObligations*`). For these, the lease part is subtracted when lease lines cover it (HD, TMO, UPS). Otherwise the total counts whole under `borrowings`, with the note "borrowings may include finance leases". This can only make the screen stricter.
+5. **Parts with no tag** (e.g. no short-term borrowings) are counted as none, with a note.
+6. **No debt tag at all is not no debt.** A filer may borrow under a tag of its own, which companyfacts leaves out. Debt is 0 ("reports no debt") only when the liabilities add up without a debt line: some of the non-debt liability lines in the table sum exactly to `LiabilitiesCurrent`, and some to total liabilities less `LiabilitiesCurrent` (`Liabilities`, else `LiabilitiesAndStockholdersEquity` less equity). ANET, ISRG and MPWR pass this check; CPRT, MNST and ZM tag a current line of their own, so their debt is unknown.
+7. Conflicting figures for a tag at the date make debt **unknown**.
+
+When SEC debt is unknown, the reason is in `estimation_notes` and the Yahoo fallback of section 5 applies. Under `borrowings_and_finance_leases` a Yahoo debt figure gives no lease component, so that screen is then unknown.
+
+**Limits:**
+- Debt inside a non-debt line is not seen. GHC's 10-Q shows a "vehicle floor plan payable" (inventory financing) of $123.8m inside accounts payable.
+- A filer that puts finance leases inside a `LongTermDebt` line breaks the taxonomy's definition, and its leases are counted twice under the leases scope. This is stricter.
+- Convertible notes are counted as debt whatever their coupon. No source names them, so whether zero-coupon convertibles count is an open owner question.
 
 ## 5) Yahoo fallback for missing SEC figures
 **Goal:** Use SEC figures wherever SEC reports them, and show when another source filled a gap.

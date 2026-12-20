@@ -1,0 +1,25 @@
+{
+ "directory": {
+  "name": "/Archives/edgar/data/1086222/000108622226000022",
+  "item": [
+   {
+    "name": "akam-20251231_cal.xml"
+   },
+   {
+    "name": "akam-20251231_def.xml"
+   },
+   {
+    "name": "akam-20251231_htm.xml"
+   },
+   {
+    "name": "akam-20251231_lab.xml"
+   },
+   {
+    "name": "akam-20251231_pre.xml"
+   },
+   {
+    "name": "FilingSummary.xml"
+   }
+  ]
+ }
+}

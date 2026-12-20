@@ -173,6 +173,27 @@ class UnifiedProvider(DataProvider):
             notes.append(f"normalized share count weights each class by its economic rights: {issuer.source}")
         return count.total, detail
 
+    @staticmethod
+    def _scope_parts(sec_fin: dict, from_yahoo: set, notes: list, reasons: dict) -> tuple:
+        """Finance leases and securities for the debt_scope and deposits_scope rulings.
+
+        Each is added only to an SEC figure read at the same balance-sheet date, never to Yahoo's.
+        """
+        parts = []
+        for field, part, problem_key, notes_key in (
+            ("interest_bearing_debt", "finance_leases", "debt_problem", "debt_notes"),
+            ("cash_equivalents", "interest_bearing_securities", "securities_problem", "securities_notes"),
+        ):
+            if field in from_yahoo:
+                reasons[part] = f"{field} is from Yahoo Finance, so the SEC {part.replace('_', ' ')} are not added to it"
+                parts.append({part: None})
+                continue
+            notes.extend(sec_fin.get(notes_key) or [])
+            if sec_fin.get(part) is None and sec_fin.get(problem_key):
+                reasons[part] = sec_fin[problem_key]
+            parts.append({part: sec_fin.get(part)})
+        return parts[0], parts[1]
+
     def get_financials(self, ticker: str) -> Financials:
         try:
             sec_fin = self.sec.get_financials(ticker)
@@ -200,6 +221,8 @@ class UnifiedProvider(DataProvider):
             return value
 
         market_cap = yf_market.get("market_cap")
+        if sec_fin.get("debt_problem"):
+            estimation_notes.append(f"SEC interest_bearing_debt unknown: {sec_fin['debt_problem']}")
         interest_bearing_debt = sec_or_yahoo("interest_bearing_debt", yf_fin)
         total_income = sec_or_yahoo("total_income", yf_fin)
         total_assets = sec_or_yahoo("total_assets", yf_fin)
@@ -228,6 +251,7 @@ class UnifiedProvider(DataProvider):
         cash_equivalents = sec_or_yahoo("cash_equivalents", yf_fin)
         interest_bearing_deposits = cash_equivalents
         unknown_reasons = {}
+        debt_components, deposit_components = self._scope_parts(sec_fin, from_yahoo, estimation_notes, unknown_reasons)
         if cash_equivalents is not None:
             estimation_notes.append("interest_bearing_deposits estimated from cash and cash equivalents")
         else:
@@ -313,6 +337,8 @@ class UnifiedProvider(DataProvider):
                 unknown_reasons=unknown_reasons,
                 share_classes=share_classes,
                 non_permissible_income_floor=_decimal_or_none(non_permissible_income_floor),
+                debt_components=debt_components,
+                deposit_components=deposit_components,
             )
         except Exception as exc:
             raise ValidationError(f"Invalid numeric data from unified provider for {ticker.upper()}") from exc

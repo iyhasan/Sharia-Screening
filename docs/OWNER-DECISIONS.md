@@ -16,9 +16,18 @@ updated. Agents do not settle these.
 ## Other inputs and limits
 
 - [ ] **Debt** (rule: Interest-bearing debt ratio): do convertible notes, notes
-  payable, credit lines and finance leases count?
+  payable, credit lines and finance leases count? Coded 2026-12-20: notes,
+  convertibles (any coupon) and drawn credit lines count; finance leases are the
+  ruling `debt_scope`, left out by default as before (KMI counts them). Also: may
+  a total that holds finance leases with no lease figure to subtract be counted
+  whole (stricter), as now? Tag table: `docs/ESTIMATES.md` §4b.
 - [ ] **Deposits** (rule: Interest-bearing deposits ratio): do marketable debt
-  securities and term deposits count, and is all cash interest-bearing?
+  securities and term deposits count, and is all cash interest-bearing? Coded
+  2026-12-20: securities beside cash can now be read
+  (`deposits_scope=cash_plus_interest_bearing_securities`, used by the index
+  profiles); `owner_default` keeps cash and cash equivalents until you decide.
+  AAOIFI's interest-bearing-only scope stays unsupported, as filings do not split
+  cash by whether it earns interest.
 - [ ] **Tangible assets minimum** (rule: Tangible assets composition): one third
   or 30%, and 0.3333 or exactly 1/3? An agent is finding the standard's text to
   report back with the citation; 0.3333 stays meanwhile.

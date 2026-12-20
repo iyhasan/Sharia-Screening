@@ -1,0 +1,25 @@
+{
+ "directory": {
+  "name": "/Archives/edgar/data/104169/000010416926000055",
+  "item": [
+   {
+    "name": "FilingSummary.xml"
+   },
+   {
+    "name": "wmt-20260131_cal.xml"
+   },
+   {
+    "name": "wmt-20260131_def.xml"
+   },
+   {
+    "name": "wmt-20260131_htm.xml"
+   },
+   {
+    "name": "wmt-20260131_lab.xml"
+   },
+   {
+    "name": "wmt-20260131_pre.xml"
+   }
+  ]
+ }
+}

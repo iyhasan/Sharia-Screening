@@ -1,6 +1,6 @@
 # Recorded provider payloads
 
-Real SEC and Yahoo Finance responses for AAPL, MSFT, NVDA, GHC, GOOGL and BRK-B, and for the
+Real SEC and Yahoo Finance responses for AAPL, MSFT, NVDA, GHC, GOOGL, BRK-B, AKAM, WMT and ANET, and for the
 sector-excluded TAP (Molson Coors, a brewer) and LVS (Las Vegas Sands, a casino operator). The `test_recorded_*.py`
 tests serve them through `tests/recorded.py`, which patches only `SecXbrlSource._fetch_json`,
 `SecXbrlSource._fetch_text` and `yfinance.Ticker`, so the parsing code runs unchanged and offline.
@@ -44,6 +44,13 @@ their companyfacts and Yahoo statements are recorded as for the others, but the 
 `get_financials` fail to show the verdict needs none.
 `tests/test_recorded_excluded.py` checks TAP (SIC 2082 + "Beverages - Brewers") and LVS
 (SIC 7011 Hotels & Motels, mixed, + "Resorts & Casinos") come out `prohibited_activity`.
+
+**Added 2026-12-20 (debt and deposits tag table):** every AKAM (convertible notes only), WMT
+(finance leases as their own lines) and ANET (no debt tag; liabilities add up without one) file.
+The companyfacts files of the other recorded tickers gained the debt, liability and investment
+tags of `sharia_screener/data/balance_sheet_tags.json` from live companyfacts, keeping only facts
+filed on or before each file's latest earlier `filed` date, so every other figure stays as recorded.
+TAP and LVS were left as they were: their screen never reads financials.
 
 ## Re-recording
 
