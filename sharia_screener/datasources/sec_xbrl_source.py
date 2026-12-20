@@ -5,7 +5,6 @@ import json
 import os
 import urllib.error
 import urllib.request
-import xml.etree.ElementTree as ET
 from datetime import date
 from decimal import Decimal
 from typing import Optional
@@ -302,99 +301,3 @@ class SecXbrlSource:
             "balance_sheet_date": balance_date,
             "income_period_end": fy_end,
         }
-
-    def get_revenue_segments(self, ticker: str) -> list[dict]:
-        cik = self._get_cik(ticker)
-        if not cik:
-            return []
-
-        submissions = self._fetch_json(self.SUBMISSIONS_URL.format(cik=cik))
-        recent = submissions.get("filings", {}).get("recent", {})
-        form_list = recent.get("form", [])
-        accession_list = recent.get("accessionNumber", [])
-        primary_doc_list = recent.get("primaryDocument", [])
-
-        # pick latest 10-K/10-Q
-        accession = None
-        primary_doc = None
-        for form, acc, doc in zip(form_list, accession_list, primary_doc_list):
-            if form in {"10-K", "10-Q"}:
-                accession = acc
-                primary_doc = doc
-                break
-        if not accession or not primary_doc:
-            return []
-
-        accession_nodash = accession.replace("-", "")
-        base_url = f"https://data.sec.gov/Archives/edgar/data/{int(cik)}/{accession_nodash}/"
-
-        # try primary doc as instance; if not XML, bail
-        if not primary_doc.endswith((".xml", ".xbrl")):
-            return []
-
-        xbrl_text = self._fetch_text(base_url + primary_doc)
-
-        # parse XML
-        try:
-            root = ET.fromstring(xbrl_text)
-        except ET.ParseError as exc:
-            raise UpstreamDataError("SEC XBRL instance could not be parsed") from exc
-        ns = {
-            "xbrli": "http://www.xbrl.org/2003/instance",
-            "xbrldi": "http://xbrl.org/2006/xbrldi",
-        }
-
-        # map context id -> (end_date, segment_names)
-        context_map = {}
-        for context in root.findall("xbrli:context", ns):
-            ctx_id = context.attrib.get("id")
-            period = context.find("xbrli:period", ns)
-            end_date = None
-            if period is not None:
-                end_el = period.find("xbrli:endDate", ns)
-                if end_el is not None and end_el.text:
-                    end_date = end_el.text
-
-            segment_names = []
-            segment = context.find("xbrli:entity/xbrli:segment", ns)
-            if segment is not None:
-                for member in segment.findall("xbrldi:explicitMember", ns):
-                    if member.text:
-                        segment_names.append(member.text.split(":")[-1].replace("Member", ""))
-
-            context_map[ctx_id] = (end_date, segment_names)
-
-        # collect revenue facts with segments
-        revenue_tags = {
-            "Revenues",
-            "SalesRevenueNet",
-            "RevenueFromContractWithCustomerExcludingAssessedTax",
-        }
-
-        segments = {}
-        latest_date = None
-
-        for elem in root.iter():
-            tag = elem.tag.split("}")[-1]
-            if tag not in revenue_tags:
-                continue
-            ctx = elem.attrib.get("contextRef")
-            if not ctx or ctx not in context_map:
-                continue
-            end_date, segs = context_map[ctx]
-            if not segs or end_date is None:
-                continue
-            try:
-                val = Decimal(elem.text)
-            except Exception:
-                continue
-
-            if latest_date is None or end_date > latest_date:
-                latest_date = end_date
-                segments = {}
-
-            if end_date == latest_date:
-                for seg in segs:
-                    segments[seg] = segments.get(seg, Decimal("0")) + val
-
-        return [{"name": k, "revenue": float(v)} for k, v in segments.items()]

@@ -94,9 +94,3 @@ def test_ghc_dual_class_shares_are_not_in_companyfacts(sec):
 def test_recorded_profile(sec, ticker, name, industry, sic, cik):
     profile = {"name": name, "industry": industry, "sector": "", "sic": sic, "cik": cik}
     assert sec.get_profile(ticker) == profile
-
-
-@pytest.mark.parametrize("ticker", sorted(EXPECTED))
-def test_inline_xbrl_filings_give_no_segments(sec, ticker):
-    # The latest 10-K/10-Q primary document is inline XBRL (.htm), which the segment reader skips.
-    assert sec.get_revenue_segments(ticker) == []

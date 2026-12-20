@@ -290,6 +290,31 @@ def segment_revenue(filing: Filing) -> list[Fact]:
     ]
 
 
+# A segment total before eliminations carries this beside its segment axis.
+_OPERATING_SEGMENTS = ("srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember")
+
+
+def revenue_by_axis(filing: Filing) -> tuple[set, dict]:
+    """The fiscal year's total revenue figures, and each member's revenue per segment or product axis.
+
+    A fact counts only when that axis is its one dimension (beside OperatingSegmentsMember),
+    so a product-by-segment or geographic split is never added in. A member reported
+    under several revenue concepts, or before and after eliminations, keeps the largest.
+    """
+    totals, axes = set(), {}
+    for fact in filing.facts:
+        if fact.concept not in REVENUE_CONCEPTS or not _is_fiscal_year(fact, filing.report_date):
+            continue
+        dims = [d for d in fact.dimensions if d != _OPERATING_SEGMENTS]
+        if not fact.dimensions:
+            totals.add(fact.value)
+        elif len(dims) == 1 and dims[0][0] in SEGMENT_AXES:
+            axis, member = dims[0]
+            members = axes.setdefault(axis, {})
+            members[member] = max(fact.value, members.get(member, fact.value))
+    return totals, axes
+
+
 def balance_sheet_components(filing: Filing) -> list[Fact]:
     """Cash, securities and debt facts at the report date, dimensioned or not."""
     return [

@@ -4,6 +4,7 @@ from decimal import Decimal
 import pytest
 
 from sharia_screener import ScreenEngine, UnifiedProvider
+from sharia_screener.datasources.sec_filing_source import Fact, Filing
 from sharia_screener.exceptions import UpstreamDataError
 
 
@@ -56,9 +57,6 @@ class FakeSec:
     def get_financials(self, ticker):
         return self.financials
 
-    def get_revenue_segments(self, ticker):
-        return self.segments
-
 
 class FakeYahoo:
     def __init__(self, financials=None, market=None, summary=""):
@@ -81,10 +79,26 @@ class NoFilings:
         return None
 
 
+class SegmentFiling:
+    """A 10-K for the income period whose business segments are FakeSec's segments and add up to revenue."""
+
+    def __init__(self, segments):
+        def revenue(value, *dims):
+            return Fact("us-gaap:Revenues", value, "USD", "2025-10-01", "2026-09-30", dims)
+
+        axis = "us-gaap:StatementBusinessSegmentsAxis"
+        facts = [revenue(s["revenue"], (axis, f"x:{s['name'].replace(' ', '')}Member")) for s in segments]
+        facts.append(revenue(sum((s["revenue"] for s in segments), Decimal("0"))))
+        self.filing = Filing("1", "0000000001-26-000001", "10-K", "2026-09-30", "", tuple(facts))
+
+    def latest_annual_filing(self, ticker):
+        return self.filing
+
+
 def build(sec, yahoo=None):
     unified = UnifiedProvider(sec_user_agent="sharia-screener-tests")
     unified.sec = sec
-    unified.filings = NoFilings()
+    unified.filings = SegmentFiling(sec.segments) if sec.segments else NoFilings()
     unified.yf = yahoo or FakeYahoo()
     return unified
 
