@@ -671,7 +671,7 @@
           "citations": [
             {"key": "FTSE-IR", "clause": "§4.4"}
           ],
-          "unsupported": "no market-cap history input"
+          "unsupported": "the engine does not compute one denominator from the larger of the 24-month average market cap (market_cap_date=average_24m_daily) and total assets"
         }
       }
     },
@@ -688,37 +688,48 @@
         },
         "statement_date": {
           "value": "statement_date",
-          "description": "Market cap at the balance-sheet date.",
+          "description": "Market cap at the balance-sheet date: the last Yahoo close on or before it (at most 7 days earlier, split-adjusted, not dividend-adjusted) times the latest SEC shares-outstanding count on or before it (at most 120 days earlier), moved to the same split basis. Multi-class issuers: every class in the screened class's units by economic weight, from that period's 10-K or 10-Q. Unknown, never today's figure, when either input is missing.",
           "citations": [
             {"key": "AAOIFI-21", "clause": "§3/4/5 read with §3/4/2 (inference)"}
-          ],
-          "unsupported": "no historical market-cap input"
+          ]
         },
         "average_12m": {
           "value": "average_12m",
-          "description": "Average market cap over 12 months.",
+          "description": "Average market cap over the preceding 12 months.",
           "citations": [
             {"key": "FR-IR", "clause": "§5.1"}
           ],
-          "unsupported": "no market-cap history input"
+          "unsupported": "FR-IR §5.1 does not say whether the 12-month average is of daily or month-end values, so it cannot be computed as the source does"
         },
         "average_24m": {
           "value": "average_24m",
-          "description": "Average market cap over 24 months.",
+          "description": "Average market cap over the trailing 24 months, as DJIM defines it.",
           "citations": [
-            {"key": "DJIM", "clause": "Appendix A"},
-            {"key": "FTSE-IR", "clause": "§4.4"}
+            {"key": "DJIM", "clause": "Appendix A"}
           ],
-          "unsupported": "no market-cap history input"
+          "unsupported": "DJIM's averaging frequency (daily or month-end) and share count are not recorded in docs/RULINGS.md, and the methodology could not be re-read (HTTP 403); FTSE IdealRatings' daily average is average_24m_daily"
+        },
+        "average_24m_daily": {
+          "value": "average_24m_daily",
+          "description": "Average daily market cap over the prior 24 months: every Yahoo close from the date 24 months before the screening day to the day before it, each times the latest SEC share count on or before that day, moved to the same split basis. Unknown if the price history does not reach back 24 months or a day has no share count within 120 days. Single-class issuers only.",
+          "citations": [
+            {"key": "FTSE-IR", "clause": "§4.4 ('average daily market capitalisation for the prior 24 months')"}
+          ]
         },
         "average_36m": {
           "value": "average_36m",
-          "description": "Average market cap over 36 months.",
+          "description": "Average market value of equity over 36 months, as S&P defines it.",
           "citations": [
-            {"key": "SPSH", "clause": "p. 7"},
-            {"key": "MSCI", "clause": "M-Series"}
+            {"key": "SPSH", "clause": "p. 7"}
           ],
-          "unsupported": "no market-cap history input"
+          "unsupported": "S&P's averaging frequency (daily or month-end) and share count are not recorded in docs/RULINGS.md, and the methodology could not be re-read (HTTP 403); MSCI M-Series' month-end average is average_36m_month_end"
+        },
+        "average_36m_month_end": {
+          "value": "average_36m_month_end",
+          "description": "Average of month-end market caps over the 36 whole months before the screening month: each month's last Yahoo close times the latest SEC share count on or before it, moved to the same split basis. Months before the price history starts are left out, as MSCI does; a later month with no close makes it unknown. Single-class issuers only.",
+          "citations": [
+            {"key": "MSCI", "clause": "§2.2 (M-Series: 'average of month-end market capitalization of the last 36 months prior to the rebalancing')"}
+          ]
         }
       }
     },
@@ -901,7 +912,7 @@
       },
       "deviations": {
         "deposits_scope": "Either way: SS 21 §3/4/3 counts interest-bearing deposits of any term only; all cash and cash equivalents are used here, which counts permissible cash (stricter) but leaves out medium- and long-term interest deposits outside cash equivalents (looser).",
-        "market_cap_date": "Either way: SS 21 states no date for market capitalisation; the screening day's is used.",
+        "market_cap_date": "Either way: SS 21 states no date for market capitalisation; the screening day's is used (market_cap_date=statement_date reads §3/4/5 as taking it at the balance-sheet date, an inference).",
         "tangible_scope": "Stricter: cl. 3/19 counts assets, benefits and rights; physical assets only are counted here.",
         "tangible_value": "Either way: cl. 3/19 takes market value; book value is used here.",
         "npi_denominator": "Stricter: SS 21 §3/4/4 divides non-permissible income by the company's total income; revenue alone is used here, a smaller denominator.",
@@ -921,7 +932,7 @@
         "limit_comparison": "exclusive"
       },
       "deviations": {
-        "market_cap_date": "Either way: S&P averages market cap over 36 months and DJIM over 24; the screening day's market cap is used, as no history is an input.",
+        "market_cap_date": "Either way: S&P averages market cap over 36 months and DJIM over 24, at a frequency not recorded from their methodologies; the screening day's market cap is used.",
         "deposits_scope": "Looser: S&P and DJIM counts cash plus interest-bearing securities; only cash and cash equivalents are counted here.",
         "npi_denominator": "Stricter: S&P and DJIM divides non-permissible income by revenue plus all interest income; revenue alone is used here, a smaller denominator.",
         "purification_base": "Either way: S&P and DJIM give dividends times the non-permissible income ratio; the amount per share is given instead (wash_percentage is the ratio to apply).",
@@ -943,6 +954,29 @@
       "deviations": {
         "liquid_assets_maximum": "Looser: MSCI caps receivables plus cash at 70% of total assets; not applied, as receivables are not an input.",
         "limit_comparison": "Either way: MSCI applies 30% to new entrants and keeps members up to 35% for three reviews; 33.33% applies to every stock here.",
+        "deposits_scope": "Looser: MSCI counts cash plus interest-bearing securities; only cash and cash equivalents are counted here.",
+        "debt_threshold": "Stricter: MSCI leaves Sharia-compliant debt out for GCC, Bangladesh, Egypt, Indonesia, Malaysia, Pakistan and Turkey; the provider's debt figure is used as given.",
+        "npi_denominator": "Stricter: MSCI divides non-permissible income by total income including operating and non-operating interest; revenue alone is used here, a smaller denominator.",
+        "purification_base": "Either way: MSCI purifies reinvested dividends by the income ratio; the amount per share is given instead (wash_percentage is the ratio to apply).",
+        "sector_list": "Either way: the owner's table is looser on defense and weapons, recreational cannabis and MSCI's over-5%-of-revenue test, and stricter on certified Islamic banks, which MSCI exempts.",
+        "statement_age": "Stricter: MSCI (latest annual and interim filings) sets no maximum age; statements over 18 months old give insufficient_data here (the owner's rule)."
+      }
+    },
+    "msci_m": {
+      "description": "MSCI Islamic M-Series: 33.33% of the 36-month month-end average market cap for debt and cash, 5% income, at the limit passes.",
+      "extends": "owner_default",
+      "rulings": {
+        "debt_threshold": "msci_one_third",
+        "deposits_threshold": "msci_one_third",
+        "non_permissible_income_threshold": "five_pct",
+        "tangible_assets_minimum": "no_test",
+        "headline_basis": "market_cap_only",
+        "market_cap_date": "average_36m_month_end"
+      },
+      "deviations": {
+        "market_cap_date": "Either way: MSCI averages the 36 month-ends before each quarterly rebalancing with its own share data; here the 36 whole months before the screening month are used, each with the latest SEC share count on or before it.",
+        "liquid_assets_maximum": "Looser: the M-Series caps receivables plus cash at 49% of average market cap; not applied, as receivables are not an input.",
+        "limit_comparison": "Either way: MSCI applies 30% to new entrants and 33.33% to members; 33.33% applies to every stock here.",
         "deposits_scope": "Looser: MSCI counts cash plus interest-bearing securities; only cash and cash equivalents are counted here.",
         "debt_threshold": "Stricter: MSCI leaves Sharia-compliant debt out for GCC, Bangladesh, Egypt, Indonesia, Malaysia, Pakistan and Turkey; the provider's debt figure is used as given.",
         "npi_denominator": "Stricter: MSCI divides non-permissible income by total income including operating and non-operating interest; revenue alone is used here, a smaller denominator.",
@@ -1074,7 +1108,7 @@
         "headline_basis": "market_cap_only"
       },
       "deviations": {
-        "market_cap_date": "Either way: FR IdealRatings averages market cap over 12 months; the screening day's market cap is used, as no history is an input.",
+        "market_cap_date": "Either way: FR IdealRatings averages market cap over the preceding 12 months without saying whether daily or month-end; the screening day's market cap is used.",
         "liquid_assets_maximum": "Looser: FR IdealRatings caps cash, deposits and receivables at 67% of total assets; not applied, as receivables are not an input.",
         "deposits_scope": "Looser: FR IdealRatings counts cash, deposits and interest-bearing investments; only cash and cash equivalents are counted here.",
         "npi_denominator": "Stricter: FR IdealRatings divides non-permissible income by revenue plus operating and non-operating interest; revenue alone is used here, a smaller denominator.",
