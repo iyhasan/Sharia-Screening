@@ -252,16 +252,12 @@ class UnifiedProvider(DataProvider):
         non_permissible_income = None
         non_permissible_income_floor = None
         if interest_income is None:
-            known = [v for v in (segment_estimate, (interest.get("known_part") or {}).get("value")) if v]
-            non_permissible_income_floor = sum(known, Decimal("0")) or None
+            non_permissible_income_floor = segment_estimate or None
             reason = "the SEC filing reports no interest income, so it is unknown, not 0"
             bound = interest.get("upper_bound")
             if bound:
                 kind = "an upper bound" if bound["strict"] else "roughly an upper bound (net of investment expense)"
                 reason += f"; {bound['tag']} {bound['value']} is {kind} only and is not used"
-            if interest.get("known_part"):
-                part = interest["known_part"]
-                reason += f"; {part['tag']} {part['value']} is only part of interest income"
             if segment_estimate:
                 reason += f"; prohibited segment revenue of {segment_estimate} is only part of the total"
             unknown_reasons["non_permissible_income"] = reason

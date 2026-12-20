@@ -105,6 +105,12 @@ def test_interest_only_tag_is_the_figure():
     assert detail["operating"] is False
 
 
+def test_interest_income_other_is_an_interest_only_figure():
+    # Alphabet tags the "Interest income" line of its other income note this way.
+    detail = interest_for(InterestIncomeOther=70)
+    assert (detail["status"], detail["value"], detail["operating"]) == ("reported", Decimal("70"), False)
+
+
 def test_two_interest_only_tags_are_not_added():
     detail = interest_for(InvestmentIncomeInterest=60, InterestIncomeOperating=90)
     assert (detail["value"], detail["tag"], detail["operating"]) == (Decimal("90"), "InterestIncomeOperating", True)
@@ -133,12 +139,6 @@ def test_investment_income_net_is_only_roughly_an_upper_bound():
     detail = interest_for(InvestmentIncomeNet=0)
     assert (detail["status"], detail["value"]) == ("not_reported", None)
     assert detail["upper_bound"]["strict"] is False
-
-
-def test_part_of_interest_income_is_kept_as_a_known_part():
-    detail = interest_for(InterestIncomeOther=7)
-    assert detail["value"] is None
-    assert detail["known_part"] == {"tag": "InterestIncomeOther", "value": Decimal("7")}
 
 
 def test_shares_outstanding_read_from_dei():

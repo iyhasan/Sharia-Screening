@@ -30,7 +30,8 @@ OPERATING_ROU_TAGS = ["OperatingLeaseRightOfUseAsset"]
 
 # Interest income, read for revenue's annual period; docs/ESTIMATES.md section 2.
 # Interest only: the figure. Operating interest may already be inside revenue.
-INTEREST_TAGS = {"InvestmentIncomeInterest": False, "InterestIncomeOperating": True}
+# InterestIncomeOther is interest "classified as other" (Alphabet's whole interest line).
+INTEREST_TAGS = {"InvestmentIncomeInterest": False, "InterestIncomeOther": False, "InterestIncomeOperating": True}
 # Interest plus something else (dividends, other income): never below interest income.
 # InvestmentIncomeNet is net of investment expense, so only roughly an upper bound.
 INTEREST_UPPER_BOUND_TAGS = {
@@ -39,8 +40,6 @@ INTEREST_UPPER_BOUND_TAGS = {
     "InterestAndOtherIncome": True,
     "InvestmentIncomeNet": False,
 }
-# One kind of interest income only: never above the whole.
-INTEREST_PART_TAGS = ["InterestIncomeOther"]
 
 
 class SecXbrlSource:
@@ -207,9 +206,9 @@ class SecXbrlSource:
     def _interest_income(self, facts: dict, start: str, end: str) -> dict:
         """Interest income for one annual period: reported, reported zero or not reported.
 
-        Not reported stays unknown (owner ruling 2026-12-17). An upper bound or a known
-        part is recorded beside it for the caller; neither is ever the value, except
-        that a strict upper bound of 0 shows the interest income is 0.
+        Not reported stays unknown (owner ruling 2026-12-17). An upper bound is recorded
+        beside it for the caller and is never the value, except that a strict upper
+        bound of 0 shows the interest income is 0.
         """
         def period(tag):
             entry = self._select(facts, [tag], lambda e: e.get("start") == start and e["end"] == end)
@@ -217,9 +216,8 @@ class SecXbrlSource:
 
         exact = {t: v for t in INTEREST_TAGS if (v := period(t)) is not None}
         bounds = {t: v for t in INTEREST_UPPER_BOUND_TAGS if (v := period(t)) is not None}
-        parts = {t: v for t in INTEREST_PART_TAGS if (v := period(t)) is not None}
         detail = {"status": "not_reported", "value": None, "tag": None, "operating": None,
-                  "period": f"FY {start} to {end}", "upper_bound": None, "known_part": None, "notes": []}
+                  "period": f"FY {start} to {end}", "upper_bound": None, "notes": []}
         if exact:
             # Two interest-only tags may overlap, so the larger stands alone, never their sum.
             tag, value = max(exact.items(), key=lambda kv: kv[1])
@@ -237,9 +235,6 @@ class SecXbrlSource:
         if bounds:
             tag, value = min((strict or bounds).items(), key=lambda kv: kv[1])
             detail["upper_bound"] = {"tag": tag, "value": value, "strict": tag in strict}
-        if parts:
-            tag, value = max(parts.items(), key=lambda kv: kv[1])
-            detail["known_part"] = {"tag": tag, "value": value}
         return detail
 
     def get_financials(self, ticker: str) -> dict:
