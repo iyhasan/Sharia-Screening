@@ -15,6 +15,7 @@ from sharia_screener.datasources.sec_filing_source import (
     balance_sheet_components,
     cover_share_count,
     parse_instance,
+    revenue_by_axis,
     segment_revenue,
 )
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
@@ -125,6 +126,24 @@ def test_segment_revenue_carries_axis_and_member(filings):
     }
     assert by_member["goog:YouTubeAdvertisingRevenueMember"] == Decimal("40367000000")
     assert all(f.start == "2025-01-01" and f.end == "2025-12-31" for f in segment_revenue(filings("GOOGL")))
+
+
+def test_revenue_by_axis_reads_business_and_product_axes_only(filings):
+    # NVDA's 10-K also splits revenue by country and by segment x product; neither is read.
+    totals, axes = revenue_by_axis(filings("NVDA"))
+    assert totals == {Decimal("215938000000")}
+    assert set(axes) == {"us-gaap:StatementBusinessSegmentsAxis", "srt:ProductOrServiceAxis"}
+    assert axes["us-gaap:StatementBusinessSegmentsAxis"] == {
+        "nvda:ComputeAndNetworkingSegmentMember": Decimal("193479000000"),
+        "nvda:GraphicsSegmentMember": Decimal("22459000000"),
+    }
+
+
+def test_revenue_by_axis_keeps_segment_totals_before_eliminations(filings):
+    # Berkshire tags its insurance group beside ConsolidationItemsAxis=OperatingSegmentsMember.
+    _, axes = revenue_by_axis(filings("BRK-B"))
+    members = axes["us-gaap:StatementBusinessSegmentsAxis"]
+    assert members["brka:BerkshireHathawayInsuranceGroupMember"] == Decimal("104212000000")
 
 
 def test_balance_sheet_components_are_read_at_the_report_date(filings):

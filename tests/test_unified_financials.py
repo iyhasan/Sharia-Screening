@@ -212,6 +212,39 @@ def test_segment_revenue_adds_to_reported_interest_income():
     assert financials.unknown_reasons == {}
 
 
+@pytest.mark.parametrize("names, expected", [
+    (["Brewery", "Casino", "Software"], Decimal("20")),  # members add up to revenue: summed
+    (["Brewery And Other", "Software"], None),  # a bundle is not counted
+])
+def test_prohibited_segments_on_one_axis(names, expected):
+    segments = [{"name": n, "revenue": Decimal("10") if n != "Software" else Decimal("970")} for n in names]
+    financials = build(FakeSec(sec_financials(interest_income=None), segments)).get_financials("TEST")
+
+    assert financials.non_permissible_income_floor == expected
+
+
+def test_axes_are_never_added_together():
+    sec = FakeSec(sec_financials(interest_income=None), [{"name": "Casino", "revenue": Decimal("40")},
+                                                         {"name": "Hotels", "revenue": Decimal("960")}])
+    unified = build(sec)
+    filing = unified.filings.filing
+    product = Fact("us-gaap:Revenues", Decimal("40"), "USD", "2025-10-01", "2026-09-30",
+                   (("srt:ProductOrServiceAxis", "x:GamingCasinoMember"),))
+    unified.filings.filing = Filing(filing.cik, filing.accession, "10-K", filing.report_date, "",
+                                    filing.facts + (product,))
+
+    assert unified.get_financials("TEST").non_permissible_income_floor == Decimal("40")
+
+
+def test_a_filing_for_another_period_gives_no_segments():
+    sec = FakeSec(sec_financials(interest_income=None, income_period_end="2025-09-30"),
+                  [{"name": "Casino", "revenue": Decimal("40")}])
+    financials = build(sec).get_financials("TEST")
+
+    assert financials.non_permissible_income_floor is None
+    assert "segment revenue: no SEC annual filing for the income period, so none was read" in financials.estimation_notes
+
+
 def test_reported_interest_income_names_its_tag_and_period():
     financials = build(FakeSec(sec_financials())).get_financials("TEST")
 
