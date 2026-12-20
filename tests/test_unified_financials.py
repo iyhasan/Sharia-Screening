@@ -7,7 +7,15 @@ from sharia_screener import ScreenEngine, UnifiedProvider
 from sharia_screener.exceptions import UpstreamDataError
 
 
-def sec_financials(**overrides):
+def interest_detail(value, status=None, upper_bound=None):
+    return {
+        "status": status or ("not_reported" if value is None else "reported"),
+        "value": value, "tag": None if value is None else "InvestmentIncomeInterest", "operating": False,
+        "period": "FY 2025-10-01 to 2026-09-30", "upper_bound": upper_bound, "notes": [],
+    }
+
+
+def sec_financials(interest_income=Decimal("5"), **overrides):
     figures = {
         "interest_bearing_debt": Decimal("100"),
         "total_income": Decimal("1000"),
@@ -15,7 +23,7 @@ def sec_financials(**overrides):
         "tangible_assets": Decimal("1500"),
         "cash_equivalents": Decimal("50"),
         "shares_outstanding": Decimal("10"),
-        "interest_income": Decimal("5"),
+        "interest_income_detail": interest_detail(interest_income),
         "as_of": "balance sheet 2026-09-30; income FY 2025-10-01 to 2026-09-30",
         "balance_sheet_date": "2026-09-30",
         "income_period_end": "2026-09-30",
@@ -188,6 +196,31 @@ def test_segment_revenue_adds_to_reported_interest_income():
 
     assert financials.non_permissible_income == Decimal("25")
     assert financials.unknown_reasons == {}
+
+
+def test_reported_interest_income_names_its_tag_and_period():
+    financials = build(FakeSec(sec_financials())).get_financials("TEST")
+
+    assert "non_permissible_income includes SEC-reported interest income (InvestmentIncomeInterest, " \
+        "FY 2025-10-01 to 2026-09-30)" in financials.estimation_notes
+
+
+def test_reported_zero_interest_income_is_a_figure():
+    financials = build(FakeSec(sec_financials(Decimal("0")))).get_financials("TEST")
+
+    assert financials.non_permissible_income == Decimal("0")
+
+
+def test_an_upper_bound_is_named_but_never_used():
+    bound = {"tag": "InvestmentIncomeInterestAndDividend", "value": Decimal("1"), "strict": True}
+    sec = FakeSec(sec_financials(interest_income_detail=interest_detail(None, upper_bound=bound)))
+    financials = build(sec).get_financials("TEST")
+
+    assert financials.non_permissible_income is None
+    assert financials.non_permissible_income_floor is None
+    assert "; InvestmentIncomeInterestAndDividend 1 is an upper bound only and is not used" in (
+        financials.unknown_reasons["non_permissible_income"]
+    )
 
 
 def test_missing_non_permissible_income_screens_as_insufficient_data():
