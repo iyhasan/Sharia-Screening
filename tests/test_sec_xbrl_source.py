@@ -82,14 +82,63 @@ def test_debt_current_without_noncurrent_split_is_undetermined():
     assert financials_for(payload)["interest_bearing_debt"] is None
 
 
-def test_interest_income_uses_most_inclusive_tag_for_the_annual_period():
+FY = ("2025-07-01", "2026-06-30")
+
+
+def interest_for(**tags):
+    payload = gaap_payload(Revenues=[annual(*FY, 5000)], **{t: [annual(*FY, v)] for t, v in tags.items()})
+    return financials_for(payload)["interest_income_detail"]
+
+
+def test_interest_income_is_read_for_the_annual_period_of_revenue():
     payload = gaap_payload(
-        Revenues=[annual("2025-07-01", "2026-06-30", 5000)],
-        InterestAndDividendIncomeOperating=[annual("2025-07-01", "2026-06-30", 100)],
-        InterestIncome=[annual("2025-07-01", "2026-06-30", 80)],
+        Revenues=[annual(*FY, 5000)],
         InvestmentIncomeInterest=[annual("2024-07-01", "2025-06-30", 60)],
     )
-    assert financials_for(payload)["interest_income"] == Decimal("100")
+    detail = financials_for(payload)["interest_income_detail"]
+    assert (detail["status"], detail["value"]) == ("not_reported", None)
+
+
+def test_interest_only_tag_is_the_figure():
+    detail = interest_for(InvestmentIncomeInterest=60, InvestmentIncomeInterestAndDividend=100)
+    assert (detail["status"], detail["value"], detail["tag"]) == ("reported", Decimal("60"), "InvestmentIncomeInterest")
+    assert detail["operating"] is False
+
+
+def test_two_interest_only_tags_are_not_added():
+    detail = interest_for(InvestmentIncomeInterest=60, InterestIncomeOperating=90)
+    assert (detail["value"], detail["tag"], detail["operating"]) == (Decimal("90"), "InterestIncomeOperating", True)
+    assert detail["notes"] == ["InvestmentIncomeInterest 60 also reported, not added: it may overlap InterestIncomeOperating"]
+
+
+def test_reported_zero_is_zero():
+    detail = interest_for(InvestmentIncomeInterest=0)
+    assert (detail["status"], detail["value"]) == ("reported_zero", Decimal("0"))
+
+
+def test_interest_and_dividends_is_an_upper_bound_never_the_value():
+    # Dividends are outside npi_scope (owner_default), so interest plus dividends is only a ceiling.
+    detail = interest_for(InvestmentIncomeInterestAndDividend=100, InterestAndOtherIncome=150)
+    assert (detail["status"], detail["value"]) == ("not_reported", None)
+    assert detail["upper_bound"] == {"tag": "InvestmentIncomeInterestAndDividend", "value": Decimal("100"), "strict": True}
+
+
+def test_strict_upper_bound_of_zero_shows_no_interest():
+    detail = interest_for(InterestAndDividendIncomeOperating=0)
+    assert (detail["status"], detail["value"]) == ("reported_zero", Decimal("0"))
+
+
+def test_investment_income_net_is_only_roughly_an_upper_bound():
+    # Net of investment expense: 0 does not show that interest income is 0.
+    detail = interest_for(InvestmentIncomeNet=0)
+    assert (detail["status"], detail["value"]) == ("not_reported", None)
+    assert detail["upper_bound"]["strict"] is False
+
+
+def test_part_of_interest_income_is_kept_as_a_known_part():
+    detail = interest_for(InterestIncomeOther=7)
+    assert detail["value"] is None
+    assert detail["known_part"] == {"tag": "InterestIncomeOther", "value": Decimal("7")}
 
 
 def test_shares_outstanding_read_from_dei():
