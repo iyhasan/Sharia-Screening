@@ -28,6 +28,20 @@ PROPERTY_TAGS = [
 INVENTORY_TAGS = ["InventoryNet", "InventoryNetOfAllowancesCustomerAdvancesAndProgressBillings"]
 OPERATING_ROU_TAGS = ["OperatingLeaseRightOfUseAsset"]
 
+# Interest income, read for revenue's annual period; docs/ESTIMATES.md section 2.
+# Interest only: the figure. Operating interest may already be inside revenue.
+INTEREST_TAGS = {"InvestmentIncomeInterest": False, "InterestIncomeOperating": True}
+# Interest plus something else (dividends, other income): never below interest income.
+# InvestmentIncomeNet is net of investment expense, so only roughly an upper bound.
+INTEREST_UPPER_BOUND_TAGS = {
+    "InvestmentIncomeInterestAndDividend": True,
+    "InterestAndDividendIncomeOperating": True,
+    "InterestAndOtherIncome": True,
+    "InvestmentIncomeNet": False,
+}
+# One kind of interest income only: never above the whole.
+INTEREST_PART_TAGS = ["InterestIncomeOther"]
+
 
 class SecXbrlSource:
     TICKER_MAP_URL = "https://www.sec.gov/files/company_tickers.json"
@@ -190,6 +204,44 @@ class SecXbrlSource:
         notes.insert(0, "tangible_assets = real assets only: " + " + ".join(parts))
         return total, notes
 
+    def _interest_income(self, facts: dict, start: str, end: str) -> dict:
+        """Interest income for one annual period: reported, reported zero or not reported.
+
+        Not reported stays unknown (owner ruling 2026-12-17). An upper bound or a known
+        part is recorded beside it for the caller; neither is ever the value, except
+        that a strict upper bound of 0 shows the interest income is 0.
+        """
+        def period(tag):
+            entry = self._select(facts, [tag], lambda e: e.get("start") == start and e["end"] == end)
+            return None if entry is None else Decimal(str(entry["val"]))
+
+        exact = {t: v for t in INTEREST_TAGS if (v := period(t)) is not None}
+        bounds = {t: v for t in INTEREST_UPPER_BOUND_TAGS if (v := period(t)) is not None}
+        parts = {t: v for t in INTEREST_PART_TAGS if (v := period(t)) is not None}
+        detail = {"status": "not_reported", "value": None, "tag": None, "operating": None,
+                  "period": f"FY {start} to {end}", "upper_bound": None, "known_part": None, "notes": []}
+        if exact:
+            # Two interest-only tags may overlap, so the larger stands alone, never their sum.
+            tag, value = max(exact.items(), key=lambda kv: kv[1])
+            detail.update(value=value, tag=tag, operating=INTEREST_TAGS[tag],
+                          status="reported_zero" if value == 0 else "reported")
+            detail["notes"] += [f"{t} {v} also reported, not added: it may overlap {tag}"
+                                for t, v in exact.items() if t != tag]
+            return detail
+        strict = {t: v for t, v in bounds.items() if INTEREST_UPPER_BOUND_TAGS[t]}
+        if strict and min(strict.values()) == 0:
+            tag = min(strict, key=strict.get)
+            detail.update(value=Decimal("0"), tag=tag, operating=False, status="reported_zero")
+            detail["notes"].append(f"{tag} is 0, and it includes all interest income, so interest income is 0")
+            return detail
+        if bounds:
+            tag, value = min((strict or bounds).items(), key=lambda kv: kv[1])
+            detail["upper_bound"] = {"tag": tag, "value": value, "strict": tag in strict}
+        if parts:
+            tag, value = max(parts.items(), key=lambda kv: kv[1])
+            detail["known_part"] = {"tag": tag, "value": value}
+        return detail
+
     def get_financials(self, ticker: str) -> dict:
         facts_payload = self.get_company_facts(ticker)
         if not facts_payload:
@@ -233,18 +285,7 @@ class SecXbrlSource:
         )
         shares_outstanding = Decimal(str(shares["val"])) if shares else None
 
-        # One tag, most inclusive first: InterestAndDividendIncomeOperating includes InterestIncome.
-        interest = self._select(
-            facts,
-            [
-                "InterestAndDividendIncomeOperating",
-                "InterestIncome",
-                "InvestmentIncomeInterest",
-                "InterestIncomeNonoperating",
-            ],
-            lambda e: e.get("start") == fy_start and e["end"] == fy_end,
-        )
-        interest_income = Decimal(str(interest["val"])) if interest else None
+        interest = self._interest_income(facts, fy_start, fy_end) if revenue else None
 
         periods = []
         if balance_date:
@@ -261,7 +302,7 @@ class SecXbrlSource:
             "interest_bearing_debt": interest_bearing_debt,
             "cash_equivalents": cash,
             "shares_outstanding": shares_outstanding,
-            "interest_income": interest_income,
+            "interest_income_detail": interest,
             "as_of": as_of,
             "balance_sheet_date": balance_date,
             "income_period_end": fy_end,

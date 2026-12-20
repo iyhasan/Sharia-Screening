@@ -238,7 +238,10 @@ class UnifiedProvider(DataProvider):
         # Owner ruling 2026-12-17: interest income the filer does not report is unknown,
         # not 0, so without it non-permissible income stays unknown even when segment
         # revenue is found; that revenue is then only part of the total.
-        interest_income = sec_fin.get("interest_income")
+        # A filer with no companyfacts at all gives no detail: not reported.
+        interest = sec_fin.get("interest_income_detail") or {"status": "not_reported", "value": None, "notes": []}
+        interest_income = interest.get("value")
+        estimation_notes.extend(f"interest_income: {n}" for n in interest["notes"])
 
         try:
             segments = self.sec.get_revenue_segments(ticker)
@@ -249,14 +252,25 @@ class UnifiedProvider(DataProvider):
         non_permissible_income = None
         non_permissible_income_floor = None
         if interest_income is None:
-            non_permissible_income_floor = segment_estimate or None
+            known = [v for v in (segment_estimate, (interest.get("known_part") or {}).get("value")) if v]
+            non_permissible_income_floor = sum(known, Decimal("0")) or None
             reason = "the SEC filing reports no interest income, so it is unknown, not 0"
+            bound = interest.get("upper_bound")
+            if bound:
+                kind = "an upper bound" if bound["strict"] else "roughly an upper bound (net of investment expense)"
+                reason += f"; {bound['tag']} {bound['value']} is {kind} only and is not used"
+            if interest.get("known_part"):
+                part = interest["known_part"]
+                reason += f"; {part['tag']} {part['value']} is only part of interest income"
             if segment_estimate:
                 reason += f"; prohibited segment revenue of {segment_estimate} is only part of the total"
             unknown_reasons["non_permissible_income"] = reason
         else:
             non_permissible_income = interest_income
-            estimation_notes.append("non_permissible_income includes SEC-reported interest income")
+            word = "reports 0" if interest["status"] == "reported_zero" else "includes SEC-reported"
+            estimation_notes.append(
+                f"non_permissible_income {word} interest income ({interest['tag']}, {interest['period']})"
+            )
             if segment_estimate is not None:
                 non_permissible_income += segment_estimate
                 estimation_notes.append("non_permissible_income includes prohibited SEC segment revenues")
