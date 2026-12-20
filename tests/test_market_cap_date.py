@@ -132,3 +132,82 @@ def test_ftse_ir_daily_average_over_the_prior_24_months(unified):
     assert window["last"] == date(2026, 12, 16)  # the screening day's close is not in the window
     closes = load("yahoo_history_aapl.json")["closes"]
     assert window["points"] == sum(1 for d in closes if "2024-12-17" <= d < SCREENING_DATE.isoformat())
+
+
+def test_a_missing_price_history_leaves_market_cap_unknown_not_today_s(unified, monkeypatch):
+    monkeypatch.setattr(HistoryTicker, "history", lambda self, start, end, **kw: pd.DataFrame())
+    # sp_djim: the market-cap method alone decides.
+    result = screen(unified, "NVDA", "statement_date", "sp_djim", fail_on_insufficient_data=False)
+    assert result.market_cap_basis["value"] is None
+    assert result.status == "insufficient_data"
+    assert result.methodologies["market_cap_method"]["status"] == "insufficient_data"
+    assert result.methodologies["total_assets_method"]["status"] != "insufficient_data"
+    assert "market_cap" in result.missing_inputs
+    assert "no Yahoo close on 2026-10-25" in result.unknown_inputs[0]["reason"]
+    with pytest.raises(UpstreamDataError, match="market_cap"):
+        screen(unified, "NVDA", "statement_date", "sp_djim")
+
+
+def test_a_multi_class_average_is_unknown(unified):
+    result = screen(unified, "GOOGL", "average_36m_month_end", fail_on_insufficient_data=False)
+    assert result.market_cap_basis["value"] is None
+    assert "per-class share counts" in result.market_cap_basis["unknown_reason"]
+
+
+def test_multi_class_shares_are_in_the_screened_class_s_units():
+    classes = [("A", Decimal("2")), ("B", Decimal("3000"))]
+    weights = {"A": Decimal("1500"), "B": Decimal("1")}
+    assert history.screened_class_equivalent(classes, weights, "B") == Decimal("6000")
+    assert history.screened_class_equivalent(classes, weights, "A") == Decimal("4")
+
+
+def test_a_provider_without_history_gives_an_unknown_market_cap():
+    from test_ruling_variants import Stub
+    result = ScreenEngine(Stub(), rulings={"market_cap_date": "statement_date"}).screen(
+        "TEST", fail_on_insufficient_data=False)
+    assert result.market_cap_basis["value"] is None
+    assert result.methodologies["market_cap_method"]["status"] == "insufficient_data"
+
+
+def test_provider_current_keeps_the_provider_s_figure(unified):
+    result = ScreenEngine(unified).screen("NVDA")
+    assert result.market_cap_basis == {"method": "provider_current", "value": unified.get_financials("NVDA").market_cap,
+                                       "unknown_reason": None}
+
+
+def test_the_owner_default_keeps_provider_current_while_the_owner_decides():
+    assert load_rulebook()["profiles"]["owner_default"]["rulings"]["market_cap_date"] == "provider_current"
+
+
+@pytest.mark.parametrize("variant", ["average_12m", "average_24m", "average_36m"])
+def test_averages_whose_definition_is_not_known_stay_unsupported(variant):
+    assert load_rulebook()["decision_points"]["market_cap_date"]["variants"][variant]["unsupported"]
+
+
+def _googl_period_filing(class_c_member):
+    from sharia_screener.datasources.sec_filing_source import BALANCE_SHEET_SHARES, CLASS_AXIS, Fact, Filing
+    counts = {"us-gaap:CommonClassAMember": 5888, "us-gaap:CommonClassBMember": 828, class_c_member: 5578}
+    facts = [Fact(BALANCE_SHEET_SHARES, Decimal(v) * 1000000, "shares", None, "2026-09-30", ((CLASS_AXIS, m),))
+             for m, v in counts.items()]
+    return Filing("0001652044", "0001652044-26-000084", "10-Q", "2026-09-30", "", tuple(facts))
+
+
+@pytest.mark.parametrize("class_c, expected", [
+    ("goog:CapitalClassCMember", Decimal("12294000000")),
+    ("us-gaap:CommonClassCMember", None),  # the 10-Q's name for class C has no weight on file
+])
+def test_multi_class_statement_date_count_comes_from_that_period_s_filing(class_c, expected):
+    from sharia_screener.datasources.market_cap_source import MarketCapSource
+
+    class Filings:
+        def filing_for_period(self, ticker, report_date):
+            assert report_date == "2026-09-30"
+            return _googl_period_filing(class_c), "2026-10-29"
+
+    source = MarketCapSource(None, Filings(), None)
+    if expected is None:
+        with pytest.raises(history.Unknown, match="us-gaap:CommonClassCMember"):
+            source._class_equivalent_count("GOOGL", date(2026, 9, 30))
+        return
+    count = source._class_equivalent_count("GOOGL", date(2026, 9, 30))
+    assert (count.day, count.shares, count.filed) == (date(2026, 9, 30), expected, date(2026, 10, 29))
