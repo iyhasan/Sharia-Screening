@@ -23,7 +23,8 @@ import yfinance as yf
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from sharia_screener.datasources.sec_filing_source import READ_CONCEPTS  # noqa: E402
 from sharia_screener.datasources.sec_xbrl_source import (  # noqa: E402
-    INVENTORY_TAGS, OPERATING_ROU_TAGS, PROPERTY_TAGS,
+    INTEREST_TAGS, INTEREST_UPPER_BOUND_TAGS, INVENTORY_TAGS, OPERATING_ROU_TAGS,
+    PROPERTY_TAGS,
 )
 
 FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
@@ -42,8 +43,7 @@ SEC_TAGS = {
         "CashAndCashEquivalentsAtCarryingValue",
         "LongTermDebt", "LongTermDebtCurrent", "LongTermDebtNoncurrent", "DebtCurrent",
         "ShortTermBorrowings", "CommercialPaper",
-        "InterestAndDividendIncomeOperating", "InterestIncome", "InvestmentIncomeInterest",
-        "InterestIncomeNonoperating",
+        *INTEREST_TAGS, *INTEREST_UPPER_BOUND_TAGS,
     ],
 }
 # Entries ending before this are dropped; a tag with none left keeps its latest two,

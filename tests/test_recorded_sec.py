@@ -12,26 +12,26 @@ M = Decimal("1000000")
 EXPECTED = {
     "AAPL": dict(
         total_income=478834 * M, total_assets=404548 * M, interest_bearing_debt=80111 * M,
-        cash_equivalents=36305 * M, shares_outstanding=Decimal("14532182000"), interest_income=None,
+        cash_equivalents=36305 * M, shares_outstanding=Decimal("14532182000"),
         as_of="balance sheet 2026-09-26; income FY 2025-09-28 to 2026-09-26",
         balance_sheet_date="2026-09-26", income_period_end="2026-09-26",
     ),
     "MSFT": dict(
         total_income=331839 * M, total_assets=779403 * M, interest_bearing_debt=35481 * M,
-        cash_equivalents=20281 * M, shares_outstanding=Decimal("7426194552"), interest_income=None,
+        cash_equivalents=20281 * M, shares_outstanding=Decimal("7426194552"),
         as_of="balance sheet 2026-09-30; income FY 2025-07-01 to 2026-06-30",
         balance_sheet_date="2026-09-30", income_period_end="2026-06-30",
     ),
     "NVDA": dict(
         total_income=215938 * M, total_assets=372188 * M, interest_bearing_debt=32371 * M,
-        cash_equivalents=29089 * M, shares_outstanding=Decimal("24000000000"), interest_income=2300 * M,
+        cash_equivalents=29089 * M, shares_outstanding=Decimal("24000000000"),
         as_of="balance sheet 2026-10-25; income FY 2025-01-27 to 2026-01-25",
         balance_sheet_date="2026-10-25", income_period_end="2026-01-25",
     ),
     "GHC": dict(
         total_income=Decimal("4911563000"), total_assets=Decimal("8289999000"),
         interest_bearing_debt=Decimal("853434000"), cash_equivalents=Decimal("154326000"),
-        shares_outstanding=None, interest_income=Decimal("8257000"),
+        shares_outstanding=None,
         as_of="balance sheet 2026-09-30; income FY 2025-01-01 to 2025-12-31",
         balance_sheet_date="2026-09-30", income_period_end="2025-12-31",
     ),
@@ -50,10 +50,23 @@ def test_recorded_financials(sec, ticker):
     assert {k: fin[k] for k in EXPECTED[ticker]} == EXPECTED[ticker]
 
 
-def test_aapl_and_msft_report_no_interest_income_tag_the_code_reads(sec):
-    # Non-permissible income is then missing for both: see test_recorded_unified.py.
-    assert sec.get_financials("AAPL")["interest_income"] is None
-    assert sec.get_financials("MSFT")["interest_income"] is None
+@pytest.mark.parametrize("ticker, status, value, tag", [
+    # AAPL last tagged InvestmentIncomeInterestAndDividend for FY2023: another period, not read.
+    ("AAPL", "not_reported", None, None),
+    ("MSFT", "not_reported", None, None),
+    ("NVDA", "reported", 2300 * M, "InvestmentIncomeInterest"),
+    ("GHC", "reported", Decimal("8257000"), "InvestmentIncomeInterest"),
+    ("GOOGL", "reported", 4337 * M, "InterestIncomeOther"),
+])
+def test_recorded_interest_income(sec, ticker, status, value, tag):
+    detail = sec.get_financials(ticker)["interest_income_detail"]
+    assert (detail["status"], detail["value"], detail["tag"]) == (status, value, tag)
+
+
+def test_msft_investment_income_net_is_recorded_as_a_rough_upper_bound(sec):
+    # MSFT's "interest and dividends income" line, net of investment expense.
+    detail = sec.get_financials("MSFT")["interest_income_detail"]
+    assert detail["upper_bound"] == {"tag": "InvestmentIncomeNet", "value": 3301 * M, "strict": False}
 
 
 def test_nvda_debt_current_of_zero_is_added_to_noncurrent(sec):
