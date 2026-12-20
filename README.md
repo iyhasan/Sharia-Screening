@@ -169,7 +169,7 @@ default) is the owner's rulings of 2026-12-17 and gives the behaviour described 
 | `liquid_assets_maximum` | `no_test`; `msci_70pct`†, `yasaar_50pct`†, `fr_ir_67pct`† |
 | `price_vs_liquid_assets` | `no_test`; `kmi`†, `usmani_hanafi`† |
 | `headline_basis` | `both_must_pass`, `market_cap_only`, `total_assets_only`; `enterprise_value`†, `larger_of_mcap24_total_assets`† |
-| `market_cap_date` | `provider_current`; `statement_date`†, `average_12m`†, `average_24m`†, `average_36m`† |
+| `market_cap_date` | `provider_current`, `statement_date`, `average_24m_daily` (FTSE IdealRatings), `average_36m_month_end` (MSCI M-Series); `average_12m`†, `average_24m`†, `average_36m`† |
 | `limit_comparison` | `inclusive`, `exclusive`, `exclusive_maximums` (KMI), `exclusive_debt_deposits` (FTSE Yasaar). A zero limit always fails any amount. |
 | `statement_age` | `max_18_months` |
 | `purification_base` | `prohibited_income_per_share`; `dividend_ratio`† |
@@ -177,9 +177,9 @@ default) is the owner's rulings of 2026-12-17 and gives the behaviour described 
 | `purification_share_basis` | `equal_weight`, `normalized` (the other is always reported beside it) |
 | `unknown_data` | `unknown_is_not_zero` |
 
-† **Unsupported**: the position needs data the providers do not give (averaged market
-cap, enterprise value, receivables, share price, dividends received, capital gains,
-intangibles, interest-bearing cash apart from other cash, income other than revenue). Choosing one raises `ConfigurationError`; the
+† **Unsupported**: the position needs data the providers do not give, or a definition
+the source does not state (an average market cap of unstated frequency, enterprise value, receivables, share price, dividends received, capital gains,
+intangibles, interest-bearing cash apart from other cash, income beyond revenue and interest). Choosing one raises `ConfigurationError`; the
 screener never computes something else in its place. A variant whose source is not yet
 cited would carry `pending_source`, could only be chosen explicitly, and would be
 cited as "no source cited".
@@ -190,6 +190,7 @@ cited as "no source cited".
 | `aaoifi_ss21` | SS 21 as written: market cap decides, 30% tangible minimum (cl. 3/19) | deposits are all cash (either way); revenue as total income (stricter); physical assets at book value |
 | `sp_djim` | S&P Shariah / DJIM: under 30% of market cap, 5% income, no tangible test; cash plus securities | **looser**: sector list (cannabis, gold trading); day's market cap, not 36/24-month averages; deposits either way |
 | `msci` | MSCI Islamic: 33.33% of total assets; cash plus securities | **looser**: no 70% liquid-assets cap; sector list (defense, cannabis); deposits either way |
+| `msci_m` | MSCI Islamic M-Series: 33.33% of the 36-month month-end average market cap; cash plus securities | **looser**: no 49% liquid-assets cap; sector list (defense, cannabis); deposits either way; SEC share counts, not MSCI's |
 | `ftse_yasaar` | FTSE Yasaar: under 33.333% of total assets; cash plus securities | **looser**: no 50% liquid-assets cap; sector list (defense, non-halal food); deposits either way |
 | `sc_malaysia` | SC Malaysia: under 33% of total assets | **looser**: dividends from non-compliant holdings not counted; sector list (non-halal food) |
 | `kmi` | Pakistan KMI: under 33% of total assets, illiquid assets at least 25%; finance leases count as debt | **looser**: no share-price test; right-of-use assets count as tangible; non-compliant dividends, hire purchase and preference shares not counted |
@@ -204,6 +205,28 @@ age. Each departure starts with which way it cuts (`Stricter`, `Looser` or `Eith
 and is in `rulings.<point>.profile_deviation` and in a "Not the profile source's own
 method" sentence at the end of the report, followed by "Can be looser than the source of
 profile ... on:" listing the points that may pass a stock the source would fail.
+
+**Market-cap date.** `provider_current` divides by the data provider's market cap on
+the screening day. The others need `UnifiedProvider` (any other provider gives an unknown
+market cap) and build it from Yahoo's daily close, which Yahoo restates for later splits
+but not for dividends, times the SEC shares-outstanding count:
+
+- `statement_date`: the last close on or before the balance-sheet date (at most 7 days
+  earlier) times the latest count on or before it (at most 120 days earlier).
+- `average_36m_month_end`: the mean of the last close of each of the 36 whole months
+  before the screening month, each with the latest count on or before it.
+- `average_24m_daily`: the mean over every close from 24 months before the screening day
+  to the day before it.
+
+Each count is multiplied by every split after its own date, so a pre-split price never
+meets a post-split count. Only the first filing to report a count is read (later filings
+restate it for splits), and a count with a split between its date and its filing is not
+used. A multi-class issuer's statement-date count is every class from that period's 10-K
+or 10-Q in the screened class's units by economic weight (`share_classes.json`); its
+averages are unknown. A missing price or count leaves the market cap unknown, so the
+market-cap method is `insufficient_data`; today's figure is never put in its place.
+`result.market_cap_basis` and the report give the method, value, date or window, and the
+price and share-count inputs.
 
 ```python
 engine = ScreenEngine(provider, profile="msci")

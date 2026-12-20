@@ -52,6 +52,14 @@ tags of `sharia_screener/data/balance_sheet_tags.json` from live companyfacts, k
 filed on or before each file's latest earlier `filed` date, so every other figure stays as recorded.
 TAP and LVS were left as they were: their screen never reads financials.
 
+**Added 2026-12-20 (market_cap_date):** `yahoo_history_<t>.json` (daily `Close` with
+`auto_adjust=False`, split-adjusted but not dividend-adjusted, and splits, 2023-06-01 to
+2026-12-17) and `sec_share_history_<t>.json` (companyfacts `dei:EntityCommonStockSharesOutstanding`
+and `us-gaap:CommonStockSharesOutstanding`, entries ending 2023-01-01 to 2026-12-17, no
+`frame` key) for NVDA (10-for-1 split on 2024-06-10) and AAPL, recorded with
+`scripts/record_market_cap_fixtures.py`. `tests/test_market_cap_date.py` merges the share
+tags into the companyfacts it serves and adds `history()` to the recorded Yahoo ticker.
+
 ## Re-recording
 
 Needs network and an SEC User-Agent (`Name email@example.com`). The script reads only the

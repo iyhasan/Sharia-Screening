@@ -9,6 +9,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Optional
 
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
+from sharia_screener import market_cap_history
 from sharia_screener.industry import classify_industry, describe, excluded_company, industry_unknown
 from sharia_screener.models import ScreeningResult
 from sharia_screener.providers.base import DataProvider
@@ -252,6 +253,25 @@ class ScreenEngine:
             if period["stale"]:
                 age += f", over the {period['max_age_months']}-month limit,"
         return f"Statements: {dates}; {age} on {period['screened_on']} (limit {period['max_age_months']} months)."
+
+    def _market_cap(self, ticker: str, financials):
+        """The financials with the market cap the market_cap_date ruling asks for, and where it came from."""
+        method = self.rulings.value("market_cap_date")
+        if method == "provider_current":
+            return financials, {"method": method, "value": financials.market_cap, "unknown_reason": None}
+        lookup = getattr(self.provider, "market_cap_for", None)
+        if lookup is None:
+            basis = {"method": method, "value": None,
+                     "unknown_reason": "the data provider has no price or share-count history"}
+        else:
+            basis = lookup(ticker, method, financials, self.today or _today())
+        reasons = dict(financials.unknown_reasons or {})
+        if basis["value"] is None:
+            # Never today's figure in its place: that is a different ruling.
+            reasons["market_cap"] = f"market_cap_date={method}: {basis['unknown_reason']}"
+        # The provider's note describes its current market cap, which is not the one used.
+        notes = [n for n in financials.estimation_notes if not n.startswith("market cap is current")]
+        return replace(financials, market_cap=basis["value"], unknown_reasons=reasons, estimation_notes=notes), basis
 
     def _exact_ratio(self, numerator: Decimal, denominator: Decimal) -> Optional[Decimal]:
         try:
@@ -637,6 +657,7 @@ class ScreenEngine:
                 raise UpstreamDataError(f"Missing financial data for {ticker}")
             return self._insufficient_data_result(ticker, "missing_required_data", **industry)
 
+        financials, market_cap_basis = self._market_cap(ticker, financials)
         financials = self._apply_scopes(financials)
         financials = self._income_denominator(financials)
         problems = self._invalid_financials(financials)
@@ -694,6 +715,7 @@ class ScreenEngine:
             result = None
         if result is not None:
             result.data_period = period
+            result.market_cap_basis = market_cap_basis
             result.report += period_note
             return result
         # More shares than exist is a typo or a one-class share count, and either way the
@@ -940,6 +962,8 @@ class ScreenEngine:
             share_count_methods=methods,
             data_period=period,
             non_permissible_income_coverage=getattr(financials, "non_permissible_income_coverage", ""),
+            market_cap_basis=market_cap_basis,
         )
-        result.report = self._report(result) + period_note + industry_note
+        market_note = " " + market_cap_history.describe(market_cap_basis)
+        result.report = self._report(result) + period_note + market_note + industry_note
         return result

@@ -50,6 +50,12 @@ or tracker record they implement. Results carry `methodology_version`.
   (18-month statement age, both methods must pass, 0.3333 tangible minimum, market cap
   of the day) cite the owner's ruling alone, and every departure of a named profile from
   its source says whether it is stricter, looser or either.
+- `market_cap_date` variants `statement_date`, `average_36m_month_end` (MSCI M-Series) and
+  `average_24m_daily` (FTSE IdealRatings) are supported: Yahoo's split-adjusted close times
+  the SEC share count moved to the same split basis; unknown, never today's figure, when
+  either is missing. New profile `msci_m`. Every result has `market_cap_basis` with the
+  method, value, date or window and inputs (feature 6b20786f3df7e2e2472a1c8c).
+  `owner_default` keeps `provider_current` while the owner's question is open.
 - New decision points `npi_denominator` (revenue, as the providers give it) and
   `npi_scope`; their other positions are unsupported.
 - Non-permissible income from reported filings (feature 6b20c6f457747c61ea7eb5b4,

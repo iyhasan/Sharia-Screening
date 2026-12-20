@@ -1,0 +1,91 @@
+"""The market cap a market_cap_date ruling asks for, from Yahoo prices and SEC share counts."""
+from __future__ import annotations
+
+import calendar
+from dataclasses import replace
+from datetime import date, timedelta
+
+from sharia_screener import market_cap_history as history
+from sharia_screener.datasources.sec_filing_source import SecFilingSource, balance_sheet_classes
+from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
+from sharia_screener.datasources.share_classes import issuer_classes
+from sharia_screener.datasources.yfinance_source import YFinanceSource
+from sharia_screener.exceptions import UpstreamDataError
+from sharia_screener.models import Financials
+
+# Prices are read from this far before a window, so the splits after every share count used are seen.
+_HISTORY_MARGIN = timedelta(days=history.SHARE_COUNT_MAX_AGE_DAYS + history.PRICE_LOOKBACK_DAYS)
+
+
+def _add_months(day: date, months: int) -> date:
+    index = day.year * 12 + day.month - 1 + months
+    year, month = index // 12, index % 12 + 1
+    return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
+
+
+class MarketCapSource:
+    def __init__(self, sec: SecXbrlSource, filings: SecFilingSource, yf: YFinanceSource):
+        self.sec, self.filings, self.yf = sec, filings, yf
+
+    def market_cap(self, ticker: str, method: str, financials: Financials, today: date) -> dict:
+        """{"method", "value", "unknown_reason", ...provenance}; value None when it cannot be computed."""
+        try:
+            return {"method": method, **self._compute(ticker, method, financials, today), "unknown_reason": None}
+        except (history.Unknown, UpstreamDataError) as exc:
+            return {"method": method, "value": None, "unknown_reason": str(exc)}
+
+    def _compute(self, ticker: str, method: str, financials: Financials, today: date) -> dict:
+        if method == "statement_date":
+            day = financials.balance_sheet_date
+            if day is None:
+                raise history.Unknown("the balance-sheet date is unknown")
+            closes, splits = self.yf.get_price_history(ticker, day - _HISTORY_MARGIN, today)
+            counts = history.unambiguous_counts(self._counts(ticker, financials, day), splits)
+            return history.on_date(day, closes, counts, splits)
+        if method == "average_36m_month_end":
+            start = history.month_start(today, 36)
+            closes, splits = self.yf.get_price_history(ticker, start - _HISTORY_MARGIN, today)
+            counts = history.unambiguous_counts(self._counts(ticker, financials, None), splits)
+            return history.month_end_average(today, 36, closes, counts, splits)
+        if method == "average_24m_daily":
+            start = _add_months(today, -24)
+            closes, splits = self.yf.get_price_history(ticker, start - _HISTORY_MARGIN, today)
+            counts = history.unambiguous_counts(self._counts(ticker, financials, None), splits)
+            return history.daily_average(today, start, closes, counts, splits)
+        raise history.Unknown(f"market_cap_date={method} has no price-history method")
+
+    def _counts(self, ticker: str, financials: Financials, day) -> list:
+        detail = financials.share_classes
+        if detail is None or detail.normalized is None:
+            problem = detail.problem if detail else "no share-class detail"
+            raise history.Unknown(f"the company's share classes are not known: {problem}")
+        if not detail.classes:
+            return history.sec_share_counts(self.sec.get_company_facts(ticker) or {})
+        if day is None:
+            raise history.Unknown("per-class share counts across the window would need every filing's "
+                                  "XBRL instance, which is not read; companyfacts drops per-class counts")
+        return [self._class_equivalent_count(ticker, day)]
+
+    def _class_equivalent_count(self, ticker: str, day: date) -> history.ShareCount:
+        # Classes valued at the screened class's price scaled by economic weight: the other
+        # classes may not trade (GOOGL class B), so no price of their own is available.
+        filing, filed = self.filings.filing_for_period(ticker, day.isoformat())
+        if filing is None:
+            raise history.Unknown(f"no SEC 10-K or 10-Q XBRL instance for the period ending {day}")
+        issuer = issuer_classes(filing.cik)
+        if issuer is None or ticker.upper() not in issuer.tickers:
+            raise history.Unknown("the class weights are not on file (sharia_screener/data/share_classes.json)")
+        at_day = replace(filing, facts=tuple(f for f in filing.facts if f.end == day.isoformat()))
+        counts, problem = balance_sheet_classes(at_day, issuer.not_classes)
+        if problem or not counts:
+            raise history.Unknown(f"no per-class balance-sheet share count on {day} in SEC {filing.form} "
+                                  f"{filing.accession}" + (f" ({problem})" if problem else ""))
+        unweighted = sorted(set(counts) - set(issuer.weights))
+        if unweighted:
+            raise history.Unknown(f"no economic weight on file for {', '.join(unweighted)} in SEC {filing.form} "
+                                  f"{filing.accession} (sharia_screener/data/share_classes.json)")
+        screened = issuer.tickers[ticker.upper()]
+        shares = history.screened_class_equivalent(list(counts.items()), issuer.weights, screened)
+        return history.ShareCount(day, shares, date.fromisoformat(filed),
+                                  f"SEC {filing.form} {filing.accession} balance sheet, {len(counts)} classes "
+                                  f"in {screened} equivalents by economic weight")

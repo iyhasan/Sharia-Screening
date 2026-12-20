@@ -329,7 +329,12 @@ Notes:
 - **Market-cap date.** No source read takes market cap at today's price.
   AAOIFI-21 3/4/5 says percentages come from "the last budget or verified
   financial position". The index providers average 12, 24 or 36 months of
-  market cap; RAJHI-2024 (S) averages each quarter.
+  market cap; RAJHI-2024 (S) averages each quarter. How each averages:
+  MSCI §2.2 (M-Series) takes month-end market caps of the 36 months before the
+  rebalancing, or fewer months when less data exists; FTSE-IR §4.4 takes the "average
+  daily market capitalisation for the prior 24 months"; FR-IR §5.1 says "preceding
+  12-month average" without daily or month-end. SPSH and DJIM were not re-read (their PDFs
+  answer 403 to automated clients), so their frequency is not recorded.
 - **What counts as debt** (open question on the Methodology Rule): no source
   names convertible notes or credit lines. KMI counts finance leases, hire
   purchase and issued preference shares. ALBILAD presumes bank facilities
@@ -362,8 +367,11 @@ Notes:
 | `debt_scope.borrowings` | Loans, notes, bonds, convertibles, commercial paper and drawn credit lines; finance leases left out where the filing separates them | AAOIFI-21 3/4/2 ("loan on interest"); DJIM; FR-IR; SC-MY; OJK (none names leases) | **Yes** (as before; open question) |
 | `debt_scope.borrowings_and_finance_leases` | Borrowings plus finance-lease liabilities | KMI brochure §1.1.1 | No (KMI profile) |
 | `market_cap_date.screen_date` | Market cap at the screening date | none found | **Yes** (open question) |
-| `market_cap_date.statement_date` | Market cap at the balance-sheet date | AAOIFI-21 3/4/5 read with 3/4/2 (inference, not stated) | No |
-| `market_cap_date.average_12m` / `_24m` / `_36m` | Average market cap over 12, 24 or 36 months | FR-IR; DJIM, FTSE-IR; SPSH, MSCI M-Series | No |
+| `market_cap_date.statement_date` | Market cap at the balance-sheet date | AAOIFI-21 3/4/5 read with 3/4/2 (inference, not stated) | No (supported) |
+| `market_cap_date.average_36m_month_end` | Mean of the 36 month-end market caps before the rebalancing | MSCI §2.2 (M-Series) | No (supported) |
+| `market_cap_date.average_24m_daily` | Mean daily market cap over the prior 24 months | FTSE-IR §4.4 | No (supported) |
+| `market_cap_date.average_12m` | Average market cap over the preceding 12 months | FR-IR §5.1 (daily or month-end not stated) | No (unsupported) |
+| `market_cap_date.average_24m` / `_36m` | DJIM's 24-month and S&P's 36-month averages | DJIM; SPSH (frequency not recorded here; the PDFs refuse automated reads) | No (unsupported) |
 
 ---
 

@@ -112,3 +112,7 @@ class ScreeningResult:
     rulings: Dict[str, dict] = field(default_factory=dict)
     # As the provider gave it on Financials; "" when no financials were read.
     non_permissible_income_coverage: str = ""
+    # The market cap the market-cap method divided by: method (the market_cap_date variant),
+    # value, and its date or averaging window with the price and SEC share-count inputs;
+    # value None with unknown_reason when it could not be computed.
+    market_cap_basis: dict = field(default_factory=dict)

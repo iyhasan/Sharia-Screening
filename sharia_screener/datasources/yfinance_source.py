@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 from typing import Callable, Optional
 
 import yfinance as yf
 
 from sharia_screener.exceptions import UpstreamDataError
+from sharia_screener.market_cap_history import Split
 
 
 def _finite_decimal(value) -> Optional[Decimal]:
@@ -121,3 +123,24 @@ class YFinanceSource:
             "cash_equivalents": cash_equivalents,
             "interest_bearing_debt": interest_bearing_debt,
         }
+
+    def get_price_history(self, ticker: str, start: date, end: date) -> tuple[dict, list]:
+        """Daily closes from start to end (both included) and the splits in that range.
+
+        auto_adjust=False: Close is restated for splits but not for dividends ("Adj Close" is).
+        """
+        frame = _fetch(ticker, "price history", lambda: yf.Ticker(ticker).history(
+            start=start.isoformat(), end=(end + timedelta(days=1)).isoformat(),
+            interval="1d", auto_adjust=False, actions=True))
+        closes, splits = {}, []
+        if frame is None or frame.empty:
+            return closes, splits
+        for stamp, row in frame.iterrows():
+            day = stamp.date()
+            close = _finite_decimal(row.get("Close"))
+            if close is not None and close > 0:
+                closes[day] = close
+            ratio = _finite_decimal(row.get("Stock Splits"))
+            if ratio:
+                splits.append(Split(day, ratio))
+        return closes, splits

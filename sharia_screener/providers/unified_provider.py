@@ -10,6 +10,7 @@ from sharia_screener.models import CompanyProfile, Financials, ShareClass, Share
 from sharia_screener.providers.base import DataProvider
 from sharia_screener.screening import PROHIBITED_KEYWORDS, matches_keyword
 from sharia_screener.datasources.yfinance_source import YFinanceSource
+from sharia_screener.datasources.market_cap_source import MarketCapSource
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
 from sharia_screener.datasources.sec_filing_source import (
     SecFilingSource,
@@ -416,3 +417,7 @@ class UnifiedProvider(DataProvider):
             )
         except Exception as exc:
             raise ValidationError(f"Invalid numeric data from unified provider for {ticker.upper()}") from exc
+
+    def market_cap_for(self, ticker: str, method: str, financials: Financials, today: date) -> dict:
+        """The market cap a market_cap_date ruling other than provider_current asks for, with its inputs."""
+        return MarketCapSource(self.sec, self.filings, self.yf).market_cap(ticker, method, financials, today)
