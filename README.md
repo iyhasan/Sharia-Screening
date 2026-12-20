@@ -69,6 +69,12 @@ not disclose) is **unknown, never 0**. The screens that need it are `unknown`, a
 - one exception fails a screen whose input is unknown: when the known part of
   non-permissible income (prohibited segment revenue) is alone over 5% of total income,
   the `non_permissible_income` screen fails, though its ratio stays `null`.
+- an upper bound on interest income (a tag for interest plus dividends or other income)
+  is named in the reason but never used (docs/ESTIMATES.md §2).
+
+`non_permissible_income_coverage` says how much of non-permissible income was measured:
+`complete` (interest income and the 10-K's segment revenue, as far as its segments show),
+`lower_bound` or `unknown`.
 
 Fields added alongside the existing ones (nothing was removed or renamed):
 
@@ -155,7 +161,7 @@ default) is the owner's rulings of 2026-12-17 and gives the behaviour described 
 | `deposits_threshold` | the same, plus `none` (no deposits test) |
 | `deposits_scope` | `cash_and_equivalents`; `cash_plus_interest_bearing_securities`†, `interest_bearing_only`† |
 | `non_permissible_income_threshold` | `aaoifi_5pct`, `five_pct`, `zero` |
-| `npi_denominator` | `revenue` (what the providers give as `total_income`); `revenue_plus_interest`†, `total_income`† |
+| `npi_denominator` | `revenue` (what the providers give as `total_income`), `revenue_plus_interest` (revenue plus SEC interest income outside it; unknown when that is); `total_income`† |
 | `npi_scope` | `interest_and_prohibited_revenue`; `include_noncompliant_dividends`† |
 | `tangible_assets_minimum` | `one_third_4dp` (0.3333), `exact_one_third`, `thirty_percent`, `kmi_25pct`, `majority_51pct`, `none_operating_company`, `no_test` |
 | `tangible_scope`, `tangible_value` | `physical_only`, `book`; `assets_benefits_rights`†, `market`† |

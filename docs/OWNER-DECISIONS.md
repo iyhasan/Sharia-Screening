@@ -12,6 +12,12 @@ updated. Agents do not settle these.
 - [ ] **Non-permissible income** (rule: Non-permissible income ratio). Interest income alone
   is a lower bound: may it support a compliant verdict and a purification
   amount? Do dividends count? Is total income revenue only?
+  Added 2026-12-20 (docs/ESTIMATES.md §2): may a tag for interest plus
+  dividends or other income (an upper bound), or MSFT's `InvestmentIncomeNet`,
+  fail a stock when no interest-only tag is reported (today it is named, never
+  used)? Is "complete" coverage, which sees only prohibited activities that are
+  their own segment, enough for a compliant verdict? A segment named "X and other"
+  is not counted: confirm.
 
 ## Other inputs and limits
 

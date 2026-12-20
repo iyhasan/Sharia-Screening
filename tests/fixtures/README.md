@@ -60,3 +60,8 @@ Pass tickers to record others; recording some keeps the others in `sec_company_t
 latest annual filing. Re-recording changes the figures, so update the expected
 values in `tests/test_recorded_*.py` and this file's date. Each such change is worth a look:
 a moved figure can mean a parsing change, not just a new filing.
+
+**Added 2026-12-20 (interest income tags):** `InvestmentIncomeInterestAndDividend` (AAPL, MSFT),
+`InvestmentIncomeNet` (MSFT) and `InterestIncomeOther` (GOOGL) from live companyfacts, keeping
+only facts filed on or before each file's latest earlier `filed` date, so every other figure
+stays as recorded. The segment reader uses the `sec_filing_*.xml` instances as recorded.

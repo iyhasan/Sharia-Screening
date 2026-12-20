@@ -29,6 +29,18 @@ or tracker record they implement. Results carry `methodology_version`.
   its source says whether it is stricter, looser or either.
 - New decision points `npi_denominator` (revenue, as the providers give it) and
   `npi_scope`; their other positions are unsupported.
+- Non-permissible income from reported filings (feature 6b20c6f457747c61ea7eb5b4,
+  docs/ESTIMATES.md §2): interest income is read as reported, reported zero or not
+  reported, from interest-only tags (`InterestIncomeOther` added); tags that add
+  dividends or other income are recorded as an upper bound and never used, and
+  `InterestAndDividendIncomeOperating` is no longer taken as interest income. Prohibited
+  segment revenue is read from the 10-K's inline XBRL instance (the old reader read
+  none), one business or product axis at a time, in Decimal. Results state
+  `non_permissible_income_coverage`. `owner_default` verdicts are unchanged for AAPL,
+  MSFT, NVDA, KO and WMT.
+- `npi_denominator=revenue_plus_interest` is supported and chosen by the `sp_djim`,
+  `msci` and `fr_idealratings` profiles, whose sources divide by revenue plus interest
+  income; it is unknown, not revenue alone, when interest income is.
 - Custom `thresholds=` make the profile `custom` and are no longer cited as AAOIFI's.
 - The deposits figure (all cash and cash equivalents) is cited to the index providers'
   scope, decision point `deposits_scope`, not to AAOIFI §3/4/3, which counts
