@@ -10,6 +10,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Optional
 
+from sharia_screener.datasources import balance_sheet
 from sharia_screener.exceptions import ConfigurationError, UpstreamDataError
 
 ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A"}
@@ -131,31 +132,25 @@ class SecXbrlSource:
         entry = self._select(facts, tags, lambda e: not e.get("start") and e["end"] == on)
         return Decimal(str(entry["val"])) if entry else None
 
-    def _interest_bearing_debt(self, facts: dict, on: Optional[str]) -> Optional[Decimal]:
-        # Tag precedence (docs/ESTIMATES.md): LongTermDebt already includes
-        # LongTermDebtCurrent, and DebtCurrent already includes both
-        # LongTermDebtCurrent and ShortTermBorrowings.
-        def at(tag):
+    @staticmethod
+    def _dated(facts: dict, tag: str, on: Optional[str]) -> bool:
+        return any(not e.get("start") and e.get("end") == on
+                   for e in facts.get(tag, {}).get("units", {}).get("USD", []))
+
+    def _interest_bearing_debt(self, facts: dict, on: Optional[str]) -> balance_sheet.Debt:
+        # The tag table and its rules: data/balance_sheet_tags.json, docs/ESTIMATES.md section 4b.
+        if on is None:
+            return balance_sheet.Debt(problem="no balance-sheet date")
+        def instant(tag):
             return self._instant(facts, [tag], on)
 
-        long_term = at("LongTermDebt")
-        lt_current = at("LongTermDebtCurrent")
-        lt_noncurrent = at("LongTermDebtNoncurrent")
-        if lt_noncurrent is None and long_term is not None and lt_current is not None:
-            lt_noncurrent = long_term - lt_current
-
-        debt_current = at("DebtCurrent")
-        if debt_current is not None:
-            # Without the non-current part, adding long-term debt would count its current portion twice.
-            return None if lt_noncurrent is None else debt_current + lt_noncurrent
-
-        if long_term is None and (lt_current is not None or lt_noncurrent is not None):
-            long_term = (lt_current or Decimal("0")) + (lt_noncurrent or Decimal("0"))
-        short_term = at("ShortTermBorrowings")
-        if short_term is None:
-            short_term = at("CommercialPaper")
-        parts = [p for p in (long_term, short_term) if p is not None]
-        return sum(parts, Decimal("0")) if parts else None
+        debt = balance_sheet.interest_bearing_debt(instant, lambda tag: self._dated(facts, tag, on))
+        if debt.problem == balance_sheet.NO_DEBT_TAG:
+            none, note = balance_sheet.reports_no_debt(instant)
+            if none:
+                return balance_sheet.Debt(Decimal("0"), Decimal("0"), Decimal("0"), [], [note])
+            debt.problem += f"; {note}"
+        return debt
 
     def _tangible_assets(self, facts: dict, on: Optional[str]) -> tuple[Optional[Decimal], list[str]]:
         # Owner ruling 2026-12-17: real assets only; cash, receivables and net tangible
@@ -221,8 +216,14 @@ class SecXbrlSource:
         total_assets = Decimal(str(assets["val"])) if assets else None
         tangible_assets, tangible_notes = self._tangible_assets(facts, balance_date)
         cash = self._instant(facts, ["CashAndCashEquivalentsAtCarryingValue"], balance_date)
+        securities, securities_notes, securities_problem = (None, [], "no balance-sheet date")
+        if balance_date:
+            securities, securities_notes, securities_problem = balance_sheet.interest_bearing_securities(
+                lambda tag: self._instant(facts, [tag], balance_date),
+                lambda tag: self._dated(facts, tag, balance_date), cash,
+            )
 
-        interest_bearing_debt = self._interest_bearing_debt(facts, balance_date)
+        debt = self._interest_bearing_debt(facts, balance_date)
 
         # A cover-page fact: in the dei taxonomy, dated after the balance sheet.
         shares = self._select(
@@ -258,8 +259,15 @@ class SecXbrlSource:
             "total_assets": total_assets,
             "tangible_assets": tangible_assets,
             "tangible_assets_notes": tangible_notes,
-            "interest_bearing_debt": interest_bearing_debt,
+            # Borrowings: the figure under the default debt_scope; finance leases apart.
+            "interest_bearing_debt": debt.borrowings,
+            "finance_leases": debt.finance_leases,
+            "debt_notes": debt.notes,
+            "debt_problem": debt.problem,
             "cash_equivalents": cash,
+            "interest_bearing_securities": securities,
+            "securities_notes": securities_notes,
+            "securities_problem": securities_problem,
             "shares_outstanding": shares_outstanding,
             "interest_income": interest_income,
             "as_of": as_of,
