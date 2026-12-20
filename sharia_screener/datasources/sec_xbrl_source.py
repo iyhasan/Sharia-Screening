@@ -5,7 +5,6 @@ import json
 import os
 import urllib.error
 import urllib.request
-import xml.etree.ElementTree as ET
 from datetime import date
 from decimal import Decimal
 from typing import Optional
@@ -28,6 +27,19 @@ PROPERTY_TAGS = [
 ]
 INVENTORY_TAGS = ["InventoryNet", "InventoryNetOfAllowancesCustomerAdvancesAndProgressBillings"]
 OPERATING_ROU_TAGS = ["OperatingLeaseRightOfUseAsset"]
+
+# Interest income, read for revenue's annual period; docs/ESTIMATES.md section 2.
+# Interest only: the figure. Operating interest may already be inside revenue.
+# InterestIncomeOther is interest "classified as other" (Alphabet's whole interest line).
+INTEREST_TAGS = {"InvestmentIncomeInterest": False, "InterestIncomeOther": False, "InterestIncomeOperating": True}
+# Interest plus something else (dividends, other income): never below interest income.
+# InvestmentIncomeNet is net of investment expense, so only roughly an upper bound.
+INTEREST_UPPER_BOUND_TAGS = {
+    "InvestmentIncomeInterestAndDividend": True,
+    "InterestAndDividendIncomeOperating": True,
+    "InterestAndOtherIncome": True,
+    "InvestmentIncomeNet": False,
+}
 
 
 class SecXbrlSource:
@@ -185,6 +197,40 @@ class SecXbrlSource:
         notes.insert(0, "tangible_assets = real assets only: " + " + ".join(parts))
         return total, notes
 
+    def _interest_income(self, facts: dict, start: str, end: str) -> dict:
+        """Interest income for one annual period: reported, reported zero or not reported.
+
+        Not reported stays unknown (owner ruling 2026-12-17). An upper bound is recorded
+        beside it for the caller and is never the value, except that a strict upper
+        bound of 0 shows the interest income is 0.
+        """
+        def period(tag):
+            entry = self._select(facts, [tag], lambda e: e.get("start") == start and e["end"] == end)
+            return None if entry is None else Decimal(str(entry["val"]))
+
+        exact = {t: v for t in INTEREST_TAGS if (v := period(t)) is not None}
+        bounds = {t: v for t in INTEREST_UPPER_BOUND_TAGS if (v := period(t)) is not None}
+        detail = {"status": "not_reported", "value": None, "tag": None, "operating": None,
+                  "period": f"FY {start} to {end}", "upper_bound": None, "notes": []}
+        if exact:
+            # Two interest-only tags may overlap, so the larger stands alone, never their sum.
+            tag, value = max(exact.items(), key=lambda kv: kv[1])
+            detail.update(value=value, tag=tag, operating=INTEREST_TAGS[tag],
+                          status="reported_zero" if value == 0 else "reported")
+            detail["notes"] += [f"{t} {v} also reported, not added: it may overlap {tag}"
+                                for t, v in exact.items() if t != tag]
+            return detail
+        strict = {t: v for t, v in bounds.items() if INTEREST_UPPER_BOUND_TAGS[t]}
+        if strict and min(strict.values()) == 0:
+            tag = min(strict, key=strict.get)
+            detail.update(value=Decimal("0"), tag=tag, operating=False, status="reported_zero")
+            detail["notes"].append(f"{tag} is 0, and it includes all interest income, so interest income is 0")
+            return detail
+        if bounds:
+            tag, value = min((strict or bounds).items(), key=lambda kv: kv[1])
+            detail["upper_bound"] = {"tag": tag, "value": value, "strict": tag in strict}
+        return detail
+
     def get_financials(self, ticker: str) -> dict:
         facts_payload = self.get_company_facts(ticker)
         if not facts_payload:
@@ -234,18 +280,7 @@ class SecXbrlSource:
         )
         shares_outstanding = Decimal(str(shares["val"])) if shares else None
 
-        # One tag, most inclusive first: InterestAndDividendIncomeOperating includes InterestIncome.
-        interest = self._select(
-            facts,
-            [
-                "InterestAndDividendIncomeOperating",
-                "InterestIncome",
-                "InvestmentIncomeInterest",
-                "InterestIncomeNonoperating",
-            ],
-            lambda e: e.get("start") == fy_start and e["end"] == fy_end,
-        )
-        interest_income = Decimal(str(interest["val"])) if interest else None
+        interest = self._interest_income(facts, fy_start, fy_end) if revenue else None
 
         periods = []
         if balance_date:
@@ -269,104 +304,8 @@ class SecXbrlSource:
             "securities_notes": securities_notes,
             "securities_problem": securities_problem,
             "shares_outstanding": shares_outstanding,
-            "interest_income": interest_income,
+            "interest_income_detail": interest,
             "as_of": as_of,
             "balance_sheet_date": balance_date,
             "income_period_end": fy_end,
         }
-
-    def get_revenue_segments(self, ticker: str) -> list[dict]:
-        cik = self._get_cik(ticker)
-        if not cik:
-            return []
-
-        submissions = self._fetch_json(self.SUBMISSIONS_URL.format(cik=cik))
-        recent = submissions.get("filings", {}).get("recent", {})
-        form_list = recent.get("form", [])
-        accession_list = recent.get("accessionNumber", [])
-        primary_doc_list = recent.get("primaryDocument", [])
-
-        # pick latest 10-K/10-Q
-        accession = None
-        primary_doc = None
-        for form, acc, doc in zip(form_list, accession_list, primary_doc_list):
-            if form in {"10-K", "10-Q"}:
-                accession = acc
-                primary_doc = doc
-                break
-        if not accession or not primary_doc:
-            return []
-
-        accession_nodash = accession.replace("-", "")
-        base_url = f"https://data.sec.gov/Archives/edgar/data/{int(cik)}/{accession_nodash}/"
-
-        # try primary doc as instance; if not XML, bail
-        if not primary_doc.endswith((".xml", ".xbrl")):
-            return []
-
-        xbrl_text = self._fetch_text(base_url + primary_doc)
-
-        # parse XML
-        try:
-            root = ET.fromstring(xbrl_text)
-        except ET.ParseError as exc:
-            raise UpstreamDataError("SEC XBRL instance could not be parsed") from exc
-        ns = {
-            "xbrli": "http://www.xbrl.org/2003/instance",
-            "xbrldi": "http://xbrl.org/2006/xbrldi",
-        }
-
-        # map context id -> (end_date, segment_names)
-        context_map = {}
-        for context in root.findall("xbrli:context", ns):
-            ctx_id = context.attrib.get("id")
-            period = context.find("xbrli:period", ns)
-            end_date = None
-            if period is not None:
-                end_el = period.find("xbrli:endDate", ns)
-                if end_el is not None and end_el.text:
-                    end_date = end_el.text
-
-            segment_names = []
-            segment = context.find("xbrli:entity/xbrli:segment", ns)
-            if segment is not None:
-                for member in segment.findall("xbrldi:explicitMember", ns):
-                    if member.text:
-                        segment_names.append(member.text.split(":")[-1].replace("Member", ""))
-
-            context_map[ctx_id] = (end_date, segment_names)
-
-        # collect revenue facts with segments
-        revenue_tags = {
-            "Revenues",
-            "SalesRevenueNet",
-            "RevenueFromContractWithCustomerExcludingAssessedTax",
-        }
-
-        segments = {}
-        latest_date = None
-
-        for elem in root.iter():
-            tag = elem.tag.split("}")[-1]
-            if tag not in revenue_tags:
-                continue
-            ctx = elem.attrib.get("contextRef")
-            if not ctx or ctx not in context_map:
-                continue
-            end_date, segs = context_map[ctx]
-            if not segs or end_date is None:
-                continue
-            try:
-                val = Decimal(elem.text)
-            except Exception:
-                continue
-
-            if latest_date is None or end_date > latest_date:
-                latest_date = end_date
-                segments = {}
-
-            if end_date == latest_date:
-                for seg in segs:
-                    segments[seg] = segments.get(seg, Decimal("0")) + val
-
-        return [{"name": k, "revenue": float(v)} for k, v in segments.items()]

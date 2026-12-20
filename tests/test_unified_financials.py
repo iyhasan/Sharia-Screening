@@ -4,10 +4,19 @@ from decimal import Decimal
 import pytest
 
 from sharia_screener import ScreenEngine, UnifiedProvider
+from sharia_screener.datasources.sec_filing_source import Fact, Filing
 from sharia_screener.exceptions import UpstreamDataError
 
 
-def sec_financials(**overrides):
+def interest_detail(value, status=None, upper_bound=None):
+    return {
+        "status": status or ("not_reported" if value is None else "reported"),
+        "value": value, "tag": None if value is None else "InvestmentIncomeInterest", "operating": False,
+        "period": "FY 2025-10-01 to 2026-09-30", "upper_bound": upper_bound, "notes": [],
+    }
+
+
+def sec_financials(interest_income=Decimal("5"), **overrides):
     figures = {
         "interest_bearing_debt": Decimal("100"),
         "total_income": Decimal("1000"),
@@ -15,7 +24,7 @@ def sec_financials(**overrides):
         "tangible_assets": Decimal("1500"),
         "cash_equivalents": Decimal("50"),
         "shares_outstanding": Decimal("10"),
-        "interest_income": Decimal("5"),
+        "interest_income_detail": interest_detail(interest_income),
         "as_of": "balance sheet 2026-09-30; income FY 2025-10-01 to 2026-09-30",
         "balance_sheet_date": "2026-09-30",
         "income_period_end": "2026-09-30",
@@ -48,9 +57,6 @@ class FakeSec:
     def get_financials(self, ticker):
         return self.financials
 
-    def get_revenue_segments(self, ticker):
-        return self.segments
-
 
 class FakeYahoo:
     def __init__(self, financials=None, market=None, summary=""):
@@ -73,10 +79,26 @@ class NoFilings:
         return None
 
 
+class SegmentFiling:
+    """A 10-K for the income period whose business segments are FakeSec's segments and add up to revenue."""
+
+    def __init__(self, segments):
+        def revenue(value, *dims):
+            return Fact("us-gaap:Revenues", value, "USD", "2025-10-01", "2026-09-30", dims)
+
+        axis = "us-gaap:StatementBusinessSegmentsAxis"
+        facts = [revenue(s["revenue"], (axis, f"x:{s['name'].replace(' ', '')}Member")) for s in segments]
+        facts.append(revenue(sum((s["revenue"] for s in segments), Decimal("0"))))
+        self.filing = Filing("1", "0000000001-26-000001", "10-K", "2026-09-30", "", tuple(facts))
+
+    def latest_annual_filing(self, ticker):
+        return self.filing
+
+
 def build(sec, yahoo=None):
     unified = UnifiedProvider(sec_user_agent="sharia-screener-tests")
     unified.sec = sec
-    unified.filings = NoFilings()
+    unified.filings = SegmentFiling(sec.segments) if sec.segments else NoFilings()
     unified.yf = yahoo or FakeYahoo()
     return unified
 
@@ -137,9 +159,9 @@ def test_no_interest_or_segment_signal_leaves_non_permissible_income_unknown(sum
     financials = unified.get_financials("TEST")
 
     assert financials.non_permissible_income is None
-    assert financials.unknown_reasons == {
-        "non_permissible_income": "the SEC filing reports no interest income, so it is unknown, not 0"
-    }
+    assert financials.unknown_reasons["non_permissible_income"] == (
+        "the SEC filing reports no interest income, so it is unknown, not 0"
+    )
 
 
 def test_reported_interest_income_still_screens():
@@ -188,6 +210,78 @@ def test_segment_revenue_adds_to_reported_interest_income():
 
     assert financials.non_permissible_income == Decimal("25")
     assert financials.unknown_reasons == {}
+
+
+@pytest.mark.parametrize("names, expected", [
+    (["Brewery", "Casino", "Software"], Decimal("20")),  # members add up to revenue: summed
+    (["Brewery And Other", "Software"], None),  # a bundle is not counted
+])
+def test_prohibited_segments_on_one_axis(names, expected):
+    segments = [{"name": n, "revenue": Decimal("10") if n != "Software" else Decimal("970")} for n in names]
+    financials = build(FakeSec(sec_financials(interest_income=None), segments)).get_financials("TEST")
+
+    assert financials.non_permissible_income_floor == expected
+
+
+def test_axes_are_never_added_together():
+    sec = FakeSec(sec_financials(interest_income=None), [{"name": "Casino", "revenue": Decimal("40")},
+                                                         {"name": "Hotels", "revenue": Decimal("960")}])
+    unified = build(sec)
+    filing = unified.filings.filing
+    product = Fact("us-gaap:Revenues", Decimal("40"), "USD", "2025-10-01", "2026-09-30",
+                   (("srt:ProductOrServiceAxis", "x:GamingCasinoMember"),))
+    unified.filings.filing = Filing(filing.cik, filing.accession, "10-K", filing.report_date, "",
+                                    filing.facts + (product,))
+
+    assert unified.get_financials("TEST").non_permissible_income_floor == Decimal("40")
+
+
+def test_a_filing_for_another_period_gives_no_segments():
+    sec = FakeSec(sec_financials(interest_income=None, income_period_end="2025-09-30"),
+                  [{"name": "Casino", "revenue": Decimal("40")}])
+    financials = build(sec).get_financials("TEST")
+
+    assert financials.non_permissible_income_floor is None
+    assert "segment revenue: no SEC annual filing for the income period, so none was read" in financials.estimation_notes
+
+
+@pytest.mark.parametrize("interest, segments, coverage", [
+    (Decimal("5"), [{"name": "Software", "revenue": Decimal("1000")}], "complete"),
+    (Decimal("5"), [], "lower_bound"),  # no segments read
+    (Decimal("5"), [{"name": "Casino And Other", "revenue": Decimal("1000")}], "lower_bound"),
+    (None, [{"name": "Software", "revenue": Decimal("1000")}], "unknown"),
+])
+def test_result_states_whether_non_permissible_income_is_complete(interest, segments, coverage):
+    unified = build(FakeSec(sec_financials(interest), segments))
+
+    result = ScreenEngine(unified).screen("TEST", fail_on_insufficient_data=False)
+
+    assert result.non_permissible_income_coverage == coverage
+
+
+def test_reported_interest_income_names_its_tag_and_period():
+    financials = build(FakeSec(sec_financials())).get_financials("TEST")
+
+    assert "non_permissible_income includes SEC-reported interest income (InvestmentIncomeInterest, " \
+        "FY 2025-10-01 to 2026-09-30)" in financials.estimation_notes
+
+
+def test_reported_zero_interest_income_is_a_figure():
+    financials = build(FakeSec(sec_financials(Decimal("0")))).get_financials("TEST")
+
+    assert financials.non_permissible_income == Decimal("0")
+
+
+def test_an_upper_bound_is_named_but_never_used():
+    bound = {"tag": "InvestmentIncomeInterestAndDividend", "value": Decimal("1"), "strict": True}
+    sec = FakeSec(sec_financials(interest_income_detail=interest_detail(None, upper_bound=bound)))
+    financials = build(sec).get_financials("TEST")
+
+    assert financials.non_permissible_income is None
+    assert financials.non_permissible_income_floor is None
+    assert "; InvestmentIncomeInterestAndDividend 1 is an upper bound only and is not used" in (
+        financials.unknown_reasons["non_permissible_income"]
+    )
 
 
 def test_missing_non_permissible_income_screens_as_insufficient_data():

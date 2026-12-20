@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import date
 from decimal import Decimal
 from typing import Optional
@@ -14,6 +15,7 @@ from sharia_screener.datasources.sec_filing_source import (
     SecFilingSource,
     balance_sheet_classes,
     cover_share_count,
+    revenue_by_axis,
 )
 from sharia_screener.datasources.share_classes import issuer_classes
 
@@ -23,6 +25,13 @@ def _decimal_or_none(value) -> Optional[Decimal]:
 
 
 BALANCE_SHEET_FIELDS = ("interest_bearing_debt", "total_assets", "tangible_assets", "cash_equivalents")
+
+
+def _member_words(member: str) -> str:
+    """'brka:InsuranceCorporateAndOtherMember' -> 'Insurance Corporate And Other', for keyword matching."""
+    name = member.split(":")[-1]
+    name = name[: -len("Member")] if name.endswith("Member") else name
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", name)
 
 
 def _oldest_date(dates: list) -> Optional[date]:
@@ -98,21 +107,55 @@ class UnifiedProvider(DataProvider):
             prohibited = [k.lower() for k in PROHIBITED_KEYWORDS]
         return prohibited, allowed
 
-    def _estimate_non_permissible_from_segments(self, segments: list[dict]) -> Optional[Decimal]:
-        if not segments:
-            return None
+    def _prohibited_segments(self, segments: list[dict]) -> list[dict]:
         prohibited, allowed = self._segment_rules()
-        total = Decimal("0")
-        for seg in segments:
-            name = str(seg.get("name", "")).lower()
-            revenue = seg.get("revenue")
-            if revenue is None:
-                continue
-            if matches_keyword(name, allowed):
-                continue
-            if matches_keyword(name, prohibited):
-                total += Decimal(str(revenue))
-        return total
+        return [
+            seg for seg in segments
+            if not matches_keyword(seg["name"], allowed) and matches_keyword(seg["name"], prohibited)
+        ]
+
+    def _estimate_non_permissible_from_segments(self, segments: list[dict]) -> Decimal:
+        return sum((Decimal(str(seg["revenue"])) for seg in self._prohibited_segments(segments)), Decimal("0"))
+
+    def _segment_revenue(self, ticker: str, period_end: Optional[str], notes: list[str]) -> tuple[Optional[Decimal], bool]:
+        """Prohibited revenue in the latest 10-K's segment and product axes (None when none were
+        read), and whether some of it may be left out.
+
+        Axes are never added together: each is a split of the same revenue, so the largest
+        prohibited amount found on one axis stands. Within an axis whose members do not add
+        up to total revenue (members may nest), only the largest prohibited member counts.
+        """
+        try:
+            filing = self.filings.latest_annual_filing(ticker)
+        except UpstreamDataError as exc:
+            notes.append(f"segment revenue: SEC annual filing could not be read ({exc})")
+            return None, True
+        if filing is None or filing.report_date != period_end:
+            notes.append("segment revenue: no SEC annual filing for the income period, so none was read")
+            return None, True
+        source = f"SEC {filing.form} {filing.accession}"
+        totals, axes = revenue_by_axis(filing)
+        if not axes:
+            notes.append(f"segment revenue: {source} reports no revenue by business segment or product")
+            return None, True
+        best, found, bundled, nested = Decimal("0"), [], set(), False
+        for axis, members in axes.items():
+            matched = self._prohibited_segments([{"name": _member_words(m), "revenue": v} for m, v in members.items()])
+            # "Insurance And Other" (Berkshire) also holds unnamed businesses, so none of it is counted.
+            bundled.update(seg["name"] for seg in matched if matches_keyword(seg["name"], ["other"]))
+            matched = [seg for seg in matched if seg["name"] not in bundled]
+            values = [seg["revenue"] for seg in matched]
+            partition = sum(members.values()) in totals
+            amount = sum(values, Decimal("0")) if partition else max(values, default=Decimal("0"))
+            if amount > best:
+                nested = len(values) > 1 and not partition
+                best, found = amount, [f"{axis}: " + ", ".join(f"{seg['name']} {seg['revenue']}" for seg in matched)]
+        notes.append(f"segment revenue read from {source} ({', '.join(sorted(axes))}); prohibited: "
+                     + ("; ".join(found) if found else "none"))
+        if bundled:
+            notes.append(f"segment revenue: {', '.join(sorted(bundled))}: each names a prohibited activity together "
+                         "with others, so none of it is counted")
+        return best, bool(bundled) or nested
 
     def _share_counts(self, ticker: str, companyfacts: Optional[Decimal], notes: list[str]):
         """The equal-weight count (None leaves it to Yahoo) and the per-class detail.
@@ -262,28 +305,57 @@ class UnifiedProvider(DataProvider):
         # Owner ruling 2026-12-17: interest income the filer does not report is unknown,
         # not 0, so without it non-permissible income stays unknown even when segment
         # revenue is found; that revenue is then only part of the total.
-        interest_income = sec_fin.get("interest_income")
+        # A filer with no companyfacts at all gives no detail: not reported.
+        interest = sec_fin.get("interest_income_detail") or {"status": "not_reported", "value": None, "notes": []}
+        interest_income = interest.get("value")
+        estimation_notes.extend(f"interest_income: {n}" for n in interest["notes"])
 
-        try:
-            segments = self.sec.get_revenue_segments(ticker)
-        except UpstreamDataError as exc:
-            raise UpstreamDataError(f"SEC revenue segment lookup failed for {ticker.upper()}: {exc}") from exc
-        segment_estimate = self._estimate_non_permissible_from_segments(segments)
+        segment_estimate, segments_partial = self._segment_revenue(
+            ticker, sec_fin.get("income_period_end"), estimation_notes
+        )
 
         non_permissible_income = None
         non_permissible_income_floor = None
         if interest_income is None:
             non_permissible_income_floor = segment_estimate or None
             reason = "the SEC filing reports no interest income, so it is unknown, not 0"
+            bound = interest.get("upper_bound")
+            if bound:
+                kind = "an upper bound" if bound["strict"] else "roughly an upper bound (net of investment expense)"
+                reason += f"; {bound['tag']} {bound['value']} is {kind} only and is not used"
             if segment_estimate:
                 reason += f"; prohibited segment revenue of {segment_estimate} is only part of the total"
             unknown_reasons["non_permissible_income"] = reason
+            coverage = "unknown"
         else:
             non_permissible_income = interest_income
-            estimation_notes.append("non_permissible_income includes SEC-reported interest income")
-            if segment_estimate is not None:
+            word = "reports 0" if interest["status"] == "reported_zero" else "includes SEC-reported"
+            estimation_notes.append(
+                f"non_permissible_income {word} interest income ({interest['tag']}, {interest['period']})"
+            )
+            if segment_estimate:
                 non_permissible_income += segment_estimate
                 estimation_notes.append("non_permissible_income includes prohibited SEC segment revenues")
+            # Complete as far as the filing shows: a prohibited line inside a wider segment is never seen.
+            coverage = "lower_bound" if segment_estimate is None or segments_partial else "complete"
+            estimation_notes.append(f"non_permissible_income coverage: {coverage}" + (
+                "" if coverage == "complete" else " (prohibited segment revenue not fully measured)"
+            ))
+
+        # For npi_denominator=revenue_plus_interest: interest income that revenue does not already hold.
+        interest_outside_revenue = None
+        if "total_income" in from_yahoo:
+            unknown_reasons["interest_income_outside_revenue"] = (
+                "revenue is from Yahoo Finance and interest income from SEC, so their periods may differ"
+            )
+        elif interest_income is None:
+            unknown_reasons["interest_income_outside_revenue"] = "the SEC filing reports no interest income"
+        elif interest["operating"]:
+            unknown_reasons["interest_income_outside_revenue"] = (
+                f"{interest['tag']} is operating interest, which may already be inside revenue"
+            )
+        else:
+            interest_outside_revenue = interest_income
 
         # A Yahoo figure brings its own statement's date into the age check.
         balance_dates = []
@@ -339,6 +411,8 @@ class UnifiedProvider(DataProvider):
                 non_permissible_income_floor=_decimal_or_none(non_permissible_income_floor),
                 debt_components=debt_components,
                 deposit_components=deposit_components,
+                non_permissible_income_coverage=coverage,
+                interest_income_outside_revenue=interest_outside_revenue,
             )
         except Exception as exc:
             raise ValidationError(f"Invalid numeric data from unified provider for {ticker.upper()}") from exc

@@ -26,6 +26,34 @@ def test_no_interest_income_tag_leaves_non_permissible_income_unknown(unified, t
     assert "reports no interest income" in fin.unknown_reasons["non_permissible_income"]
 
 
+@pytest.mark.parametrize("ticker, accession", [
+    ("AAPL", "0000320193-26-000026"), ("MSFT", "0001193125-26-323660"), ("NVDA", "0001045810-26-000021"),
+])
+def test_inline_xbrl_segments_are_read_and_none_is_prohibited(unified, ticker, accession):
+    notes = unified.get_financials(ticker).estimation_notes
+    assert f"segment revenue read from SEC 10-K {accession} " \
+        "(srt:ProductOrServiceAxis, us-gaap:StatementBusinessSegmentsAxis); prohibited: none" in notes
+
+
+def test_brk_b_insurance_segment_is_the_known_part_of_non_permissible_income(unified):
+    fin = unified.get_financials("BRK-B")
+    assert fin.non_permissible_income is None
+    assert fin.non_permissible_income_floor == 104212 * M
+    assert "prohibited: us-gaap:StatementBusinessSegmentsAxis: Berkshire Hathaway Insurance Group 104212000000" in (
+        " ".join(fin.estimation_notes)
+    )
+    # Insurance bundled with other businesses is not counted as prohibited.
+    assert "segment revenue: Insurance And Other, Insurance Corporate And Other: each names a prohibited " \
+        "activity together with others, so none of it is counted" in fin.estimation_notes
+
+
+def test_nvda_non_permissible_income_is_interest_with_no_prohibited_segment(unified):
+    fin = unified.get_financials("NVDA")
+    assert fin.non_permissible_income == 2300 * M
+    assert "non_permissible_income includes prohibited SEC segment revenues" not in fin.estimation_notes
+    assert fin.non_permissible_income_coverage == "complete"
+
+
 def test_msft_unknown_interest_income_is_insufficient_data_not_compliant(unified):
     result = ScreenEngine(unified).screen("MSFT", fail_on_insufficient_data=False)
     assert result.status == "insufficient_data"

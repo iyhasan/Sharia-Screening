@@ -423,14 +423,13 @@
         },
         "revenue_plus_interest": {
           "value": "revenue_plus_interest",
-          "description": "Revenue plus all interest income.",
+          "description": "Revenue plus all interest income: the SEC interest income of the same year, added when it is not operating interest that revenue may already hold; otherwise the denominator is unknown (docs/ESTIMATES.md §2).",
           "citations": [
             {"key": "SPSH", "clause": "p. 7"},
             {"key": "DJIM", "clause": "Appendix A"},
             {"key": "MSCI", "clause": "§2.1 fn. 4"},
             {"key": "FR-IR", "clause": "§5.1"}
-          ],
-          "unsupported": "the data providers give revenue only as total_income"
+          ]
         },
         "total_income": {
           "value": "total_income",
@@ -442,7 +441,7 @@
             {"key": "OJK", "clause": "Arts. 2, 34"},
             {"key": "FTSE-IR", "clause": "§4.4"}
           ],
-          "unsupported": "the data providers give revenue only as total_income"
+          "unsupported": "other income is not an input: filings tag it only net of other expenses and losses (NonoperatingIncomeExpense), which can be below the interest income inside it"
         }
       }
     },
@@ -941,6 +940,7 @@
         "deposits_threshold": "index_30pct",
         "deposits_scope": "cash_plus_interest_bearing_securities",
         "non_permissible_income_threshold": "five_pct",
+        "npi_denominator": "revenue_plus_interest",
         "tangible_assets_minimum": "no_test",
         "headline_basis": "market_cap_only",
         "limit_comparison": "exclusive"
@@ -948,7 +948,6 @@
       "deviations": {
         "market_cap_date": "Either way: S&P averages market cap over 36 months and DJIM over 24; the screening day's market cap is used, as no history is an input.",
         "deposits_scope": "Either way: S&P and DJIM count cash plus interest-bearing securities; marketable securities and short-term investments are counted here even where they hold equity securities, which earn no interest (stricter), and the figure is unknown when other long-term investments may hold debt securities; debt securities in other assets are not seen (looser).",
-        "npi_denominator": "Stricter: S&P and DJIM divides non-permissible income by revenue plus all interest income; revenue alone is used here, a smaller denominator.",
         "purification_base": "Either way: S&P and DJIM give dividends times the non-permissible income ratio; the amount per share is given instead (wash_percentage is the ratio to apply).",
         "limit_comparison": "Stricter: the 2-point buffer kept for three periods before a status change is not modelled.",
         "sector_list": "Either way: the owner's table is looser on recreational cannabis, (S&P) advertising of prohibited goods and deferred trading of gold and silver, and (DJIM) non-defense weapons; it is stricter on card networks and on certified Islamic banks, which both exempt under conditions.",
@@ -963,6 +962,7 @@
         "deposits_threshold": "msci_one_third",
         "deposits_scope": "cash_plus_interest_bearing_securities",
         "non_permissible_income_threshold": "five_pct",
+        "npi_denominator": "revenue_plus_interest",
         "tangible_assets_minimum": "no_test",
         "headline_basis": "total_assets_only"
       },
@@ -971,7 +971,7 @@
         "limit_comparison": "Either way: MSCI applies 30% to new entrants and keeps members up to 35% for three reviews; 33.33% applies to every stock here.",
         "deposits_scope": "Either way: MSCI counts cash plus interest-bearing securities; marketable securities and short-term investments are counted here even where they hold equity securities, which earn no interest (stricter), and the figure is unknown when other long-term investments may hold debt securities; debt securities in other assets are not seen (looser).",
         "debt_threshold": "Stricter: MSCI leaves Sharia-compliant debt out for GCC, Bangladesh, Egypt, Indonesia, Malaysia, Pakistan and Turkey; the provider's debt figure is used as given.",
-        "npi_denominator": "Stricter: MSCI divides non-permissible income by total income including operating and non-operating interest; revenue alone is used here, a smaller denominator.",
+        "npi_denominator": "Stricter: MSCI divides non-permissible income by total income including operating and non-operating interest; revenue plus interest income is used here, which leaves out any other income in that total.",
         "purification_base": "Either way: MSCI purifies reinvested dividends by the income ratio; the amount per share is given instead (wash_percentage is the ratio to apply).",
         "sector_list": "Either way: the owner's table is looser on defense and weapons, recreational cannabis and MSCI's over-5%-of-revenue test, and stricter on certified Islamic banks, which MSCI exempts.",
         "statement_age": "Stricter: MSCI (latest annual and interim filings) sets no maximum age; statements over 18 months old give insufficient_data here (the owner's rule)."
@@ -1099,6 +1099,7 @@
         "deposits_threshold": "index_30pct",
         "deposits_scope": "cash_plus_interest_bearing_securities",
         "non_permissible_income_threshold": "five_pct",
+        "npi_denominator": "revenue_plus_interest",
         "tangible_assets_minimum": "no_test",
         "headline_basis": "market_cap_only"
       },
@@ -1106,7 +1107,6 @@
         "market_cap_date": "Either way: FR IdealRatings averages market cap over 12 months; the screening day's market cap is used, as no history is an input.",
         "liquid_assets_maximum": "Looser: FR IdealRatings caps cash, deposits and receivables at 67% of total assets; not applied, as receivables are not an input.",
         "deposits_scope": "Either way: FR IdealRatings counts cash, deposits and interest-bearing investments; marketable securities and short-term investments are counted here even where they hold equity securities, which earn no interest (stricter), and the figure is unknown when other long-term investments may hold debt securities; debt securities in other assets are not seen (looser).",
-        "npi_denominator": "Stricter: FR IdealRatings divides non-permissible income by revenue plus operating and non-operating interest; revenue alone is used here, a smaller denominator.",
         "sector_list": "Either way: FR IdealRatings excludes only over 5% of revenue from listed activities (stricter here) and counts defense in it (looser here); card networks are excluded only here (stricter).",
         "statement_age": "Stricter: FR IdealRatings sets no maximum age; statements over 18 months old give insufficient_data here (the owner's rule)."
       }

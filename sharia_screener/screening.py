@@ -3,6 +3,7 @@ from __future__ import annotations
 import calendar
 import dataclasses
 import re
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Optional
@@ -314,6 +315,25 @@ class ScreenEngine:
             return financials
         return dataclasses.replace(financials, **changes, unknown_reasons=reasons, estimation_notes=notes)
 
+    def _income_denominator(self, financials):
+        """total_income as the npi_denominator ruling defines it; the providers give revenue.
+
+        revenue_plus_interest adds the interest income reported outside revenue. When that
+        is unknown the denominator is unknown too: revenue alone would be a smaller one.
+        """
+        if self.rulings.value("npi_denominator") != "revenue_plus_interest" or financials.total_income is None:
+            return financials
+        interest = financials.interest_income_outside_revenue
+        reasons = dict(financials.unknown_reasons)
+        if interest is None:
+            why = reasons.get("interest_income_outside_revenue", "not provided by the data source")
+            reasons["total_income"] = f"npi_denominator=revenue_plus_interest needs interest income outside revenue: {why}"
+            return replace(financials, total_income=None, unknown_reasons=reasons)
+        note = (f"total_income = revenue {financials.total_income} + interest income {interest} "
+                "(npi_denominator=revenue_plus_interest)")
+        return replace(financials, total_income=financials.total_income + interest,
+                       estimation_notes=[*financials.estimation_notes, note])
+
     def _invalid_financials(self, financials) -> list[str]:
         # An unknown (None) input is not invalid: its screen reports it as unknown.
         amounts = {
@@ -618,6 +638,7 @@ class ScreenEngine:
             return self._insufficient_data_result(ticker, "missing_required_data", **industry)
 
         financials = self._apply_scopes(financials)
+        financials = self._income_denominator(financials)
         problems = self._invalid_financials(financials)
         if problems:
             if fail_on_insufficient_data:
@@ -918,6 +939,7 @@ class ScreenEngine:
             purification=purification,
             share_count_methods=methods,
             data_period=period,
+            non_permissible_income_coverage=getattr(financials, "non_permissible_income_coverage", ""),
         )
         result.report = self._report(result) + period_note + industry_note
         return result
