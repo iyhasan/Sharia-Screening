@@ -1,0 +1,92 @@
+"""The debt tag table: each structure sums once, and an unclear one is unknown, never a partial sum."""
+from decimal import Decimal
+
+import pytest
+
+from sharia_screener.datasources.balance_sheet import interest_bearing_debt, tag_table
+
+
+def debt(**tags):
+    values = {t: Decimal(v) for t, v in tags.items()}
+    return interest_bearing_debt(values.get, lambda t: t in values)
+
+
+def test_every_concept_names_known_cells_and_every_identity_known_concepts():
+    table = tag_table()["debt"]
+    cells = {"short_term", "long_term_current", "long_term_noncurrent", "lease_current", "lease_noncurrent"}
+    for tag, spec in table["concepts"].items():
+        assert spec["level"] in ("total", "detail") and set(spec["cells"]) <= cells, tag
+    for identity in table["identities"]:
+        assert set(identity) <= set(table["concepts"])
+
+
+def test_a_total_and_its_parts_count_once_and_leases_stay_apart():
+    # AAPL 2026-09-26 in $m.
+    d = debt(LongTermDebt=78114, LongTermDebtCurrent=9906, LongTermDebtNoncurrent=68208, CommercialPaper=1997,
+             FinanceLeaseLiability=1456, FinanceLeaseLiabilityCurrent=700, FinanceLeaseLiabilityNoncurrent=756)
+    assert (d.total, d.borrowings, d.finance_leases) == (81567, 80111, 1456)
+    assert dict(d.components) == {"LongTermDebt": 78114, "FinanceLeaseLiability": 1456, "CommercialPaper": 1997}
+
+
+def test_a_missing_part_is_derived_from_its_total():
+    # DebtCurrent holds the current portion, so LongTermDebt is split to add only its non-current part.
+    d = debt(DebtCurrent=500, LongTermDebt=2000, LongTermDebtCurrent=300)
+    assert d.borrowings == 2200
+    assert "LongTermDebt - LongTermDebtCurrent" in dict(d.components)
+
+
+@pytest.mark.parametrize("tags, problem", [
+    # TSLA: is LongTermDebt's current portion inside DebtCurrent? No part says.
+    ({"DebtCurrent": 1311, "LongTermDebt": 7956}, "overlap without adding up"),
+    # KO: notes and loans may be a separate short-term line or the long-term notes again.
+    ({"LongTermDebtAndCapitalLeaseObligations": 36623, "LongTermDebtAndCapitalLeaseObligationsCurrent": 4923,
+      "NotesAndLoansPayable": 73}, "cannot tell whether NotesAndLoansPayable"),
+    # HON: the two readings of its totals differ by its finance leases.
+    ({"LongTermDebtAndCapitalLeaseObligations": 10386, "LongTermDebtAndCapitalLeaseObligationsCurrent": 3783,
+      "LongTermDebt": 14169, "FinanceLeaseLiability": 72}, "give different totals"),
+    # Two instruments of one kind: separate issues or one inside the other?
+    ({"ConvertibleLongTermNotesPayable": 500, "LongTermNotesPayable": 800}, "give different totals"),
+    ({"LongTermDebt": 100, "SeniorNotes": 150}, "exceeds the debt lines that should hold it"),
+])
+def test_an_unclear_structure_is_unknown(tags, problem):
+    d = debt(**tags)
+    assert d.total is None and d.borrowings is None and problem in d.problem
+
+
+def test_conflicting_figures_at_the_date_are_unknown():
+    d = interest_bearing_debt(lambda t: None, lambda t: t == "LongTermDebt")
+    assert d.total is None and "conflicting" in d.problem
+
+
+def test_a_note_level_instrument_inside_the_totals_is_not_added():
+    # HD: senior notes are the notes behind its long-term debt lines.
+    d = debt(LongTermDebtAndCapitalLeaseObligations=42929, LongTermDebtAndCapitalLeaseObligationsCurrent=3945,
+             SeniorNotes=43147, CommercialPaper=5609,
+             FinanceLeaseLiabilityCurrent=307, FinanceLeaseLiabilityNoncurrent=2759)
+    assert (d.total, d.borrowings, d.finance_leases) == (52483, 49417, 3066)
+    assert any("finance leases inside" in n for n in d.notes)
+
+
+def test_leases_held_in_a_total_with_no_lease_figure_are_counted_whole_with_a_note():
+    d = debt(LongTermDebtAndCapitalLeaseObligations=1000, DebtCurrent=100)
+    assert (d.borrowings, d.finance_leases) == (1100, 0)
+    assert any("borrowings may include finance leases" in n for n in d.notes)
+
+
+def test_a_total_that_differs_from_its_parts_gives_way_to_them():
+    # AMZN reports LongTermDebt above LongTermDebtCurrent + LongTermDebtNoncurrent.
+    d = debt(LongTermDebt=180887, LongTermDebtCurrent=6827, LongTermDebtNoncurrent=173125)
+    assert d.borrowings == 179952
+    assert any("the parts are used" in n for n in d.notes)
+
+
+def test_convertible_notes_are_debt_and_a_reported_zero_adds_nothing():
+    # AKAM: convertible notes only; AMGN-style LineOfCredit of 0 beside them.
+    d = debt(ConvertibleNotesPayableCurrent=1148, ConvertibleLongTermNotesPayable=6419, LineOfCredit=0)
+    assert d.borrowings == 7567
+    assert "no short-term borrowings tag at the balance-sheet date, counted as none" in d.notes
+
+
+def test_no_debt_tag_is_not_no_debt():
+    d = debt()
+    assert d.total is None and d.problem == "no debt tag at the balance-sheet date"
