@@ -98,3 +98,7 @@ class ScreeningResult:
     methodology_version: str = ""
     profile: str = ""
     rulings: Dict[str, dict] = field(default_factory=dict)
+    # The market cap the market-cap method divided by: method (the market_cap_date variant),
+    # value, and its date or averaging window with the price and SEC share-count inputs;
+    # value None with unknown_reason when it could not be computed.
+    market_cap_basis: dict = field(default_factory=dict)
