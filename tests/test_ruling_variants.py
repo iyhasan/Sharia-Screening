@@ -19,6 +19,7 @@ CLEAN = {
     "total_assets": Decimal("1000"),
     "tangible_assets": Decimal("500"),
     "outstanding_shares": Decimal("100"),
+    "interest_income_outside_revenue": Decimal("0"),
 }
 
 
@@ -152,3 +153,24 @@ def test_normalized_basis_without_class_weights_gives_no_amount():
     assert result.wash_amount_per_share is None and result.investor_wash_amount is None
 
 
+def test_revenue_plus_interest_adds_interest_income_to_the_denominator():
+    stub = Stub(non_permissible_income=Decimal("55"), interest_income_outside_revenue=Decimal("100"))
+    assert screen(stub).screens["non_permissible_income"]["status"] == "fail"  # 55 / 1000
+    result = screen(stub, rulings={"npi_denominator": "revenue_plus_interest"})
+    assert result.screens["non_permissible_income"]["status"] == "pass"  # 55 / 1100 is exactly 5%
+    assert result.ratios["non_permissible_income_pct"] == Decimal("5.00")
+    assert "total_income = revenue 1000 + interest income 100 (npi_denominator=revenue_plus_interest)" in (
+        result.estimation_notes
+    )
+
+
+def test_revenue_plus_interest_without_the_interest_figure_is_unknown_not_revenue_alone():
+    stub = Stub(interest_income_outside_revenue=None,
+                unknown_reasons={"interest_income_outside_revenue": "the SEC filing reports no interest income"})
+    result = screen(stub, rulings={"npi_denominator": "revenue_plus_interest"})
+    assert result.status == "insufficient_data"
+    assert result.missing_inputs == ["total_income"]
+    assert result.unknown_inputs[0]["reason"] == (
+        "npi_denominator=revenue_plus_interest needs interest income outside revenue: "
+        "the SEC filing reports no interest income"
+    )

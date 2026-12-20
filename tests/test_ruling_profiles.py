@@ -153,6 +153,11 @@ def test_the_report_names_where_a_profile_can_be_looser_than_its_source():
     assert "Can be looser" not in screen(profile="al_rajhi").report
 
 
-@pytest.mark.parametrize("profile", ["sp_djim", "msci", "fr_idealratings", "kmi", "ojk", "sc_malaysia", "aaoifi_ss21"])
-def test_profiles_whose_income_denominator_is_larger_than_revenue_say_so(profile):
+@pytest.mark.parametrize("profile", ["msci", "kmi", "ojk", "sc_malaysia", "aaoifi_ss21"])
+def test_profiles_whose_income_denominator_is_larger_than_computed_say_so(profile):
     assert screen(profile=profile).rulings["npi_denominator"]["profile_deviation"].startswith("Stricter: ")
+
+
+@pytest.mark.parametrize("profile", ["sp_djim", "msci", "fr_idealratings"])
+def test_index_profiles_divide_by_revenue_plus_interest(profile):
+    assert screen(profile=profile).rulings["npi_denominator"]["variant"] == "revenue_plus_interest"
