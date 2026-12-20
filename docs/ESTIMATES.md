@@ -12,14 +12,53 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 **Rationale:** Public filings don’t provide a clean “interest‑bearing deposits” tag for non‑financial companies. Cash equivalents are the closest observable proxy. Without it there is nothing to estimate from, and a 0 would pass the deposits screen on no data.
 
 ## 2) Non‑permissible income
-**Goal:** Estimate non‑permissible income for purification and the 5% screen.
+**Goal:** Measure non‑permissible income for the 5% screen and purification from what the annual filing reports, and say how much of it was measured.
 
-**Sources (added together when both exist):**
-1. **Interest income from SEC** (interest‑specific tags only) → treated as non‑permissible.
-2. **Segment revenues** from SEC XBRL → prohibited segments summed and added.
-3. If the filer reports no interest income, non‑permissible income is **unknown**, not 0 (owner ruling 2026‑12‑17), even when prohibited segment revenue is found: that revenue is then only part of the total and is quoted in the reason. The 5% screen is `unknown`, the verdict cannot be `compliant`, and no purification amount is given. It is never guessed from business‑summary keywords.
+**Non‑permissible income = interest income + prohibited segment revenue**, both for the annual period of revenue (section 4). Under every supported `npi_scope` (owner default `interest_and_prohibited_revenue`) dividend income is outside it, so a figure that includes dividends is never used as interest income.
 
-**Rationale:** Interest income is explicitly reported in filings and is a legitimate non‑permissible component. Segment-level revenue provides a more precise split when available. A keyword guess (formerly 5% on a match, else 0%) put an unmeasured figure exactly on, or far under, the 5% threshold, so it decided the screen and the wash amount without data.
+### Interest income (SEC companyfacts, us‑gaap, revenue's annual period)
+
+| Kind | Tags | Used as |
+|---|---|---|
+| Interest only | `InvestmentIncomeInterest` (interest on non‑operating securities), `InterestIncomeOther` (interest "classified as other"; Alphabet's whole interest line), `InterestIncomeOperating` (operating interest) | the figure. If more than one is reported, the largest stands alone and the others are named in `estimation_notes`; they are never added, as they may overlap. |
+| Interest plus something else | `InvestmentIncomeInterestAndDividend`, `InterestAndDividendIncomeOperating` (interest and dividends), `InterestAndOtherIncome` (interest and other income) | an **upper bound** only: never below interest income, never the figure. |
+| | `InvestmentIncomeNet` (interest and dividends net of investment expense; Microsoft's "interest and dividends income" line) | **roughly** an upper bound: investment expense could take it below interest income. |
+| Not read | `NonoperatingIncomeExpense`, `OtherNonoperatingIncomeExpense`, `InterestIncomeExpenseNet`, `InterestIncomeExpenseNonoperatingNet` | net of interest expense, losses and other items, so not even an upper bound: Apple's FY2026 `NonoperatingIncomeExpense` is $1,174m, while its last tagged interest and dividend income (FY2023) was $3,750m. |
+
+Three cases are kept apart and recorded in `estimation_notes` and the unknown reason:
+- **Reported:** an interest‑only tag for the period. Note: `non_permissible_income includes SEC-reported interest income (<tag>, FY <start> to <end>)`.
+- **Reported zero:** an interest‑only tag of 0, or a strict upper‑bound tag of 0 (interest plus something non‑negative is 0, so interest is 0). Non‑permissible income is then a figure, 0 plus any prohibited segment revenue.
+- **Not reported:** no interest‑only tag for the period. Interest income is **unknown, not 0** (owner ruling 2026‑12‑17), so non‑permissible income is unknown: the 5% screen is `unknown`, the verdict cannot be `compliant` and no purification amount is given. An upper bound, if tagged, is named in the reason (`InvestmentIncomeNet 3301000000 is roughly an upper bound (net of investment expense) only and is not used`) and is **not used**, neither to pass nor to fail: failing on it is an estimate that can only be stricter, which the owner has not ruled on (docs/OWNER-DECISIONS.md, Estimates). A tag of another period is never read.
+
+As recorded: NVDA, KO, WMT and GHC report `InvestmentIncomeInterest`, GOOGL `InterestIncomeOther`; MSFT reports only `InvestmentIncomeNet` and AAPL no interest tag at all (it stopped tagging `InvestmentIncomeInterestAndDividend` after FY2023), so both stay `insufficient_data` on this screen.
+
+### Prohibited segment revenue (the latest 10‑K's XBRL instance)
+
+- **Source:** the latest annual filing's own XBRL instance (SEC's extracted `<primary>_htm.xml` for an inline XBRL 10‑K; `SecFilingSource`, section 4), read only when its report date is the end of revenue's annual period. companyfacts cannot be used: it drops every dimensioned fact.
+- **Facts read:** revenue (`Revenues`, `SalesRevenueNet`, `RevenueFromContractWithCustomerExcludingAssessedTax`, `...IncludingAssessedTax`) for that fiscal year whose one dimension is a business segment axis (`StatementBusinessSegmentsAxis`) or a product axis (`srt:`/`us-gaap:ProductOrServiceAxis`), optionally beside `ConsolidationItemsAxis = OperatingSegmentsMember` (a segment total before eliminations). A fact with any other dimension (country, product within segment, customer) is not read, so a split is never added to another. A member reported under several revenue tags, or before and after eliminations, keeps the largest. All amounts are `Decimal`.
+- **Matching:** each member name is split into words (`brka:BerkshireHathawayInsuranceGroupMember` → "Berkshire Hathaway Insurance Group") and matched, whole words only, against the prohibited keywords (`segment_rules`, else the screening list); an allowed phrase exempts the member. A member that names a prohibited activity together with "other" (Berkshire's "Insurance And Other", which also holds manufacturing and retail) is **not counted**: it cannot be split, and counting it whole would overstate.
+- **Per axis:** if the axis's members add up exactly to a total revenue figure, the prohibited members are summed; otherwise members may nest (Apple's `ProductMember` holds `IPhoneMember`), so only the largest prohibited member counts.
+- **Across axes:** never added. Each axis splits the same revenue, so the largest prohibited amount found on one axis stands. A business‑segment axis can be geographic (Apple's and Coca‑Cola's segments are regions); that is harmless, as no region matches a keyword and it is never added to the product axis.
+- **Notes:** which filing and axes were read and the prohibited members found (`segment revenue read from SEC 10-K <accession> (<axes>); prohibited: none`), or why none was read (no filing for the income period, no segment revenue, filing unreadable).
+
+With interest income unknown, prohibited segment revenue is the **known part** (`non_permissible_income_floor`): over 5% of total income alone, it fails the screen (owner ruling 2026‑12‑17, Known part over 5%); otherwise the screen stays `unknown` and the reason quotes the amount. Berkshire (recorded): its insurance group segment, $104,212m, is the known part.
+
+### Coverage
+
+`non_permissible_income_coverage` on `Financials` and on the result says how much was measured:
+- `complete`: interest income reported (or 0) and segment revenue read, every prohibited member counted. This is complete **only as far as the filing's segments show**: a prohibited line inside a wider segment (alcohol in a grocer's grocery sales) is never seen.
+- `lower_bound`: interest income reported, but no segment revenue was read, or a prohibited member was bundled ("and other") or left out of a nesting axis.
+- `unknown`: interest income not reported.
+
+Whether a `lower_bound` (or `complete` in the sense above) may support a compliant verdict and a purification amount is an open owner question (docs/OWNER-DECISIONS.md, Non‑permissible income); today both do.
+
+### Income denominator (`npi_denominator`)
+
+- `revenue` (owner default): revenue, as `total_income`.
+- `revenue_plus_interest` (S&P/DJIM, MSCI, FR IdealRatings profiles): revenue plus the interest income above, when it is outside revenue. It is unknown, and so is the screen, when interest income is not reported, when it is operating interest (`InterestIncomeOperating`, which revenue may already hold), or when revenue came from Yahoo Finance (another period). Revenue alone is never used in its place: it would be a smaller denominator than the source's. The result notes `total_income = revenue <r> + interest income <i>`.
+- `total_income` (revenue plus other income) stays unsupported: other income is tagged only net of other expenses and losses.
+
+**Rationale:** Interest income and segment revenue are what a 10‑K reports; anything else would be a guess. A keyword guess from the business summary (formerly 5% on a match, else 0%) put an unmeasured figure exactly on, or far under, the 5% threshold, so it decided the screen and the wash amount without data.
 
 ## 3) Tangible assets
 **Goal:** Determine tangible assets for the asset‑composition screen (minimum 0.3333 of total assets; see AAOIFI SS 21 clause 3/19 below).
@@ -73,7 +112,7 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 1. If `DebtCurrent` is reported: `DebtCurrent` + non-current long-term debt (`LongTermDebtNoncurrent`, else `LongTermDebt − LongTermDebtCurrent`). If the non-current part can't be determined, debt is undetermined (`None`), because `DebtCurrent` already holds the current portion of long-term debt.
 2. Otherwise: long-term debt (`LongTermDebt`, which includes its current portion; else `LongTermDebtCurrent` + `LongTermDebtNoncurrent` as reported) + short-term borrowings (`ShortTermBorrowings`, else `CommercialPaper`).
 
-**Interest income** (annual period): the first tag reported, most inclusive first — `InterestAndDividendIncomeOperating`, `InterestIncome`, `InvestmentIncomeInterest`, `InterestIncomeNonoperating`. Tags are never added together.
+**Interest income** (annual period): see section 2 for the tags and how each is used.
 
 **Rationale:** Taking each tag's latest value independently mixed quarters with years and added overlapping totals (e.g. `LongTermDebt` + `LongTermDebtCurrent`). When a figure can't be determined consistently, the SEC source returns `None` rather than a guess.
 
@@ -113,6 +152,7 @@ All estimates are explicitly noted in the output under `estimation_notes`, for e
 ```json
 "estimation_notes": [
   "interest_bearing_deposits estimated from cash and cash equivalents",
-  "non_permissible_income includes SEC-reported interest income"
+  "non_permissible_income includes SEC-reported interest income (InvestmentIncomeInterest, FY 2025-01-27 to 2026-01-25)",
+  "non_permissible_income coverage: complete"
 ]
 ```
