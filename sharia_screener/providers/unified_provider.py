@@ -318,6 +318,21 @@ class UnifiedProvider(DataProvider):
                 "" if coverage == "complete" else " (prohibited segment revenue not fully measured)"
             ))
 
+        # For npi_denominator=revenue_plus_interest: interest income that revenue does not already hold.
+        interest_outside_revenue = None
+        if "total_income" in from_yahoo:
+            unknown_reasons["interest_income_outside_revenue"] = (
+                "revenue is from Yahoo Finance and interest income from SEC, so their periods may differ"
+            )
+        elif interest_income is None:
+            unknown_reasons["interest_income_outside_revenue"] = "the SEC filing reports no interest income"
+        elif interest["operating"]:
+            unknown_reasons["interest_income_outside_revenue"] = (
+                f"{interest['tag']} is operating interest, which may already be inside revenue"
+            )
+        else:
+            interest_outside_revenue = interest_income
+
         # A Yahoo figure brings its own statement's date into the age check.
         balance_dates = []
         if any(sec_fin.get(f) is not None for f in BALANCE_SHEET_FIELDS):
@@ -371,6 +386,7 @@ class UnifiedProvider(DataProvider):
                 share_classes=share_classes,
                 non_permissible_income_floor=_decimal_or_none(non_permissible_income_floor),
                 non_permissible_income_coverage=coverage,
+                interest_income_outside_revenue=interest_outside_revenue,
             )
         except Exception as exc:
             raise ValidationError(f"Invalid numeric data from unified provider for {ticker.upper()}") from exc

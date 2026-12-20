@@ -159,9 +159,9 @@ def test_no_interest_or_segment_signal_leaves_non_permissible_income_unknown(sum
     financials = unified.get_financials("TEST")
 
     assert financials.non_permissible_income is None
-    assert financials.unknown_reasons == {
-        "non_permissible_income": "the SEC filing reports no interest income, so it is unknown, not 0"
-    }
+    assert financials.unknown_reasons["non_permissible_income"] == (
+        "the SEC filing reports no interest income, so it is unknown, not 0"
+    )
 
 
 def test_reported_interest_income_still_screens():

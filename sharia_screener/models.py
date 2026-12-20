@@ -64,6 +64,9 @@ class Financials:
     # "complete" (interest income and the filing's segment revenue both measured),
     # "lower_bound" (some of it may be left out), "unknown", or "" when the provider does not say.
     non_permissible_income_coverage: str = ""
+    # Interest income that is not inside total_income (revenue), for the revenue_plus_interest
+    # denominator; None when unknown, with the reason in unknown_reasons under the same key.
+    interest_income_outside_revenue: Optional[Decimal] = None
     # The statement dates the age check reads (as_of is free text). None means unknown,
     # which fails the check; income_period_end is None when not given apart from it.
     balance_sheet_date: Optional[date] = None
