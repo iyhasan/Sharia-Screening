@@ -38,5 +38,20 @@
   "cik_str": 24545,
   "ticker": "TAP",
   "title": "MOLSON COORS BEVERAGE CO"
+ },
+ "12": {
+  "cik_str": 104169,
+  "ticker": "WMT",
+  "title": "Walmart Inc."
+ },
+ "37": {
+  "cik_str": 1596532,
+  "ticker": "ANET",
+  "title": "Arista Networks, Inc."
+ },
+ "718": {
+  "cik_str": 1086222,
+  "ticker": "AKAM",
+  "title": "AKAMAI TECHNOLOGIES INC"
  }
 }
