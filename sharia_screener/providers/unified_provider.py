@@ -117,8 +117,9 @@ class UnifiedProvider(DataProvider):
     def _estimate_non_permissible_from_segments(self, segments: list[dict]) -> Decimal:
         return sum((Decimal(str(seg["revenue"])) for seg in self._prohibited_segments(segments)), Decimal("0"))
 
-    def _segment_revenue(self, ticker: str, period_end: Optional[str], notes: list[str]) -> Optional[Decimal]:
-        """Prohibited revenue in the latest 10-K's segment and product axes; None when none were read.
+    def _segment_revenue(self, ticker: str, period_end: Optional[str], notes: list[str]) -> tuple[Optional[Decimal], bool]:
+        """Prohibited revenue in the latest 10-K's segment and product axes (None when none were
+        read), and whether some of it may be left out.
 
         Axes are never added together: each is a split of the same revenue, so the largest
         prohibited amount found on one axis stands. Within an axis whose members do not add
@@ -128,31 +129,33 @@ class UnifiedProvider(DataProvider):
             filing = self.filings.latest_annual_filing(ticker)
         except UpstreamDataError as exc:
             notes.append(f"segment revenue: SEC annual filing could not be read ({exc})")
-            return None
+            return None, True
         if filing is None or filing.report_date != period_end:
             notes.append("segment revenue: no SEC annual filing for the income period, so none was read")
-            return None
+            return None, True
         source = f"SEC {filing.form} {filing.accession}"
         totals, axes = revenue_by_axis(filing)
         if not axes:
             notes.append(f"segment revenue: {source} reports no revenue by business segment or product")
-            return None
-        best, found, bundled = Decimal("0"), [], set()
+            return None, True
+        best, found, bundled, nested = Decimal("0"), [], set(), False
         for axis, members in axes.items():
             matched = self._prohibited_segments([{"name": _member_words(m), "revenue": v} for m, v in members.items()])
             # "Insurance And Other" (Berkshire) also holds unnamed businesses, so none of it is counted.
             bundled.update(seg["name"] for seg in matched if matches_keyword(seg["name"], ["other"]))
             matched = [seg for seg in matched if seg["name"] not in bundled]
             values = [seg["revenue"] for seg in matched]
-            amount = sum(values, Decimal("0")) if sum(members.values()) in totals else max(values, default=Decimal("0"))
+            partition = sum(members.values()) in totals
+            amount = sum(values, Decimal("0")) if partition else max(values, default=Decimal("0"))
             if amount > best:
+                nested = len(values) > 1 and not partition
                 best, found = amount, [f"{axis}: " + ", ".join(f"{seg['name']} {seg['revenue']}" for seg in matched)]
         notes.append(f"segment revenue read from {source} ({', '.join(sorted(axes))}); prohibited: "
                      + ("; ".join(found) if found else "none"))
         if bundled:
             notes.append(f"segment revenue: {', '.join(sorted(bundled))}: each names a prohibited activity together "
                          "with others, so none of it is counted")
-        return best
+        return best, bool(bundled) or nested
 
     def _share_counts(self, ticker: str, companyfacts: Optional[Decimal], notes: list[str]):
         """The equal-weight count (None leaves it to Yahoo) and the per-class detail.
@@ -283,7 +286,9 @@ class UnifiedProvider(DataProvider):
         interest_income = interest.get("value")
         estimation_notes.extend(f"interest_income: {n}" for n in interest["notes"])
 
-        segment_estimate = self._segment_revenue(ticker, sec_fin.get("income_period_end"), estimation_notes)
+        segment_estimate, segments_partial = self._segment_revenue(
+            ticker, sec_fin.get("income_period_end"), estimation_notes
+        )
 
         non_permissible_income = None
         non_permissible_income_floor = None
@@ -297,6 +302,7 @@ class UnifiedProvider(DataProvider):
             if segment_estimate:
                 reason += f"; prohibited segment revenue of {segment_estimate} is only part of the total"
             unknown_reasons["non_permissible_income"] = reason
+            coverage = "unknown"
         else:
             non_permissible_income = interest_income
             word = "reports 0" if interest["status"] == "reported_zero" else "includes SEC-reported"
@@ -306,6 +312,11 @@ class UnifiedProvider(DataProvider):
             if segment_estimate:
                 non_permissible_income += segment_estimate
                 estimation_notes.append("non_permissible_income includes prohibited SEC segment revenues")
+            # Complete as far as the filing shows: a prohibited line inside a wider segment is never seen.
+            coverage = "lower_bound" if segment_estimate is None or segments_partial else "complete"
+            estimation_notes.append(f"non_permissible_income coverage: {coverage}" + (
+                "" if coverage == "complete" else " (prohibited segment revenue not fully measured)"
+            ))
 
         # A Yahoo figure brings its own statement's date into the age check.
         balance_dates = []
@@ -359,6 +370,7 @@ class UnifiedProvider(DataProvider):
                 unknown_reasons=unknown_reasons,
                 share_classes=share_classes,
                 non_permissible_income_floor=_decimal_or_none(non_permissible_income_floor),
+                non_permissible_income_coverage=coverage,
             )
         except Exception as exc:
             raise ValidationError(f"Invalid numeric data from unified provider for {ticker.upper()}") from exc

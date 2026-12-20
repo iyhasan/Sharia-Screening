@@ -61,6 +61,9 @@ class Financials:
     # The known part of a non_permissible_income that is unknown (e.g. prohibited segment
     # revenue when interest income is not reported): enough to fail the screen, never to pass it.
     non_permissible_income_floor: Optional[Decimal] = None
+    # "complete" (interest income and the filing's segment revenue both measured),
+    # "lower_bound" (some of it may be left out), "unknown", or "" when the provider does not say.
+    non_permissible_income_coverage: str = ""
     # The statement dates the age check reads (as_of is free text). None means unknown,
     # which fails the check; income_period_end is None when not given apart from it.
     balance_sheet_date: Optional[date] = None
@@ -98,3 +101,5 @@ class ScreeningResult:
     methodology_version: str = ""
     profile: str = ""
     rulings: Dict[str, dict] = field(default_factory=dict)
+    # As the provider gave it on Financials; "" when no financials were read.
+    non_permissible_income_coverage: str = ""

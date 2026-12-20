@@ -51,6 +51,7 @@ def test_nvda_non_permissible_income_is_interest_with_no_prohibited_segment(unif
     fin = unified.get_financials("NVDA")
     assert fin.non_permissible_income == 2300 * M
     assert "non_permissible_income includes prohibited SEC segment revenues" not in fin.estimation_notes
+    assert fin.non_permissible_income_coverage == "complete"
 
 
 def test_msft_unknown_interest_income_is_insufficient_data_not_compliant(unified):

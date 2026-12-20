@@ -887,6 +887,7 @@ class ScreenEngine:
             purification=purification,
             share_count_methods=methods,
             data_period=period,
+            non_permissible_income_coverage=getattr(financials, "non_permissible_income_coverage", ""),
         )
         result.report = self._report(result) + period_note + industry_note
         return result

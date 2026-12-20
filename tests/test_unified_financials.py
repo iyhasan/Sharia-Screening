@@ -245,6 +245,20 @@ def test_a_filing_for_another_period_gives_no_segments():
     assert "segment revenue: no SEC annual filing for the income period, so none was read" in financials.estimation_notes
 
 
+@pytest.mark.parametrize("interest, segments, coverage", [
+    (Decimal("5"), [{"name": "Software", "revenue": Decimal("1000")}], "complete"),
+    (Decimal("5"), [], "lower_bound"),  # no segments read
+    (Decimal("5"), [{"name": "Casino And Other", "revenue": Decimal("1000")}], "lower_bound"),
+    (None, [{"name": "Software", "revenue": Decimal("1000")}], "unknown"),
+])
+def test_result_states_whether_non_permissible_income_is_complete(interest, segments, coverage):
+    unified = build(FakeSec(sec_financials(interest), segments))
+
+    result = ScreenEngine(unified).screen("TEST", fail_on_insufficient_data=False)
+
+    assert result.non_permissible_income_coverage == coverage
+
+
 def test_reported_interest_income_names_its_tag_and_period():
     financials = build(FakeSec(sec_financials())).get_financials("TEST")
 
