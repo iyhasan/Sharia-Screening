@@ -9,11 +9,13 @@ LEASES = {"debt_scope": "borrowings_and_finance_leases"}
 SECURITIES = {"deposits_scope": "cash_plus_interest_bearing_securities"}
 
 
-def test_the_default_counts_borrowings_and_cash_only():
+def test_the_default_leaves_leases_out_and_adds_securities_to_cash():
     stub = Stub(debt_components={"finance_leases": Decimal("500")},
-                deposit_components={"interest_bearing_securities": Decimal("500")})
+                deposit_components={"interest_bearing_securities": Decimal("150")})
     result = screen(stub)
     assert result.status == "compliant"
+    assert result.ratios["debt_to_total_assets"] == Decimal("0.1000")
+    assert result.ratios["interest_deposits_to_total_assets"] == Decimal("0.2500")
     assert result.rulings["debt_scope"]["variant"] == "borrowings"
     assert any(c.startswith("debt_scope=borrowings: AAOIFI SS 21 §3/4/2") for c in result.citations)
 

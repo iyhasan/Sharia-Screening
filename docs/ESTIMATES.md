@@ -14,7 +14,7 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 | Non‑current securities | the lines `MarketableSecuritiesNoncurrent`, `DebtSecuritiesNoncurrent`; else the note figures `AvailableForSaleSecuritiesDebtSecuritiesNoncurrent`, `HeldToMaturitySecuritiesNoncurrent` | |
 
 **By scope:**
-- `cash_and_equivalents` (`owner_default`): cash only, flagged in `estimation_notes`. Unchanged.
+- `cash_and_equivalents`: cash only, flagged in `estimation_notes`. The `owner_default` until 2026-12-23.
 - `cash_plus_interest_bearing_securities` (`sp_djim`, `msci`, `ftse_yasaar`, `fr_idealratings`): cash + current + non‑current securities. Each part is listed in `estimation_notes`.
 - `interest_bearing_only` (AAOIFI SS 21 §3/4/3, SC Malaysia, KMI, Albilad): **unsupported**. Filings do not split cash by whether it earns interest: demand deposits are not tagged as interest‑bearing or not, and cash equivalents mix money‑market funds, Treasury bills and commercial paper with other balances. A figure for it would be a guess.
 
@@ -28,7 +28,7 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 - Unknown securities make the deposits screen `unknown` under the wider scope, never a cash‑only pass.
 - If no cash figure is available, deposits are **unknown** under every scope: the screen is `unknown` and named in `unknown_inputs`. They are never assumed to be 0.
 
-**Open (owner):** whether marketable debt securities and term deposits count for the owner's own scope, and whether all cash is interest‑bearing (Methodology Rule "Interest‑bearing deposits ratio"). `owner_default` keeps cash and cash equivalents until the owner decides.
+**Decided (owner, 2026-12-23):** `owner_default` counts all cash plus securities (`cash_plus_interest_bearing_securities`).
 
 ## 2) Non‑permissible income
 **Goal:** Measure non‑permissible income for the 5% screen and purification from what the annual filing reports, and say how much of it was measured.
@@ -80,7 +80,7 @@ Whether a `lower_bound` (or `complete` in the sense above) may support a complia
 **Rationale:** Interest income and segment revenue are what a 10‑K reports; anything else would be a guess. A keyword guess from the business summary (formerly 5% on a match, else 0%) put an unmeasured figure exactly on, or far under, the 5% threshold, so it decided the screen and the wash amount without data.
 
 ## 3) Tangible assets
-**Goal:** Determine tangible assets for the asset‑composition screen (minimum 0.3333 of total assets; see AAOIFI SS 21 clause 3/19 below).
+**Goal:** Determine tangible assets for the asset‑composition screen (minimum 30% of total assets; see AAOIFI SS 21 clause 3/19 below).
 
 **Owner ruling (2026‑12‑17):** tangible assets are **real assets only**: PP&E, inventory, right‑of‑use and other physical assets. Cash, receivables, securities, goodwill, intangibles and deferred tax never count. "Net tangible assets" (equity minus intangibles, net of liabilities) is never used: SEC `NetTangibleAssets` and Yahoo's "Net Tangible Assets" rows are not read.
 
@@ -173,7 +173,7 @@ When SEC debt is unknown, the reason is in `estimation_notes` and the Yahoo fall
 **Limits:**
 - Debt inside a non-debt line is not seen. GHC's 10-Q shows a "vehicle floor plan payable" (inventory financing) of $123.8m inside accounts payable.
 - A filer that puts finance leases inside a `LongTermDebt` line breaks the taxonomy's definition, and its leases are counted twice under the leases scope. This is stricter.
-- Convertible notes are counted as debt whatever their coupon. No source names them, so whether zero-coupon convertibles count is an open owner question.
+- Convertible notes are counted as debt whatever their coupon. Owner ruling 2026-12-23: a 0% note shown to be issued at full value will be left out; not coded yet.
 
 ## 5) Yahoo fallback for missing SEC figures
 **Goal:** Use SEC figures wherever SEC reports them, and show when another source filled a gap.

@@ -6,18 +6,20 @@ import pytest
 from sharia_screener import LocalJsonProvider, ScreenEngine
 from sharia_screener.models import CompanyProfile, Financials
 from sharia_screener.providers.base import DataProvider
+from stubs import StatementDatedCap
 
 BASE_FINANCIALS = {
     "market_cap": "1000",
     "interest_bearing_debt": "0",
     "interest_bearing_deposits": "0",
+    "interest_bearing_securities": "0",
     "total_income": "1000",
     "non_permissible_income": "0",
     "total_assets": "1000",
     "tangible_assets": "500",
     "outstanding_shares": "100",
     "as_of": "2025-12-31",
-    "balance_sheet_date": "2025-12-31",
+    "balance_sheet_date": "2025-12-31", "market_cap_date": "2025-12-31",
 }
 
 
@@ -90,14 +92,14 @@ def test_non_permissible_income_boundary(value, should_fail):
         assert ("non_permissible_income_exceeded" in method["reason_codes"]) is should_fail
 
 
-# A minimum: meeting it (0.3333 of total assets) passes.
+# A minimum: meeting it (30% of total assets, SS 21 cl. 3/19) passes.
 @pytest.mark.parametrize("value,should_fail", [
-    ("333.25", True),
-    ("333.29", True),
-    ("333.2999", True),
-    ("333.3", False),
-    ("333.3001", False),
-    ("333.31", False),
+    ("299.95", True),
+    ("299.99", True),
+    ("299.9999", True),
+    ("300", False),
+    ("300.0001", False),
+    ("300.01", False),
 ])
 def test_tangible_assets_boundary(value, should_fail):
     result = screen(tangible_assets=value)
@@ -108,11 +110,11 @@ def test_tangible_assets_boundary(value, should_fail):
 
 
 def test_reported_ratios_stay_rounded():
-    result = screen(interest_bearing_debt="300.04", tangible_assets="333.25", non_permissible_income="50.04")
+    result = screen(interest_bearing_debt="300.04", tangible_assets="299.96", non_permissible_income="50.04")
     assert result.status == "non_compliant"
     assert result.ratios["debt_to_total_assets"] == Decimal("0.3000")
     assert str(result.ratios["debt_to_market_cap"]) == "0.3000"
-    assert str(result.ratios["tangible_assets_pct"]) == "33.33"
+    assert str(result.ratios["tangible_assets_pct"]) == "30.00"
     assert str(result.ratios["non_permissible_income_pct"]) == "5.00"
     book_ratios = result.methodologies["total_assets_method"]["ratios"]
     assert str(book_ratios["debt_to_total_assets"]) == "0.3000"
@@ -121,7 +123,7 @@ def test_reported_ratios_stay_rounded():
 
 def test_every_ratio_at_its_limit_at_once_is_compliant():
     result = screen(market_cap="1000", total_assets="1000", interest_bearing_debt="300",
-                    interest_bearing_deposits="300", non_permissible_income="50", tangible_assets="333.3")
+                    interest_bearing_deposits="300", non_permissible_income="50", tangible_assets="300")
 
     assert (result.status, result.reason_codes) == ("compliant", [])
     for method in result.methodologies.values():
@@ -144,14 +146,15 @@ def test_a_custom_threshold_also_passes_at_the_limit(value, should_fail):
     ("50.0001", "non_compliant", "fail"),
 ])
 def test_known_part_of_non_permissible_income_at_the_limit(floor, status, screen_status):
-    class Stub(DataProvider):
+    class Stub(StatementDatedCap, DataProvider):
         def get_company_profile(self, ticker):
             return CompanyProfile(ticker=ticker, name="Test Co", sector="Technology", industry="Software - Infrastructure")
 
         def get_financials(self, ticker):
-            figures = {k: Decimal(v) for k, v in BASE_FINANCIALS.items() if k not in ("as_of", "balance_sheet_date")}
+            figures = {k: Decimal(v) for k, v in BASE_FINANCIALS.items() if k in Financials.__dataclass_fields__ and "date" not in k and k != "as_of"}
             return Financials(**{**figures, "non_permissible_income": None}, as_of="2025-12-31",
-                              balance_sheet_date=date(2025, 12, 31), non_permissible_income_floor=Decimal(floor))
+                              balance_sheet_date=date(2025, 12, 31), non_permissible_income_floor=Decimal(floor),
+                              deposit_components={"interest_bearing_securities": Decimal("0")})
 
     result = ScreenEngine(Stub()).screen("TEST", fail_on_insufficient_data=False)
     assert result.status == status

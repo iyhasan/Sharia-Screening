@@ -6,48 +6,16 @@ import pandas as pd
 import pytest
 
 from conftest import SCREENING_DATE
-from recorded import FIXTURES, RecordedTicker, load, patch_network
+from recorded import RecordedTicker, load, patch_network
 from sharia_screener import ScreenEngine, UnifiedProvider
 from sharia_screener import market_cap_history as history
-from sharia_screener.datasources import yfinance_source
-from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
 from sharia_screener.exceptions import UpstreamDataError
 from sharia_screener.rulings import load_rulebook
-
-
-class HistoryTicker(RecordedTicker):
-    def history(self, start, end, **kwargs):
-        assert kwargs["auto_adjust"] is False
-        path = FIXTURES / f"yahoo_history_{self.symbol}.json"
-        recorded = load(path.name) if path.exists() else {"closes": {}, "splits": []}
-        splits = dict(recorded["splits"])
-        days = [d for d in recorded["closes"] if start <= d < end]
-        return pd.DataFrame(
-            {"Close": [float(recorded["closes"][d]) for d in days],
-             "Stock Splits": [float(splits.get(d, 0)) for d in days]},
-            index=pd.to_datetime(days).tz_localize("America/New_York"),
-        )
-
-    def __init__(self, symbol):
-        super().__init__(symbol)
-        self.symbol = symbol.lower()
 
 
 @pytest.fixture
 def unified(monkeypatch):
     patch_network(monkeypatch)
-    monkeypatch.setattr(yfinance_source.yf, "Ticker", HistoryTicker)
-    plain = SecXbrlSource.get_company_facts
-
-    def with_share_history(self, ticker):
-        payload = plain(self, ticker)
-        path = FIXTURES / f"sec_share_history_{ticker.lower()}.json"
-        if path.exists():
-            for taxonomy, tags in load(path.name)["facts"].items():
-                payload["facts"].setdefault(taxonomy, {}).update(tags)
-        return payload
-
-    monkeypatch.setattr(SecXbrlSource, "get_company_facts", with_share_history)
     return UnifiedProvider(sec_user_agent="sharia-screener tests")
 
 
@@ -135,7 +103,7 @@ def test_ftse_ir_daily_average_over_the_prior_24_months(unified):
 
 
 def test_a_missing_price_history_leaves_market_cap_unknown_not_today_s(unified, monkeypatch):
-    monkeypatch.setattr(HistoryTicker, "history", lambda self, start, end, **kw: pd.DataFrame())
+    monkeypatch.setattr(RecordedTicker, "history", lambda self, start, end, **kw: pd.DataFrame())
     # sp_djim: the market-cap method alone decides.
     result = screen(unified, "NVDA", "statement_date", "sp_djim", fail_on_insufficient_data=False)
     assert result.market_cap_basis["value"] is None
@@ -163,20 +131,24 @@ def test_multi_class_shares_are_in_the_screened_class_s_units():
 
 def test_a_provider_without_history_gives_an_unknown_market_cap():
     from test_ruling_variants import Stub
-    result = ScreenEngine(Stub(), rulings={"market_cap_date": "statement_date"}).screen(
+
+    class NoHistory(Stub):
+        market_cap_for = None
+
+    result = ScreenEngine(NoHistory(), rulings={"market_cap_date": "statement_date"}).screen(
         "TEST", fail_on_insufficient_data=False)
     assert result.market_cap_basis["value"] is None
     assert result.methodologies["market_cap_method"]["status"] == "insufficient_data"
 
 
 def test_provider_current_keeps_the_provider_s_figure(unified):
-    result = ScreenEngine(unified).screen("NVDA")
+    result = screen(unified, "NVDA", "provider_current")
     assert result.market_cap_basis == {"method": "provider_current", "value": unified.get_financials("NVDA").market_cap,
                                        "unknown_reason": None}
 
 
-def test_the_owner_default_keeps_provider_current_while_the_owner_decides():
-    assert load_rulebook()["profiles"]["owner_default"]["rulings"]["market_cap_date"] == "provider_current"
+def test_the_owner_default_takes_the_statement_date():
+    assert load_rulebook()["profiles"]["owner_default"]["rulings"]["market_cap_date"] == "statement_date"
 
 
 @pytest.mark.parametrize("variant", ["average_12m", "average_24m", "average_36m"])

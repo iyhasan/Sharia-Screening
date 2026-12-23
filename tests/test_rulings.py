@@ -11,6 +11,7 @@ from sharia_screener.cli import main
 from sharia_screener.exceptions import ConfigurationError
 from sharia_screener.models import CompanyProfile, Financials
 from sharia_screener.providers.base import DataProvider
+from stubs import StatementDatedCap
 from sharia_screener.rulings import load_rulebook, resolve
 
 TODAY = date(2026, 12, 18)
@@ -23,10 +24,11 @@ CLEAN = {
     "total_assets": Decimal("1000"),
     "tangible_assets": Decimal("500"),
     "outstanding_shares": Decimal("100"),
+    "deposit_components": {"interest_bearing_securities": Decimal("0")},
 }
 
 
-class Stub(DataProvider):
+class Stub(StatementDatedCap, DataProvider):
     def __init__(self, balance_sheet_date=date(2026, 9, 30), share_classes=None, **overrides):
         self.figures = {**CLEAN, **overrides}
         self.balance_sheet_date = balance_sheet_date
@@ -61,18 +63,22 @@ def test_no_profile_uses_a_variant_pending_a_source():
             assert not book["decision_points"][point]["variants"][name].get("pending_source")
 
 
-def test_owner_default_reproduces_the_previous_hard_coded_rulings():
+def test_owner_default_follows_the_owner_s_rulings():
     rulings = resolve()
     assert rulings.profile == "owner_default"
     assert rulings.thresholds() == {
         "debt_to_market_cap": Decimal("0.30"),
         "deposits_to_market_cap": Decimal("0.30"),
         "non_perm_income_pct": Decimal("0.05"),
-        "tangible_assets_pct": Decimal("0.3333"),
+        "tangible_assets_pct": Decimal("0.30"),
     }
     assert rulings.value("headline_basis") == "both_must_pass"
     assert rulings.value("statement_age") == 18
     assert rulings.value("limit_comparison") == "inclusive"
+    # Owner rulings 2026-12-23.
+    assert rulings.value("market_cap_date") == "statement_date"
+    assert rulings.value("deposits_scope") == "cash_plus_interest_bearing_securities"
+    assert rulings.value("debt_scope") == "borrowings"
     assert rulings.value("purification_share_basis") == "equal_weight"
 
 
@@ -166,8 +172,9 @@ def test_a_threshold_equal_to_the_profile_value_stays_cited():
 
 PAYLOAD = {"companies": {"T": {
     "profile": {"name": "Clean Co", "sector": "Technology", "industry": "Software - Infrastructure"},
-    "financials": {**{k: str(v) for k, v in CLEAN.items()}, "interest_bearing_debt": "300",
-                   "as_of": "2026-09-30", "balance_sheet_date": "2026-09-30"},
+    "financials": {**{k: str(v) for k, v in CLEAN.items() if k != "deposit_components"},
+                   "interest_bearing_debt": "300", "interest_bearing_securities": "0",
+                   "as_of": "2026-09-30", "balance_sheet_date": "2026-09-30", "market_cap_date": "2026-09-30"},
 }}}
 
 
@@ -201,8 +208,8 @@ def test_cli_rejects_bad_rulings(monkeypatch, capsys, args, message):
         main()
 
 
-def test_default_tangible_minimum_cites_the_owner_not_aaoifi():
+def test_the_former_tangible_minimum_cites_the_owner_not_aaoifi():
     # 0.3333 is only near AAOIFI's one third (docs/RULINGS.md §6): it is the owner's approximation.
-    result = screen()
-    assert "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md) Tangible assets minimum (open question; 0.3333 stays meanwhile)" in result.citations
+    result = screen(rulings={"tangible_assets_minimum": "one_third_4dp"})
+    assert "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md) Tangible assets minimum (0.3333, the default until 2026-12-23)" in result.citations
     assert "AAOIFI §3/1 note, Basis B item 18" not in result.citations

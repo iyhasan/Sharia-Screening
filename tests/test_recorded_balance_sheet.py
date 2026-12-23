@@ -9,6 +9,7 @@ from sharia_screener import ScreenEngine, UnifiedProvider
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
 
 M = Decimal("1000000")
+TODAYS_CAP = {"market_cap_date": "provider_current"}  # no price history is recorded for WMT
 
 
 @pytest.fixture
@@ -68,7 +69,7 @@ def test_msft_securities_are_unknown_beside_mixed_long_term_investments(unified)
 
 
 def test_kmi_adds_walmart_finance_leases_to_its_debt(unified):
-    result = ScreenEngine(unified, profile="kmi").screen("WMT")
-    default = ScreenEngine(unified).screen("WMT")
+    result = ScreenEngine(unified, profile="kmi", rulings=TODAYS_CAP).screen("WMT")
+    default = ScreenEngine(unified, rulings=TODAYS_CAP).screen("WMT")
     assert result.ratios["debt_to_total_assets"] > default.ratios["debt_to_total_assets"]
     assert any(n.startswith("interest_bearing_debt adds finance leases of 6832000000") for n in result.estimation_notes)

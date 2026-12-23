@@ -32,6 +32,7 @@ choose; `docs/OWNER-DECISIONS.md` records what the owner has chosen so far.
 |---|---|---|---|---|
 | AAOIFI-21 | AAOIFI Shari'ah Standard No. 21, *Financial Paper (Shares and Bonds)*, English edition; book pages 557–581 of the collected standards | adopted 15–20 May 2004 (Shari'ah Board meeting 12, Madinah) | https://aaoifi.com/wp-content/uploads/2020/08/SS-21-Financial-Paper-Shares-and-Bonds.pdf | P (English; the Arabic original was not read) |
 | AAOIFI-59 | AAOIFI Shari'ah Standard No. 59, *Sale of Debt*, section 8 | issued 29 Dec 2018 | State Bank of Pakistan annotated copy: https://pkic.com/wp-content/uploads/2025/07/SS-59-Sale-of-Debt.pdf | PM |
+| IIFA-60 | IIFA Resolution 60 (11/6), *Bonds* | 6th session, Jeddah, 14–20 Mar 1990 | https://iifa-aifi.org/en/32428.html | P (official English) |
 | IIFA-63 | International Islamic Fiqh Academy (OIC), Resolution 63 (1/7), *Financial Markets* | 7th session, Jeddah, 9–14 May 1992 | https://iifa-aifi.org/en/32438.html | P (official English) |
 | IIFA-77 | IIFA Resolution 77 (8/8), *Shareholding in Joint-Stock Companies Dealing with Riba* | 8th session, Brunei, 21–27 Jun 1993 | https://iifa-aifi.org/en/32481.html | P |
 | IIFA-87 | IIFA Resolution 87 (4/9), *Investment in Shares and Investment Units* | 9th session, Abu Dhabi, 1–6 Apr 1995 | https://iifa-aifi.org/en/32514.html | P |
@@ -272,8 +273,8 @@ Y = excluded as a business; 5% = counted in a 5% revenue tolerance; Y or 5% = ei
   because their own boards handle purification.
 - **AAOIFI-59 8/1** names "shares of joint-stock companies, including Islamic
   banks" as tradable despite their debts.
-- **Owner default:** an Islamic name alone does not exempt (pending the owner's
-  confirmation in `docs/OWNER-DECISIONS.md`).
+- **Owner default:** an Islamic name alone does not exempt (owner ruling
+  2026-12-23: exempt only from a cited, certified list, not built yet).
 
 ### Variants
 
@@ -290,8 +291,8 @@ Y = excluded as a business; 5% = counted in a 5% revenue tolerance; Y or 5% = ei
 | `defense.listed_companies_only` | Only companies on the owner's cited list are excluded; others flagged `weapons_review` | Owner ruling 2026-12-17 (no fiqh source) | **Yes** |
 | `card_networks.excluded` | Card networks and payment processors are excluded | Owner ruling; SPSH Industry Exclusions variant; MSCI and FTSE-IR list "credit cards" | **Yes** |
 | `card_networks.screen_by_ratios` | Screened like any company | SPSH base; DJIM; FTSE-YAS | No |
-| `islamic_fi.exempt_if_certified` | A certified Islamic bank or takaful insurer skips the business and ratio screens | MSCI App. 3; FTSE-IR; SPSH; DJIM | No |
-| `islamic_fi.no_exemption` | Islamic institutions are screened like anyone else | Owner default (pending confirmation) | **Yes** |
+| `islamic_fi.exempt_if_certified` | A certified Islamic bank or takaful insurer skips the business and ratio screens | MSCI App. 3; FTSE-IR; SPSH; DJIM | Ruled 2026-12-23, not coded |
+| `islamic_fi.no_exemption` | Islamic institutions are screened like anyone else | None; what the code does | Until the certified list exists |
 
 ---
 
@@ -335,14 +336,17 @@ Notes:
   daily market capitalisation for the prior 24 months"; FR-IR §5.1 says "preceding
   12-month average" without daily or month-end. SPSH and DJIM were not re-read (their PDFs
   answer 403 to automated clients), so their frequency is not recorded.
-- **What counts as debt** (open question on the Methodology Rule): no source
+- **What counts as debt**: no source
   names convertible notes or credit lines. KMI counts finance leases, hire
   purchase and issued preference shares. ALBILAD presumes bank facilities
   prohibited unless shown otherwise.
 - **Finance leases** are where the sources differ: KMI counts them, and the
   others name loans or "debt" without naming leases. Hence `debt_scope` below.
   Convertible notes and credit lines are loans, so every variant counts them;
-  no source distinguishes a zero-coupon convertible (open owner question).
+  no methodology distinguishes a zero-coupon convertible. IIFA-60 clause 2 forbids
+  zero-coupon bonds as loans sold below nominal value, the discount being the riba; it
+  does not mention convertibles. Owner ruling 2026-12-23: a 0% note shown to be issued
+  at full value is not interest-bearing (an inference from IIFA-60); not coded yet.
   The tag table that reads each kind is in `docs/ESTIMATES.md` §4b.
 
 ### Variants
@@ -364,10 +368,10 @@ Notes:
 | `debt.ojk_45_total_assets` | ≤ 45% of total assets | OJK | No |
 | `debt.rajhi_33_enterprise_value` | ≤ 33% of EV (total assets if EV is lower). Not implementable until EV is defined | RAJHI | No |
 | `debt.zero` | Any interest-bearing debt fails | OSAIMI; forbidders in §1 | No |
-| `debt_scope.borrowings` | Loans, notes, bonds, convertibles, commercial paper and drawn credit lines; finance leases left out where the filing separates them | AAOIFI-21 3/4/2 ("loan on interest"); DJIM; FR-IR; SC-MY; OJK (none names leases) | **Yes** (as before; open question) |
+| `debt_scope.borrowings` | Loans, notes, bonds, convertibles, commercial paper and drawn credit lines; finance leases left out where the filing separates them | AAOIFI-21 3/4/2 ("loan on interest"); DJIM; FR-IR; SC-MY; OJK (none names leases) | **Yes** (owner ruling 2026-12-23) |
 | `debt_scope.borrowings_and_finance_leases` | Borrowings plus finance-lease liabilities | KMI brochure §1.1.1 | No (KMI profile) |
-| `market_cap_date.screen_date` | Market cap at the screening date | none found | **Yes** (open question) |
-| `market_cap_date.statement_date` | Market cap at the balance-sheet date | AAOIFI-21 3/4/5 read with 3/4/2 (inference, not stated) | No (supported) |
+| `market_cap_date.screen_date` | Market cap at the screening date | none found | No (the default until 2026-12-23) |
+| `market_cap_date.statement_date` | Market cap at the balance-sheet date | AAOIFI-21 3/4/5 read with 3/4/2 (inference, not stated) | **Yes** (owner ruling 2026-12-23) |
 | `market_cap_date.average_36m_month_end` | Mean of the 36 month-end market caps before the rebalancing | MSCI §2.2 (M-Series) | No (supported) |
 | `market_cap_date.average_24m_daily` | Mean daily market cap over the prior 24 months | FTSE-IR §4.4 | No (supported) |
 | `market_cap_date.average_12m` | Average market cap over the preceding 12 months | FR-IR §5.1 (daily or month-end not stated) | No (unsupported) |
@@ -418,8 +422,8 @@ from interest-taking deposits, as cash liquidity.
 | `deposits.none` | No deposits test | RAJHI; OJK | No |
 | `deposits.zero` | Any interest-bearing deposit or investment fails | OSAIMI; forbidders in §1 | No |
 | `deposits_scope.interest_bearing_only` | Numerator is interest-bearing (conventional) deposits and securities only | AAOIFI-21 3/4/3; SC-MY; KMI; ALBILAD | No. Unsupported: filings do not split cash by whether it earns interest (`docs/ESTIMATES.md` §1) |
-| `deposits_scope.cash_plus_interest_bearing_securities` | Numerator is all cash plus the securities and short-term investments held apart from cash, at the same date | SPSH; DJIM; MSCI; FTSE-YAS; FTSE-IR; FR-IR | No (the index profiles) |
-| `deposits_scope.cash_and_equivalents` | Numerator is cash and cash equivalents only, a subset of the index providers' scope | as above | **Yes** (open question) |
+| `deposits_scope.cash_plus_interest_bearing_securities` | Numerator is all cash plus the securities and short-term investments held apart from cash, at the same date | SPSH; DJIM; MSCI; FTSE-YAS; FTSE-IR; FR-IR | **Yes** (owner ruling 2026-12-23; the index profiles too) |
+| `deposits_scope.cash_and_equivalents` | Numerator is cash and cash equivalents only, a subset of the index providers' scope | as above | No (the default until 2026-12-23) |
 
 ---
 
@@ -544,8 +548,8 @@ What counts differs:
 
 | Variant id | What it does in the screen | Sources | Owner default |
 |---|---|---|---|
-| `tangible_min.aaoifi_clause_30` | Tangible assets, benefits and rights ≥ 30% of total assets | AAOIFI-21 3/19 | No |
-| `tangible_min.aaoifi_basis_one_third` | ≥ exactly 1/3 | AAOIFI-21 fn. 1 to 3/1; Appendix B; USMANI (one view) | Near: the engine uses 0.3333, which lets 0.3333–0.33333… pass (open question) |
+| `tangible_min.aaoifi_clause_30` | Tangible assets, benefits and rights ≥ 30% of total assets | AAOIFI-21 3/19 | **Yes** (owner ruling 2026-12-23) |
+| `tangible_min.aaoifi_basis_one_third` | ≥ exactly 1/3 | AAOIFI-21 fn. 1 to 3/1; Appendix B; USMANI (one view) | No (near it, 0.3333, until 2026-12-23) |
 | `tangible_min.usmani_majority_51` | Illiquid assets ≥ 51% | USMANI (one view) | No |
 | `tangible_min.kmi_25` | Illiquid assets ≥ 25% | KMI | No |
 | `tangible_min.none_operating_company` | No minimum for an operating company with a permissible business that is not entirely cash or debt | AAOIFI-59 8/1 (PM); AAOIFI-21 Appendix B second item; USMANI (Hanafi view) | No |
@@ -680,7 +684,7 @@ comparators, as above, rather than one global setting.
 | `purification_gains.average_interest_pct` | Capital gains purified at the average interest percentage | USMANI pp. 145–146 (preferred) | No |
 | `purification_trigger.held_at_period_end` | Due from whoever holds at the end of the financial period | AAOIFI-21 3/4/6/1 | **Yes** (implicitly) |
 | `purification_trigger.held_at_agm` | Due from whoever holds on the general-assembly day | ALBILAD p. 155 | No |
-| `purification_trigger.pro_rata_days` | Pro-rated by days held in the period | proposal reported only (S) | Open question; no primary source |
+| `purification_trigger.pro_rata_days` | Pro-rated by days held in the period | proposal reported only (S) | No (to be offered as an option, 2026-12-23; no primary source) |
 | `purification_unknown.no_amount` | Unknown prohibited income gives no amount | Owner ruling 2026-12-17 | **Yes** |
 | `purification_unknown.albilad_estimate` | Undisclosed revenue estimated at ALBILAD's rate (30% as printed) | ALBILAD 538 (conflict noted) | No |
 
@@ -745,7 +749,7 @@ comparators, as above, rather than one global setting.
 |---|---|---|---|
 | `unknown_data.not_compliant` | A screen that cannot be computed never yields compliant (`insufficient_data`) | AAOIFI-21 3/4, 3/4/8; MSCI §2; LAJNAH 6823 (abstain when in doubt) | **Yes** |
 | `unknown_data.assume_permissible` | An undisclosed item is presumed absent | the default-permissibility maxim (SUYUTI, Shafi'i position). No screening source adopts it | No |
-| `estimates.stricter_only` | An estimate may be used only where it can only make the verdict stricter | ALBILAD p. 156 (presumption against bank facilities etc.) and ALBILAD 538 lean this way; not stated as such | Open question |
+| `estimates.stricter_only` | An estimate may be used only where it can only make the verdict stricter | ALBILAD p. 156 (presumption against bank facilities etc.) and ALBILAD 538 lean this way; not stated as such | No (owner ruling 2026-12-23: stay unknown) |
 | `statements.latest_any_period` | Latest statements of any period, audited or not | RAJHI; SPSH; MSCI | No |
 | `statements.latest_annual_audited` | Latest audited annual statements only | SC-MY; ALBILAD; OSAIMI | Unclear: the SEC source reads both 10-K and 10-Q facts |
 | `statement_age.max_18_months` | Statements older than 18 months give `insufficient_data` | Owner ruling 2026-12-17; no external source | **Yes** |

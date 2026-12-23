@@ -189,6 +189,8 @@ def describe(basis: dict) -> str:
         return f"Market cap ({method}): unknown, {basis.get('unknown_reason')}."
     if method == "provider_current":
         return f"Market cap ({method}): {basis['value']}, the data provider's figure on the screening day."
+    if "source" in basis:
+        return f"Market cap ({method}): {basis['value']} on {basis['date']}, as given by the {basis['source']}."
     if "window" in basis:
         w, shares = basis["window"], basis["shares"]
         text = (f"Market cap ({method}): {basis['value']}, the average of {w['points']} {w['frequency']} values "

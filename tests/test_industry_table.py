@@ -10,14 +10,14 @@ from sharia_screener.industry import TABLE_PATH, classify_industry, load_table
 FINANCIALS = {
     "market_cap": 1000000,
     "interest_bearing_debt": 0,
-    "interest_bearing_deposits": 0,
+    "interest_bearing_deposits": 0, "interest_bearing_securities": 0,
     "total_income": 100000,
     "non_permissible_income": 0,
     "total_assets": 500000,
     "tangible_assets": 400000,
     "outstanding_shares": 1000,
     "as_of": "2025-12-31",
-    "balance_sheet_date": "2025-12-31",
+    "balance_sheet_date": "2025-12-31", "market_cap_date": "2025-12-31",
 }
 
 

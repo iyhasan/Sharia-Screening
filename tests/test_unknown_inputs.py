@@ -11,6 +11,7 @@ from sharia_screener.cli import _decimal_to_str
 from sharia_screener.exceptions import UpstreamDataError
 from sharia_screener.models import CompanyProfile, Financials
 from sharia_screener.providers.base import DataProvider
+from stubs import StatementDatedCap
 
 CLEAN = {
     "market_cap": Decimal("1000"),
@@ -21,11 +22,12 @@ CLEAN = {
     "total_assets": Decimal("1000"),
     "tangible_assets": Decimal("500"),
     "outstanding_shares": Decimal("100"),
+    "deposit_components": {"interest_bearing_securities": Decimal("0")},
 }
 NO_INTEREST = "the SEC filing reports no interest income, so it is unknown, not 0"
 
 
-class Stub(DataProvider):
+class Stub(StatementDatedCap, DataProvider):
     def __init__(self, reasons=None, **overrides):
         self.figures = {**CLEAN, **overrides}
         self.reasons = reasons or {}

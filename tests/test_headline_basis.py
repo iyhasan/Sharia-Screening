@@ -5,6 +5,7 @@ from decimal import Decimal
 from sharia_screener import ScreenEngine
 from sharia_screener.models import CompanyProfile, Financials
 from sharia_screener.providers.base import DataProvider
+from stubs import StatementDatedCap
 
 CLEAN = {
     "market_cap": Decimal("1000"),
@@ -15,10 +16,11 @@ CLEAN = {
     "total_assets": Decimal("1000"),
     "tangible_assets": Decimal("500"),
     "outstanding_shares": Decimal("100"),
+    "deposit_components": {"interest_bearing_securities": Decimal("0")},
 }
 
 
-class Stub(DataProvider):
+class Stub(StatementDatedCap, DataProvider):
     def __init__(self, **overrides):
         self.figures = {**CLEAN, **overrides}
 

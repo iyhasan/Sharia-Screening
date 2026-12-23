@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Optional
 
 from sharia_screener.exceptions import ConfigurationError, UpstreamDataError, ValidationError
+from sharia_screener.market_cap_history import PRICE_LOOKBACK_DAYS
 from sharia_screener.models import CompanyProfile, Financials
 from sharia_screener.providers.base import DataProvider
 
@@ -106,4 +107,29 @@ class LocalJsonProvider(DataProvider):
             balance_sheet_date=self._date(fin.get("balance_sheet_date"), "balance_sheet_date"),
             income_period_end=self._date(fin.get("income_period_end"), "income_period_end"),
             estimation_notes=[],
+            deposit_components=self._securities(fin),
         )
+
+    def _securities(self, fin: dict) -> dict:
+        value = fin.get("interest_bearing_securities")
+        if value is None:
+            return {}
+        return {"interest_bearing_securities": self._decimal(value, "interest_bearing_securities")}
+
+    def market_cap_for(self, ticker: str, method: str, financials: Financials, today: date) -> dict:
+        """The file's market cap, only when the file dates it to the balance sheet."""
+        dated = self._date(self._get(ticker)["financials"].get("market_cap_date"), "market_cap_date")
+        reason = None
+        if method != "statement_date":
+            reason = "the local file has no price or share-count history"
+        elif dated is None:
+            reason = "the local file gives no market_cap_date"
+        elif financials.balance_sheet_date is None:
+            reason = "the local file gives no balance_sheet_date"
+        elif not 0 <= (financials.balance_sheet_date - dated).days <= PRICE_LOOKBACK_DAYS:
+            reason = (f"the local file's market cap is dated {dated}, not the balance-sheet date "
+                      f"{financials.balance_sheet_date}")
+        if reason:
+            return {"method": method, "value": None, "unknown_reason": reason}
+        return {"method": method, "value": financials.market_cap, "date": dated,
+                "source": "local file", "unknown_reason": None}

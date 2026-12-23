@@ -11,14 +11,14 @@ from sharia_screener.screening import PROHIBITED_KEYWORDS, matches_keyword
 FINANCIALS = {
     "market_cap": 1000000,
     "interest_bearing_debt": 0,
-    "interest_bearing_deposits": 0,
+    "interest_bearing_deposits": 0, "interest_bearing_securities": 0,
     "total_income": 100000,
     "non_permissible_income": 0,
     "total_assets": 500000,
     "tangible_assets": 400000,
     "outstanding_shares": 1000,
     "as_of": "2025-12-31",
-    "balance_sheet_date": "2025-12-31",
+    "balance_sheet_date": "2025-12-31", "market_cap_date": "2025-12-31",
 }
 
 
@@ -195,7 +195,7 @@ def test_listed_weapons_maker_is_excluded_with_its_citation():
     result = screen("Guided Missiles & Space Vehicles & Parts; Aerospace & Defense", "3760", ticker="LMT", cik="936468")
     assert result.status == "non_compliant" and result.reason_codes == ["prohibited_activity"]
     listed = [m for m in result.industry_matches if m["source"] == "company_list"]
-    assert listed[0]["category"] == "atrocity_complicity" and listed[0]["status"] == "proposed"
+    assert listed[0]["category"] == "atrocity_complicity" and listed[0]["status"] == "approved"
     assert "A/HRC/59/23" in result.report
     assert "weapons_review" in result.review_flags
 

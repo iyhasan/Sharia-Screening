@@ -17,7 +17,8 @@
         "tangible_assets": 140000000000,
         "outstanding_shares": 15600000000,
         "as_of": "2025-12-31",
-        "balance_sheet_date": "2025-12-31"
+        "balance_sheet_date": "2025-12-31",
+        "market_cap_date": "2025-12-31"
       }
     },
     "SAMPLEHARAM": {
@@ -37,7 +38,8 @@
         "tangible_assets": 40000000000,
         "outstanding_shares": 5000000000,
         "as_of": "2025-12-31",
-        "balance_sheet_date": "2025-12-31"
+        "balance_sheet_date": "2025-12-31",
+        "market_cap_date": "2025-12-31"
       }
     }
   }

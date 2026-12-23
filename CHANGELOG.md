@@ -14,6 +14,14 @@ or tracker record they implement. Results carry `methodology_version`.
   Read either key while migrating: `result.methodologies.get("total_assets_method") or
   result.methodologies.get("aaoifi_book_method")`.
 
+- `owner_default` follows the owner's rulings of 2026-12-23 (`docs/OWNER-DECISIONS.md`) and
+  verdicts change: tangible assets at least 30% (was 0.3333), deposits are cash plus
+  interest-bearing securities (was cash only), and market cap is taken at the balance-sheet
+  date (was the screening day). Profiles that set none of these inherit them. An input that
+  cannot be read is unknown, so more stocks are `insufficient_data`.
+- Local JSON files need `market_cap_date` and `interest_bearing_securities` for a verdict
+  under the default rulings.
+
 ### Fixed
 
 - Purification amounts are rounded once from the exact figure, and up, to 4 decimal
@@ -37,13 +45,12 @@ or tracker record they implement. Results carry `methodology_version`.
   marketable securities and short-term investments held apart from cash, at the same
   balance-sheet date. `sp_djim`, `msci`, `ftse_yasaar` and `fr_idealratings` now use it, so
   their deposits screens can fail where they passed (feature 6b20c6f4b2a8db9df80a14c0).
-  `owner_default` keeps cash and cash equivalents. `interest_bearing_only` stays unsupported:
+  `interest_bearing_only` stays unsupported:
   filings do not split cash by whether it earns interest.
 - Selectable rulings: decision points with cited variants and named profiles
   (`owner_default`, `aaoifi_ss21`, `sp_djim`, `msci`, `ftse_yasaar`, `sc_malaysia`, `kmi`,
   `al_rajhi`, `albilad`, `ojk`, `fr_idealratings`, `pure_no_riba`), chosen with
   `profile=` / `rulings=` or `--profile` / `--ruling`. Sources: `docs/RULINGS.md`.
-  `owner_default` gives the same verdicts as before.
 - Every result states `methodology_version`, `profile` and the variant, citations and
   any profile deviation for each decision point (feature 6b20c6f4b2a8db9df80a14c4).
 - Citations name only what each source says: positions that are the owner's own
@@ -55,7 +62,7 @@ or tracker record they implement. Results carry `methodology_version`.
   the SEC share count moved to the same split basis; unknown, never today's figure, when
   either is missing. New profile `msci_m`. Every result has `market_cap_basis` with the
   method, value, date or window and inputs (feature 6b20786f3df7e2e2472a1c8c).
-  `owner_default` keeps `provider_current` while the owner's question is open.
+  `owner_default` uses `statement_date` (owner ruling 2026-12-23).
 - New decision points `npi_denominator` (revenue, as the providers give it) and
   `npi_scope`; their other positions are unsupported.
 - Non-permissible income from reported filings (feature 6b20c6f457747c61ea7eb5b4,

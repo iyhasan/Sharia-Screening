@@ -1,5 +1,5 @@
 {
-  "methodology_version": "aaoifi-ss21+owner-2026-12-17",
+  "methodology_version": "aaoifi-ss21+owner-2026-12-23",
   "notes": "Each decision point lists its variants. A variant cites its sources (keys in 'sources', from the register in docs/RULINGS.md, with clause and page) or, while none is cited, says so (pending_source) and may only be chosen by an explicit override. A variant the engine cannot compute from the data it has is 'unsupported': choosing it raises. Profiles pick a variant for every decision point ('extends' takes the rest from another profile); 'deviations' says where the profile's source does it another way the engine cannot follow.",
   "sources": {
     "AAOIFI-21": {
@@ -475,9 +475,9 @@
       "variants": {
         "one_third_4dp": {
           "value": "0.3333",
-          "description": "The owner's approximation of one third (AAOIFI SS 21 footnote 1 to §3/1 and Basis B item 18), kept until the owner decides between one third and 30%; it lets 0.3333 to 0.33333... pass.",
+          "description": "The owner's approximation of one third (AAOIFI SS 21 footnote 1 to §3/1 and Basis B item 18), the default until the owner chose cl. 3/19's 30% on 2026-12-23; it lets 0.3333 to 0.33333... pass.",
           "citations": [
-            {"key": "OWNER", "clause": "Tangible assets minimum (open question; 0.3333 stays meanwhile)"}
+            {"key": "OWNER", "clause": "Tangible assets minimum (0.3333, the default until 2026-12-23)"}
           ]
         },
         "exact_one_third": {
@@ -703,9 +703,9 @@
       "variants": {
         "provider_current": {
           "value": "provider_current",
-          "description": "Market cap as the data provider gives it on the screening day. SS 21 states market capitalisation without a date and no source read takes today's price (docs/RULINGS.md §3); the owner's question on the date is open.",
+          "description": "Market cap as the data provider gives it on the screening day. SS 21 states market capitalisation without a date and no source read takes today's price (docs/RULINGS.md §3). The default until the owner chose the statement date on 2026-12-23.",
           "citations": [
-            {"key": "OWNER", "clause": "Market-cap date (open question)"}
+            {"key": "OWNER", "clause": "Market-cap date (the default until 2026-12-23)"}
           ]
         },
         "statement_date": {
@@ -900,24 +900,24 @@
   },
   "profiles": {
     "owner_default": {
-      "description": "The owner's rulings of 2026-12-17 on AAOIFI SS 21.",
+      "description": "The owner's rulings of 2026-12-17 and 2026-12-23 on AAOIFI SS 21.",
       "rulings": {
         "mixed_companies": "permit_with_screens",
         "sector_list": "owner",
         "debt_threshold": "aaoifi_30pct",
         "debt_scope": "borrowings",
         "deposits_threshold": "aaoifi_30pct",
-        "deposits_scope": "cash_and_equivalents",
+        "deposits_scope": "cash_plus_interest_bearing_securities",
         "non_permissible_income_threshold": "aaoifi_5pct",
         "npi_denominator": "revenue",
         "npi_scope": "interest_and_prohibited_revenue",
-        "tangible_assets_minimum": "one_third_4dp",
+        "tangible_assets_minimum": "thirty_percent",
         "tangible_scope": "physical_only",
         "tangible_value": "book",
         "liquid_assets_maximum": "no_test",
         "price_vs_liquid_assets": "no_test",
         "headline_basis": "both_must_pass",
-        "market_cap_date": "provider_current",
+        "market_cap_date": "statement_date",
         "limit_comparison": "inclusive",
         "statement_age": "max_18_months",
         "purification_base": "prohibited_income_per_share",
@@ -934,8 +934,8 @@
         "tangible_assets_minimum": "thirty_percent"
       },
       "deviations": {
-        "deposits_scope": "Either way: SS 21 §3/4/3 counts interest-bearing deposits of any term only; all cash and cash equivalents are used here, which counts permissible cash (stricter) but leaves out medium- and long-term interest deposits outside cash equivalents (looser).",
-        "market_cap_date": "Either way: SS 21 states no date for market capitalisation; the screening day's is used (market_cap_date=statement_date reads §3/4/5 as taking it at the balance-sheet date, an inference).",
+        "deposits_scope": "Either way: SS 21 §3/4/3 counts interest-bearing deposits of any term only; all cash plus securities and short-term investments held apart from it are counted here, which includes permissible cash (stricter); interest deposits in other assets are not seen (looser).",
+        "market_cap_date": "Either way: SS 21 states no date for market capitalisation; the balance-sheet date's is used, reading §3/4/5 (percentages from the last verified financial position) as fixing the date, an inference.",
         "tangible_scope": "Stricter: cl. 3/19 counts assets, benefits and rights; physical assets only are counted here.",
         "tangible_value": "Either way: cl. 3/19 takes market value; book value is used here.",
         "npi_denominator": "Stricter: SS 21 §3/4/4 divides non-permissible income by the company's total income; revenue alone is used here, a smaller denominator.",
@@ -957,7 +957,7 @@
         "limit_comparison": "exclusive"
       },
       "deviations": {
-        "market_cap_date": "Either way: S&P averages market cap over 36 months and DJIM over 24, at a frequency not recorded from their methodologies; the screening day's market cap is used.",
+        "market_cap_date": "Either way: S&P averages market cap over 36 months and DJIM over 24, at a frequency not recorded from their methodologies; the balance-sheet date's market cap is used.",
         "deposits_scope": "Either way: S&P and DJIM count cash plus interest-bearing securities; marketable securities and short-term investments are counted here even where they hold equity securities, which earn no interest (stricter), and the figure is unknown when other long-term investments may hold debt securities; debt securities in other assets are not seen (looser).",
         "purification_base": "Either way: S&P and DJIM give dividends times the non-permissible income ratio; the amount per share is given instead (wash_percentage is the ratio to apply).",
         "limit_comparison": "Stricter: the 2-point buffer kept for three periods before a status change is not modelled.",
@@ -1046,7 +1046,7 @@
         "limit_comparison": "exclusive"
       },
       "deviations": {
-        "deposits_scope": "Either way: SC Malaysia counts cash in conventional accounts and instruments only; all cash and cash equivalents are used here, which counts permissible cash (stricter) but leaves out conventional instruments outside cash equivalents (looser).",
+        "deposits_scope": "Either way: SC Malaysia counts cash in conventional accounts and instruments only; all cash plus securities and short-term investments held apart from it are counted here, which includes permissible cash (stricter); conventional instruments in other assets are not seen (looser).",
         "debt_threshold": "Stricter: SC Malaysia leaves Islamic financing and sukuk out of debt; the provider's debt figure may include them.",
         "npi_denominator": "Stricter: SC Malaysia divides non-permissible income by revenue plus other income and share of profit; revenue alone is used here, a smaller denominator.",
         "npi_scope": "Looser: SC Malaysia counts dividends from non-compliant investments as non-permissible income; they are not an input.",
@@ -1068,7 +1068,7 @@
       },
       "deviations": {
         "price_vs_liquid_assets": "Looser: KMI requires the share price to be at least the net liquid assets per share; not applied, as share price and liabilities are not inputs.",
-        "deposits_scope": "Either way: KMI counts non-compliant investments (interest-bearing deposits, bonds, T-bills, conventional funds, shares of non-compliant companies) only; all cash and cash equivalents are used here, which counts permissible cash (stricter) but leaves out bonds, T-bills and funds outside cash equivalents (looser).",
+        "deposits_scope": "Either way: KMI counts non-compliant investments (interest-bearing deposits, bonds, T-bills, conventional funds, shares of non-compliant companies) only; all cash plus securities and short-term investments held apart from it are counted here, which includes permissible cash (stricter); bonds and funds in other assets are not seen (looser).",
         "debt_scope": "Looser: KMI's debt also counts hire purchase and issued preference shares; borrowings and finance leases are counted here, the others are not inputs.",
         "tangible_scope": "Looser: physical assets here include right-of-use assets, which KMI's list (inventory, work in progress, PP&E, stores and spares, stock-in-trade) does not name.",
         "npi_denominator": "Stricter: KMI divides non-permissible income by gross revenue plus other income; revenue alone is used here, a smaller denominator.",
@@ -1106,7 +1106,7 @@
       },
       "deviations": {
         "non_permissible_income_threshold": "Looser: rule 505(2) also caps interest cost and other prohibited expense at 5% of total expenses; not applied, as expenses are not an input.",
-        "deposits_scope": "Either way: Albilad rule 505(3) counts prohibited investments only; all cash and cash equivalents are used here, which counts permissible cash (stricter) but leaves out prohibited investments outside cash equivalents (looser).",
+        "deposits_scope": "Either way: Albilad rule 505(3) counts prohibited investments only; all cash plus securities and short-term investments held apart from it are counted here, which includes permissible cash (stricter); prohibited investments in other assets are not seen (looser).",
         "sector_list": "Either way: Albilad's list is not set out in docs/RULINGS.md, so the direction is not known.",
         "statement_age": "Either way: Albilad uses the audited annual statements; any statements up to 18 months old are read here, and older ones give insufficient_data."
       }
@@ -1140,7 +1140,7 @@
         "headline_basis": "market_cap_only"
       },
       "deviations": {
-        "market_cap_date": "Either way: FR IdealRatings averages market cap over the preceding 12 months without saying whether daily or month-end; the screening day's market cap is used.",
+        "market_cap_date": "Either way: FR IdealRatings averages market cap over the preceding 12 months without saying whether daily or month-end; the balance-sheet date's market cap is used.",
         "liquid_assets_maximum": "Looser: FR IdealRatings caps cash, deposits and receivables at 67% of total assets; not applied, as receivables are not an input.",
         "deposits_scope": "Either way: FR IdealRatings counts cash, deposits and interest-bearing investments; marketable securities and short-term investments are counted here even where they hold equity securities, which earn no interest (stricter), and the figure is unknown when other long-term investments may hold debt securities; debt securities in other assets are not seen (looser).",
         "sector_list": "Either way: FR IdealRatings excludes only over 5% of revenue from listed activities (stricter here) and counts defense in it (looser here); card networks are excluded only here (stricter).",
@@ -1157,7 +1157,7 @@
         "non_permissible_income_threshold": "zero"
       },
       "deviations": {
-        "deposits_scope": "Either way: the sources forbid interest-bearing deposits; all cash counts here, so any cash fails (stricter), while interest-bearing investments outside cash equivalents are not seen (looser).",
+        "deposits_scope": "Either way: the sources forbid interest-bearing deposits; all cash and securities count here, so any cash fails (stricter), while interest-bearing investments in other assets are not seen (looser).",
         "non_permissible_income_threshold": "Stricter than al-Usaimi: his pure list forbids riba income only and purifies other doubtful income; the income figure does not separate them, so any non-permissible income fails."
       }
     }
