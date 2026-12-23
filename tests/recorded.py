@@ -56,13 +56,39 @@ def _frame(recorded):
 
 class RecordedTicker:
     def __init__(self, symbol):
+        self.symbol = symbol.lower()
         recorded = load(f"yahoo_{symbol.lower()}.json")
         self.info = recorded["info"]
         self.balance_sheet = _frame(recorded["balance_sheet"])
         self.financials = _frame(recorded["financials"])
 
+    def history(self, start, end, **kwargs):
+        assert kwargs["auto_adjust"] is False
+        path = FIXTURES / f"yahoo_history_{self.symbol}.json"
+        recorded = load(path.name) if path.exists() else {"closes": {}, "splits": []}
+        splits = dict(recorded["splits"])
+        days = [d for d in recorded["closes"] if start <= d < end]
+        return pd.DataFrame(
+            {"Close": [float(recorded["closes"][d]) for d in days],
+             "Stock Splits": [float(splits.get(d, 0)) for d in days]},
+            index=pd.to_datetime(days).tz_localize("America/New_York"),
+        )
+
+
+_company_facts = SecXbrlSource.get_company_facts
+
+
+def _with_share_history(self, ticker):
+    payload = _company_facts(self, ticker)
+    path = FIXTURES / f"sec_share_history_{ticker.lower()}.json"
+    if path.exists():
+        for taxonomy, tags in load(path.name)["facts"].items():
+            payload["facts"].setdefault(taxonomy, {}).update(tags)
+    return payload
+
 
 def patch_network(monkeypatch):
     monkeypatch.setattr(SecXbrlSource, "_fetch_json", lambda self, url: sec_fetch_json(url))
     monkeypatch.setattr(SecXbrlSource, "_fetch_text", lambda self, url: sec_fetch_text(url))
+    monkeypatch.setattr(SecXbrlSource, "get_company_facts", _with_share_history)
     monkeypatch.setattr(yfinance_source.yf, "Ticker", RecordedTicker)

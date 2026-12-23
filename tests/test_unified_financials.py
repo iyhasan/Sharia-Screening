@@ -6,6 +6,7 @@ import pytest
 from sharia_screener import ScreenEngine, UnifiedProvider
 from sharia_screener.datasources.sec_filing_source import Fact, Filing
 from sharia_screener.exceptions import UpstreamDataError
+from stubs import StatementDatedCap
 
 
 def interest_detail(value, status=None, upper_bound=None):
@@ -23,6 +24,7 @@ def sec_financials(interest_income=Decimal("5"), **overrides):
         "total_assets": Decimal("2000"),
         "tangible_assets": Decimal("1500"),
         "cash_equivalents": Decimal("50"),
+        "interest_bearing_securities": Decimal("0"),
         "shares_outstanding": Decimal("10"),
         "interest_income_detail": interest_detail(interest_income),
         "as_of": "balance sheet 2026-09-30; income FY 2025-10-01 to 2026-09-30",
@@ -95,8 +97,12 @@ class SegmentFiling:
         return self.filing
 
 
+class DatedUnified(StatementDatedCap, UnifiedProvider):
+    """Price history is tests/test_market_cap_date.py's subject; here the market cap is given."""
+
+
 def build(sec, yahoo=None):
-    unified = UnifiedProvider(sec_user_agent="sharia-screener-tests")
+    unified = DatedUnified(sec_user_agent="sharia-screener-tests")
     unified.sec = sec
     unified.filings = SegmentFiling(sec.segments) if sec.segments else NoFilings()
     unified.yf = yahoo or FakeYahoo()

@@ -12,14 +12,14 @@ COMPLIANT_PAYLOAD = {
             "financials": {
                 "market_cap": 1000,
                 "interest_bearing_debt": 100,
-                "interest_bearing_deposits": 100,
+                "interest_bearing_deposits": 100, "interest_bearing_securities": 0,
                 "total_income": 1000,
                 "non_permissible_income": 10,
                 "total_assets": 1000,
                 "tangible_assets": 500,
                 "outstanding_shares": 100,
                 "as_of": "2025-12-31",
-                "balance_sheet_date": "2025-12-31",
+                "balance_sheet_date": "2025-12-31", "market_cap_date": "2025-12-31",
             },
         }
     }

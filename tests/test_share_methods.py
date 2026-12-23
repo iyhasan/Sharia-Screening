@@ -10,6 +10,7 @@ from sharia_screener import ScreenEngine
 from sharia_screener.cli import _decimal_to_str
 from sharia_screener.models import CompanyProfile, Financials, ShareClass, ShareClasses
 from sharia_screener.providers.base import DataProvider
+from stubs import StatementDatedCap
 
 A, B = "us-gaap:CommonClassAMember", "us-gaap:CommonClassBMember"
 # Berkshire-like: 500 Class A shares, each with the rights of 1,500 Class B shares.
@@ -23,11 +24,11 @@ def financials(share_classes):
         interest_bearing_deposits=Decimal("10"), total_income=Decimal("1000000"),
         non_permissible_income=Decimal("22500"), total_assets=Decimal("1000000"),
         tangible_assets=Decimal("900000"), outstanding_shares=Decimal("1500500"), as_of="2025-12-31", balance_sheet_date=date(2025, 12, 31),
-        share_classes=share_classes,
+        share_classes=share_classes, deposit_components={"interest_bearing_securities": Decimal("0")},
     )
 
 
-class Stub(DataProvider):
+class Stub(StatementDatedCap, DataProvider):
     def __init__(self, fin):
         self.fin = fin
 
