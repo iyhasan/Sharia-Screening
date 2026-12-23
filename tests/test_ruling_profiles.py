@@ -28,7 +28,7 @@ def test_owner_default_is_still_the_default():
 
 
 def test_a_deviation_note_is_dropped_once_the_decision_is_overridden():
-    result = screen(profile="aaoifi_ss21", rulings={"tangible_scope": "physical_only", "market_cap_date": "provider_current"})
+    result = screen(profile="aaoifi_ss21", rulings={"tangible_scope": "physical_only", "market_cap_date": "statement_date"})
     # Choosing the profile's own variant is no override, so the notes stay.
     assert result.rulings["market_cap_date"]["profile_deviation"]
     assert screen(profile="al_rajhi").rulings["headline_basis"]["profile_deviation"]
@@ -42,7 +42,8 @@ DEPRESSED = dict(interest_bearing_debt=Decimal("200"), interest_bearing_deposits
 
 
 @pytest.mark.parametrize("profile, figures, status", [
-    ("owner_default", {"tangible_assets": Decimal("300")}, "non_compliant"),
+    ("owner_default", {"tangible_assets": Decimal("300")}, "compliant"),
+    ("owner_default", {"tangible_assets": Decimal("299.99")}, "non_compliant"),
     ("aaoifi_ss21", {"tangible_assets": Decimal("300")}, "compliant"),  # cl. 3/19: 30%
     ("aaoifi_ss21", DEPRESSED, "non_compliant"),  # market cap decides
     ("albilad", DEPRESSED, "compliant"),  # total assets decide
@@ -84,9 +85,9 @@ def test_the_total_assets_method_is_named_and_cited_for_its_source(basis, cited)
 # Bug 6b254e277854e197ae6e8852: deposits are all cash, cited as AAOIFI's interest-bearing deposits.
 def test_the_deposits_scope_is_cited_beside_the_deposits_limit():
     result = screen()
-    assert result.rulings["deposits_scope"]["variant"] == "cash_and_equivalents"
+    assert result.rulings["deposits_scope"]["variant"] == "cash_plus_interest_bearing_securities"
     scope = next(c for c in result.citations if c.startswith("deposits_scope="))
-    assert scope.startswith("deposits_scope=cash_and_equivalents: S&P Shariah Indices Methodology (Nov 2026) p. 7")
+    assert scope.startswith("deposits_scope=cash_plus_interest_bearing_securities: S&P Shariah Indices Methodology (Nov 2026) p. 7")
     assert "AAOIFI" not in scope
 
 

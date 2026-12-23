@@ -8,6 +8,7 @@ from sharia_screener import ScreenEngine
 from sharia_screener.exceptions import UpstreamDataError
 from sharia_screener.models import CompanyProfile, Financials, ShareClass, ShareClasses
 from sharia_screener.providers.base import DataProvider
+from stubs import StatementDatedCap
 
 TODAY = date(2026, 12, 18)
 CLEAN = {
@@ -26,7 +27,7 @@ CLEAN = {
 }
 
 
-class Stub(DataProvider):
+class Stub(StatementDatedCap, DataProvider):
     def __init__(self, balance_sheet_date=date(2026, 9, 30), share_classes=None, **overrides):
         self.figures = {**CLEAN, **overrides}
         self.balance_sheet_date = balance_sheet_date
@@ -58,12 +59,12 @@ def test_tangible_assets_minimum_variants(variant, tangible, status):
 
 
 def test_a_non_default_variant_cites_its_own_clause_not_the_default_one():
-    result = screen(rulings={"tangible_assets_minimum": "thirty_percent"})
+    result = screen(rulings={"tangible_assets_minimum": "kmi_25pct"})
     assert result.profile == "owner_default"
     tangible = result.rulings["tangible_assets_minimum"]
-    assert tangible["citations"] == ["AAOIFI SS 21 cl. 3/19, p. 567"] and tangible["pending_source"] is None
-    assert "AAOIFI SS 21 cl. 3/19, p. 567" in result.citations
-    assert "AAOIFI §3/1 note, Basis B item 18" not in result.citations
+    assert tangible["citations"] == ["Pakistan Stock Exchange KMI indices brochure §1.1.1"] and tangible["pending_source"] is None
+    assert "Pakistan Stock Exchange KMI indices brochure §1.1.1" in result.citations
+    assert "AAOIFI SS 21 cl. 3/19, p. 567" not in result.citations
 
 
 @pytest.mark.parametrize("comparison, debt, status", [
@@ -78,7 +79,7 @@ def test_limit_comparison_variants_at_a_maximum(comparison, debt, status):
 
 @pytest.mark.parametrize("comparison, status", [("inclusive", "compliant"), ("exclusive", "non_compliant")])
 def test_limit_comparison_variants_at_a_minimum(comparison, status):
-    result = screen(Stub(tangible_assets=Decimal("333.3")), rulings={"limit_comparison": comparison})
+    result = screen(Stub(tangible_assets=Decimal("300")), rulings={"limit_comparison": comparison})
     assert result.status == status
 
 

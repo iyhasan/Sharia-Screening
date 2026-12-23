@@ -12,7 +12,7 @@ TODAY = date(2026, 12, 17)  # tests/conftest.py fixes the clock here
 FINANCIALS = {
     "market_cap": "1000",
     "interest_bearing_debt": "100",
-    "interest_bearing_deposits": "100",
+    "interest_bearing_deposits": "100", "interest_bearing_securities": 0,
     "total_income": "1000",
     "non_permissible_income": "10",
     "total_assets": "1000",
@@ -23,7 +23,7 @@ FINANCIALS = {
 
 
 def provider(**overrides):
-    financials = {**FINANCIALS, **overrides}
+    financials = {**FINANCIALS, "market_cap_date": overrides.get("balance_sheet_date"), **overrides}
     financials = {k: v for k, v in financials.items() if v is not None}
     return LocalJsonProvider({"companies": {"T": {
         "profile": {"name": "Clean Co", "sector": "Technology", "industry": "Software - Infrastructure"},

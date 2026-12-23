@@ -11,6 +11,8 @@ from sharia_screener.providers import unified_provider
 from sharia_screener.exceptions import UpstreamDataError
 
 M = Decimal("1000000")
+# No price history is recorded for these tickers.
+TODAYS_CAP = {"market_cap_date": "provider_current"}
 
 
 @pytest.fixture
@@ -55,18 +57,19 @@ def test_nvda_non_permissible_income_is_interest_with_no_prohibited_segment(unif
 
 
 def test_msft_unknown_interest_income_is_insufficient_data_not_compliant(unified):
-    result = ScreenEngine(unified).screen("MSFT", fail_on_insufficient_data=False)
+    result = ScreenEngine(unified, rulings=TODAYS_CAP).screen("MSFT", fail_on_insufficient_data=False)
     assert result.status == "insufficient_data"
     assert {k: s["status"] for k, s in result.screens.items()} == {
-        "debt": "pass", "deposits": "pass", "non_permissible_income": "unknown", "tangible_assets": "pass",
+        "debt": "pass", "deposits": "unknown", "non_permissible_income": "unknown", "tangible_assets": "pass",
     }
-    assert result.missing_inputs == ["non_permissible_income"]
+    # Its long-term investments may hold debt securities, so cash plus securities is unknown.
+    assert set(result.missing_inputs) == {"non_permissible_income", "interest_bearing_deposits"}
 
 
-def test_aapl_fails_tangible_assets_whatever_its_interest_income(unified):
+def test_aapl_fails_deposits_and_tangible_assets_whatever_its_interest_income(unified):
     result = ScreenEngine(unified).screen("AAPL")
     assert result.status == "non_compliant"
-    assert result.reason_codes == ["tangible_assets_below_threshold"]
+    assert result.reason_codes == ["deposit_ratio_exceeded", "tangible_assets_below_threshold"]
     assert result.screens["non_permissible_income"]["status"] == "unknown"
 
 
@@ -89,7 +92,7 @@ def test_nvda_fails_tangible_assets_once_receivables_no_longer_count(unified):
     assert result.status == "non_compliant"
     assert result.reason_codes == ["tangible_assets_below_threshold"]
     assert result.ratios["tangible_assets_pct"] == Decimal("17.55")
-    assert result.ratios["debt_to_market_cap"] == Decimal("0.0109")
+    assert result.ratios["debt_to_market_cap"] == Decimal("0.0064")
     assert result.ratios["non_permissible_income_pct"] == Decimal("1.07")
 
 
@@ -197,7 +200,7 @@ def test_an_unreadable_filing_falls_back_to_yahoo_with_a_note(unified, monkeypat
 
 def test_ghc_fails_the_tangible_asset_screen(unified):
     # Real assets only (docs/ESTIMATES.md): PP&E + inventory + operating-lease ROU.
-    result = ScreenEngine(unified).screen("GHC")
+    result = ScreenEngine(unified, rulings=TODAYS_CAP).screen("GHC")
     assert result.status == "non_compliant"
     assert result.reason_codes == ["tangible_assets_below_threshold"]
     assert result.ratios["tangible_assets_pct"] == Decimal("16.08")
