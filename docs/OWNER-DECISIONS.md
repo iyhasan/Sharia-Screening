@@ -1,6 +1,6 @@
 # Decisions waiting on the owner
 
-As of 2026-12-17. Each question is recorded under `open_questions` on its
+As of 2026-12-23. Each question is recorded under `open_questions` on its
 Methodology Rule in the tracker; answer there or here and the rule record is
 updated. Agents do not settle these.
 
@@ -12,39 +12,42 @@ updated. Agents do not settle these.
 - [ ] **Non-permissible income** (rule: Non-permissible income ratio). Interest income alone
   is a lower bound: may it support a compliant verdict and a purification
   amount? Do dividends count? Is total income revenue only?
-  Added 2026-12-20 (docs/ESTIMATES.md §2): may a tag for interest plus
-  dividends or other income (an upper bound), or MSFT's `InvestmentIncomeNet`,
-  fail a stock when no interest-only tag is reported (today it is named, never
-  used)? Is "complete" coverage, which sees only prohibited activities that are
-  their own segment, enough for a compliant verdict? A segment named "X and other"
+  Added 2026-12-20 (docs/ESTIMATES.md §2): is "complete" coverage, which sees only
+  prohibited activities that are their own segment, enough for a compliant verdict? A segment named "X and other"
   is not counted: confirm.
 
-## Other inputs and limits
-
-- [ ] **Debt** (rule: Interest-bearing debt ratio): do convertible notes, notes
-  payable, credit lines and finance leases count? Coded 2026-12-20: notes,
-  convertibles (any coupon) and drawn credit lines count; finance leases are the
-  ruling `debt_scope`, left out by default as before (KMI counts them). Also: may
-  a total that holds finance leases with no lease figure to subtract be counted
-  whole (stricter), as now? Tag table: `docs/ESTIMATES.md` §4b.
-- [ ] **Deposits** (rule: Interest-bearing deposits ratio): do marketable debt
-  securities and term deposits count, and is all cash interest-bearing? Coded
-  2026-12-20: securities beside cash can now be read
-  (`deposits_scope=cash_plus_interest_bearing_securities`, used by the index
-  profiles); `owner_default` keeps cash and cash equivalents until you decide.
-  AAOIFI's interest-bearing-only scope stays unsupported, as filings do not split
-  cash by whether it earns interest.
-- [ ] **Tangible assets minimum** (rule: Tangible assets composition): one third
-  or 30%, and 0.3333 or exactly 1/3? An agent is finding the standard's text to
-  report back with the citation; 0.3333 stays meanwhile.
-- [ ] **Estimates** (rule: Missing data is a hard stop): may an estimate that
-  can only make the verdict stricter be used by default?
-- [ ] **Purification** (rule: Purification amount): pro-rate by holding period
-  or by dividends received?
-- [ ] **Market-cap date** (rule: Data reference period): take market cap at the
-  statement date rather than today?
-
 ## Decided
+
+- [x] **Tangible assets minimum** (2026-12-23, rule: Tangible assets composition).
+  30% of total assets, SS 21 cl. 3/19. It was 0.3333.
+- [x] **Finance leases** (2026-12-23, rule: Interest-bearing debt ratio). Not debt:
+  paying to use an asset is not a loan. A total that cannot be split from its leases
+  is still counted whole. KMI's reading stays selectable (`debt_scope`).
+- [x] **Zero-coupon convertibles** (2026-12-23, rule: Interest-bearing debt ratio). A
+  0% note issued at full value is not interest-bearing, but is left out only when the
+  filing shows both; discounted or unclear notes count. IIFA Resolution 60 (11/6),
+  clause 2 (https://iifa-aifi.org/en/32428.html) forbids zero-coupon bonds for their
+  discount; it does not mention convertibles, so the full-value case is an inference.
+  Not coded yet: all convertibles count until it is.
+- [x] **Deposits** (2026-12-23, rule: Interest-bearing deposits ratio). All cash plus
+  interest-bearing securities and short-term investments, as the index providers count.
+- [x] **Market-cap date** (2026-12-23, rule: Data reference period). The balance-sheet
+  date. A share class that does not trade is valued at the traded class's price, scaled
+  by its economic rights.
+- [x] **Interest reported only with other income** (2026-12-23, rule: Non-permissible
+  income ratio). Stays unknown; an upper bound such as MSFT's is named, never used.
+- [x] **Estimates** (2026-12-23, rule: Missing data is a hard stop). No estimate decides
+  a screen, not even a stricter one: the result stays `insufficient_data`.
+- [x] **Purification timing** (2026-12-23, rule: Purification amount). Offer both. The
+  holder at the period end owes the full amount (SS 21 3/4/6/1, the default); by days
+  held is an option, labelled as having no primary source. The option is not coded yet.
+- [x] **Purification rounding** (2026-12-23, rule: Purification amount). Always up.
+- [x] **Weapons list** (2026-12-23, rule: Prohibited activity exclusion). Lockheed
+  Martin, Elbit Systems, Boeing and Caterpillar approved.
+- [x] **Islamic banks** (2026-12-23, rule: Prohibited activity exclusion). Exempt from
+  the bank exclusion only when on a hand-kept, cited list showing a Shariah board over
+  all activities. Not coded yet: none is exempt until the list exists.
+- [x] **Methodology version** (2026-12-23). `aaoifi-ss21+owner-<date of last ruling>`.
 
 - [x] **No interest income reported** (2026-12-17, rule: Non-permissible income
   ratio). It is unknown, not zero. Every result built on it (the ratio, the
@@ -92,7 +95,3 @@ updated. Agents do not settle these.
 
 - [ ] **Declared activities**: every declared prohibited activity now excludes.
   Confirm, or limit it to owner-listed activities.
-- [ ] **Islamic institutions**: an allowed phrase covers only its own words, so
-  a name alone no longer exempts. "Dubai Islamic Bank" with Yahoo industry
-  "Banks - Regional" is now excluded. Confirm, or define how Islamic banks are
-  recognised.
