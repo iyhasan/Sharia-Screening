@@ -43,7 +43,7 @@ approval), not this library.
      interest-bearing debt     / total assets        / market cap      <= 30%
      interest-bearing deposits / total assets        / market cap      <= 30%
      non-permissible income    / total income        (both)            <=  5%
-     tangible assets           / total assets        (both)            >= 33.33%
+     tangible assets           / total assets        (both)            >= 30%
 
      Each method's screens are pass, fail or unknown (an input is unknown).
      A method is non_compliant if a screen fails, else insufficient_data if

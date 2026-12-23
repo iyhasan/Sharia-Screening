@@ -10,7 +10,7 @@ AAOIFI-based Sharia compliance screening tool. Provides a CLI and a Python libra
   cited list of companies excluded by name (`sharia_screener/data/excluded_companies.json`)
 - Weapons and defense makers are not excluded for that alone: they screen on their
   ratios and the result carries the review flag `weapons_review` (owner ruling 2026-12-17)
-- Financial ratio screens (30% / 30% / 5% / 33.33%)
+- Financial ratio screens (30% / 30% / 5% / 30%)
 - Purification (wash) calculations
 - Machine-readable JSON output + human-readable report
 - Two methods, both must pass: debt and deposits against total assets (book) and against market cap
@@ -125,7 +125,7 @@ Board rule 505) must pass as well.
 - Otherwise either method `insufficient_data` → `insufficient_data`.
 - Purification is computed only when the headline is `compliant`.
 - A ratio exactly at a limit passes (maximums: not exceeding 30% / 30% / 5%; tangible
-  assets: meeting 33.33%). The exact ratio is compared, so 30.00004% fails though it
+  assets: meeting 30%). The exact ratio is compared, so 30.00004% fails though it
   is reported rounded as `0.3000`. `docs/FLOWCHART.txt` has the full decision order.
 
 ### Statement age
@@ -160,16 +160,16 @@ default) is the owner's rulings of 2026-12-17 and gives the behaviour described 
 | `debt_threshold` | `aaoifi_30pct`, `albilad_30pct`, `index_30pct`, `thirty_three_pct`, `msci_one_third`, `yasaar_one_third`, `ojk_45pct`, `zero` |
 | `debt_scope` | `borrowings`, `borrowings_and_finance_leases` (KMI) |
 | `deposits_threshold` | the same, plus `none` (no deposits test) |
-| `deposits_scope` | `cash_and_equivalents`, `cash_plus_interest_bearing_securities` (the index providers); `interest_bearing_only`† |
+| `deposits_scope` | `cash_plus_interest_bearing_securities` (as the index providers), `cash_and_equivalents`; `interest_bearing_only`† |
 | `non_permissible_income_threshold` | `aaoifi_5pct`, `five_pct`, `zero` |
 | `npi_denominator` | `revenue` (what the providers give as `total_income`), `revenue_plus_interest` (revenue plus SEC interest income outside it; unknown when that is); `total_income`† |
 | `npi_scope` | `interest_and_prohibited_revenue`; `include_noncompliant_dividends`† |
-| `tangible_assets_minimum` | `one_third_4dp` (0.3333), `exact_one_third`, `thirty_percent`, `kmi_25pct`, `majority_51pct`, `none_operating_company`, `no_test` |
+| `tangible_assets_minimum` | `thirty_percent`, `exact_one_third`, `one_third_4dp` (0.3333), `kmi_25pct`, `majority_51pct`, `none_operating_company`, `no_test` |
 | `tangible_scope`, `tangible_value` | `physical_only`, `book`; `assets_benefits_rights`†, `market`† |
 | `liquid_assets_maximum` | `no_test`; `msci_70pct`†, `yasaar_50pct`†, `fr_ir_67pct`† |
 | `price_vs_liquid_assets` | `no_test`; `kmi`†, `usmani_hanafi`† |
 | `headline_basis` | `both_must_pass`, `market_cap_only`, `total_assets_only`; `enterprise_value`†, `larger_of_mcap24_total_assets`† |
-| `market_cap_date` | `provider_current`, `statement_date`, `average_24m_daily` (FTSE IdealRatings), `average_36m_month_end` (MSCI M-Series); `average_12m`†, `average_24m`†, `average_36m`† |
+| `market_cap_date` | `statement_date`, `provider_current`, `average_24m_daily` (FTSE IdealRatings), `average_36m_month_end` (MSCI M-Series); `average_12m`†, `average_24m`†, `average_36m`† |
 | `limit_comparison` | `inclusive`, `exclusive`, `exclusive_maximums` (KMI), `exclusive_debt_deposits` (FTSE Yasaar). A zero limit always fails any amount. |
 | `statement_age` | `max_18_months` |
 | `purification_base` | `prohibited_income_per_share`; `dividend_ratio`† |
@@ -186,9 +186,9 @@ cited as "no source cited".
 
 | Profile | What it follows | Main departures from its source (all are stated in each result) |
 |---|---|---|
-| `owner_default` | The owner's rulings of 2026-12-17 | — |
+| `owner_default` | The owner's rulings of 2026-12-17 and 2026-12-23 | — |
 | `aaoifi_ss21` | SS 21 as written: market cap decides, 30% tangible minimum (cl. 3/19) | deposits are all cash (either way); revenue as total income (stricter); physical assets at book value |
-| `sp_djim` | S&P Shariah / DJIM: under 30% of market cap, 5% income, no tangible test; cash plus securities | **looser**: sector list (cannabis, gold trading); day's market cap, not 36/24-month averages; deposits either way |
+| `sp_djim` | S&P Shariah / DJIM: under 30% of market cap, 5% income, no tangible test; cash plus securities | **looser**: sector list (cannabis, gold trading); statement-date market cap, not 36/24-month averages; deposits either way |
 | `msci` | MSCI Islamic: 33.33% of total assets; cash plus securities | **looser**: no 70% liquid-assets cap; sector list (defense, cannabis); deposits either way |
 | `msci_m` | MSCI Islamic M-Series: 33.33% of the 36-month month-end average market cap; cash plus securities | **looser**: no 49% liquid-assets cap; sector list (defense, cannabis); deposits either way; SEC share counts, not MSCI's |
 | `ftse_yasaar` | FTSE Yasaar: under 33.333% of total assets; cash plus securities | **looser**: no 50% liquid-assets cap; sector list (defense, non-halal food); deposits either way |
@@ -197,7 +197,7 @@ cited as "no source cited".
 | `al_rajhi` | Al Rajhi board: debt 33%, no deposits test | stricter only: total assets instead of enterprise value; owner's sector table |
 | `albilad` | Albilad rule 505: 30% of total assets | **looser**: no 5%-of-expenses interest test |
 | `ojk` | Indonesia OJK: debt 45% of total assets, no deposits test | **looser**: sector list (non-halal food); revenue as total income (stricter) |
-| `fr_idealratings` | FR IdealRatings: 30% of market cap; cash plus securities | **looser**: no 67% liquid cap; day's market cap, not a 12-month average; deposits either way |
+| `fr_idealratings` | FR IdealRatings: 30% of market cap; cash plus securities | **looser**: no 67% liquid cap; statement-date market cap, not a 12-month average; deposits either way |
 | `pure_no_riba` | IIFA Res. 63, the Permanent Committee, Ibn Baz, al-Usaimi: no riba at all | any cash fails, as all cash counts as deposits; stricter than al-Usaimi on non-riba income |
 
 Every profile except `owner_default` uses the owner's sector table and 18-month statement
@@ -207,8 +207,9 @@ method" sentence at the end of the report, followed by "Can be looser than the s
 profile ... on:" listing the points that may pass a stock the source would fail.
 
 **Market-cap date.** `provider_current` divides by the data provider's market cap on
-the screening day. The others need `UnifiedProvider` (any other provider gives an unknown
-market cap) and build it from Yahoo's daily close, which Yahoo restates for later splits
+the screening day. A local JSON file gives `statement_date` its `market_cap` only when its
+`market_cap_date` is the balance-sheet date, and must state `interest_bearing_securities` (0 if
+none) or deposits are unknown. The others need `UnifiedProvider` and build it from Yahoo's daily close, which Yahoo restates for later splits
 but not for dividends, times the SEC shares-outstanding count:
 
 - `statement_date`: the last close on or before the balance-sheet date (at most 7 days
