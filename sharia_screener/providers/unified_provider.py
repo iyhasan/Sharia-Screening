@@ -25,8 +25,6 @@ def _decimal_or_none(value) -> Optional[Decimal]:
     return None if value is None else Decimal(str(value))
 
 
-BALANCE_SHEET_FIELDS = ("interest_bearing_debt", "total_assets", "tangible_assets", "cash_equivalents")
-
 
 def _member_words(member: str) -> str:
     """'brka:InsuranceCorporateAndOtherMember' -> 'Insurance Corporate And Other', for keyword matching."""
@@ -35,11 +33,8 @@ def _member_words(member: str) -> str:
     return re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", name)
 
 
-def _oldest_date(dates: list) -> Optional[date]:
-    """The oldest of the statement dates behind the figures used; None if any is unknown."""
-    if not dates or None in dates:
-        return None
-    return min(date.fromisoformat(d) for d in dates)
+def _statement_date(value: Optional[str]) -> Optional[date]:
+    return date.fromisoformat(value) if value else None
 
 
 class UnifiedProvider(DataProvider):
@@ -218,20 +213,16 @@ class UnifiedProvider(DataProvider):
         return count.total, detail
 
     @staticmethod
-    def _scope_parts(sec_fin: dict, from_yahoo: set, notes: list, reasons: dict) -> tuple:
+    def _scope_parts(sec_fin: dict, notes: list, reasons: dict) -> tuple:
         """Finance leases and securities for the debt_scope and deposits_scope rulings.
 
-        Each is added only to an SEC figure read at the same balance-sheet date, never to Yahoo's.
+        Each is added only to an SEC figure read at the same balance-sheet date.
         """
         parts = []
-        for field, part, problem_key, notes_key in (
-            ("interest_bearing_debt", "finance_leases", "debt_problem", "debt_notes"),
-            ("cash_equivalents", "interest_bearing_securities", "securities_problem", "securities_notes"),
+        for part, problem_key, notes_key in (
+            ("finance_leases", "debt_problem", "debt_notes"),
+            ("interest_bearing_securities", "securities_problem", "securities_notes"),
         ):
-            if field in from_yahoo:
-                reasons[part] = f"{field} is from Yahoo Finance, so the SEC {part.replace('_', ' ')} are not added to it"
-                parts.append({part: None})
-                continue
             notes.extend(sec_fin.get(notes_key) or [])
             if sec_fin.get(part) is None and sec_fin.get(problem_key):
                 reasons[part] = sec_fin[problem_key]
@@ -244,38 +235,24 @@ class UnifiedProvider(DataProvider):
         except UpstreamDataError as exc:
             raise UpstreamDataError(f"SEC financials lookup failed for {ticker.upper()}: {exc}") from exc
 
-        yf_fin = self.yf.get_financials(ticker)
         yf_market = self.yf.get_market_data(ticker)
 
         estimation_notes = []
-        from_yahoo = set()
-
-        # A reported SEC 0 is a real figure, so fall back only on None, and say so:
-        # Yahoo's latest statement may cover a different period than the SEC as_of.
-        def sec_or_yahoo(field, yahoo):
-            value = sec_fin.get(field)
-            if value is not None:
-                return value
-            value = yahoo.get(field)
-            if value is not None:
-                from_yahoo.add(field)
-                estimation_notes.append(
-                    f"{field} taken from Yahoo Finance (no SEC figure); its period may differ from as_of"
-                )
-            return value
 
         market_cap = yf_market.get("market_cap")
         if sec_fin.get("debt_problem"):
             estimation_notes.append(f"SEC interest_bearing_debt unknown: {sec_fin['debt_problem']}")
-        interest_bearing_debt = sec_or_yahoo("interest_bearing_debt", yf_fin)
-        total_income = sec_or_yahoo("total_income", yf_fin)
-        total_assets = sec_or_yahoo("total_assets", yf_fin)
-        tangible_assets = sec_or_yahoo("tangible_assets", yf_fin)
+        # Owner ruling 2026-12-23: no estimate decides a screen, so a statement figure SEC
+        # does not give is unknown; Yahoo's may be for another period.
+        interest_bearing_debt = sec_fin.get("interest_bearing_debt")
+        total_income = sec_fin.get("total_income")
+        total_assets = sec_fin.get("total_assets")
+        tangible_assets = sec_fin.get("tangible_assets")
         outstanding_shares, share_classes = self._share_counts(
             ticker, sec_fin.get("shares_outstanding"), estimation_notes
         )
         if outstanding_shares is None:
-            # Not sec_or_yahoo: _share_counts already set companyfacts aside, as it may count one class only.
+            # Owner ruling 2026-12-17: Yahoo's count may stand in, flagged. It affects purification, not a screen.
             outstanding_shares = yf_market.get("shares_outstanding")
             if outstanding_shares is not None:
                 estimation_notes.append(
@@ -283,24 +260,21 @@ class UnifiedProvider(DataProvider):
                 )
         as_of = sec_fin.get("as_of")
 
-        # How the figure was built, and on a Yahoo fallback why SEC gave none.
         estimation_notes.extend(sec_fin.get("tangible_assets_notes", []))
-        if sec_fin.get("tangible_assets") is None:
-            estimation_notes.extend(yf_fin.get("tangible_assets_notes", []))
 
         if market_cap is not None and as_of:
             estimation_notes.append(f"market cap is current; financials as of {as_of}")
 
         # Estimate interest-bearing deposits using cash equivalents
-        cash_equivalents = sec_or_yahoo("cash_equivalents", yf_fin)
+        cash_equivalents = sec_fin.get("cash_equivalents")
         interest_bearing_deposits = cash_equivalents
         unknown_reasons = {}
-        debt_components, deposit_components = self._scope_parts(sec_fin, from_yahoo, estimation_notes, unknown_reasons)
+        debt_components, deposit_components = self._scope_parts(sec_fin, estimation_notes, unknown_reasons)
         if cash_equivalents is not None:
             estimation_notes.append("interest_bearing_deposits estimated from cash and cash equivalents")
         else:
             unknown_reasons["interest_bearing_deposits"] = (
-                "no cash and cash equivalents figure from SEC or Yahoo Finance; deposits are unknown, not 0"
+                "no cash and cash equivalents figure from SEC; deposits are unknown, not 0"
             )
 
         # Owner ruling 2026-12-17: interest income the filer does not report is unknown,
@@ -345,11 +319,7 @@ class UnifiedProvider(DataProvider):
 
         # For npi_denominator=revenue_plus_interest: interest income that revenue does not already hold.
         interest_outside_revenue = None
-        if "total_income" in from_yahoo:
-            unknown_reasons["interest_income_outside_revenue"] = (
-                "revenue is from Yahoo Finance and interest income from SEC, so their periods may differ"
-            )
-        elif interest_income is None:
+        if interest_income is None:
             unknown_reasons["interest_income_outside_revenue"] = "the SEC filing reports no interest income"
         elif interest["operating"]:
             unknown_reasons["interest_income_outside_revenue"] = (
@@ -358,23 +328,12 @@ class UnifiedProvider(DataProvider):
         else:
             interest_outside_revenue = interest_income
 
-        # A Yahoo figure brings its own statement's date into the age check.
-        balance_dates = []
-        if any(sec_fin.get(f) is not None for f in BALANCE_SHEET_FIELDS):
-            balance_dates.append(sec_fin.get("balance_sheet_date"))
-        if from_yahoo.intersection(BALANCE_SHEET_FIELDS):
-            balance_dates.append(yf_fin.get("balance_sheet_date"))
-        income_dates = []
-        if sec_fin.get("total_income") is not None:
-            income_dates.append(sec_fin.get("income_period_end"))
-        if "total_income" in from_yahoo:
-            income_dates.append(yf_fin.get("income_period_end"))
-        balance_sheet_date = _oldest_date(balance_dates)
-        income_period_end = _oldest_date(income_dates)
+        balance_sheet_date = _statement_date(sec_fin.get("balance_sheet_date"))
+        income_period_end = _statement_date(sec_fin.get("income_period_end"))
         if balance_sheet_date is None or income_period_end is None:
             # An undated figure could be any age, so the statements' age is unknown.
             balance_sheet_date = None
-            unknown_reasons["statement_date"] = "the SEC or Yahoo Finance statement behind a figure has no date"
+            unknown_reasons["statement_date"] = "the SEC statement behind a figure has no date"
 
         required = {
             "market_cap": market_cap,
@@ -388,8 +347,9 @@ class UnifiedProvider(DataProvider):
 
         missing = [k for k, v in required.items() if v is None]
         if missing:
+            why = f" (SEC debt: {sec_fin['debt_problem']})" if sec_fin.get("debt_problem") else ""
             raise UpstreamDataError(
-                f"Missing required unified provider data for {ticker.upper()}: {', '.join(missing)}",
+                f"Missing required unified provider data for {ticker.upper()}: {', '.join(missing)}{why}",
                 missing_inputs=missing,
             )
 

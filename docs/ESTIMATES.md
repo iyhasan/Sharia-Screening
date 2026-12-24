@@ -9,7 +9,7 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 
 | Component | Tags | Notes |
 |---|---|---|
-| Cash | `CashAndCashEquivalentsAtCarryingValue` (SEC, else Yahoo; see §5) | demand deposits, money‑market funds, Treasury bills and commercial paper within three months |
+| Cash | `CashAndCashEquivalentsAtCarryingValue` (SEC only; see §5) | demand deposits, money‑market funds, Treasury bills and commercial paper within three months |
 | Current securities and deposits | `CashCashEquivalentsAndShortTermInvestments` less cash, else the balance‑sheet lines `MarketableSecuritiesCurrent`, `ShortTermInvestments`, `OtherShortTermInvestments`, `DebtSecuritiesCurrent`; only when none is tagged, the note figures `AvailableForSaleSecuritiesDebtSecuritiesCurrent`, `HeldToMaturitySecuritiesCurrent`, `TimeDepositsAtCarryingValue`, `CertificatesOfDepositAtCarryingValue` | time deposits are usually inside short‑term investments, so they are read only when no line is tagged |
 | Non‑current securities | the lines `MarketableSecuritiesNoncurrent`, `DebtSecuritiesNoncurrent`; else the note figures `AvailableForSaleSecuritiesDebtSecuritiesNoncurrent`, `HeldToMaturitySecuritiesNoncurrent` | |
 
@@ -107,7 +107,7 @@ Whether a `lower_bound` (or `complete` in the sense above) may support a complia
   - A component reported at that date with conflicting values is **unknown**, not none.
 - Biological assets and timber have no general us‑gaap tag here; filers under IFRS (20‑F) are not covered by this tag set.
 
-**Yahoo Finance fallback** (only when SEC gives no figure; noted as taken from Yahoo): `Net PPE` + `Inventory` from the latest annual balance sheet. Yahoo's `Net PPE` sometimes already includes lease ROU assets (GHC's does), so no lease row is added. No `Net PPE` row means unknown; no `Inventory` row counts as none with a note.
+No tangible assets figure from SEC means unknown; Yahoo's is not used (section 5).
 
 **AAOIFI text:** SS 21 clause 3/19 (trading in shares of a company whose assets mix tangible assets, benefits, cash and debts) requires the market value of tangible assets, benefits and rights to be "not be less than 30% of the total assets value". The footnote to clause 3/1 and the Shari'ah basis (Appendix (b), item 18) say one third. The screener keeps 0.3333 of total assets at book value until the owner decides (open question on the rule). SS 59 (Sale of Debt, 2018) clause 8/1, read in an SBP-annotated copy, appears to lift the minimum for operating companies; this is not applied.
 
@@ -168,26 +168,21 @@ Whether a `lower_bound` (or `complete` in the sense above) may support a complia
 6. **No debt tag at all is not no debt.** A filer may borrow under a tag of its own, which companyfacts leaves out. Debt is 0 ("reports no debt") only when the liabilities add up without a debt line: some of the non-debt liability lines in the table sum exactly to `LiabilitiesCurrent`, and some to total liabilities less `LiabilitiesCurrent` (`Liabilities`, else `LiabilitiesAndStockholdersEquity` less equity). ANET, ISRG and MPWR pass this check; CPRT, MNST and ZM tag a current line of their own, so their debt is unknown.
 7. Conflicting figures for a tag at the date make debt **unknown**.
 
-When SEC debt is unknown, the reason is in `estimation_notes` and the Yahoo fallback of section 5 applies. Under `borrowings_and_finance_leases` a Yahoo debt figure gives no lease component, so that screen is then unknown.
+When SEC debt is unknown, the result is `insufficient_data` and the reason is in its error message (section 5).
 
 **Limits:**
 - Debt inside a non-debt line is not seen. GHC's 10-Q shows a "vehicle floor plan payable" (inventory financing) of $123.8m inside accounts payable.
 - A filer that puts finance leases inside a `LongTermDebt` line breaks the taxonomy's definition, and its leases are counted twice under the leases scope. This is stricter.
 - Convertible notes are counted as debt whatever their coupon. Owner ruling 2026-12-23: a 0% note shown to be issued at full value will be left out; not coded yet.
 
-## 5) Yahoo fallback for missing SEC figures
-**Goal:** Use SEC figures wherever SEC reports them, and show when another source filled a gap.
+## 5) No Yahoo figures in the screens
+**Owner ruling (2026-12-23):** no estimate decides a screen. A Yahoo Finance statement figure may cover another period than the SEC filing, so it is never used for debt, total income, total assets, tangible assets or cash.
 
-**Rule:**
 - A figure SEC reports is always used, **including 0** (e.g. a company with no debt).
-- Only when SEC has no figure (`None`) does the provider take Yahoo Finance's value for debt, total income, total assets, tangible assets, cash, or shares outstanding. Each such field is named in `estimation_notes`, e.g. `total_assets taken from Yahoo Finance (no SEC figure); its period may differ from as_of`.
-- If neither source has the figure, the screen ends in `insufficient_data`, naming the field.
-- Yahoo's shares outstanding is `impliedSharesOutstanding` (market cap / price, every share class), else `sharesOutstanding`, which counts one class only for dual-class issuers. Shares reach Yahoo only when the latest annual filing gives no complete count (section 4); a Yahoo count leaves the normalized count unknown.
-- Yahoo's total income is the `Total Revenue` row, else `Operating Revenue` (yfinance 1.x has only the latter).
-
-**Statement dates:** a Yahoo figure brings its statement's date (the latest column of Yahoo's balance sheet or income statement) into the age check: `balance_sheet_date` and `income_period_end` are the oldest dates behind the figures used, so an old Yahoo statement can make the screen `stale_financials`. If any figure used has no date, the statement date is unknown and the screen is `insufficient_data` (`statement_date_unknown`).
-
-**Limitation:** a Yahoo figure may still come from a different year or quarter than the SEC `as_of`; only its age is checked, and the note is the only other signal.
+- A figure SEC does not give, or that cannot be read from its tags, is unknown, and the result is `insufficient_data` naming it. Only an excluded activity still gives `non_compliant` without it.
+- **Exception, shares outstanding** (owner ruling 2026-12-17): when the latest annual filing gives no complete count (section 4), Yahoo's `impliedSharesOutstanding` (market cap / price, every share class), else `sharesOutstanding`, is used and flagged in `estimation_notes`. It sets the purification amount per share, not a screen, and leaves the normalized count unknown.
+- Yahoo still supplies prices, the current market cap and the industry label.
+- If a figure used has no statement date, the screen is `insufficient_data` (`statement_date_unknown`).
 
 ---
 

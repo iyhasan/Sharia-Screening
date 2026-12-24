@@ -124,28 +124,18 @@ def test_reported_sec_zero_is_kept_not_replaced_by_yahoo(sec_field, result_field
     assert yahoo_notes(financials, sec_field) == []
 
 
-@pytest.mark.parametrize(
-    "sec_field, result_field, yahoo_value",
-    [
-        ("interest_bearing_debt", "interest_bearing_debt", Decimal("900")),
-        ("total_income", "total_income", Decimal("9000")),
-        ("total_assets", "total_assets", Decimal("9100")),
-        ("tangible_assets", "tangible_assets", Decimal("9200")),
-        ("cash_equivalents", "interest_bearing_deposits", Decimal("930")),
-        ("shares_outstanding", "outstanding_shares", Decimal("94")),
-    ],
-)
-def test_missing_sec_figure_falls_back_to_yahoo_with_a_note(sec_field, result_field, yahoo_value):
-    financials = build(FakeSec(sec_financials(**{sec_field: None}))).get_financials("TEST")
+@pytest.mark.parametrize("field", ["interest_bearing_debt", "total_income", "total_assets", "tangible_assets"])
+def test_yahoo_never_fills_a_missing_sec_statement_figure(field):
+    # Bug 6b2d9164c26db4f9790477ae: Yahoo's debt gave TSLA a compliant verdict.
+    result = ScreenEngine(build(FakeSec(sec_financials(**{field: None})))).screen(
+        "TEST", fail_on_insufficient_data=False)
 
-    assert getattr(financials, result_field) == yahoo_value
-    assert yahoo_notes(financials, sec_field) == [
-        f"{sec_field} taken from Yahoo Finance (no SEC figure); its period may differ from as_of"
-    ]
+    assert result.status == "insufficient_data"
+    assert field in result.missing_inputs
 
 
 def test_missing_cash_makes_deposits_unknown_not_zero():
-    unified = build(FakeSec(sec_financials(cash_equivalents=None)), FakeYahoo(financials={}))
+    unified = build(FakeSec(sec_financials(cash_equivalents=None)))
 
     financials = unified.get_financials("TEST")
 
@@ -329,25 +319,9 @@ def test_statement_dates_come_from_sec():
     assert (financials.balance_sheet_date, financials.income_period_end) == (date(2026, 9, 30), date(2026, 9, 30))
 
 
-@pytest.mark.parametrize("sec_field, balance, income", [
-    # Yahoo's balance sheet is dated 2026-06-30 and its income statement 2025-12-31.
-    ("total_assets", date(2026, 6, 30), date(2026, 9, 30)),
-    ("cash_equivalents", date(2026, 6, 30), date(2026, 9, 30)),
-    ("total_income", date(2026, 9, 30), date(2025, 12, 31)),
-])
-def test_a_yahoo_figure_brings_in_its_older_statement_date(sec_field, balance, income):
-    financials = build(FakeSec(sec_financials(**{sec_field: None}))).get_financials("TEST")
-
-    assert (financials.balance_sheet_date, financials.income_period_end) == (balance, income)
-
-
-@pytest.mark.parametrize("sec, yahoo", [
-    ({"balance_sheet_date": None}, {}),
-    ({"income_period_end": None}, {}),
-    ({"total_assets": None}, {"balance_sheet_date": None}),
-])
-def test_an_undated_figure_leaves_the_statement_date_unknown(sec, yahoo):
-    provider = build(FakeSec(sec_financials(**sec)), FakeYahoo(financials={**YAHOO_FINANCIALS, **yahoo}))
+@pytest.mark.parametrize("undated", ["balance_sheet_date", "income_period_end"])
+def test_an_undated_figure_leaves_the_statement_date_unknown(undated):
+    provider = build(FakeSec(sec_financials(**{undated: None})))
     financials = provider.get_financials("TEST")
 
     assert financials.balance_sheet_date is None
