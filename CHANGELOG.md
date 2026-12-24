@@ -3,7 +3,10 @@
 Methodology changes are listed with the decision point (`sharia_screener/data/rulings.json`)
 or tracker record they implement. Results carry `methodology_version`.
 
-## Unreleased
+## 0.2.0 (2026-12-24)
+
+In development: versions start with 0 until the methodology is signed off. This replaces
+2026.3.8, whose command line crashed and which could call a casino operator compliant.
 
 ### Breaking
 
@@ -24,6 +27,9 @@ or tracker record they implement. Results carry `methodology_version`.
 
 ### Fixed
 
+- Yahoo Finance no longer fills a debt, income, total assets, tangible assets or cash
+  figure that SEC does not give: the result is `insufficient_data` (owner ruling
+  2026-12-23, bug 6b2d9164c26db4f9790477ae). TSLA was compliant on Yahoo's debt.
 - Purification amounts are rounded once from the exact figure, and up, to 4 decimal
   places. The investor amount was the per-share amount (already rounded) times the
   holding, so the error grew with the holding (1,000,000 shares: 333,300 instead of

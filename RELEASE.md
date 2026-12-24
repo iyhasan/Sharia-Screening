@@ -29,6 +29,8 @@ python -m twine upload dist/*
 ```
 
 ## Versioning
+- `0.MINOR.PATCH` while in development; `1.0.0` once the methodology is signed off.
+- pip ranks the old `2026.3.8` above every 0.x, so it must stay yanked on PyPI.
 - Bump `version` in `pyproject.toml`.
 - Tag the release: `git tag vX.Y.Z`.
 

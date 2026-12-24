@@ -4,6 +4,19 @@
 
 AAOIFI-based Sharia compliance screening tool. Provides a CLI and a Python library for evaluating tickers against AAOIFI Shari’ah Standard No. 21 criteria.
 
+> **In development (0.x).** Rules, verdicts and the output format can change between
+> versions. This is a screening aid, not a fatwa and not financial advice. Check a
+> result with a qualified scholar before you rely on it.
+
+## Known limitations
+- Meant for US companies that file 10-Ks. Many tickers end in `insufficient_data`,
+  including Alphabet and Exxon.
+- Sales inside a wider segment are not seen: a supermarket's alcohol and tobacco sales are
+  not counted as non-permissible income, even when its coverage is `complete`. Such
+  companies may carry the review flag `industry_needs_revenue_check`.
+- Interest-bearing financing reported inside accounts payable is not counted as debt.
+- The industry list and the non-permissible income rules are still under review.
+
 ## Features
 - Sector/activity exclusions: an industry table keyed by SEC SIC code and Yahoo
   industry (`sharia_screener/data/industry_classification.json`), keywords, and a
@@ -109,7 +122,7 @@ Template files live in `config/`:
 - `config/segment_rules.template.json`
 
 ### Unified provider (SEC + yfinance)
-The unified provider pulls **market data from yfinance** and **financials from SEC**, then applies documented heuristics for fields not explicitly reported. See `docs/ESTIMATES.md` for full details.
+The unified provider pulls **market data from yfinance** and **financials from SEC**, and never fills a missing statement figure from Yahoo. See `docs/ESTIMATES.md` for full details.
 
 Output includes `methodologies.total_assets_method` (ratios vs total assets; named `aaoifi_book_method` before 2026-12-18, see `CHANGELOG.md`) and `methodologies.market_cap_method` (ratios vs market cap). Tangible assets always use **total assets** in both methodologies.
 
@@ -151,7 +164,7 @@ clause and page, marked "(mirror copy)" when the text was read only in a copy; a
 position that is the owner's own cites only the owner's ruling, with any related clause
 in its description), and
 named **profiles** that choose one variant per decision point. `owner_default` (the
-default) is the owner's rulings of 2026-12-17 and gives the behaviour described above.
+default) is the owner's rulings of 2026-12-17 and 2026-12-23 and gives the behaviour described above.
 
 | Decision point | Variants (`owner_default` first) |
 |---|---|
