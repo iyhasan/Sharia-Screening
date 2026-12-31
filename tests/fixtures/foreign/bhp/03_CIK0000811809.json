@@ -19,6 +19,40 @@
     }
    }
   },
-  "us-gaap": {}
+  "us-gaap": {},
+  "ifrs-full": {
+   "WeightedAverageShares": {
+    "units": {
+     "shares": [
+      {
+       "start": "2024-07-01",
+       "end": "2025-06-30",
+       "val": 5073000000,
+       "accn": "0001193125-25-185641",
+       "fy": 2025,
+       "fp": "FY",
+       "form": "20-F",
+       "filed": "2025-08-22"
+      }
+     ]
+    }
+   },
+   "AdjustedWeightedAverageShares": {
+    "units": {
+     "shares": [
+      {
+       "start": "2024-07-01",
+       "end": "2025-06-30",
+       "val": 5083000000,
+       "accn": "0001193125-25-185641",
+       "fy": 2025,
+       "fp": "FY",
+       "form": "20-F",
+       "filed": "2025-08-22"
+      }
+     ]
+    }
+   }
+  }
  }
 }

@@ -1,4 +1,8 @@
-"""The market cap a market_cap_date ruling asks for, from Yahoo prices and SEC share counts."""
+"""The market cap a market_cap_date ruling asks for, from a price source and SEC share counts.
+
+A price source has `close_on` and `closes` (as traded: SecPriceSource) or `get_price_history`
+and `name` (restated for splits: a licensed vendor's, given to UnifiedProvider).
+"""
 from __future__ import annotations
 
 import calendar
@@ -9,7 +13,6 @@ from sharia_screener import market_cap_history as history
 from sharia_screener.datasources.sec_filing_source import SecFilingSource, balance_sheet_classes
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
 from sharia_screener.datasources.share_classes import issuer_classes, with_listed_classes
-from sharia_screener.datasources.yfinance_source import YFinanceSource
 from sharia_screener.exceptions import UpstreamDataError
 from sharia_screener.models import Financials
 
@@ -23,9 +26,25 @@ def _add_months(day: date, months: int) -> date:
     return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
 
 
+def has_closes_as_traded(prices) -> bool:
+    return hasattr(prices, "close_on")
+
+
+def on_statement_date(prices, ticker: str, day: date, counts: list, today: date, since: date = None) -> dict:
+    """Market cap from an as-traded close and a count on its basis. `since`: an earlier date from
+    which no split may have happened either, such as that of a depositary-share ratio."""
+    price = prices.close_on(ticker, day)
+    count = history.count_on_or_before(counts, day)
+    start = min(count.day, since or count.day)
+    seen = prices.closes(ticker, start, min(max(count.filed, day) + timedelta(days=14), today))
+    history.check_same_basis(count if since is None else replace(count, day=start),
+                             counts, price.day, {**seen, price.day: price.price})
+    return history.on_date(day, {price.day: price.price}, counts, [], price.source)
+
+
 class MarketCapSource:
-    def __init__(self, sec: SecXbrlSource, filings: SecFilingSource, yf: YFinanceSource):
-        self.sec, self.filings, self.yf = sec, filings, yf
+    def __init__(self, sec: SecXbrlSource, filings: SecFilingSource, prices):
+        self.sec, self.filings, self.prices = sec, filings, prices
 
     def market_cap(self, ticker: str, method: str, financials: Financials, today: date) -> dict:
         """{"method", "value", "unknown_reason", ...provenance}; value None when it cannot be computed."""
@@ -39,19 +58,24 @@ class MarketCapSource:
             day = financials.balance_sheet_date
             if day is None:
                 raise history.Unknown("the balance-sheet date is unknown")
-            closes, splits = self.yf.get_price_history(ticker, day - _HISTORY_MARGIN, today)
+            if has_closes_as_traded(self.prices):
+                return on_statement_date(self.prices, ticker, day, self._counts(ticker, financials, day), today)
+            closes, splits = self.prices.get_price_history(ticker, day - _HISTORY_MARGIN, today)
             counts = history.unambiguous_counts(self._counts(ticker, financials, day), splits)
-            return history.on_date(day, closes, counts, splits)
+            return history.on_date(day, closes, counts, splits, self.prices.name)
+        if has_closes_as_traded(self.prices):
+            raise history.Unknown(f"market_cap_date={method} needs a closing price for every month or day of the "
+                                  "period, and the SEC publishes them only for some days")
         if method == "average_36m_month_end":
             start = history.month_start(today, 36)
-            closes, splits = self.yf.get_price_history(ticker, start - _HISTORY_MARGIN, today)
+            closes, splits = self.prices.get_price_history(ticker, start - _HISTORY_MARGIN, today)
             counts = history.unambiguous_counts(self._counts(ticker, financials, None), splits)
-            return history.month_end_average(today, 36, closes, counts, splits)
+            return history.month_end_average(today, 36, closes, counts, splits, self.prices.name)
         if method == "average_24m_daily":
             start = _add_months(today, -24)
-            closes, splits = self.yf.get_price_history(ticker, start - _HISTORY_MARGIN, today)
+            closes, splits = self.prices.get_price_history(ticker, start - _HISTORY_MARGIN, today)
             counts = history.unambiguous_counts(self._counts(ticker, financials, None), splits)
-            return history.daily_average(today, start, closes, counts, splits)
+            return history.daily_average(today, start, closes, counts, splits, self.prices.name)
         raise history.Unknown(f"market_cap_date={method} has no price-history method")
 
     def _counts(self, ticker: str, financials: Financials, day) -> list:

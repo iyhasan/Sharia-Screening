@@ -5,11 +5,11 @@ import pytest
 
 from sharia_screener import ScreenEngine
 from sharia_screener.exceptions import UpstreamDataError
-from test_unified_financials import FakeSec, FakeYahoo, build, sec_financials
+from test_unified_financials import MARKET_CAP, FakeSec, build, sec_financials
 
 
-def screen(yahoo=None, **sec):
-    unified = build(FakeSec(sec_financials(**sec)), yahoo)
+def screen(cap=MARKET_CAP, **sec):
+    unified = build(FakeSec(sec_financials(**sec)), cap)
     return unified.get_financials("TEST"), ScreenEngine(unified).screen("TEST", fail_on_insufficient_data=False)
 
 
@@ -49,8 +49,7 @@ def test_a_failed_check_decides_beside_a_missing_required_figure(missing):
 
 
 def test_a_failed_check_in_one_method_leaves_the_other_method_open():
-    _, result = screen(FakeYahoo(market={"market_cap": Decimal("100"), "shares_outstanding": Decimal("10")}),
-                       tangible_assets=None)
+    _, result = screen(Decimal("100"), tangible_assets=None)
 
     assert result.status == "non_compliant"
     assert result.methodologies["total_assets_method"]["status"] == "insufficient_data"
@@ -88,9 +87,3 @@ def test_a_missing_required_figure_raises_when_asked_to(change, name):
     with pytest.raises(UpstreamDataError, match=name) as error:
         ScreenEngine(build(FakeSec(sec_financials(**change)))).screen("TEST")
     assert name in error.value.missing_inputs
-
-
-def test_a_missing_market_cap_has_its_own_reason():
-    figures, _ = screen(FakeYahoo(market={"market_cap": None, "shares_outstanding": Decimal("94")}))
-    assert figures.missing_required == ["market_cap"]
-    assert figures.unknown_reasons["market_cap"] == "Yahoo Finance gives no market cap"

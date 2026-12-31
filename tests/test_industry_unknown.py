@@ -20,7 +20,7 @@ def screen(profile, financials=FINANCIALS):
 # Bug 6b231320: no industry never passes the sector screen.
 
 def test_casino_with_only_its_mixed_sec_sic_is_insufficient_data(provider):
-    unified = provider({})  # Yahoo answers with no industry
+    unified = provider()
     result = ScreenEngine(unified).screen("LVS", fail_on_insufficient_data=False)
     assert result.status == "insufficient_data"
     assert result.reason_codes == ["industry_unknown"]
@@ -33,7 +33,7 @@ def test_casino_with_only_its_mixed_sec_sic_is_insufficient_data(provider):
 
 def test_unknown_industry_raises_when_failing_on_insufficient_data(provider):
     with pytest.raises(UpstreamDataError, match="Industry of LVS is unknown") as exc:
-        ScreenEngine(provider({})).screen("LVS")
+        ScreenEngine(provider()).screen("LVS")
     assert exc.value.missing_inputs == ["industry"]
 
 

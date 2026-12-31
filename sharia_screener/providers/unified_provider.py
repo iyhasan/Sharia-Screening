@@ -12,7 +12,8 @@ from sharia_screener.screening import PROHIBITED_KEYWORDS, matches_keyword
 from sharia_screener.datasources import currency, figure_ranges, filing_gaps
 from sharia_screener.datasources.filing_linkbase import FilingLinkbases
 from sharia_screener.datasources.foreign_filings import ForeignFilings
-from sharia_screener.datasources.yfinance_source import YFinanceSource
+from sharia_screener.datasources.fed_rates import FedRates
+from sharia_screener.datasources.sec_prices import SecPriceSource
 from sharia_screener.datasources.market_cap_source import MarketCapSource
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
 from sharia_screener.datasources.sec_filing_source import (
@@ -62,66 +63,49 @@ def _statement_date(value: Optional[str]) -> Optional[date]:
 
 class UnifiedProvider(DataProvider):
     """
-    Single provider that combines multiple data sources (SEC XBRL + yfinance)
-    and applies documented estimation heuristics when direct values are unavailable.
+    Screens on figures from the bodies that publish them: the SEC (filings, prices) and
+    the Federal Reserve (exchange rates). `prices` takes a licensed price source instead of
+    the SEC's (see market_cap_source.py).
     """
 
-    def __init__(self, sec_user_agent: Optional[str] = None, segment_rules: Optional[dict] = None):
+    def __init__(self, sec_user_agent: Optional[str] = None, segment_rules: Optional[dict] = None,
+                 prices=None):
         self.sec = SecXbrlSource(user_agent=sec_user_agent)
         self.filings = SecFilingSource(self.sec)
         self.linkbases = FilingLinkbases(self.sec)
-        self.yf = YFinanceSource()
+        self.prices = prices or SecPriceSource(self.sec)
+        self.rates = FedRates()
         self.segment_rules = segment_rules or {}
 
     @property
     def foreign(self) -> ForeignFilings:
-        return ForeignFilings(self.sec, self.filings, self.yf)
+        return ForeignFilings(self.sec, self.filings, self.prices, self.rates)
 
     def get_company_profile(self, ticker: str) -> CompanyProfile:
         try:
             sec_profile = self.sec.get_profile(ticker) or {}
         except UpstreamDataError as exc:
             raise UpstreamDataError(f"SEC profile lookup failed for {ticker.upper()}: {exc}") from exc
-        yf_profile = self.yf.get_profile(ticker) or {}
-
-        name = sec_profile.get("name") or yf_profile.get("name") or ""
+        name = sec_profile.get("name") or ""
         if not name:
             raise UpstreamDataError(f"No profile data found for {ticker.upper()}", missing_inputs=["name"])
-
-        # SEC SIC codes and Yahoo industries each miss some prohibited businesses
-        # (a casino operator can be filed under SIC "Hotels & Motels"), so screen both.
-        industries = []
-        for value in (sec_profile.get("industry"), yf_profile.get("industry")):
-            if value and value not in industries:
-                industries.append(value)
-        # Kept per source so the result can say which source decided the industry.
-        industry_sources = []
-        if sec_profile.get("sic") or sec_profile.get("industry"):
-            industry_sources.append({
-                "from": "SEC submissions (sic, sicDescription)",
-                "sic": sec_profile.get("sic") or "",
-                "label": sec_profile.get("industry") or "",
-            })
-        if yf_profile.get("industry"):
-            field = yf_profile.get("industry_field") or "industry"
-            industry_sources.append({"from": f"Yahoo Finance ({field})", "label": yf_profile["industry"]})
-        sector = yf_profile.get("sector") or ""
-        if not sector and not industries:
+        sic, industry = sec_profile.get("sic") or "", sec_profile.get("industry") or ""
+        if not sic and not industry:
             raise UpstreamDataError(
-                f"No sector or industry classification for {ticker.upper()}; "
+                f"No industry classification for {ticker.upper()}; "
                 "the prohibited activity screen cannot be applied",
-                missing_inputs=["sector", "industry"],
+                missing_inputs=["industry"],
             )
 
         return CompanyProfile(
             ticker=ticker.upper(),
             name=name,
-            sector=sector,
-            industry="; ".join(industries),
+            sector="",
+            industry=industry,
             prohibited_activities=[],
-            sic_code=sec_profile.get("sic") or "",
+            sic_code=sic,
             cik=sec_profile.get("cik") or "",
-            industry_sources=industry_sources,
+            industry_sources=[{"from": "SEC submissions (sic, sicDescription)", "sic": sic, "label": industry}],
         )
 
     def _segment_rules(self) -> tuple[list[str], list[str]]:
@@ -185,7 +169,7 @@ class UnifiedProvider(DataProvider):
         return best, bool(bundled) or nested
 
     def _share_counts(self, ticker: str, companyfacts: Optional[Decimal], notes: list[str]):
-        """The equal-weight count (None leaves it to Yahoo) and the per-class detail.
+        """The equal-weight count (None when no filing gives it) and the per-class detail.
 
         companyfacts drops dimensioned facts, so for a filer that tags one class without a
         dimension it keeps just that class. Its count is used only when the latest annual
@@ -331,12 +315,10 @@ class UnifiedProvider(DataProvider):
 
         filing_notes = filing_gaps.fill(ticker, sec_fin, self.filings)
 
-        yf_market = self.yf.get_market_data(ticker)
-
         estimation_notes = list(sec_fin.get("filer_notes", [])) + filing_notes
-        unknown_reasons = {}
+        # Set by the market_cap_date ruling (market_cap_for); no official source gives today's.
+        unknown_reasons = {"market_cap": "no official source publishes a price for the day of the screening"}
 
-        market_cap = yf_market.get("market_cap")
         as_filed = self.foreign.statements(ticker, sec_fin)
         sec_fin, rate = self.foreign.in_usd(as_filed)
         no_rate = rate is not None and rate.problem is not None
@@ -345,7 +327,7 @@ class UnifiedProvider(DataProvider):
         if sec_fin.get("debt_problem"):
             estimation_notes.append(f"SEC interest_bearing_debt unknown: {sec_fin['debt_problem']}")
         # Owner ruling 2026-12-23: no estimate decides a screen, so a statement figure SEC
-        # does not give is unknown; Yahoo's may be for another period.
+        # does not give is unknown.
         interest_bearing_debt = sec_fin.get("interest_bearing_debt")
         total_income = sec_fin.get("total_income")
         total_assets = sec_fin.get("total_assets")
@@ -353,23 +335,13 @@ class UnifiedProvider(DataProvider):
         outstanding_shares, share_classes = self._share_counts(
             ticker, sec_fin.get("shares_outstanding"), estimation_notes
         )
-        if outstanding_shares is None:
-            # Owner ruling 2026-12-17: Yahoo's count may stand in, flagged. It affects purification, not a screen.
-            outstanding_shares = yf_market.get("shares_outstanding")
-            if outstanding_shares is not None:
-                estimation_notes.append(
-                    "shares_outstanding taken from Yahoo Finance (no SEC figure); its period may differ from as_of"
-                )
         as_of = sec_fin.get("as_of")
         if no_rate:
             # A US dollar price against amounts in another currency would be a wrong ratio, not an unknown one.
-            market_cap = outstanding_shares = None
+            outstanding_shares = None
             unknown_reasons.update(dict.fromkeys(("market_cap", "outstanding_shares"), rate.note()))
 
         estimation_notes.extend(sec_fin.get("tangible_assets_notes", []))
-
-        if market_cap is not None and as_of:
-            estimation_notes.append(f"market cap is current; financials as of {as_of}")
 
         # Estimate interest-bearing deposits using cash equivalents
         cash_equivalents = sec_fin.get("cash_equivalents")
@@ -462,7 +434,6 @@ class UnifiedProvider(DataProvider):
             unknown_reasons["statement_date"] = "the SEC statement behind a figure has no date"
 
         required = {
-            "market_cap": market_cap,
             "interest_bearing_debt": interest_bearing_debt,
             "total_income": total_income,
             "total_assets": total_assets,
@@ -476,17 +447,16 @@ class UnifiedProvider(DataProvider):
         # fails on another figure still decides the ruling.
         missing = [k for k, v in required.items()
                    if v is None and (k != "interest_bearing_debt" or debt_complete)
-                   and not (no_rate and k in ("market_cap", "outstanding_shares"))]
+                   and not (no_rate and k == "outstanding_shares")]
         why = {
             **_missing_reasons(sec_fin),
-            "market_cap": "Yahoo Finance gives no market cap",
-            "outstanding_shares": "neither the SEC filing nor Yahoo Finance gives a share count",
+            "outstanding_shares": share_classes.problem or "the SEC filing gives no share count",
         }
         unknown_reasons.update((name, why[name]) for name in missing)
 
         try:
             return Financials(
-                market_cap=_decimal_or_none(market_cap),
+                market_cap=None,
                 interest_bearing_debt=_decimal_or_none(interest_bearing_debt),
                 interest_bearing_deposits=_decimal_or_none(interest_bearing_deposits),
                 total_income=_decimal_or_none(total_income),
@@ -519,5 +489,5 @@ class UnifiedProvider(DataProvider):
         if converted.get("unknown_reason"):
             return {"method": method, "value": None, "unknown_reason": financials.unknown_reasons["market_cap"]}
         basis = self.foreign.market_cap(ticker, method, financials, today) or MarketCapSource(
-            self.sec, self.filings, self.yf).market_cap(ticker, method, financials, today)
+            self.sec, self.filings, self.prices).market_cap(ticker, method, financials, today)
         return {**basis, "statement_currency": converted} if converted else basis

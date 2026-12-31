@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import html
+import http.client
 import re
+import urllib.request
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -15,8 +17,21 @@ CODES = {"AUD": "al", "BRL": "bz", "CAD": "ca", "CNY": "ch", "DKK": "dn", "EUR":
 _ROW = re.compile(r"(\d{1,2}-[A-Z]{3}-\d\d)\s+(\d+(?:\.\d+)?)(?=\s|$)")
 
 
+
+def _get(url: str) -> str:
+    # Not the SEC User-Agent: that one holds the user's contact details, which only the SEC asks for.
+    request = urllib.request.Request(url, headers={"User-Agent": "sharia-screener"})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return response.read().decode("utf-8", "replace")
+    except (OSError, http.client.HTTPException) as exc:
+        raise UpstreamDataError(f"Federal Reserve request failed: {url}") from exc
+
+
 class FedRates:
-    def __init__(self, fetch):
+    name = "Federal Reserve H.10 release"
+
+    def __init__(self, fetch=_get):
         self._fetch = fetch
         self._read: dict = {}
 

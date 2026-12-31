@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 
@@ -6,6 +7,7 @@ import pytest
 from sharia_screener import ScreenEngine, UnifiedProvider
 from sharia_screener.datasources.sec_filing_source import Fact, Filing
 from sharia_screener.exceptions import UpstreamDataError
+from sharia_screener.models import ShareClasses
 from stubs import StatementDatedCap
 
 
@@ -36,17 +38,7 @@ def sec_financials(interest_income=Decimal("5"), **overrides):
     return figures
 
 
-# Yahoo figures differ from SEC's so a test can tell which source was used.
-YAHOO_FINANCIALS = {
-    "interest_bearing_debt": Decimal("900"),
-    "total_income": Decimal("9000"),
-    "total_assets": Decimal("9100"),
-    "tangible_assets": Decimal("9200"),
-    "cash_equivalents": Decimal("930"),
-    "balance_sheet_date": "2026-06-30",
-    "income_period_end": "2025-12-31",
-}
-YAHOO_MARKET = {"market_cap": Decimal("50000"), "shares_outstanding": Decimal("94")}
+MARKET_CAP = Decimal("50000")
 
 
 class FakeSec:
@@ -59,22 +51,6 @@ class FakeSec:
 
     def get_financials(self, ticker):
         return self.financials
-
-
-class FakeYahoo:
-    def __init__(self, financials=None, market=None, summary=""):
-        self.financials = YAHOO_FINANCIALS if financials is None else financials
-        self.market = YAHOO_MARKET if market is None else market
-        self.summary = summary
-
-    def get_financials(self, ticker):
-        return self.financials
-
-    def get_market_data(self, ticker):
-        return self.market
-
-    def get_profile(self, ticker):
-        return {"name": "Test Co", "sector": "Technology", "industry": "Software", "business_summary": self.summary}
 
 
 class NoFilings:
@@ -103,35 +79,38 @@ class SegmentFiling:
 
 
 class DatedUnified(StatementDatedCap, UnifiedProvider):
-    """Price history is tests/test_market_cap_date.py's subject; here the market cap is given."""
+    """Prices are tests/test_market_cap_date.py's subject; here the market cap is given."""
+
+    def market_cap_for(self, ticker, method, financials, today):
+        return super().market_cap_for(ticker, method, replace(financials, market_cap=self.cap), today)
+
+    def _share_counts(self, ticker, companyfacts, notes):
+        if self.shares is None:
+            return super()._share_counts(ticker, companyfacts, notes)
+        return self.shares, ShareClasses([], self.shares, None, Decimal("1"))
 
 
-def build(sec, yahoo=None):
+def build(sec, cap=MARKET_CAP, shares=Decimal("94")):
     unified = DatedUnified(sec_user_agent="sharia-screener-tests")
     unified.sec = sec
     unified.filings = SegmentFiling(sec.segments) if sec.segments else NoFilings()
-    unified.yf = yahoo or FakeYahoo()
+    unified.cap, unified.shares = cap, shares
     return unified
-
-
-def yahoo_notes(financials, field):
-    return [n for n in financials.estimation_notes if "Yahoo" in n and n.startswith(field)]
 
 
 @pytest.mark.parametrize(
     "sec_field, result_field",
     [("interest_bearing_debt", "interest_bearing_debt"), ("cash_equivalents", "interest_bearing_deposits")],
 )
-def test_reported_sec_zero_is_kept_not_replaced_by_yahoo(sec_field, result_field):
+def test_reported_sec_zero_is_kept(sec_field, result_field):
     financials = build(FakeSec(sec_financials(**{sec_field: Decimal("0")}))).get_financials("TEST")
 
     assert getattr(financials, result_field) == Decimal("0")
-    assert yahoo_notes(financials, sec_field) == []
 
 
 @pytest.mark.parametrize("field", ["interest_bearing_debt", "total_income", "total_assets", "tangible_assets"])
-def test_yahoo_never_fills_a_missing_sec_statement_figure(field):
-    # Bug 6b2d9164c26db4f9790477ae: Yahoo's debt gave TSLA a compliant verdict.
+def test_nothing_fills_a_missing_sec_statement_figure(field):
+    # Bug 6b2d9164c26db4f9790477ae: another source's debt gave TSLA a compliant verdict.
     result = ScreenEngine(build(FakeSec(sec_financials(**{field: None})))).screen(
         "TEST", fail_on_insufficient_data=False)
 
@@ -151,11 +130,8 @@ def test_missing_cash_makes_deposits_unknown_not_zero():
     assert result.screens["deposits"]["status"] == "unknown"
 
 
-@pytest.mark.parametrize(
-    "summary", ["Brewery and winery operator.", "Designs software.", "Shariah compliant fund manager."]
-)
-def test_no_interest_or_segment_signal_leaves_non_permissible_income_unknown(summary):
-    unified = build(FakeSec(sec_financials(interest_income=None)), FakeYahoo(summary=summary))
+def test_no_interest_or_segment_signal_leaves_non_permissible_income_unknown():
+    unified = build(FakeSec(sec_financials(interest_income=None)))
 
     financials = unified.get_financials("TEST")
 
@@ -174,11 +150,10 @@ def test_reported_interest_income_still_screens():
 
 def test_companyfacts_set_aside_by_the_filing_check_does_not_come_back():
     # Without a filing to confirm one class, companyfacts may count one class only:
-    # the fallback is Yahoo's count, flagged (owner ruling 2026-12-17), not companyfacts.
-    financials = build(FakeSec(sec_financials(shares_outstanding=Decimal("10")))).get_financials("TEST")
+    # the count is unknown, not companyfacts'.
+    financials = build(FakeSec(sec_financials(shares_outstanding=Decimal("10"))), shares=None).get_financials("TEST")
 
-    assert financials.outstanding_shares == Decimal("94")
-    assert len(yahoo_notes(financials, "shares_outstanding")) == 1
+    assert financials.outstanding_shares is None
 
 
 def test_prohibited_segment_revenue_without_interest_income_is_only_part_of_the_total():
@@ -210,7 +185,7 @@ def test_segment_revenue_adds_to_reported_interest_income():
     financials = build(FakeSec(sec_financials(), segments)).get_financials("TEST")
 
     assert financials.non_permissible_income == Decimal("25")
-    assert financials.unknown_reasons == {}
+    assert set(financials.unknown_reasons) == {"market_cap"}
 
 
 @pytest.mark.parametrize("names, expected", [

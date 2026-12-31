@@ -12,22 +12,36 @@ from typing import Optional
 
 from sharia_screener import market_cap_history as history
 from sharia_screener.datasources import currency, depositary_receipts, ifrs_statements
+from sharia_screener.datasources.market_cap_source import has_closes_as_traded, on_statement_date
 from sharia_screener.datasources.sec_filing_source import SecFilingSource
 from sharia_screener.datasources.sec_xbrl_source import FOREIGN_ANNUAL_FORMS, SecXbrlSource
-from sharia_screener.datasources.yfinance_source import YFinanceSource
 from sharia_screener.exceptions import UpstreamDataError
 from sharia_screener.models import Financials, ShareClasses
 
-# The filed count over the filed ratio may differ from Yahoo's count by at most this much.
-# The two dates are up to a year apart, so buybacks and new shares move it a little; a wrong
-# ratio or a missing share class moves it far more.
+# The filed count may differ by at most this much from the average count the company divides its
+# earnings by. Buybacks and new shares move it a little; a missing share class far more.
 COUNT_TOLERANCE = Decimal("0.10")
 _HISTORY_MARGIN = timedelta(days=history.SHARE_COUNT_MAX_AGE_DAYS + history.PRICE_LOOKBACK_DAYS)
 
 
+_AVERAGE_SHARES = (("ifrs-full", "WeightedAverageShares"), ("us-gaap", "WeightedAverageNumberOfSharesOutstandingBasic"),
+                   ("us-gaap", "WeightedAverageNumberOfShareOutstandingBasicAndDiluted"),
+                   ("ifrs-full", "AdjustedWeightedAverageShares"))
+
+
+def _average_shares(company_facts: dict, day: date) -> Optional[Decimal]:
+    """The basic average share count of the latest period ending within a year of `day`."""
+    for taxonomy, tag in _AVERAGE_SHARES:
+        units = company_facts.get("facts", {}).get(taxonomy, {}).get(tag, {}).get("units", {})
+        entries = [e for e in units.get("shares", []) if e.get("val") and abs((date.fromisoformat(e["end"]) - day).days) <= 366]
+        if entries:
+            return Decimal(str(max(entries, key=lambda e: (e["end"], e["filed"]))["val"]))
+    return None
+
+
 class ForeignFilings:
-    def __init__(self, sec: SecXbrlSource, filings: SecFilingSource, yf: YFinanceSource):
-        self.sec, self.filings, self.yf = sec, filings, yf
+    def __init__(self, sec: SecXbrlSource, filings: SecFilingSource, prices, rates):
+        self.sec, self.filings, self.prices, self.rates = sec, filings, prices, rates
 
     def annual(self, ticker: str):
         """The latest annual filing when it is a foreign company's form, else None."""
@@ -67,7 +81,7 @@ class ForeignFilings:
         unit, day = sec_fin.get("statement_currency"), sec_fin.get("balance_sheet_date")
         if unit in (None, currency.USD) or day is None:
             return sec_fin, None
-        rate = currency.usd_rate(self.yf, unit, date.fromisoformat(day))
+        rate = currency.usd_rate(self.rates, unit, date.fromisoformat(day))
         return (sec_fin if rate.problem else currency.to_usd(sec_fin, rate)), rate
 
     def _counts(self, ticker: str, filing) -> tuple:
@@ -98,30 +112,42 @@ class ForeignFilings:
                                      f"shares per {ticker.upper()} ({source})") for c in counts.values()]
         return listed, ratio, source, notes
 
-    def _checked(self, ticker: str, count, splits: list) -> None:
-        implied = self.yf.get_market_data(ticker).get("shares_outstanding")
-        if not implied:
-            raise history.Unknown("Yahoo gives no share count to check the filed count and ratio against")
-        filed = count.shares * history.split_factor_after(splits, count.day)
-        if abs(filed / implied - 1) > COUNT_TOLERANCE:
+    def _checked(self, ticker: str, count, ratio: Decimal) -> None:
+        """Refuses a count that is far from the filer's own average for earnings per share."""
+        average = _average_shares(self.sec.get_company_facts(ticker) or {}, count.day)
+        if average is None:
+            raise history.Unknown("the filings give no average share count to check the filed count against")
+        ordinary = count.shares * ratio
+        if abs(ordinary / average - 1) > COUNT_TOLERANCE:
             raise history.Unknown(
-                f"the filed count comes to {filed:.0f} {ticker.upper()} shares but Yahoo's is {implied:.0f}, more than "
-                f"{COUNT_TOLERANCE:.0%} apart: a share class, or the ratio of shares to one listed share, may be wrong")
+                f"the filed count is {ordinary:.0f} ordinary shares but earnings per share are worked out on "
+                f"{average:.0f}, more than {COUNT_TOLERANCE:.0%} apart: a share class may be missing")
+
+    def _splits_since(self, ticker: str, start: date, count_day: date) -> Decimal:
+        """What today's listed count is of the filed one; a split no source dates makes it unknown."""
+        if not has_closes_as_traded(self.prices):
+            _, splits = self.prices.get_price_history(ticker, count_day, date.today())
+            return history.split_factor_after(splits, count_day)
+        moves = history.split_like_moves(self.prices.closes(ticker, start, date.today()))
+        if moves:
+            raise history.Unknown(f"the price moved between {moves[0][0]} and {moves[0][1]} as a share split or a "
+                                  "change of the depositary ratio would move it")
+        return Decimal("1")
 
     def share_counts(self, ticker: str, filing, notes: list) -> tuple:
         """(count, ShareClasses) in units of the listed security, for the per-share purification amount."""
         try:
             listed, ratio, source, found = self._counts(ticker, filing)
             count = max(listed, key=lambda c: c.day)
-            _, splits = self.yf.get_price_history(ticker, count.day, date.today())
-            self._checked(ticker, count, splits)
+            self._checked(ticker, count, ratio)
+            factor = self._splits_since(ticker, min(count.day, date.fromisoformat(filing.report_date)), count.day)
         except (history.Unknown, UpstreamDataError) as exc:
             notes.append(f"shares_outstanding: no filed count could be used ({exc})")
             return None, ShareClasses([], None, None, None, str(exc))
         notes.extend(found)
         notes.append(f"shares_outstanding is in {ticker.upper()} shares, each standing for {ratio} ordinary "
                      f"share(s): {source}")
-        total = count.shares * history.split_factor_after(splits, count.day)
+        total = count.shares * factor
         return total, ShareClasses([], total, None, Decimal("1"))
 
     def market_cap(self, ticker: str, method: str, financials: Financials, today: date) -> Optional[dict]:
@@ -136,11 +162,15 @@ class ForeignFilings:
             day = financials.balance_sheet_date
             if day is None:
                 raise history.Unknown("the balance-sheet date is unknown")
-            closes, splits = self.yf.get_price_history(ticker, day - _HISTORY_MARGIN, today)
             listed, ratio, source, _ = self._counts(ticker, filing)
-            counts = history.unambiguous_counts(listed, splits)
-            basis = history.on_date(day, closes, counts, splits)
-            self._checked(ticker, history.count_on_or_before(counts, day), splits)
+            if has_closes_as_traded(self.prices):
+                counts = listed
+                basis = on_statement_date(self.prices, ticker, day, counts, today, date.fromisoformat(filing.report_date))
+            else:
+                closes, splits = self.prices.get_price_history(ticker, day - _HISTORY_MARGIN, today)
+                counts = history.unambiguous_counts(listed, splits)
+                basis = history.on_date(day, closes, counts, splits, self.prices.name)
+            self._checked(ticker, history.count_on_or_before(counts, day), ratio)
             basis["shares"]["ordinary_shares_per_listed_share"] = ratio
             basis["shares"]["ratio_source"] = source
             return {"method": method, **basis, "unknown_reason": None}

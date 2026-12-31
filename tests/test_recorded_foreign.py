@@ -7,6 +7,7 @@ import pytest
 
 import recorded_foreign
 from sharia_screener import screen_ticker
+from sharia_screener.datasources import foreign_filings
 from sharia_screener.datasources.cover_page import Listing
 from sharia_screener.datasources.sec_filing_source import SecFilingSource
 from sharia_screener.providers.unified_provider import UnifiedProvider
@@ -51,13 +52,13 @@ def test_cenovus_total_assets_ratios_are_those_of_the_canadian_dollar_figures(se
 
 
 def test_no_exchange_rate_leaves_the_market_cap_method_unknown(served):
-    yahoo, provider = served("CVE")
-    del yahoo["histories"]["CAD=X"]
+    given, provider = served("CVE")
+    del given["rates"]["CAD"]
     result = screen("CVE", provider)
     assert result.status == "insufficient_data"
     assert result.methodologies["total_assets_method"]["status"] == "compliant"
     assert result.methodologies["market_cap_method"]["status"] == "insufficient_data"
-    assert result.market_cap_basis["value"] is None and "no CAD=X close" in result.market_cap_basis["unknown_reason"]
+    assert result.market_cap_basis["value"] is None and "no CAD rate" in result.market_cap_basis["unknown_reason"]
     assert result.wash_amount_per_share is None
 
 
@@ -77,9 +78,9 @@ def test_bhp_market_cap_is_half_its_ordinary_shares_at_the_receipts_price(served
     assert shares["shares"] == Decimal("5081391706") / 2
 
 
-def test_a_ratio_that_yahoos_count_contradicts_gives_no_market_cap(served):
-    yahoo, provider = served("BHP")
-    yahoo["info"]["impliedSharesOutstanding"] *= 2
+def test_a_count_far_from_the_average_for_earnings_per_share_gives_no_market_cap(served, monkeypatch):
+    _, provider = served("BHP")
+    monkeypatch.setattr(foreign_filings, "_average_shares", lambda facts, day: Decimal("10000000000"))
     result = screen("BHP", provider)
     assert result.market_cap_basis["value"] is None and "more than 10% apart" in result.market_cap_basis["unknown_reason"]
 

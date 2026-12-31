@@ -1,13 +1,5 @@
 {
- "info": {
-  "shortName": "BHP Group Limited",
-  "longName": "BHP Group Limited",
-  "sector": "Basic Materials",
-  "industry": "Other Industrial Metals & Mining",
-  "marketCap": 188552167424,
-  "sharesOutstanding": 2541476901,
-  "impliedSharesOutstanding": 2541476901
- },
+ "rates": {},
  "histories": {
   "BHP": {
    "closes": {

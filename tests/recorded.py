@@ -1,11 +1,12 @@
-"""Serve the recorded SEC and Yahoo payloads in tests/fixtures/ at the network boundary."""
+"""Serve the recorded SEC payloads and price histories in tests/fixtures/ at the network boundary."""
 import json
+from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
-import pandas as pd
-
-from sharia_screener.datasources import yfinance_source
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
+from sharia_screener.market_cap_history import Split
+from sharia_screener.providers import unified_provider
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -50,34 +51,20 @@ def sec_fetch_text(url):
     raise AssertionError(f"no recording for SEC request: {url}")
 
 
-def _frame(recorded):
-    rows = recorded["rows"]
-    return pd.DataFrame(
-        [[float("nan") if v is None else v for v in values] for values in rows.values()],
-        index=list(rows),
-        columns=pd.to_datetime(recorded["columns"]),
-    )
+def price_history(recorded, start, end):
+    """(closes, splits) as a split-adjusted price source gives them, from a recorded history."""
+    first, last = start.isoformat(), end.isoformat()
+    return ({date.fromisoformat(d): Decimal(c) for d, c in recorded["closes"].items() if first <= d <= last},
+            [Split(date.fromisoformat(d), Decimal(str(r))) for d, r in recorded["splits"] if first <= d <= last])
 
 
-class RecordedTicker:
-    def __init__(self, symbol):
-        self.symbol = symbol.lower()
-        recorded = load(f"yahoo_{symbol.lower()}.json")
-        self.info = recorded["info"]
-        self.balance_sheet = _frame(recorded["balance_sheet"])
-        self.financials = _frame(recorded["financials"])
+class RecordedPrices:
+    """A licensed price source's part, played by recorded histories; a ticker without one has no price."""
+    name = "recorded price history"
 
-    def history(self, start, end, **kwargs):
-        assert kwargs["auto_adjust"] is False
-        path = FIXTURES / f"yahoo_history_{self.symbol}.json"
-        recorded = load(path.name) if path.exists() else {"closes": {}, "splits": []}
-        splits = dict(recorded["splits"])
-        days = [d for d in recorded["closes"] if start <= d < end]
-        return pd.DataFrame(
-            {"Close": [float(recorded["closes"][d]) for d in days],
-             "Stock Splits": [float(splits.get(d, 0)) for d in days]},
-            index=pd.to_datetime(days).tz_localize("America/New_York"),
-        )
+    def get_price_history(self, ticker, start, end):
+        path = FIXTURES / f"price_history_{ticker.lower()}.json"
+        return price_history(load(path.name) if path.exists() else {"closes": {}, "splits": []}, start, end)
 
 
 _company_facts = SecXbrlSource.get_company_facts
@@ -96,4 +83,12 @@ def patch_network(monkeypatch):
     monkeypatch.setattr(SecXbrlSource, "_fetch_json", lambda self, url: sec_fetch_json(url))
     monkeypatch.setattr(SecXbrlSource, "_fetch_text", lambda self, url: sec_fetch_text(url))
     monkeypatch.setattr(SecXbrlSource, "get_company_facts", _with_share_history)
-    monkeypatch.setattr(yfinance_source.yf, "Ticker", RecordedTicker)
+    monkeypatch.setattr(unified_provider, "SecPriceSource", lambda sec: RecordedPrices())
+
+
+def with_market_cap(unified, value):
+    """No price history is recorded for these tickers, so the figure is given."""
+    unified.market_cap_for = lambda ticker, method, financials, today: {
+        "method": method, "value": Decimal(value), "date": financials.balance_sheet_date, "source": "test",
+        "unknown_reason": None}
+    return unified

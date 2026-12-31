@@ -7,14 +7,14 @@ is in the currency the statements are kept in. docs/ESTIMATES.md section 7.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal
 from typing import Optional
 
 from sharia_screener.exceptions import UpstreamDataError
 
 USD = "USD"
-# The last close on or before the statement date, at most this many days earlier.
+# The last rate on or before the statement date, at most this many days earlier.
 RATE_LOOKBACK_DAYS = 7
 # The unit name SecXbrlSource reads amounts under.
 _READ_UNIT = USD
@@ -80,21 +80,19 @@ def in_one_currency(facts: dict, currency: Optional[str]) -> dict:
     return view
 
 
-def usd_rate(yf, currency: str, day: date) -> Rate:
-    """The currency's rate on `day` from Yahoo's daily closes; without one it is unknown, never guessed."""
+def usd_rate(rates, currency: str, day: date) -> Rate:
+    """The currency's official rate on `day`; without one it is unknown, never guessed."""
     if currency == USD:
         return Rate(USD, Decimal("1"), day, "statements are in US dollars")
-    symbol = f"{currency}=X"
     try:
-        closes, _ = yf.get_price_history(symbol, day - timedelta(days=RATE_LOOKBACK_DAYS), day)
+        per_usd = rates.per_usd(currency)
     except UpstreamDataError as exc:
         return Rate(currency, None, None, "", str(exc))
-    known = [d for d in closes if d <= day]
-    source = f"Yahoo Finance daily close {symbol} ({currency} per US dollar)"
+    known = [d for d in per_usd if 0 <= (day - d).days <= RATE_LOOKBACK_DAYS]
     if not known:
-        return Rate(currency, None, None, source,
-                    f"no {symbol} close on {day} or in the {RATE_LOOKBACK_DAYS} days before")
-    return Rate(currency, closes[max(known)], max(known), source)
+        return Rate(currency, None, None, rates.name, f"no {currency} rate on {day} or in the "
+                    f"{RATE_LOOKBACK_DAYS} days before from the {rates.name}")
+    return Rate(currency, per_usd[max(known)], max(known), f"{rates.name}, {currency} per US dollar")
 
 
 # Counts inside the SEC figures; every other Decimal in them is an amount.
