@@ -1,0 +1,7 @@
+{
+ "https://www.sec.gov/files/company_tickers.json": "01_company_tickers.json",
+ "https://data.sec.gov/submissions/CIK0001577552.json": "02_CIK0001577552.json",
+ "https://data.sec.gov/api/xbrl/companyfacts/CIK0001577552.json": "03_CIK0001577552.json",
+ "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/index.json": "04_index.json",
+ "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331_htm.xml": "05_baba-20260331_htm.xml"
+}

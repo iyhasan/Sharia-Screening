@@ -1,0 +1,24 @@
+{
+ "cik": 1475260,
+ "entityName": "CENOVUS ENERGY INC.",
+ "facts": {
+  "dei": {
+   "EntityCommonStockSharesOutstanding": {
+    "units": {
+     "shares": [
+      {
+       "end": "2025-12-31",
+       "val": 1883400091,
+       "accn": "0001475260-26-000008",
+       "fy": 2025,
+       "fp": "FY",
+       "form": "40-F",
+       "filed": "2026-02-19"
+      }
+     ]
+    }
+   }
+  },
+  "us-gaap": {}
+ }
+}

@@ -1,8 +1,8 @@
 """Foreign companies that report to the SEC on forms 20-F, 40-F and 6-K.
 
-Two things differ from a US filer: the statements may be in another currency (currency.py),
-and the listed security may be a depositary share for some number of shares
-(depositary_receipts.py). docs/ESTIMATES.md section 7.
+Three things differ from a US filer: the statements may be under IFRS (ifrs_statements.py)
+and in another currency (currency.py), and the listed security may be a depositary share
+for some number of shares (depositary_receipts.py). docs/ESTIMATES.md section 7.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from decimal import Decimal
 from typing import Optional
 
 from sharia_screener import market_cap_history as history
-from sharia_screener.datasources import currency, depositary_receipts
+from sharia_screener.datasources import currency, depositary_receipts, ifrs_statements
 from sharia_screener.datasources.sec_filing_source import SecFilingSource
 from sharia_screener.datasources.sec_xbrl_source import FOREIGN_ANNUAL_FORMS, SecXbrlSource
 from sharia_screener.datasources.yfinance_source import YFinanceSource
@@ -34,6 +34,31 @@ class ForeignFilings:
         filing = self.filings.latest_annual_filing(ticker)
         return filing if filing and filing.form in FOREIGN_ANNUAL_FORMS else None
 
+    def _ifrs(self, ticker: str) -> tuple:
+        """(annual filing, filing with the latest balance sheet) of an IFRS filer, else (None, None).
+
+        The latest annual filing's own total assets decide: a company that changed from
+        US GAAP (Honda, Toyota) still has its old us-gaap figures in companyfacts, and the
+        two are never mixed.
+        """
+        annual = self.annual(ticker)
+        unit = annual and ifrs_statements.total_assets_currency(annual)
+        if not unit:
+            return None, None
+        interims = self.filings.foreign_interims(ticker, annual.report_date)
+        return annual, next((f for f in interims if ifrs_statements.total_assets_currency(f) == unit), annual)
+
+    def statements(self, ticker: str, sec_fin: dict) -> dict:
+        """The figures from the filings themselves for an IFRS filer, else companyfacts' as given."""
+        try:
+            self.annual(ticker)
+        except UpstreamDataError:
+            return sec_fin  # noted where the share count is read; companyfacts holds no current IFRS figure
+        annual, latest = self._ifrs(ticker)
+        if annual is None:
+            return sec_fin
+        return ifrs_statements.figures(annual, latest, self.filings.calculation_linkbases(latest))
+
     def in_usd(self, sec_fin: dict) -> tuple:
         """The SEC figures in US dollars, and the rate they were converted at.
 
@@ -51,12 +76,14 @@ class ForeignFilings:
         if ratio is None:
             raise history.Unknown(source)
         counts, notes, problems = {}, [], []
-        shares = depositary_receipts.ordinary_shares(filing, filing.report_date)
-        if shares.count is None:
-            problems.append(shares.problem)
-        else:
+        _, latest = self._ifrs(ticker)
+        for source_filing in [filing] + ([latest] if latest and latest is not filing else []):
+            shares = depositary_receipts.ordinary_shares(source_filing, source_filing.report_date)
+            if shares.count is None:
+                problems.append(shares.problem)
+                continue
             on = date.fromisoformat(shares.as_of)
-            filed = self.filings.filing_date(ticker, filing.accession)
+            filed = self.filings.filing_date(ticker, source_filing.accession)
             counts[on] = history.ShareCount(on, shares.count, filed or date.max, shares.notes[0])
             notes += shares.notes
         # companyfacts keeps only figures without a class, so with classes it could hold just one of them.

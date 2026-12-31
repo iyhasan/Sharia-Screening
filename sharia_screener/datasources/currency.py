@@ -98,13 +98,14 @@ def usd_rate(yf, currency: str, day: date) -> Rate:
 
 
 # Counts inside the SEC figures; every other Decimal in them is an amount.
+_CENT = Decimal("0.01")
 _NOT_AMOUNTS = {"shares_outstanding"}
 
 
 def to_usd(value, rate: Rate):
     """Every amount in a figure, or in a list or dict of figures, converted at one rate."""
     if isinstance(value, Decimal):
-        return value / rate.per_usd
+        return (value / rate.per_usd).quantize(_CENT)
     if isinstance(value, dict):
         return {k: v if k in _NOT_AMOUNTS else to_usd(v, rate) for k, v in value.items()}
     if isinstance(value, (list, tuple)):

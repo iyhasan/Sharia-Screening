@@ -1,0 +1,24 @@
+{
+ "cik": 811809,
+ "entityName": "BHP GROUP LIMITED",
+ "facts": {
+  "dei": {
+   "EntityCommonStockSharesOutstanding": {
+    "units": {
+     "shares": [
+      {
+       "end": "2025-06-30",
+       "val": 5075992235,
+       "accn": "0001193125-25-185641",
+       "fy": 2025,
+       "fp": "FY",
+       "form": "20-F",
+       "filed": "2025-08-22"
+      }
+     ]
+    }
+   }
+  },
+  "us-gaap": {}
+ }
+}

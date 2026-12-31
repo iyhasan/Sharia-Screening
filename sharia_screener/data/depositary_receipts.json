@@ -98,6 +98,13 @@
       "checked": "2026-12-30",
       "shares_per_receipt": "2",
       "source": "20-F: each ADS represents two ordinary shares"
+    },
+    "0000901832": {
+      "name": "AstraZeneca PLC",
+      "accession": "0001104659-26-019130",
+      "checked": "2026-12-30",
+      "shares_per_receipt": "1",
+      "source": "20-F: the ADR programme ended on 2 February 2026 and the ordinary shares themselves are listed on the NYSE; AZN's cover page does not tag their symbol"
     }
   },
   "classes": {

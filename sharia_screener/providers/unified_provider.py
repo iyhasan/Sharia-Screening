@@ -252,7 +252,7 @@ class UnifiedProvider(DataProvider):
         unknown_reasons = {}
 
         market_cap = yf_market.get("market_cap")
-        sec_fin, rate = self.foreign.in_usd(sec_fin)
+        sec_fin, rate = self.foreign.in_usd(self.foreign.statements(ticker, sec_fin))
         no_rate = rate is not None and rate.problem is not None
         if rate is not None:
             estimation_notes.append(rate.note())

@@ -1,0 +1,430 @@
+<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:dei="http://xbrl.sec.gov/dei/2025" xmlns:us-gaap="http://fasb.org/us-gaap/2025" xmlns:xbrldi="http://xbrl.org/2006/xbrldi">
+    <context id="C_88991012-a4a5-4681-8bc5-afc9f88392eb">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="dei:LegalEntityAxis">baba:ConsolidatedVIEsAndSubsidiariesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_8b5d4d35-adca-46b8-9047-77d1dd6c5979">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">baba:LogisticsServicesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_92fb9a40-1763-4100-94ca-ee8ff4833682">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="us-gaap:StatementClassOfStockAxis">us-gaap:CommonStockMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_93df45cb-d20c-4bca-9875-edefe14cc896">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="us-gaap:RelatedPartyTransactionAxis">baba:CloudComputingServicesUnderOtherCommercialArrangementsMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="us-gaap:RelatedPartyTransactionsByRelatedPartyAxis">baba:CertainOtherInvesteesOfCompanyMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_9dc35b29-f57e-4942-92cd-02605f197891">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="dei:LegalEntityAxis">baba:ParentCompanyAndVIEMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-03-31</instant>
+        </period>
+    </context>
+    <context id="C_a0067fca-6984-4518-baf2-7b2018230187">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">baba:AlibabaInternationalDigitalCommerceGroupMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_b4c24454-a9bb-44f2-9d88-5c673dee8ec5">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:IntersegmentEliminationMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_b4e864f6-9bc6-4fc9-81a2-1bb226ca3ad6">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">baba:MembershipFeesAndValueAddedServicesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_b7b64878-9bae-4b40-b415-84535b1a1d66">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">baba:AlibabaChinaE-CommerceGroupMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_b945bb67-425e-4117-ad0d-8997abe7aa1d">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="us-gaap:RelatedPartyTransactionAxis">baba:LogisticsServicesMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="us-gaap:RelatedPartyTransactionsByRelatedPartyAxis">baba:CertainOtherInvesteesOfCompanyMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_bdc06c77-8884-4f62-88e4-3a439b51cc00">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_c1263426-c347-41c4-b7f7-eec4dd23a808">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="us-gaap:LongtermDebtTypeAxis">us-gaap:SeniorNotesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-03-31</instant>
+        </period>
+    </context>
+    <context id="C_c59fe721-7096-4501-9ea5-69c0b05a47a2">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ProductAndServiceOtherMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_c6b510f3-8dbc-495e-9073-2ffc2625ce42">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+        </entity>
+        <period>
+            <instant>2026-03-31</instant>
+        </period>
+    </context>
+    <context id="C_d66fca4f-28f8-4933-a6cc-a791d0a16ec8">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="us-gaap:RelatedPartyTransactionAxis">baba:MarketplaceSoftwareTechnologyServicesFeeAndOtherAmountsEarnedMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="us-gaap:RelatedPartyTransactionsByRelatedPartyAxis">baba:AntFinancialServicesAndItsAffiliatesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_e6e63d6e-d432-4ecb-bf21-bf4eeea9db86">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="us-gaap:StatementEquityComponentsAxis">us-gaap:CommonStockMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-03-31</instant>
+        </period>
+    </context>
+    <context id="C_e803f37f-1f1d-4eeb-8503-e80cd2e7000a">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="us-gaap:RelatedPartyTransactionsByRelatedPartyAxis">baba:HongKongCingleotInvestmentManagementLimitedMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-03-31</instant>
+        </period>
+    </context>
+    <context id="C_e8ad43a8-8b2f-4557-b8cf-1eb2a741b943">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="us-gaap:RelatedPartyTransactionsByRelatedPartyAxis">baba:AntFinancialServicesAndItsAffiliatesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_ebfe6167-3c5c-4ec4-b280-7bb13bd6c4ea">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">baba:CloudServicesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_f451f434-7cbc-4a3d-8dc0-957054d3ebcc">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">baba:InternationalDigitalCommerceGroupMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_158df939-5f8d-44e8-a888-03791b2e492e">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="us-gaap:RelatedPartyTransactionAxis">baba:CloudComputingRevenueMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="us-gaap:RelatedPartyTransactionsByRelatedPartyAxis">baba:AntFinancialServicesAndItsAffiliatesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_300636f7-a66e-4f1f-b3c6-b7607ea40649">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">baba:CloudIntelligenceGroupMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_361fc130-8a06-4907-b22c-acf76e1e313f">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">us-gaap:AllOtherSegmentsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_3c2183c7-71dd-4307-ba24-045659af4b65">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="us-gaap:RelatedPartyTransactionAxis">baba:CashHeldInAccountsManagedByRelatedPartyRelatedToServicesReceivedMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-03-31</instant>
+        </period>
+    </context>
+    <context id="C_427b6187-e4b9-4504-ae05-287877934424">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">baba:CustomerManagementServicesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_4f9a79f4-908f-499e-a05e-b2df92b4ce8b">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:CorporateNonSegmentMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_518ec976-6acc-48d8-90ad-94b64c083509">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="us-gaap:DebtInstrumentAxis">baba:BankBorrowingsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-03-31</instant>
+        </period>
+    </context>
+    <context id="C_60aedbac-5088-4a12-ac48-28635acbbfa5">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="us-gaap:StatementClassOfStockAxis">dei:AdrMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_60fdeaff-e525-4011-9f8f-fe24f6267c35">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="dei:LegalEntityAxis">baba:ConsolidatedVIEsAndSubsidiariesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-03-31</instant>
+        </period>
+    </context>
+    <context id="C_6fd47329-61ae-4f47-a9cf-3f26c04c1165">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeAxis">us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeOrGroupOfInvesteesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <context id="C_72a08c57-86e2-40fc-82d5-20e75021d76f">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0001577552</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">baba:SalesOfGoodsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-04-01</startDate>
+            <endDate>2026-03-31</endDate>
+        </period>
+    </context>
+    <unit id="U_pure">
+        <measure>pure</measure>
+    </unit>
+    <unit id="U_shares">
+        <measure>shares</measure>
+    </unit>
+    <unit id="U_HKD">
+        <measure>iso4217:HKD</measure>
+    </unit>
+    <unit id="U_CNY">
+        <measure>iso4217:CNY</measure>
+    </unit>
+    <unit id="U_USD">
+        <measure>iso4217:USD</measure>
+    </unit>
+    <dei:Security12bTitle contextRef="C_92fb9a40-1763-4100-94ca-ee8ff4833682" id="F_efdf508c-7da5-4713-9bc6-275597223346">Ordinary Shares, par value US$0.000003125‬ per share</dei:Security12bTitle>
+    <dei:Security12bTitle contextRef="C_60aedbac-5088-4a12-ac48-28635acbbfa5" id="F_7b3c93bd-0d0b-4e11-b603-dd82a13fae6a">American Depositary Shares, each representing eight Ordinary Shares</dei:Security12bTitle>
+    <dei:TradingSymbol contextRef="C_60aedbac-5088-4a12-ac48-28635acbbfa5" id="F_93f32097-a5b2-4a10-82a6-73cbb418b58a">BABA</dei:TradingSymbol>
+    <dei:EntityCommonStockSharesOutstanding contextRef="C_c6b510f3-8dbc-495e-9073-2ffc2625ce42" decimals="INF" id="F_e54ac8b0-f9d7-43f3-8042-102288429617" unitRef="U_shares">1858037427</dei:EntityCommonStockSharesOutstanding>
+    <us-gaap:Revenues contextRef="C_bdc06c77-8884-4f62-88e4-3a439b51cc00" decimals="-6" id="F_fb68c738-4f0e-4281-80fd-0cfa8e4f9074" unitRef="U_CNY">1023670000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_bdc06c77-8884-4f62-88e4-3a439b51cc00" decimals="-6" id="F_daf77bc0-273c-42a5-939f-144dc3dd8ba1" unitRef="U_USD">148401000000</us-gaap:Revenues>
+    <dei:EntityListingDepositoryReceiptRatio contextRef="C_c6b510f3-8dbc-495e-9073-2ffc2625ce42" decimals="INF" id="F_0532fbc5-c857-495d-b67f-a7cdb24a681e" unitRef="U_pure">8</dei:EntityListingDepositoryReceiptRatio>
+    <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_c6b510f3-8dbc-495e-9073-2ffc2625ce42" decimals="-6" id="F_9f458a48-0e37-47aa-bb9f-44b1f66b7205" unitRef="U_CNY">131530000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+    <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_c6b510f3-8dbc-495e-9073-2ffc2625ce42" decimals="-6" id="F_2381aae4-347a-41df-8e4c-4fce39d516b2" unitRef="U_USD">19068000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+    <us-gaap:CommonStockSharesOutstanding contextRef="C_c6b510f3-8dbc-495e-9073-2ffc2625ce42" decimals="INF" id="F_2221e032-947e-4f25-bdbe-0cbc9a62b3ef" unitRef="U_shares">18580374278</us-gaap:CommonStockSharesOutstanding>
+    <us-gaap:CommonStockSharesOutstanding contextRef="C_e6e63d6e-d432-4ecb-bf21-bf4eeea9db86" decimals="0" id="F_5c2d8f0c-866c-41a1-8d3c-2394c2170d8a" unitRef="U_shares">18580374278</us-gaap:CommonStockSharesOutstanding>
+    <us-gaap:CashCashEquivalentsAndShortTermInvestments contextRef="C_60fdeaff-e525-4011-9f8f-fe24f6267c35" decimals="-6" id="F_d1c078ae-6a82-44fd-82b0-c36aa53e2c3f" unitRef="U_CNY">7910000000</us-gaap:CashCashEquivalentsAndShortTermInvestments>
+    <us-gaap:Revenues contextRef="C_88991012-a4a5-4681-8bc5-afc9f88392eb" decimals="-6" id="F_b879c184-0ce1-46c4-b85c-8f80df9518eb" unitRef="U_CNY">156369000000</us-gaap:Revenues>
+    <us-gaap:ShortTermInvestments contextRef="C_c6b510f3-8dbc-495e-9073-2ffc2625ce42" decimals="-6" id="F_a0403974-be23-4738-b506-63ada99cebb3" unitRef="U_CNY">155310000000</us-gaap:ShortTermInvestments>
+    <us-gaap:Revenues contextRef="C_b7b64878-9bae-4b40-b415-84535b1a1d66" decimals="-6" id="F_49ee01d4-df58-4431-8665-5d0a1557ad82" unitRef="U_CNY">554217000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_f451f434-7cbc-4a3d-8dc0-957054d3ebcc" decimals="-6" id="F_e5e6064b-f478-4f49-9e78-caa4e7f48adb" unitRef="U_CNY">144170000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_300636f7-a66e-4f1f-b3c6-b7607ea40649" decimals="-6" id="F_d37a31b6-f761-4fae-b545-2d1a7c44007d" unitRef="U_CNY">158132000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_361fc130-8a06-4907-b22c-acf76e1e313f" decimals="-6" id="F_37ef37f3-7ee6-42e0-bfa7-cccf208bf29b" unitRef="U_CNY">254367000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_4f9a79f4-908f-499e-a05e-b2df92b4ce8b" decimals="-6" id="F_ef20d3c1-0100-4a8f-bf2b-1dec49af7554" unitRef="U_CNY">2340000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_b4c24454-a9bb-44f2-9d88-5c673dee8ec5" decimals="-6" id="F_a86e4375-798e-440d-b3b2-606b91fe4adb" unitRef="U_CNY">-89556000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_bdc06c77-8884-4f62-88e4-3a439b51cc00" decimals="-6" id="F_ab0e7c82-3391-4d44-bafe-91682750cd14" unitRef="U_CNY">1023670000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_427b6187-e4b9-4504-ae05-287877934424" decimals="-6" id="F_488477d0-2bc5-49bb-9033-940a7c51e7bd" unitRef="U_CNY">459917000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_b4e864f6-9bc6-4fc9-81a2-1bb226ca3ad6" decimals="-6" id="F_c5235277-9a49-478e-88e0-3ac9a2ab7c7f" unitRef="U_CNY">47638000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_8b5d4d35-adca-46b8-9047-77d1dd6c5979" decimals="-6" id="F_1af58b06-fb1d-45df-aca9-a155cff5fddc" unitRef="U_CNY">139864000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_ebfe6167-3c5c-4ec4-b280-7bb13bd6c4ea" decimals="-6" id="F_7054249c-3891-4df5-8b9d-99216f4397ca" unitRef="U_CNY">112077000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_72a08c57-86e2-40fc-82d5-20e75021d76f" decimals="-6" id="F_6ebab190-3682-4bd0-b2f3-110b52c8df48" unitRef="U_CNY">227747000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_c59fe721-7096-4501-9ea5-69c0b05a47a2" decimals="-6" id="F_505dbd0c-c4e8-4d00-8e8f-635f0ec50e50" unitRef="U_CNY">36427000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_bdc06c77-8884-4f62-88e4-3a439b51cc00" decimals="-6" id="F_8c9a337f-ee19-4732-8a84-d8312bcfd515" unitRef="U_CNY">1023670000000</us-gaap:Revenues>
+    <dei:EntityListingDepositoryReceiptRatio contextRef="C_c6b510f3-8dbc-495e-9073-2ffc2625ce42" decimals="INF" id="F_212fabc0-0b2a-45ae-84ac-c77bb02ebc92" unitRef="U_pure">8</dei:EntityListingDepositoryReceiptRatio>
+    <us-gaap:Revenues contextRef="C_6fd47329-61ae-4f47-a9cf-3f26c04c1165" decimals="-6" id="F_c2051f9d-d45a-474e-b565-ce41c660502d" unitRef="U_CNY">477781000000</us-gaap:Revenues>
+    <us-gaap:DebtLongtermAndShorttermCombinedAmount contextRef="C_518ec976-6acc-48d8-90ad-94b64c083509" decimals="-6" id="F_1377618d-0adf-49f4-ad3b-9a4c67a0e6b3" unitRef="U_CNY">75674000000</us-gaap:DebtLongtermAndShorttermCombinedAmount>
+    <us-gaap:LongTermDebt contextRef="C_c1263426-c347-41c4-b7f7-eec4dd23a808" decimals="-6" id="F_8a58e96b-a06a-454e-be0c-0201fca95b9f" unitRef="U_CNY">117485000000</us-gaap:LongTermDebt>
+    <us-gaap:DebtInstrumentCarryingAmount contextRef="C_c1263426-c347-41c4-b7f7-eec4dd23a808" decimals="-6" id="F_cb974c0b-9717-4722-a5cf-5b5cc34035c2" unitRef="U_CNY">118210000000</us-gaap:DebtInstrumentCarryingAmount>
+    <us-gaap:DebtInstrumentCarryingAmount contextRef="C_c1263426-c347-41c4-b7f7-eec4dd23a808" decimals="-6" id="F_5b311ec3-b561-4f7b-8c84-2f6b4f159181" unitRef="U_CNY">118210000000</us-gaap:DebtInstrumentCarryingAmount>
+    <us-gaap:Revenues contextRef="C_158df939-5f8d-44e8-a888-03791b2e492e" decimals="-6" id="F_0649fd6f-8fb7-407c-8ee4-77e3cb46f698" unitRef="U_CNY">19134000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_d66fca4f-28f8-4933-a6cc-a791d0a16ec8" decimals="-6" id="F_51d4ea23-a60c-49a3-9332-de6c3f0539de" unitRef="U_CNY">5402000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_e8ad43a8-8b2f-4557-b8cf-1eb2a741b943" decimals="-6" id="F_1078be79-59bf-4de6-a0cb-73f9ba2d2e9a" unitRef="U_CNY">24536000000</us-gaap:Revenues>
+    <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_3c2183c7-71dd-4307-ba24-045659af4b65" decimals="-6" id="F_65031f01-7d33-499e-b519-e414fd3fe5fe" unitRef="U_CNY">5545000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+    <us-gaap:Revenues contextRef="C_93df45cb-d20c-4bca-9875-edefe14cc896" decimals="-6" id="F_f203b984-6693-44df-8bfb-244d1c5d99e2" unitRef="U_CNY">9415000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_b945bb67-425e-4117-ad0d-8997abe7aa1d" decimals="-6" id="F_c80ec622-841e-4cc2-a685-b6961aae2e6c" unitRef="U_CNY">3301000000</us-gaap:Revenues>
+    <us-gaap:LineOfCredit contextRef="C_e803f37f-1f1d-4eeb-8503-e80cd2e7000a" decimals="-5" id="F_b35a7fa3-147a-4c80-8c33-77e1e32e63eb" unitRef="U_HKD">5500000</us-gaap:LineOfCredit>
+    <us-gaap:Revenues contextRef="C_b7b64878-9bae-4b40-b415-84535b1a1d66" decimals="-6" id="F_365783c7-15f6-416a-af55-b52f0095de56" unitRef="U_CNY">554217000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_a0067fca-6984-4518-baf2-7b2018230187" decimals="-6" id="F_b4c6b443-244d-426e-9698-db9e9b242f86" unitRef="U_CNY">144170000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_300636f7-a66e-4f1f-b3c6-b7607ea40649" decimals="-6" id="F_fb1d76d8-7d02-4a05-8d46-e3ad0a61a84e" unitRef="U_CNY">158132000000</us-gaap:Revenues>
+    <us-gaap:Revenues contextRef="C_361fc130-8a06-4907-b22c-acf76e1e313f" decimals="-6" id="F_ce0bc8cf-e6ed-44bd-80a6-455b7e282acf" unitRef="U_CNY">254367000000</us-gaap:Revenues>
+    <us-gaap:CashAndCashEquivalentsAtCarryingValue contextRef="C_9dc35b29-f57e-4942-92cd-02605f197891" decimals="-6" id="F_1ba0db86-d842-4f8a-9e63-481f60cc0fed" unitRef="U_CNY">351000000</us-gaap:CashAndCashEquivalentsAtCarryingValue>
+    </xbrl>
