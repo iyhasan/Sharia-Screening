@@ -17,6 +17,7 @@ from typing import Callable, Optional
 TAGS_PATH = Path(__file__).resolve().parent.parent / "data" / "balance_sheet_tags.json"
 NO_DEBT_TAG = "no debt tag at the balance-sheet date"
 LEASE_CELLS = frozenset({"lease_current", "lease_noncurrent"})
+LONG_TERM = "long_term_noncurrent"
 CELL_NAMES = {
     "short_term": "short-term borrowings",
     "long_term_current": "current long-term debt",
@@ -46,6 +47,13 @@ class Debt:
     components: list = field(default_factory=list)  # (tag, value) summed into total
     notes: list = field(default_factory=list)
     problem: Optional[str] = None  # why total is None
+    # Why total may leave debt out; it is then only what is certainly owed, until the
+    # balance sheet's own lines show it is all (figure_ranges.debt_is_complete).
+    unproven: Optional[str] = None
+
+
+def _totals_long_term(concept: dict) -> bool:
+    return concept["level"] == "total" and LONG_TERM in concept["cells"]
 
 
 def _covers(lines: list, cells: frozenset) -> list:
@@ -96,6 +104,9 @@ def interest_bearing_debt(instant: Callable, dated: Callable) -> Debt:
         return Debt(problem=NO_DEBT_TAG)
 
     derived, notes = {}, []
+    combined = table["combined"]
+    if combined in values and any(_totals_long_term(concepts[t]) for t in values if t != combined):
+        notes.append(f"{combined} {values.pop(combined)} is not used beside the separate debt totals")
     for total, current, noncurrent in table["identities"]:
         present = [t for t in (total, current, noncurrent) if t in values]
         if len(present) == 3 and values[total] != values[current] + values[noncurrent]:
@@ -161,7 +172,13 @@ def interest_bearing_debt(instant: Callable, dated: Callable) -> Debt:
     for cell, name in CELL_NAMES.items():
         if cell not in covered:
             notes.append(f"no {name} tag at the balance-sheet date, counted as none")
-    return Debt(total, borrowings, leases, [(c.tag, c.value) for c in chosen], notes)
+    unproven = None
+    if not any(LONG_TERM in c.cells for c in chosen if c in totals):
+        named = ", ".join(f"{c.tag} {c.value}" for c in chosen if not c.cells <= LEASE_CELLS) or "no borrowing"
+        unproven = f"the debt tags read ({named}) give no total of long-term debt, so other debt may be left out"
+    elif any(c.tag == combined for c in chosen):
+        unproven = f"{combined} is the only debt total and is not a line of the balance sheet, so it may be part of the debt"
+    return Debt(total, borrowings, leases, [(c.tag, c.value) for c in chosen], notes, unproven=unproven)
 
 
 def _adds_up(lines: dict, total: Decimal) -> Optional[list]:
