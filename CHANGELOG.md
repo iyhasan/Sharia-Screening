@@ -3,6 +3,25 @@
 Methodology changes are listed with the decision point (`sharia_screener/data/rulings.json`)
 or tracker record they implement. Results carry `methodology_version`.
 
+## Unreleased
+
+### Added
+
+- Foreign companies that file 20-F or 40-F are read, with 6-K balance sheets where they
+  carry XBRL (docs/ESTIMATES.md section 7). IFRS statements are read from the filing itself
+  with a documented tag table (`sharia_screener/data/ifrs_tags.json`); debt is known only
+  when every liability line is accounted for and the lines add up to the filed total.
+- Statements in another currency are converted to US dollars for the market-cap ratios and
+  the purification amount. `market_cap_basis.statement_currency` and
+  `Financials.statement_currency` give the rate, date and source; with no rate they are unknown.
+- Market cap of depositary shares uses the filed ratio of ordinary shares to one depositary
+  share, and is unknown when there is none or when the result is over 10% from Yahoo's count.
+
+### Fixed
+
+- A us-gaap 20-F or 40-F filer's debt is unknown when no tag totals its long-term debt.
+  Alibaba's convertible notes alone would have been read as all its debt.
+
 ## 0.2.0 (2026-12-24)
 
 In development: versions start with 0 until the methodology is signed off. This replaces

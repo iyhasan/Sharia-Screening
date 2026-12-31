@@ -115,7 +115,7 @@ No tangible assets figure from SEC means unknown; Yahoo's is not used (section 5
 **Goal:** Every ratio input comes from one consistent filing period, and no amount is counted twice.
 
 **Periods:**
-- **Income items** (revenue, interest income) come from the latest **annual** entry: a 10-K (or 10-K/A, 10-KT) fact with `fp = FY` and a 350–380 day duration. Quarterly and year-to-date 10-Q figures are never used. Interest income must cover exactly the same period as revenue.
+- **Income items** (revenue, interest income) come from the latest **annual** entry: a 10-K (or 10-K/A, 10-KT) fact with `fp = FY` and a 350–380 day duration. Quarterly and year-to-date 10-Q figures are never used. Interest income must cover exactly the same period as revenue. Foreign companies: section 7.
 - **Balance-sheet items** (assets, debt, cash, tangible-asset components) are instants, all read at **one date**: the latest `Assets` instant on or after the annual period's end. A tag not reported at that date is treated as missing; an older value is never used.
 - **Shares outstanding** come from the `dei` cover-page fact `EntityCommonStockSharesOutstanding`. The provider always reads the **latest annual filing's own XBRL instance** (`SecFilingSource`), because companyfacts drops every dimensioned fact and so cannot tell a one-class count from an all-class one.
   - **Which filing:** the newest 10-K, 10-KT or a full amendment. A 10-K/A without a cover count and balance-sheet figures at its report date (typically Part III only) is skipped for the original.
@@ -183,6 +183,37 @@ When SEC debt is unknown, the result is `insufficient_data` and the reason is in
 - **Exception, shares outstanding** (owner ruling 2026-12-17): when the latest annual filing gives no complete count (section 4), Yahoo's `impliedSharesOutstanding` (market cap / price, every share class), else `sharesOutstanding`, is used and flagged in `estimation_notes`. It sets the purification amount per share, not a screen, and leaves the normalized count unknown.
 - Yahoo still supplies prices, the current market cap and the industry label.
 - If a figure used has no statement date, the screen is `insufficient_data` (`statement_date_unknown`).
+
+## 7) Foreign companies: 20-F, 40-F and 6-K
+Code: `foreign_filings.py`, `ifrs_statements.py`, `statement_lines.py`, `currency.py`, `depositary_receipts.py`, `cover_page.py`.
+
+**Forms.** 20-F and 40-F (and full amendments) are annual reports. A 6-K gives a balance sheet as a 10-Q does, where it carries XBRL statements; most do not. A 6-K never gives annual income, with one exception in companyfacts: a fact marked `FY` that covers 350–380 days (Canadian National files its annual statements on 6-K).
+
+**One taxonomy.** The latest annual filing's own total assets decide: `ifrs-full:Assets` makes it an IFRS filer, and every figure is then IFRS. A company that changed (Honda, Toyota) still has old us-gaap figures in companyfacts, and they are not read. us-gaap filers use the tags of sections 1–4.
+
+**IFRS figures come from the filing, not companyfacts.** companyfacts had no IFRS fact filed after early April 2026 when checked on 2026-12-30, and it drops the filer's own tags. The provider reads the XBRL instance and calculation linkbase of the latest annual filing and of the latest 6-K with a balance sheet.
+
+**Every line is accounted for.** `sharia_screener/data/ifrs_tags.json` gives each standard tag its role and meaning, and lists filers' own tags by the label in the filing cited.
+- The asset and liability lines must add up to the filed totals, within rounding. If they do not, debt, securities and tangible assets are unknown.
+- **Debt** is the sum of the borrowings lines. It is known only when every other liability line is known to hold no debt. A line that may hold debt, or a tag not in the table, makes it unknown, and the reason names the line. This is how an incomplete total is caught.
+- "Other financial liabilities", hedging and fair-value lines are cleared only when the filer's own `ifrs-full:Borrowings` total equals the borrowings lines read. Liabilities held for sale are never cleared.
+- **Leases:** IFRS 16 has one kind of lease, so all lease liabilities are treated as finance leases are (`debt_scope`). Leases inside a borrowings line with no filed split count as debt, which is stricter.
+- **Securities** follow the same rule: an unsplit "other financial assets" line makes them unknown. **Restricted cash** on its own line counts as cash.
+- **Tangible assets** are property, investment property, right-of-use assets and inventory. Royalty and stream interests, exploration assets and concession assets are left unclear.
+- **Interest income** is `RevenueFromInterest` or another interest-only tag. It is unknown when interest-only figures disagree, or when cash interest received is over 1.25 times it. `FinanceIncome` may hold dividends and gains, so it is only named as a rough upper bound.
+
+**us-gaap foreign filers.** Debt is unknown unless a tag totals the long-term debt. Alibaba's companyfacts show 55,861m yuan of convertible notes; the 193,159m of bank borrowings and senior notes are under its own tags.
+
+**Currency.** All figures are taken in the currency of total assets. Convenience translations into US dollars are ignored, since they cover only some figures. Amounts are converted at one rate, Yahoo's daily close for `<currency>=X` on the balance-sheet date or up to 7 days before. `market_cap_basis.statement_currency` gives the rate, date and source. Ratios to total assets do not depend on it. With no rate the market-cap method and the purification amount are unknown.
+
+**Depositary shares.** Market cap is ordinary shares / ordinary shares per listed share × the listed share's price at the statement date.
+- The ratio comes from the annual filing's cover page (its wording or `dei:EntityListingDepositoryReceiptRatio`), else from `sharia_screener/data/depositary_receipts.json`, which cites the filing each was read in. Two sources that differ, or a depositary share with no filed ratio, leave the market cap unknown.
+- The count is the cover page's, or the statements' own when that is up to 10% lower, since a cover count may hold treasury shares (BP, Novo Nordisk). Shares held as receipts are part of the ordinary count and not added. A class with no rights on file leaves the count unknown.
+- **Check:** the filed count over the ratio must be within 10% of Yahoo's current count, after splits. If not, the market cap is unknown. Ratios in use (0.5, 1, 2, 3, 5, 8, 10) differ by far more than that.
+- The count must be dated within 120 days before the statement date, as for US filers. Companies that give a count only once a year have no market cap at their half-year date (AstraZeneca, National Grid, Rio Tinto, Shell).
+- Only `market_cap_date=statement_date` is computed; the averaged methods are unknown for these companies.
+
+**Open (owner):** whether royalty and stream interests, exploration assets and concession assets are tangible; whether metal-stream obligations (BHP's other financial liabilities, 5,923m) are debt; whether `FinanceIncome` may stand as an upper bound; whether the 120-day limit suits half-yearly filers.
 
 ---
 
