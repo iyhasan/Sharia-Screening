@@ -66,7 +66,7 @@ def test_a_provider_with_no_parts_cannot_be_screened_under_a_wider_scope():
 def test_only_the_profiles_that_count_finance_leases_follow_the_default():
     counting = {name for name in load_rulebook()["profiles"]
                 if resolve(name).value("debt_scope") == "borrowings_and_finance_leases"}
-    assert counting == {"owner_default", "kmi", "pure_no_riba"}
+    assert counting == {"owner_default", "owner_lenient", "kmi", "pure_no_riba"}
 
 
 def test_the_index_profiles_count_securities():
