@@ -71,3 +71,90 @@ class FundResult:
     notes: List[str]
     holdings: List[FundHolding]  # largest first
     rulings: Dict[str, ScreeningResult] = field(default_factory=dict)  # by ticker, for the stocks screened
+
+
+def screen_fund(
+    ticker: str,
+    provider: DataProvider,
+    *,
+    max_stocks: Optional[int] = None,
+    known: Optional[KnownRulings] = None,
+    profile: Optional[str] = None,
+    rulings: Optional[Mapping[str, str]] = None,
+    company_reviews: Optional[Mapping[str, dict]] = None,
+    funds: Optional[FundHoldings] = None,
+    ids: Optional[SecurityIds] = None,
+) -> FundResult:
+    """The fund's holdings from its latest Form N-PORT, with the ruling of each stock.
+
+    max_stocks screens only the largest stocks (0 for none). known gives rulings you already
+    have, by ticker: a mapping or a function, of ScreeningResults or their status; they do not
+    count towards max_stocks. The other options are those of screen_ticker."""
+    if max_stocks is not None and (isinstance(max_stocks, bool) or not isinstance(max_stocks, int) or max_stocks < 0):
+        raise ValidationError(f"max_stocks must be a whole number of at least 0, got {max_stocks!r}")
+    sec = getattr(provider, "sec", None)
+    if sec is None and (funds is None or ids is None):
+        raise ConfigurationError("A fund's holdings come from the SEC; use UnifiedProvider (--provider unified)")
+    engine = ScreenEngine(provider=provider, profile=profile, rulings=rulings, company_reviews=company_reviews)
+    funds = funds or FundHoldings(sec)
+    ids = ids or SecurityIds(sec, funds)
+    report = funds.latest(ticker)
+    largest = sorted(report.holdings, key=lambda h: h.weight or Decimal(0), reverse=True)
+    holdings = [_identified(h, ids) for h in largest]
+    screened = _rule(holdings, engine, known, max_stocks)
+    return _result(ticker.strip().upper(), report, holdings, screened)
+
+
+def _identified(h: Holding, ids: SecurityIds) -> FundHolding:
+    row = FundHolding(h.name or h.title, h.kind, h.value, h.weight, h.filed_weight, h.cusip, h.isin,
+                      on_loan=h.on_loan, cash_collateral=h.cash_collateral, notional=h.notional)
+    if h.kind != "stock":
+        return row
+    row.status = "unknown"
+    if not weights_agree(h):
+        row.reason = "the filing's value and percentage for it are missing or disagree"
+    elif not h.long:
+        row.reason = "the filing does not say whether the fund owns it or sold it short"
+    elif _NOT_A_SHARE.search(h.title.upper()):
+        row.reason = f"a right or warrant, not a share: {h.title}"
+    else:
+        try:
+            found = ids.find(h.cusip, h.isin)
+        except Unknown as exc:
+            row.reason = str(exc)
+        else:
+            row.ticker, row.cik, row.matched_by = found.ticker, found.cik, found.source
+    return row
+
+
+def _lookup(known: Optional[KnownRulings], ticker: str) -> Optional[Ruling]:
+    if known is None:
+        return None
+    ruling = known(ticker) if callable(known) else known.get(ticker)
+    status = ruling.status if isinstance(ruling, ScreeningResult) else ruling
+    if status not in (None, "insufficient_data", *STATUSES):
+        raise ValidationError(f"The known ruling for {ticker} is not a screening status: {status!r}")
+    return ruling
+
+
+def _rule(holdings: list, engine: ScreenEngine, known: Optional[KnownRulings], limit: Optional[int]) -> dict:
+    found: dict = {}
+    screened: dict = {}
+    for row in holdings:
+        if not row.ticker:
+            continue
+        if row.ticker not in found:
+            ruling = _lookup(known, row.ticker)
+            if ruling is None and (limit is None or len(screened) < limit):
+                ruling = screened[row.ticker] = engine.screen(row.ticker, fail_on_insufficient_data=False)
+            found[row.ticker] = ruling
+        ruling = found[row.ticker]
+        if ruling is None:
+            row.reason = "not screened: beyond max_stocks"
+            continue
+        status = ruling if isinstance(ruling, str) else ruling.status
+        row.reason_codes = [] if isinstance(ruling, str) else list(ruling.reason_codes)
+        row.status = status if status in STATUSES else "unknown"
+        if row.status == "unknown":
+            row.reason = "its screening lacks data"
+    return screened
