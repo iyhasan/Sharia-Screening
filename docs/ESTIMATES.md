@@ -301,12 +301,28 @@ A second set beside the default, for the owner to compare. It is the project's o
 
 **Either base (`headline_basis=either_may_pass`).** Debt and deposits each pass within 30% of market cap or of total assets. An unknown base never fails a stock, and one known pass is enough.
 
-**Interest income not reported (`undisclosed_interest=high_estimate`).** The estimate is 10% a year on the most cash and investments held at any balance sheet of the period, with every investment line added even where one may hold another. Cash has not paid that much in US dollars this century. It can pass the income check, never fail it. The amount to give away is then the most that can be owed. There is no estimate when:
-- the company also lends (a notes, loans or financing receivable is reported), as loans can earn more;
-- the statements are not in US dollars;
-- what it holds, or its prohibited segment revenue, is not fully known.
+**Open (owner):** whether kinds in doubt should count.
 
-**Open (owner):** whether 10% is the right rate; whether kinds in doubt should count.
+## 10) Interest income a filing does not give (`undisclosed_interest`)
+
+Default `fed_rates_doubled` (owner ruling 2026-12-31); `owner_lenient` uses `fed_rates`; `stay_unknown` turns the estimate off.
+
+**The estimate.** For each month of the income period: all cash and investments, at the larger of the two balance sheets around it, times the highest rate of that month in the Federal Reserve's H.15 release (Treasury yields, federal funds, commercial paper), divided by 12. Every investment line is added even where one may hold another. `fed_rates_doubled` multiplies the total by two. The rates ship in `data/fed_monthly_rates.json`; a later month is read from the Federal Reserve.
+
+**What it can do.** It can pass the income check, never fail it. A filed figure, or a filed upper bound that is lower, is always used instead. A result that rests on it lists `non_permissible_income` in `estimated_inputs`, and the report says ESTIMATED. The amount to give away always uses the doubled figure, with `purification.estimated` true: it is an estimate, not a guaranteed maximum.
+
+**When there is none.** The income stays unknown when the company also lends (a notes, loans or financing receivable is reported); its statements are not in US dollars; it reports no cash or investments; or what it holds, or its prohibited segment revenue, is not fully known.
+
+**The check behind the margin (2026-12-31).** 999 yearly reports from about 180 companies, 2019 to 2026, that do give their interest income, without lenders and excluded businesses. In 33 of them interest was over 5% of revenue.
+
+| Times | Passed though really over 5% | Real interest above the estimate |
+|---|---|---|
+| 1 | 1 of 33 (Zscaler 2024, at the limit) | 15.0% |
+| 1.5 | 0 | 8.4% |
+| 2 | 0 | 5.3% |
+| 3 | 0 | 2.4% |
+
+The middle company earned about 0.6 of the estimate. Real interest is above it mostly where a company earns on something else, such as customers' money. Limits of the check: 33 is a small group, and a company that leaves its interest out may differ from one that reports it. No standard read describes such an estimate; it is this project's own.
 
 ---
 

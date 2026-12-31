@@ -113,8 +113,8 @@ class Financials:
     # "borrowings_and_finance_leases" for the debt_scope that counts leases. A None input
     # without one has no provable range.
     ranges: Dict[str, FigureRange] = field(default_factory=dict)
-    # The most a None input can be on an assumption the provider states, by input name. Used only
-    # by a ruling that allows it (undisclosed_interest=high_estimate).
+    # An estimate of a None input on an assumption the provider states, by input name: low is what is
+    # known, high adds the estimated part. Used only by a ruling that allows it (undisclosed_interest).
     estimates: Dict[str, FigureRange] = field(default_factory=dict)
 
 
@@ -160,3 +160,5 @@ class ScreeningResult:
     # One entry per check of a deciding method that passed or failed on a range instead of an
     # exact figure: check, method, status, input, low, high, low_ratio, high_ratio, threshold, why.
     decided_from_range: List[dict] = field(default_factory=list)
+    # The inputs a compliant result rests on that are estimates, not filed figures. Show it beside the result.
+    estimated_inputs: List[str] = field(default_factory=list)

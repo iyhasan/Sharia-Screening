@@ -3,14 +3,14 @@ from __future__ import annotations
 import re
 from dataclasses import replace
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, ROUND_UP
 from typing import Optional
 
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
 from sharia_screener.models import CompanyProfile, FigureRange, Financials, ShareClass, ShareClasses
 from sharia_screener.providers.base import DataProvider
 from sharia_screener.screening import PROHIBITED_KEYWORDS, matches_keyword
-from sharia_screener.datasources import currency, figure_ranges, filing_gaps, interest_estimate, named_rights, prospectus
+from sharia_screener.datasources import currency, figure_ranges, filing_gaps, interest_estimate, interest_rates, named_rights, prospectus
 from sharia_screener.datasources.filing_linkbase import FilingLinkbases
 from sharia_screener.datasources.foreign_filings import ForeignFilings
 from sharia_screener.datasources.fed_rates import FedRates
@@ -312,23 +312,30 @@ class UnifiedProvider(DataProvider):
     @staticmethod
     def _interest_estimate(sec_fin: dict, segments: Optional[Decimal], partial: bool, securities,
                            notes: list) -> Optional[FigureRange]:
-        """Non-permissible income at most, were every dollar held to earn a high rate all year."""
-        held, problem = sec_fin.get("most_held") or (None, "")
+        """Non-permissible income, were all it held to earn the highest rate the Federal Reserve gives for each month."""
+        held, problem = sec_fin.get("held") or (None, "")
+        start, end = sec_fin.get("income_period_start"), sec_fin.get("income_period_end")
         if sec_fin.get("statement_currency") not in (None, "USD"):
             problem = "the statements are not in US dollars"
         elif segments is None or partial:
             problem = "the prohibited segment revenue is not fully measured"
         elif sec_fin.get("cash_equivalents") is None or securities is None:
             problem = "what the company holds is not fully known"
-        if problem or held is None:
+        most = None
+        if held and not problem:
+            unlisted = max(sec_fin["cash_equivalents"] + securities - held[max(held)], Decimal("0"))
+            try:
+                most = interest_estimate.most_earned(held, unlisted, start, end, interest_rates.highest)
+            except UpstreamDataError as exc:
+                problem = str(exc)
+        if most is None:
             if problem:
                 notes.append(f"interest income could not be estimated: {problem}")
             return None
-        held = max(held, sec_fin["cash_equivalents"] + securities)
-        most = (held * interest_estimate.RATE).quantize(Decimal("1"))
+        most = most.quantize(Decimal("1"), rounding=ROUND_UP)
         return FigureRange(segments, segments + most, (
-            f"ESTIMATE, not a filed figure: interest income of at most {most}, which is "
-            f"{interest_estimate.RATE:.0%} of {held}, the most cash and investments held in the period"
+            f"ESTIMATE, not a filed figure: interest income of {most}, were all cash and investments on its balance "
+            f"sheets to earn the highest rate of each month from {start} to {end} (Federal Reserve H.15 release)"
             + (f", plus prohibited segment revenue {segments}" if segments else "")))
 
     def named_rights(self, ticker: str, financials: Financials) -> FigureRange:

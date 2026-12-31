@@ -22,8 +22,12 @@ updated. Agents do not settle these.
   leave the package and are kept by TickerSafi; a caller names its own in company reviews.
 - [x] **Lenient set: patents, brands, licenses and software count as assets, goodwill does not**
   (2026-12-31, rule: Tangible assets composition). The owner's choice, not a scholar's ruling.
-- [x] **Estimates rest on the statements' own numbers** (2026-12-31, rule: Missing data is a hard
-  stop). Open: `undisclosed_interest=high_estimate` applies an assumed 10% rate to filed balances.
+- [x] **Interest income estimated from Federal Reserve rates** (2026-12-31, rules: Missing data is a
+  hard stop; Non-permissible income ratio; Purification amount). "estimates are fine for strict as
+  long as the estimates are on the conservative side". Doubled by default, as it is in the lenient
+  set; the amount to give away always doubled; always marked as an estimate. This replaces, for
+  interest income only, the 2026-12-23 ruling that no estimate decides a screen (docs/ESTIMATES.md
+  section 10).
 
 - [x] **When scholars leave a question open** (2026-12-31, all rules). The owner: "For any
   rulings lean on what scholars say, and try to be more conservative when there's no absolute
@@ -97,7 +101,7 @@ updated. Agents do not settle these.
   by its economic rights.
 - [x] **Interest reported only with other income** (2026-12-23, rule: Non-permissible
   income ratio). Stays unknown; an upper bound such as MSFT's is named, never used.
-- [x] **Estimates** (2026-12-23, rule: Missing data is a hard stop). No estimate decides
+- [x] **Estimates** (2026-12-23, replaced for interest income on 2026-12-31, rule: Missing data is a hard stop). No estimate decides
   a screen, not even a stricter one: the result stays `insufficient_data`.
 - [x] **Purification timing** (2026-12-23, rule: Purification amount). Offer both. The
   holder at the period end owes the full amount (SS 21 3/4/6/1, the default); by days

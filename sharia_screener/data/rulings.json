@@ -945,11 +945,18 @@
             {"key": "OWNER", "clause": "Missing data is a hard stop"}
           ]
         },
-        "high_estimate": {
-          "value": "high_estimate",
-          "description": "At most 10% a year on the most cash and investments held in the period, a rate set high on purpose. It can pass the income check, never fail it, and the most to give away is worked out from it. Not used for a company that lends or reports in another currency.",
+        "fed_rates": {
+          "value": "fed_rates",
+          "description": "Each month, all the cash and investments on its balance sheets earning the highest dollar rate the Federal Reserve published (docs/ESTIMATES.md section 9). It can pass the income check, never fail it. The result says that it is an estimate. Not used for a company that lends or reports in another currency.",
           "citations": [
-            {"key": "OWNER-20261231", "clause": "Lenient rules"}
+            {"key": "OWNER-20261231", "clause": "Interest income estimated from Federal Reserve rates"}
+          ]
+        },
+        "fed_rates_doubled": {
+          "value": "fed_rates_doubled",
+          "description": "The fed_rates estimate times two, as a margin: of 33 yearly reports with interest over 5% of revenue, it passed none (docs/ESTIMATES.md section 9).",
+          "citations": [
+            {"key": "OWNER-20261231", "clause": "Interest income estimated from Federal Reserve rates"}
           ]
         }
       }
@@ -1019,18 +1026,18 @@
         "purification_gains": "none",
         "purification_share_basis": "equal_weight",
         "unclear_figures": "decide_from_range",
-        "undisclosed_interest": "stay_unknown",
+        "undisclosed_interest": "fed_rates_doubled",
         "income_period": "year_to_date",
         "unknown_data": "unknown_is_not_zero"
       }
     },
     "owner_lenient": {
-      "description": "The project's own looser reading beside owner_default, not a scholar's set: named rights count as real assets, debt and deposits may be measured against market cap or total assets, and interest income a filing does not give is estimated high.",
+      "description": "The project's own looser reading beside owner_default, not a scholar's set: named rights count as real assets, debt and deposits may be measured against market cap or total assets, and the estimate of interest income a filing does not give has no added margin.",
       "extends": "owner_default",
       "rulings": {
         "tangible_scope": "physical_and_named_rights",
         "headline_basis": "either_may_pass",
-        "undisclosed_interest": "high_estimate"
+        "undisclosed_interest": "fed_rates"
       }
     },
     "aaoifi_ss21": {
