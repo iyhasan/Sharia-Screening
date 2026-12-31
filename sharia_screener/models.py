@@ -78,6 +78,9 @@ class Financials:
     # The known part of a non_permissible_income that is unknown (e.g. prohibited segment
     # revenue when interest income is not reported): enough to fail the screen, never to pass it.
     non_permissible_income_floor: Optional[Decimal] = None
+    # The prohibited segment revenue already inside non_permissible_income, its floor or its
+    # range; None when unknown, so that sales cited by a company review are not counted twice.
+    prohibited_revenue_found: Optional[Decimal] = None
     # "complete" (interest income and the filing's segment revenue both measured),
     # "lower_bound" (some of it may be left out), "unknown", or "" when the provider does not say.
     non_permissible_income_coverage: str = ""
