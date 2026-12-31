@@ -17,9 +17,9 @@ or tracker record they implement. Results carry `methodology_version`.
 
 ### Added
 
-- `sharia_screener/data/company_industries.json`: what 112 companies do, from their annual
-  reports, for SEC codes that are too broad. Until the owner approves an entry it can only make
-  the screen stricter (`docs/COMPANY-INDUSTRY-REVIEW.md`).
+- `company_reviews` (`screen_ticker`, `screen_many`, `ScreenEngine`, `--company-reviews`): your own
+  readings of single companies where the SEC's industry code is too broad. The package ships none,
+  and such companies are `insufficient_data` without one (`docs/COMPANY-REVIEWS.md`).
 - Aircraft, engine and guidance SIC codes (3720, 3721, 3724, 3728, 3812) carry `weapons_review`,
   which Yahoo's industry label used to give.
 

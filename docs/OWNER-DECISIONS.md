@@ -56,8 +56,8 @@ updated. Agents do not settle these.
 - [x] **Official sources only** (2026-12-31). Figures come from the body that publishes them.
   Yahoo Finance is removed (`docs/PRICE-SOURCES.md`).
 - [x] **Industry names** (2026-12-31, rule: Prohibited activity exclusion). The SEC's codes for
-  now; our own categories later. Where a code is too broad, the company's annual report is read;
-  each reading waits for approval (`docs/COMPANY-INDUSTRY-REVIEW.md`).
+  now; our own categories later. Where a code is too broad the industry is unknown. Readings of single
+  companies belong to the application, not the package (`docs/COMPANY-REVIEWS.md`).
 - [x] **Tangible assets minimum** (2026-12-23, rule: Tangible assets composition).
   30% of total assets, SS 21 cl. 3/19. It was 0.3333.
 - [x] **Finance leases** (2026-12-23, replaced 2026-12-31, rule: Interest-bearing debt ratio). Not debt:

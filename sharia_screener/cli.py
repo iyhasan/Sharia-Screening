@@ -117,6 +117,13 @@ def main() -> None:
     )
 
     parser.add_argument(
+        "--company-reviews",
+        type=str,
+        default=os.getenv("SHARIA_COMPANY_REVIEWS_PATH"),
+        help="Path to your own readings of single companies, by SEC CIK (docs/COMPANY-REVIEWS.md)",
+    )
+
+    parser.add_argument(
         "--guide",
         action="store_true",
         help="Explain the rules of the chosen profile, with links to their sources, and exit",
@@ -142,6 +149,9 @@ def main() -> None:
     try:
         holdings = parse_holdings(args.holdings) if args.holdings else {}
         rulings = parse_rulings(args.ruling)
+        reviews = load_json_file(args.company_reviews)
+        if isinstance(reviews, dict) and "companies" in reviews:
+            reviews = reviews["companies"]
         if args.provider == "local":
             if args.json:
                 try:
@@ -159,7 +169,7 @@ def main() -> None:
 
         results = screen_many(
             tickers, provider, holdings=holdings, fail_on_insufficient_data=False,
-            profile=args.profile, rulings=rulings,
+            profile=args.profile, rulings=rulings, company_reviews=reviews,
         )
         print(json.dumps({"results": [asdict(r) for r in results]}, indent=2, default=_decimal_to_str))
     except ScreeningError as exc:

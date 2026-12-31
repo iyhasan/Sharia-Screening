@@ -11,7 +11,7 @@ from typing import Optional
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
 from sharia_screener import market_cap_history
 from sharia_screener.industry import (
-    classify_industry, company_review, describe, excluded_company, industry_unknown, needs_revenue_check,
+    check_company_reviews, classify_industry, company_review, describe, excluded_company, industry_unknown, needs_revenue_check,
 )
 from sharia_screener.models import FigureRange, ScreeningResult
 from sharia_screener.providers.base import DataProvider
@@ -215,11 +215,14 @@ class ScreenEngine:
         today: Optional[date] = None,
         profile: Optional[str] = None,
         rulings: Optional[dict] = None,
+        company_reviews: Optional[dict] = None,
     ):
         """profile names a rulings profile (default owner_default); rulings overrides
         single decision points by variant name. thresholds, kept for callers, sets
-        limits directly: any that differ make the profile 'custom', with no citation."""
+        limits directly: any that differ make the profile 'custom', with no citation.
+        company_reviews are the caller's own readings of single companies, by SEC CIK."""
         self.provider = provider
+        self.company_reviews = check_company_reviews(company_reviews)
         self.rulings = resolve(profile, rulings, thresholds)
         self.thresholds = self.rulings.thresholds()
         self.max_age_months = self.rulings.value("statement_age")
@@ -661,7 +664,7 @@ class ScreenEngine:
         # While the table's entries are only proposed it may make the screen stricter,
         # never looser: a prohibited entry excludes, but nothing in it lifts a keyword hit.
         industry_matches = (
-            classify_industry(profile) + excluded_company(profile) + company_review(profile)
+            classify_industry(profile) + excluded_company(profile) + company_review(profile, self.company_reviews)
         )
         table_hits = [m for m in industry_matches if m["classification"] == "prohibited"]
         # How mixed and unmapped industries affect the verdict awaits the owner's

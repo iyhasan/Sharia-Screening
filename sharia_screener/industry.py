@@ -6,11 +6,16 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
+from sharia_screener.exceptions import ValidationError
 from sharia_screener.models import CompanyProfile
 
 TABLE_PATH = Path(__file__).parent / "data" / "industry_classification.json"
 EXCLUSIONS_PATH = Path(__file__).parent / "data" / "excluded_companies.json"
-COMPANIES_PATH = Path(__file__).parent / "data" / "company_industries.json"
+_REVIEW_FIELDS = ("name", "tickers", "classification", "category", "reason", "sources", "status")
+_REVIEW_VALUES = {
+    "classification": ("prohibited", "mixed", "permitted", "review"),
+    "status": ("proposed", "approved"),
+}
 
 
 def _normalize(label: str) -> str:
@@ -129,20 +134,54 @@ def excluded_company(profile: CompanyProfile, companies: dict | None = None) -> 
     return matches
 
 
-def company_review(profile: CompanyProfile, companies: dict | None = None) -> list[dict]:
-    """What the company's own annual report says it does, where someone has read it.
+def check_company_reviews(reviews: dict | None) -> dict:
+    """The caller's readings of single companies, keyed by SEC CIK (docs/COMPANY-REVIEWS.md).
+
+    Checked in full before any screen: an approved entry can let a company through,
+    so a misspelt field must stop the run rather than be skipped."""
+    if reviews is None:
+        return {}
+    if not isinstance(reviews, dict):
+        raise ValidationError("Company reviews must be a mapping of SEC CIK to entry")
+    checked = {}
+    for key, entry in reviews.items():
+        cik = str(key).strip().lstrip("0")
+        if not re.fullmatch(r"[0-9]+", cik):
+            raise ValidationError(f"Company review key {key!r} is not an SEC CIK")
+        if cik in checked:
+            raise ValidationError(f"Company reviews give CIK {cik} more than once")
+        if not isinstance(entry, dict):
+            raise ValidationError(f"Company review {key} is not a mapping")
+        needed = _REVIEW_FIELDS + {"prohibited": ("clause",), "review": ("flag",)}.get(entry.get("classification"), ())
+        missing = [f for f in needed if not entry.get(f)]
+        if missing:
+            raise ValidationError(f"Company review {key} lacks {', '.join(missing)}")
+        for field, allowed in _REVIEW_VALUES.items():
+            if entry[field] not in allowed:
+                raise ValidationError(f"Company review {key}: {field} must be one of {', '.join(allowed)}")
+        if not isinstance(entry["tickers"], (list, tuple)):
+            raise ValidationError(f"Company review {key}: tickers must be a list")
+        if not isinstance(entry["sources"], (list, tuple)) or not all(
+            isinstance(s, dict) and s.get("title") and (s.get("url") or s.get("ref")) for s in entry["sources"]
+        ):
+            raise ValidationError(f"Company review {key}: each source needs a title and a url or ref")
+        checked[cik] = {**entry, "tickers": [str(t).upper() for t in entry["tickers"]]}
+    return checked
+
+
+def company_review(profile: CompanyProfile, companies: dict) -> list[dict]:
+    """What the caller's checked reviews say the company does.
 
     A prohibited entry matches by CIK or ticker, like the exclusion list. Any other
     entry needs the CIK: a reused ticker must not hand one company another's clearance."""
-    companies = load_exclusions(COMPANIES_PATH) if companies is None else companies
     cik = (profile.cik or "").strip().lstrip("0")
     for key, entry in companies.items():
-        by_cik = bool(cik) and cik == key.lstrip("0")
+        by_cik = bool(cik) and cik == key
         by_ticker = entry["classification"] == "prohibited" and profile.ticker.upper() in entry["tickers"]
         if by_cik or by_ticker:
             match = {"source": "company_review", "key": key, "title": entry["name"]}
             match.update({k: v for k, v in entry.items() if k not in ("name", "tickers")})
-            match["from"] = "company_industries.json by " + ("CIK" if by_cik else "ticker")
+            match["from"] = "company_reviews by " + ("CIK" if by_cik else "ticker")
             return [match]
     return []
 
@@ -161,14 +200,14 @@ def industry_unknown(matches: list[dict]) -> str:
     Owner ruling 2026-12-17: a stock with no industry never passes the sector screen.
     A mixed SIC code alone is not an industry either: SIC 7011 covers hotels and
     casino resorts alike, and only the company's own report can tell them apart. A
-    reading of that report counts once the owner has approved it."""
+    reading of that report counts once the caller marks it approved."""
     # A weapons entry is only a flag: it says nothing about the rest of the business.
     matches = [m for m in matches if (m["source"], m["classification"]) != ("company_review", "review")]
     review = [m for m in matches if m["source"] == "company_review"]
     if review:
         if review[0]["status"] == "approved":
             return ""
-        return "its annual report has been read, but the owner has not approved the reading"
+        return "it has a company review that is not approved yet"
     known = [m for m in matches if m["classification"] != "unmapped"]
     if not known:
         if matches and matches[0]["source"] == "none":
@@ -186,7 +225,7 @@ def describe(match: dict) -> str:
     elif match["source"] == "company_list":
         label = f"Excluded company {label} (CIK {match['key'].lstrip('0')}): {match['reason']}"
     elif match["source"] == "company_review":
-        label = f"Annual report of {label} (CIK {match['key'].lstrip('0')}): {match['reason']}"
+        label = f"Company review of {label} (CIK {match['key']}): {match['reason']}"
     text = f"{label} -> {match['classification']}"
     if match.get("clause"):
         text += f" ({match['clause']})"

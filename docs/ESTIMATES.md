@@ -211,7 +211,7 @@ When SEC debt is unknown and no range settles it (section 6), the result is `ins
 - A figure SEC reports is always used, **including 0** (e.g. a company with no debt).
 - A figure SEC does not give, or that cannot be read from its tags, is unknown, and the result is `insufficient_data` naming it. Only an excluded activity still gives `non_compliant` without it.
 - **Shares outstanding** follow the same rule: when the latest annual filing gives no complete count (section 4), it is unknown. The 2026-12-17 exception for Yahoo's count ended with Yahoo.
-- Prices, exchange rates and what they leave unknown: `docs/PRICE-SOURCES.md`. The industry is the SEC's SIC code, and for the companies in `sharia_screener/data/company_industries.json` their own annual report.
+- Prices, exchange rates and what they leave unknown: `docs/PRICE-SOURCES.md`. The industry is the SEC's SIC code; where it is too broad the industry is unknown unless the caller passes a company review (`docs/COMPANY-REVIEWS.md`).
 - If a figure used has no statement date, the screen is `insufficient_data` (`statement_date_unknown`).
 
 ## 6) Ranges for unclear figures

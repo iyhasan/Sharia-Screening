@@ -30,11 +30,11 @@ def test_a_mixed_sic_alone_is_insufficient_data():
     assert result.citations == ["AAOIFI §2/1, §3/4/1"]
 
 
-def test_casino_behind_a_mixed_sic_is_excluded_by_its_annual_report(provider):
+def test_casino_behind_a_mixed_sic_is_never_passed(provider):
     result = ScreenEngine(provider()).screen("LVS", fail_on_insufficient_data=False)
-    assert result.status == "non_compliant"
+    assert result.status == "insufficient_data" and result.reason_codes == ["industry_unknown"]
     assert [(m["source"], m["key"], m["classification"]) for m in result.industry_matches] == [
-        ("sic", "7011", "mixed"), ("company_review", "0001300514", "prohibited"),
+        ("sic", "7011", "mixed"),
     ]
 
 
