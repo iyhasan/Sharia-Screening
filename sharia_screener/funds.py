@@ -161,12 +161,16 @@ def _rule(holdings: list, engine: ScreenEngine, known: Optional[KnownRulings], l
 
 
 def _result(ticker: str, report: FundReport, holdings: list, screened: dict) -> FundResult:
+    def percent(amounts) -> Decimal:
+        total = sum(amounts, Decimal(0))
+        return total / report.net_assets * 100 if total else Decimal(0)  # a zero divided prints as 0E+2
+
     def weight(rows) -> Decimal:
-        return sum((r.value for r in rows if r.value is not None), Decimal(0)) / report.net_assets * 100
+        return percent(r.value for r in rows if r.value is not None)
 
     def share(amounts) -> Optional[Decimal]:
         amounts = list(amounts)
-        return None if None in amounts else sum(amounts, Decimal(0)) / report.net_assets * 100
+        return None if None in amounts else percent(amounts)
 
     stocks = [r for r in holdings if r.kind == "stock"]
     others = [r for r in holdings if r.kind != "stock"]
