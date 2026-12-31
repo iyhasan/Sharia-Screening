@@ -100,6 +100,7 @@ UNKNOWN_INPUT_AFFECTS = {
     "tangible_assets": ["tangible_assets"],
     "outstanding_shares": ["purification"],
     "statement_date": ["debt", "deposits", "non_permissible_income", "tangible_assets", "purification"],
+    "as_of": ["debt", "deposits", "non_permissible_income", "tangible_assets", "purification"],
 }
 
 PROHIBITED_KEYWORDS = {
@@ -436,6 +437,11 @@ class ScreenEngine:
                 f"Methodologies ({HEADLINE_WORDING[result.headline_basis]}): total_assets_method={book.get('status')}, "
                 f"market_cap_method={market.get('status')}."
             )
+            if result.status == "insufficient_data":
+                over = [name for name, s in result.screens.items() if s["status"] == "fail"]
+                if over:
+                    lines.append(f"Failed on the figures found: {', '.join(over)}; no verdict is given while a "
+                                 "required figure is missing.")
             failed = [
                 f"{name} ({', '.join(m['reason_codes'])})"
                 for name, m in result.methodologies.items()
@@ -469,9 +475,13 @@ class ScreenEngine:
         citation: str = AAOIFI_CITATIONS["data_period"],
         industry_matches: Optional[list[dict]] = None,
         review_flags: Optional[list[str]] = None,
+        reasons: Optional[dict] = None,
     ) -> ScreeningResult:
+        # reasons: why each missing input is unknown; without it, detail stands for all of them.
         report = f"{ticker}: insufficient data to evaluate."
-        if missing_inputs:
+        if missing_inputs and reasons:
+            report += " Missing: " + "; ".join(f"{n} ({reasons[n]})" for n in missing_inputs) + "."
+        elif missing_inputs:
             report += " Missing: " + ", ".join(missing_inputs) + "."
         if detail:
             report += f" {detail}"
@@ -497,7 +507,7 @@ class ScreenEngine:
             estimation_notes=estimation_notes or [],
             missing_inputs=missing_inputs or [],
             unknown_inputs=self._unknown_inputs(
-                missing_inputs or [], dict.fromkeys(missing_inputs or [], detail or None)
+                missing_inputs or [], reasons or dict.fromkeys(missing_inputs or [], detail or None)
             ),
             purification={"status": "unknown", "reason": "no screen could be run"},
             industry_matches=industry_matches or [],
@@ -660,17 +670,30 @@ class ScreenEngine:
         financials, market_cap_basis = self._market_cap(ticker, financials)
         financials = self._apply_scopes(financials)
         financials = self._income_denominator(financials)
+        unknown = [name for name in FINANCIAL_INPUTS if getattr(financials, name) is None]
+        given = getattr(financials, "unknown_reasons", {}) or {}
+        reasons = {n: given.get(n) or "not provided by the data source" for n in [*unknown, "as_of"]}
+        missing_required = list(getattr(financials, "missing_required", []) or [])
+
+        def name_missing(result):
+            if missing_required and not result.missing_inputs:
+                result.reason_codes.insert(0, "missing_required_data")
+                result.missing_inputs = unknown
+                result.unknown_inputs = self._unknown_inputs(unknown, reasons)
+                result.report += " Missing: " + "; ".join(f"{n} ({reasons[n]})" for n in unknown) + "."
+            return result
+
         problems = self._invalid_financials(financials)
         if problems:
             if fail_on_insufficient_data:
                 raise ValidationError(f"Invalid financial data for {ticker}: {'; '.join(problems)}")
-            return self._insufficient_data_result(
+            return name_missing(self._insufficient_data_result(
                 ticker,
                 "invalid_financial_data",
                 estimation_notes=getattr(financials, "estimation_notes", []),
                 detail="Invalid: " + "; ".join(problems) + ".",
                 **industry,
-            )
+            ))
 
         period = self._data_period(financials)
         period_note = " " + self._describe_period(period)
@@ -679,7 +702,17 @@ class ScreenEngine:
             "citation": "; ".join(self.rulings.decisions["statement_age"].citations),
             **industry,
         }
-        if period["age_months"] is None:
+        if period["age_months"] is None and missing_required:
+            missing = unknown + [n for n in missing_required if n not in unknown]
+            if fail_on_insufficient_data:
+                raise UpstreamDataError(
+                    f"Unknown inputs for {ticker}: " + "; ".join(f"{n} ({reasons[n]})" for n in missing),
+                    missing_inputs=missing,
+                )
+            result = self._insufficient_data_result(
+                ticker, "missing_required_data", missing_inputs=missing, reasons=reasons, **stale_context,
+            )
+        elif period["age_months"] is None:
             # Owner ruling 2026-12-17: an undated statement cannot show it is recent enough.
             if fail_on_insufficient_data:
                 raise UpstreamDataError(
@@ -714,6 +747,7 @@ class ScreenEngine:
         else:
             result = None
         if result is not None:
+            result = name_missing(result)
             result.data_period = period
             result.market_cap_basis = market_cap_basis
             result.report += period_note
@@ -726,10 +760,6 @@ class ScreenEngine:
                     f"shares_held for {ticker} ({shares_held}) exceeds its outstanding shares "
                     f"({financials.outstanding_shares})"
                 )
-
-        unknown = [name for name in FINANCIAL_INPUTS if getattr(financials, name) is None]
-        given = getattr(financials, "unknown_reasons", {}) or {}
-        reasons = {n: given.get(n) or "not provided by the data source" for n in unknown}
 
         def exact(numerator, denominator):
             num, den = getattr(financials, numerator), getattr(financials, denominator)
@@ -784,9 +814,12 @@ class ScreenEngine:
                     "comparison": "minimum" if is_minimum else "maximum",
                     "reason": reason,
                 }
-            # A failed screen decides the verdict on its own; otherwise any unknown
-            # screen means compliance is not established.
-            if codes:
+            # A failed screen decides the verdict on its own, unless a figure the provider
+            # needs for any verdict is missing; otherwise any unknown screen means compliance
+            # is not established.
+            if missing_required:
+                status, codes = "insufficient_data", []
+            elif codes:
                 status = "non_compliant"
             elif any(s["status"] == "unknown" for s in screens.values()):
                 status = "insufficient_data"

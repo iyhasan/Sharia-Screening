@@ -103,8 +103,9 @@ def test_nan_never_reaches_financials(monkeypatch):
     provider = UnifiedProvider(sec_user_agent="test test@example.com")
     monkeypatch.setattr(provider.sec, "get_financials", lambda t: {"as_of": "2025-12-31"})
     monkeypatch.setattr(provider.filings, "latest_annual_filing", lambda t: None)
-    with pytest.raises(UpstreamDataError, match="total_assets"):
-        provider.get_financials("abc")
+    financials = provider.get_financials("abc")
+    assert financials.total_assets is None and financials.interest_bearing_debt is None
+    assert "total_assets" in financials.missing_required
 
 
 def _debt(monkeypatch, rows: dict):

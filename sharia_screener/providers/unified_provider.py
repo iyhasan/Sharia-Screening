@@ -33,6 +33,26 @@ def _member_words(member: str) -> str:
     return re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", name)
 
 
+def _missing_reasons(sec_fin: dict) -> dict:
+    """Why each required figure is missing, by input name; each reason is about that figure only."""
+    if not sec_fin:
+        return dict.fromkeys(
+            ("interest_bearing_debt", "total_income", "total_assets", "tangible_assets", "as_of"),
+            "SEC has no XBRL company facts for this ticker")
+    tangible = next((n.split(": ", 1)[1] for n in sec_fin.get("tangible_assets_notes") or []
+                     if n.startswith("tangible_assets unknown: ")), None)
+    if not sec_fin.get("balance_sheet_date"):
+        tangible = "no total assets figure, so there is no balance-sheet date to read property at"
+    return {
+        "interest_bearing_debt": sec_fin.get("debt_problem") or "no debt figure in the SEC data",
+        "total_income": "SEC's data gives no full-year revenue from an annual report (10-K) under the revenue "
+                        "tags the screener reads; a newly listed company may not have filed one yet",
+        "total_assets": "SEC's data gives no total assets on or after the end of the income year",
+        "tangible_assets": tangible or "no property figure in the SEC data",
+        "as_of": "no dated annual income or balance sheet in the SEC data",
+    }
+
+
 def _statement_date(value: Optional[str]) -> Optional[date]:
     return date.fromisoformat(value) if value else None
 
@@ -294,6 +314,8 @@ class UnifiedProvider(DataProvider):
         if interest_income is None:
             non_permissible_income_floor = segment_estimate or None
             reason = "the SEC filing reports no interest income, so it is unknown, not 0"
+            if total_income is None:
+                reason = "no annual income period was found, so no interest income could be read"
             bound = interest.get("upper_bound")
             if bound:
                 kind = "an upper bound" if bound["strict"] else "roughly an upper bound (net of investment expense)"
@@ -330,7 +352,7 @@ class UnifiedProvider(DataProvider):
 
         balance_sheet_date = _statement_date(sec_fin.get("balance_sheet_date"))
         income_period_end = _statement_date(sec_fin.get("income_period_end"))
-        if balance_sheet_date is None or income_period_end is None:
+        if balance_sheet_date is None or (income_period_end is None and total_income is not None):
             # An undated figure could be any age, so the statements' age is unknown.
             balance_sheet_date = None
             unknown_reasons["statement_date"] = "the SEC statement behind a figure has no date"
@@ -345,25 +367,26 @@ class UnifiedProvider(DataProvider):
             "as_of": as_of,
         }
 
+        # Kept, not raised, so the result still shows every figure that was found.
         missing = [k for k, v in required.items() if v is None]
-        if missing:
-            why = f" (SEC debt: {sec_fin['debt_problem']})" if sec_fin.get("debt_problem") else ""
-            raise UpstreamDataError(
-                f"Missing required unified provider data for {ticker.upper()}: {', '.join(missing)}{why}",
-                missing_inputs=missing,
-            )
+        why = {
+            **_missing_reasons(sec_fin),
+            "market_cap": "Yahoo Finance gives no market cap",
+            "outstanding_shares": "neither the SEC filing nor Yahoo Finance gives a share count",
+        }
+        unknown_reasons.update((name, why[name]) for name in missing)
 
         try:
             return Financials(
-                market_cap=Decimal(str(market_cap)),
-                interest_bearing_debt=Decimal(str(interest_bearing_debt)),
+                market_cap=_decimal_or_none(market_cap),
+                interest_bearing_debt=_decimal_or_none(interest_bearing_debt),
                 interest_bearing_deposits=_decimal_or_none(interest_bearing_deposits),
-                total_income=Decimal(str(total_income)),
+                total_income=_decimal_or_none(total_income),
                 non_permissible_income=_decimal_or_none(non_permissible_income),
-                total_assets=Decimal(str(total_assets)),
-                tangible_assets=Decimal(str(tangible_assets)),
-                outstanding_shares=Decimal(str(outstanding_shares)),
-                as_of=str(as_of),
+                total_assets=_decimal_or_none(total_assets),
+                tangible_assets=_decimal_or_none(tangible_assets),
+                outstanding_shares=_decimal_or_none(outstanding_shares),
+                as_of=as_of,
                 balance_sheet_date=balance_sheet_date,
                 income_period_end=income_period_end,
                 estimation_notes=estimation_notes,
@@ -374,6 +397,7 @@ class UnifiedProvider(DataProvider):
                 deposit_components=deposit_components,
                 non_permissible_income_coverage=coverage,
                 interest_income_outside_revenue=interest_outside_revenue,
+                missing_required=missing,
             )
         except Exception as exc:
             raise ValidationError(f"Invalid numeric data from unified provider for {ticker.upper()}") from exc

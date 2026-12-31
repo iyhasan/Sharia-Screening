@@ -96,7 +96,7 @@ Fields added alongside the existing ones (nothing was removed or renamed):
 | `screens` | Headline, one entry per screen (`debt`, `deposits`, `non_permissible_income`, `tangible_assets`): the worse of the two methods' entries (`fail`, then `unknown`; the total-assets method's on a tie), with `status` (`pass` / `fail` / `unknown`), `ratio` (a fraction, 4 dp; `null` when unknown), `threshold`, `comparison` (`maximum` / `minimum`), `reason` (why it is unknown, else `null`) and `method` (which method the entry is from). |
 | `methodologies.<method>.screens` | The same per method. A method's `status` can now also be `insufficient_data`. |
 | `unknown_inputs` | One entry per unknown input: `input`, `reason`, `affects` (screens and/or `purification`). |
-| `missing_inputs` | Names of the unknown inputs, now also on results that have a verdict. |
+| `missing_inputs` | Names of the unknown inputs, now also on results that have a verdict. Each has its own reason in `unknown_inputs`. Figures that were found, and the checks they allow, are shown beside them; while debt, income, assets, tangible assets or the share count is missing, a failed check alone gives no verdict. |
 | `headline_basis` | `both_must_pass` (default): how the methods combine into the verdict (see Headline verdict and Choosing rulings). |
 | `methodology_version`, `profile`, `rulings` | The rulebook version, the rulings profile and each decision's variant with its citations (see Choosing rulings). |
 | `data_period` | `balance_sheet_date`, `income_period_end`, `screened_on`, `age_months`, `max_age_months` (18), `stale`. |

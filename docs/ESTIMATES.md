@@ -168,7 +168,7 @@ No tangible assets figure from SEC means unknown; Yahoo's is not used (section 5
 6. **No debt tag at all is not no debt.** A filer may borrow under a tag of its own, which companyfacts leaves out. Debt is 0 ("reports no debt") only when the liabilities add up without a debt line: some of the non-debt liability lines in the table sum exactly to `LiabilitiesCurrent`, and some to total liabilities less `LiabilitiesCurrent` (`Liabilities`, else `LiabilitiesAndStockholdersEquity` less equity). ANET, ISRG and MPWR pass this check; CPRT, MNST and ZM tag a current line of their own, so their debt is unknown.
 7. Conflicting figures for a tag at the date make debt **unknown**.
 
-When SEC debt is unknown, the result is `insufficient_data` and the reason is in its error message (section 5).
+When SEC debt is unknown, the result is `insufficient_data` and the reason is in `unknown_inputs` (section 5).
 
 **Limits:**
 - Debt inside a non-debt line is not seen. GHC's 10-Q shows a "vehicle floor plan payable" (inventory financing) of $123.8m inside accounts payable.

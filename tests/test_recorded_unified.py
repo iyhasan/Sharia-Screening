@@ -37,10 +37,11 @@ def test_inline_xbrl_segments_are_read_and_none_is_prohibited(unified, ticker, a
         "(srt:ProductOrServiceAxis, us-gaap:StatementBusinessSegmentsAxis); prohibited: none" in notes
 
 
-def test_brk_b_without_sec_debt_is_refused_not_filled_from_yahoo(unified):
-    with pytest.raises(UpstreamDataError) as error:
-        unified.get_financials("BRK-B")
-    assert error.value.missing_inputs == ["interest_bearing_debt", "tangible_assets"]
+def test_brk_b_without_sec_debt_is_unknown_not_filled_from_yahoo(unified):
+    fin = unified.get_financials("BRK-B")
+    assert fin.interest_bearing_debt is None and fin.tangible_assets is None
+    assert fin.missing_required == ["interest_bearing_debt", "tangible_assets"]
+    assert fin.total_assets is not None and fin.total_income is not None
 
 
 def test_brk_b_insurance_segment_is_the_known_part_of_non_permissible_income(unified):

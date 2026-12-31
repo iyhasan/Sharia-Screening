@@ -44,16 +44,16 @@ class ShareClasses:
 
 @dataclass
 class Financials:
-    market_cap: Decimal
-    interest_bearing_debt: Decimal
     # None means unknown: the input's screen is then unknown, never passed.
+    market_cap: Optional[Decimal]
+    interest_bearing_debt: Optional[Decimal]
     interest_bearing_deposits: Optional[Decimal]
-    total_income: Decimal
+    total_income: Optional[Decimal]
     non_permissible_income: Optional[Decimal]
-    total_assets: Decimal
-    tangible_assets: Decimal
-    outstanding_shares: Decimal
-    as_of: str
+    total_assets: Optional[Decimal]
+    tangible_assets: Optional[Decimal]
+    outstanding_shares: Optional[Decimal]
+    as_of: Optional[str]
     estimation_notes: List[str] = field(default_factory=list)
     # Why each None input is unknown, keyed by input name.
     unknown_reasons: Dict[str, str] = field(default_factory=dict)
@@ -77,6 +77,9 @@ class Financials:
     # unknown_reasons may say why under the same key.
     debt_components: Dict[str, Optional[Decimal]] = field(default_factory=dict)
     deposit_components: Dict[str, Optional[Decimal]] = field(default_factory=dict)
+    # Figures the provider needs for any verdict and did not find. While one is unknown the
+    # result is insufficient_data, even when a check on the figures found already fails.
+    missing_required: List[str] = field(default_factory=list)
 
 
 @dataclass
