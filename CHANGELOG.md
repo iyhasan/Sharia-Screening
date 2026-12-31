@@ -15,6 +15,9 @@ or tracker record they implement. Results carry `methodology_version`.
 
 - Reports missing from SEC's data feed are read from the filings. Of 22 stocks that were one or two
   quarters behind (Duke, NextEra, Ross), all now use the latest quarter; no verdict changed.
+- A 10-K that covers a company and its subsidiaries (Duke, Southern) gives the company's own share
+  count, once the average shares behind its earnings per share confirm it. Sixteen utilities are
+  `non_compliant` under AAOIFI instead of `insufficient_data`: debt is 74% or more of market cap.
 
 ## 0.4.0 (2026-12-31)
 

@@ -176,6 +176,8 @@ No tangible assets figure from SEC means unknown (section 5).
 
 **Open (owner):** which method is the headline `wash_amount_per_share`; whether liquidation rights must be stated (GHC's 10-K states equal dividends only).
 
+**Subsidiaries on the same cover.** A report filed jointly with subsidiaries counts each one's shares too (`dei:LegalEntityAxis`). They are left out when the company's own count is within 10% of the weighted average shares behind its yearly earnings per share; otherwise the count is unknown.
+
 ## 4b) Interest-bearing debt: the tag table
 **Goal:** Count every interest-bearing debt line once, and say so when the tags cannot show that.
 
