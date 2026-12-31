@@ -77,6 +77,9 @@ class Financials:
     # unknown_reasons may say why under the same key.
     debt_components: Dict[str, Optional[Decimal]] = field(default_factory=dict)
     deposit_components: Dict[str, Optional[Decimal]] = field(default_factory=dict)
+    # How amounts in another currency were turned into US dollars: the statements' currency, the
+    # rate, its date and source. Empty when the statements are in US dollars.
+    statement_currency: Dict[str, object] = field(default_factory=dict)
 
 
 @dataclass

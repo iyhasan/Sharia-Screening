@@ -13,7 +13,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Optional
 
 from sharia_screener.datasources.cover_page import listings
-from sharia_screener.datasources.sec_xbrl_source import ANNUAL_FORMS, SecXbrlSource
+from sharia_screener.datasources.sec_xbrl_source import ANNUAL_FORMS, FOREIGN_ANNUAL_FORMS, SecXbrlSource
 from sharia_screener.exceptions import UpstreamDataError
 
 PERIOD_FORMS = {"10-K", "10-KT", "10-Q"}
@@ -131,6 +131,14 @@ class SecFilingSource:
             return filing
         return None
 
+    def filing_date(self, ticker: str, accession: str) -> Optional[date]:
+        recent = (
+            self.sec._fetch_json(SecXbrlSource.SUBMISSIONS_URL.format(cik=self.sec._get_cik(ticker)))
+            .get("filings", {}).get("recent", {})
+        )
+        filed = dict(zip(recent.get("accessionNumber", []), recent.get("filingDate", []))).get(accession)
+        return date.fromisoformat(filed) if filed else None
+
     def filing_for_period(self, ticker: str, report_date: str) -> tuple[Optional[Filing], Optional[str]]:
         """The original 10-K or 10-Q for the period ending report_date, and its filing date."""
         cik = self.sec._get_cik(ticker)
@@ -174,9 +182,12 @@ class SecFilingSource:
 
 
 def _has_statements(filing: Filing) -> bool:
-    # A balance sheet shows as numeric instants at the report date outside the cover (dei) facts.
+    # A balance sheet shows as numeric instants at the report date outside the cover (dei) facts. A foreign
+    # filer's amendment may carry a few note figures only (Ferrovial's 20-F/A), so there it must give total assets.
+    foreign = filing.form in FOREIGN_ANNUAL_FORMS
     return any(f.concept == COVER_SHARES for f in filing.facts) and any(
-        not f.concept.startswith("dei:") and f.start is None and f.end == filing.report_date
+        (f.concept.endswith(":Assets") if foreign else not f.concept.startswith("dei:"))
+        and f.start is None and f.end == filing.report_date
         for f in filing.facts
     )
 
