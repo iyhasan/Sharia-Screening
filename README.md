@@ -22,9 +22,9 @@ AAOIFI-based Sharia compliance screening tool. Provides a CLI and a Python libra
   (`sharia_screener/data/industry_classification.json`), keywords,
   and a cited list of companies excluded by name (`sharia_screener/data/excluded_companies.json`)
 - Labor Department industry codes, which can exclude or flag a company but never clear it
-  ([docs/INDUSTRY-SOURCES.md](docs/INDUSTRY-SOURCES.md))
+  ([docs/INDUSTRY-SOURCES.md](https://github.com/iyhasan/Sharia-Screening/blob/main/docs/INDUSTRY-SOURCES.md))
 - Your own readings of single companies where the SEC's code is too broad
-  ([docs/COMPANY-REVIEWS.md](docs/COMPANY-REVIEWS.md)); the package ships none
+  ([docs/COMPANY-REVIEWS.md](https://github.com/iyhasan/Sharia-Screening/blob/main/docs/COMPANY-REVIEWS.md)); the package ships none
 - Weapons and defense makers are not excluded for that alone: they screen on their
   ratios and the result carries the review flag `weapons_review` (owner ruling 2026-12-17)
 - Financial ratio screens (30% / 30% / 5% / 30%)

@@ -3,7 +3,7 @@
 Methodology changes are listed with the decision point (`sharia_screener/data/rulings.json`)
 or tracker record they implement. Results carry `methodology_version`.
 
-## Unreleased
+## 0.4.0 (2026-12-31)
 
 ### Changed
 
