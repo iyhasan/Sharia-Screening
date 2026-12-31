@@ -42,6 +42,22 @@ class ShareClasses:
     problem: Optional[str] = None
 
 
+@dataclass(frozen=True)
+class FigureRange:
+    """Where a figure that is unclear in the filing provably lies (owner ruling 2026-12-30)."""
+    low: Decimal
+    high: Optional[Decimal]  # None when no upper bound can be proved
+    why: str  # what each end is, from the filed figures
+
+    def __post_init__(self):
+        if self.low < 0 or (self.high is not None and self.high < self.low):
+            raise ValueError(f"not a range: {self.low} to {self.high}")
+
+    def plus(self, amount: Decimal, why: str = "") -> "FigureRange":
+        high = None if self.high is None else self.high + amount
+        return FigureRange(self.low + amount, high, self.why + (f"; {why}" if why else ""))
+
+
 @dataclass
 class Financials:
     # None means unknown: the input's screen is then unknown, never passed.
@@ -80,6 +96,10 @@ class Financials:
     # Figures the provider needs for any verdict and did not find. While one is unknown the
     # result is insufficient_data, even when a check on the figures found already fails.
     missing_required: List[str] = field(default_factory=list)
+    # The range of a None input, by input name; also "interest_bearing_securities", and
+    # "borrowings_and_finance_leases" for the debt_scope that counts leases. A None input
+    # without one has no provable range.
+    ranges: Dict[str, FigureRange] = field(default_factory=dict)
 
 
 @dataclass
@@ -101,6 +121,8 @@ class ScreeningResult:
     review_flags: List[str] = field(default_factory=list)
     screens: Dict[str, dict] = field(default_factory=dict)
     unknown_inputs: List[dict] = field(default_factory=list)
+    # status, reason and, for status "maximum" only, maximum: the most that can be owed when
+    # the exact amount is unknown. The wash_* fields hold exact amounts only.
     purification: dict = field(default_factory=dict)
     share_count_methods: Dict[str, object] = field(default_factory=dict)
     # How the two methods combine into the headline verdict; empty when no method ran.
@@ -119,3 +141,6 @@ class ScreeningResult:
     # value, and its date or averaging window with the price and SEC share-count inputs;
     # value None with unknown_reason when it could not be computed.
     market_cap_basis: dict = field(default_factory=dict)
+    # One entry per check of a deciding method that passed or failed on a range instead of an
+    # exact figure: check, method, status, input, low, high, low_ratio, high_ratio, threshold, why.
+    decided_from_range: List[dict] = field(default_factory=list)
