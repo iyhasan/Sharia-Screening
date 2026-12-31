@@ -1,10 +1,8 @@
-import json
 from decimal import Decimal
 
 import pytest
 
 from sharia_screener import LocalJsonProvider, ScreenEngine
-from sharia_screener.industry import EXCLUSIONS_PATH
 from sharia_screener.providers.unified_provider import UnifiedProvider
 from sharia_screener.screening import PROHIBITED_KEYWORDS, matches_keyword
 
@@ -110,38 +108,9 @@ def test_credit_reporting_is_not_caught_by_the_credit_keywords():
     assert not matches_keyword("Services-Consumer Credit Reporting, Collection Agencies", PROHIBITED_KEYWORDS)
 
 
-# Owner ruling 2026-12-17: card networks are excluded whatever SIC they carry.
-@pytest.mark.parametrize(
-    "ticker, cik, sic_code, industry",
-    [
-        ("V", "1403161", "7389", "Services-Business Services, NEC"),
-        ("MA", "0001141391", "7389", "Services-Business Services, NEC"),
-        ("AXP", "4962", "6199", "Finance Services"),
-    ],
-)
-def test_card_networks_are_excluded_by_name(ticker, cik, sic_code, industry):
-    for by_cik, by_ticker in ((cik, "TEST"), ("", ticker)):
-        result = screen(industry, sic_code, ticker=by_ticker, cik=by_cik)
-        assert result.status == "non_compliant"
-        listed = [m for m in result.industry_matches if m["source"] == "company_list"]
-        assert len(listed) == 1 and listed[0]["category"] == "card_network"
-        assert "Excluded company" in result.report and "OWNER-DECISIONS" in result.report
-
-
-def test_business_services_code_alone_does_not_exclude():
-    result = screen("Services-Business Services, NEC", "7389", ticker="ACME", cik="1234567")
-    assert result.status == "compliant"
-    assert not [m for m in result.industry_matches if m["source"] == "company_list"]
-
-
-def test_excluded_companies_are_well_formed_and_cited():
-    companies = json.loads(EXCLUSIONS_PATH.read_text(encoding="utf-8"))["companies"]
-    for key, entry in companies.items():
-        assert len(key) == 10 and key.isdigit(), key
-        assert entry["name"] and entry["tickers"] and entry["reason"] and entry["clause"]
-        assert entry["category"] in {"card_network", "atrocity_complicity"}
-        assert entry["status"] in {"proposed", "approved"}
-        assert entry["sources"] and all(s["title"] and (s.get("url") or s.get("ref")) for s in entry["sources"])
+def test_no_company_is_excluded_by_name():
+    result = screen("Services-Business Services, NEC", "7389", name="Visa Inc.", ticker="V", cik="1403161")
+    assert [m["source"] for m in result.industry_matches] == ["sic"]
 
 
 # Owner ruling 2026-12-17: weapons are not prohibited in themselves. Weapons and
@@ -189,16 +158,7 @@ def test_defense_segment_is_not_non_permissible_revenue():
     assert estimate == Decimal("30")
 
 
-def test_listed_weapons_maker_is_excluded_with_its_citation():
-    result = screen("Guided Missiles & Space Vehicles & Parts", "3760", ticker="LMT", cik="936468")
-    assert result.status == "non_compliant" and result.reason_codes == ["prohibited_activity"]
-    listed = [m for m in result.industry_matches if m["source"] == "company_list"]
-    assert listed[0]["category"] == "atrocity_complicity" and listed[0]["status"] == "approved"
-    assert "A/HRC/59/23" in result.report
-    assert "weapons_review" in result.review_flags
-
-
 @pytest.mark.parametrize("ticker, cik", [("SWBI", "1092796"), ("RGR", "95029")])
-def test_unlisted_firearms_makers_are_not_excluded(ticker, cik):
+def test_firearms_makers_are_not_excluded(ticker, cik):
     result = screen("Ordnance & Accessories, (No Vehicles/Guided Missiles)", "3480", ticker=ticker, cik=cik)
     assert result.status == "compliant" and result.review_flags == ["weapons_review"]

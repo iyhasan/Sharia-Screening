@@ -18,6 +18,13 @@ updated. Agents do not settle these.
 
 ## Decided
 
+- [x] **Companies excluded by name** (2026-12-31, rule: Prohibited activity exclusion). The seven
+  leave the package and are kept by TickerSafi; a caller names its own in company reviews.
+- [x] **Lenient set: patents, brands, licenses and software count as assets, goodwill does not**
+  (2026-12-31, rule: Tangible assets composition). The owner's choice, not a scholar's ruling.
+- [x] **Estimates rest on the statements' own numbers** (2026-12-31, rule: Missing data is a hard
+  stop). Open: `undisclosed_interest=high_estimate` applies an assumed 10% rate to filed balances.
+
 - [x] **When scholars leave a question open** (2026-12-31, all rules). The owner: "For any
   rulings lean on what scholars say, and try to be more conservative when there's no absolute
   concrete ruling to what you think is religiously safer". Such a choice is recorded here as
@@ -142,5 +149,4 @@ updated. Agents do not settle these.
   are not prohibited in themselves: only companies on a hand-kept, cited list
   (products contributing to genocide and similar) are excluded; other weapons
   and defense companies screen on their ratios with a `weapons_review` flag.
-  Coded 2026-12-17; the proposed list to sign off is in
-  `docs/EXCLUDED-COMPANIES-REVIEW.md`, table changes in `docs/INDUSTRY-TABLE-REVIEW.md`.
+  Coded 2026-12-17; the company list moved to TickerSafi on 2026-12-31. Table changes in `docs/INDUSTRY-TABLE-REVIEW.md`.
