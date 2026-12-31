@@ -3,13 +3,14 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import date
 from decimal import Decimal
 from typing import Dict, List
 
 from sharia_screener.api import normalize_holdings, screen_many
 from sharia_screener.exceptions import ConfigurationError, ScreeningError, ValidationError
+from sharia_screener.funds import FundResult, screen_fund
 from sharia_screener.guide import guide_text
 from sharia_screener.providers.local_json import LocalJsonProvider
 from sharia_screener.providers.unified_provider import UnifiedProvider
@@ -62,10 +63,24 @@ def load_json_file(path: str | None) -> dict:
         raise ValidationError(f"Invalid JSON file: {path}") from exc
 
 
+def fund_json(result: FundResult) -> dict:
+    """The fund without its stocks' full reports, which would be megabytes; --ticker gives one."""
+    fund = asdict(replace(result, rulings={}))
+    del fund["rulings"]
+    return fund
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sharia compliance screening tool")
     parser.add_argument("--ticker", type=str, help="Single ticker")
     parser.add_argument("--tickers", type=str, help="Comma-separated tickers")
+    parser.add_argument("--fund", type=str, help="ETF or mutual fund ticker: what it holds and how each stock screens")
+    parser.add_argument(
+        "--max-stocks",
+        type=int,
+        default=None,
+        help="With --fund, screen only this many of its largest stocks (default all; 0 lists the holdings)",
+    )
     parser.add_argument(
         "--provider",
         type=str,
@@ -143,8 +158,10 @@ def main() -> None:
         tickers.append(args.ticker)
     if args.tickers:
         tickers.extend([t.strip() for t in args.tickers.split(",") if t.strip()])
-    if not tickers:
-        raise SystemExit("Provide --ticker or --tickers")
+    if args.fund and tickers:
+        raise SystemExit("Provide --fund or tickers, not both")
+    if not tickers and not args.fund:
+        raise SystemExit("Provide --ticker, --tickers or --fund")
 
     try:
         holdings = parse_holdings(args.holdings) if args.holdings else {}
@@ -166,6 +183,12 @@ def main() -> None:
         else:
             segment_rules = load_json_file(args.segment_rules)
             provider = UnifiedProvider(sec_user_agent=args.sec_user_agent, segment_rules=segment_rules)
+
+        if args.fund:
+            fund = screen_fund(args.fund, provider, max_stocks=args.max_stocks, profile=args.profile,
+                               rulings=rulings, company_reviews=reviews)
+            print(json.dumps({"fund": fund_json(fund)}, indent=2, default=_decimal_to_str))
+            return
 
         results = screen_many(
             tickers, provider, holdings=holdings, fail_on_insufficient_data=False,
