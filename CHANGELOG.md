@@ -14,24 +14,6 @@ or tracker record they implement. Results carry `methodology_version`.
   `insufficient_data`. `decided_from_range` gives each range with its source, and purification
   gets the status `maximum`. `stay_unknown` keeps the old behaviour. The unified provider reads
   the filing's linkbases for it, up to six more SEC requests for a stock with an unclear figure.
-
-### Fixed
-
-- Debt tags that do not show all of the debt are no longer taken as all of it. VTR's 17m of
-  commercial paper was read as its whole debt beside 12,437m on its balance sheet, which
-  could have made it compliant. `DebtLongtermAndShorttermCombinedAmount` is now read, and an
-  instrument, short-term or lease tag alone is only a low end unless the balance sheet shows
-  there is no other debt (docs/ESTIMATES.md section 4b, rule 8).
-
-### Changed
-
-- A missing required figure no longer hides the figures that were found. The unified
-  provider returns `Financials` with `None` for what is missing (`missing_required` names
-  it) instead of raising, so the result shows every figure, the checks they allow and one
-  reason per missing figure. No verdict changes: the result stays `insufficient_data`, even
-  when a check on the figures found fails. The engine still raises `UpstreamDataError`
-  under `fail_on_insufficient_data=True`; `provider.get_financials()` itself no longer does.
-
 - Foreign companies that file 20-F or 40-F are read, with 6-K balance sheets where they
   carry XBRL (docs/ESTIMATES.md section 7). IFRS statements are read from the filing itself
   with a documented tag table (`sharia_screener/data/ifrs_tags.json`); debt is known only
@@ -42,10 +24,43 @@ or tracker record they implement. Results carry `methodology_version`.
 - Market cap of depositary shares uses the filed ratio of ordinary shares to one depositary
   share, and is unknown when there is none or when the result is over 10% from Yahoo's count.
 
+### Changed
+
+- A missing required figure no longer hides the figures that were found. The unified
+  provider returns `Financials` with `None` for what is missing (`missing_required` names
+  it) instead of raising, so the result shows every figure, the checks they allow and one
+  reason per missing figure. No verdict changes: the result stays `insufficient_data`, even
+  when a check on the figures found fails. The engine still raises `UpstreamDataError`
+  under `fail_on_insufficient_data=True`; `provider.get_financials()` itself no longer does.
+
+### Methodology
+
+- Figures companyfacts leaves out are read from the filing of the same date or period
+  (`sharia_screener/data/filed_figures.json`, cited by hand): property for GE, GEV, AEP and
+  URI, cash for CVX and TGT, interest income for CVX, and interest upper bounds for CMI,
+  MPWR and MSFT. `InterestAndOtherIncome` is interest income when the filer shows it as
+  "Interest income" alone (IDXX, FAST).
+
 ### Fixed
 
+- Debt tags that do not show all of the debt are no longer taken as all of it. VTR's 17m of
+  commercial paper was read as its whole debt beside 12,437m on its balance sheet, which
+  could have made it compliant. `DebtLongtermAndShorttermCombinedAmount` is now read, and an
+  instrument, short-term or lease tag alone is only a low end unless the balance sheet shows
+  there is no other debt (docs/ESTIMATES.md section 4b, rule 8).
 - A us-gaap 20-F or 40-F filer's debt is unknown when no tag totals its long-term debt.
   Alibaba's convertible notes alone would have been read as all its debt.
+- Annual income was missing (CRWD, VLO) or years old (TJX, DUK) for filers that tag their
+  revenue as `RevenueFromContractWithCustomerIncludingAssessedTax` or
+  `RegulatedAndUnregulatedOperatingRevenue`; both are now read, after `Revenues`.
+- XOM had no annual income or annual filing after its 2026-07-01 reorganisation: a cited
+  table now links a successor registrant to its predecessor's 10-Ks, used only when both
+  report the same year-end total assets.
+- GOOG and GOOGL had no statement-date market cap: their 10-Qs name class C differently from
+  the 10-K. The name is now a cited alias in `share_classes.json`.
+- Two interest upper-bound tags are added instead of the smaller one standing for both, and
+  interest income is 0 only when all of them are 0. One could be 0 beside a separate line of
+  interest, which would have counted as no interest.
 
 ## 0.2.0 (2026-12-24)
 

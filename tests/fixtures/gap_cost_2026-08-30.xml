@@ -1,0 +1,189 @@
+<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:us-gaap="http://fasb.org/us-gaap/2026" xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xml:lang="en-US">
+  <context id="c-1">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000909832</identifier>
+    </entity>
+    <period>
+      <startDate>2025-09-01</startDate>
+      <endDate>2026-08-30</endDate>
+    </period>
+  </context>
+  <context id="c-10">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000909832</identifier>
+    </entity>
+    <period>
+      <startDate>2024-09-02</startDate>
+      <endDate>2025-08-31</endDate>
+    </period>
+  </context>
+  <context id="c-11">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000909832</identifier>
+    </entity>
+    <period>
+      <startDate>2023-09-04</startDate>
+      <endDate>2024-09-01</endDate>
+    </period>
+  </context>
+  <context id="c-12">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000909832</identifier>
+    </entity>
+    <period>
+      <instant>2026-08-30</instant>
+    </period>
+  </context>
+  <context id="c-13">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000909832</identifier>
+    </entity>
+    <period>
+      <instant>2025-08-31</instant>
+    </period>
+  </context>
+  <context id="c-27">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000909832</identifier>
+    </entity>
+    <period>
+      <instant>2024-09-01</instant>
+    </period>
+  </context>
+  <context id="c-136">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000909832</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cost:UnitedStatesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-08-30</instant>
+    </period>
+  </context>
+  <context id="c-137">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000909832</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cost:UnitedStatesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-08-31</instant>
+    </period>
+  </context>
+  <context id="c-138">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000909832</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cost:UnitedStatesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-09-01</instant>
+    </period>
+  </context>
+  <context id="c-139">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000909832</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cost:CanadaMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-08-30</instant>
+    </period>
+  </context>
+  <context id="c-140">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000909832</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cost:CanadaMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-08-31</instant>
+    </period>
+  </context>
+  <context id="c-141">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000909832</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cost:CanadaMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-09-01</instant>
+    </period>
+  </context>
+  <context id="c-142">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000909832</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cost:OtherInternationalMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-08-30</instant>
+    </period>
+  </context>
+  <context id="c-143">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000909832</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cost:OtherInternationalMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-08-31</instant>
+    </period>
+  </context>
+  <context id="c-144">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000909832</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cost:OtherInternationalMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-09-01</instant>
+    </period>
+  </context>
+  <unit id="usd">
+    <measure>iso4217:USD</measure>
+  </unit>
+  <us-gaap:InterestAndOtherIncome contextRef="c-1" decimals="-6" id="f-72" unitRef="usd">711000000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-10" decimals="-6" id="f-73" unitRef="usd">589000000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-11" decimals="-6" id="f-74" unitRef="usd">624000000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InventoryNet contextRef="c-12" decimals="-6" id="f-111" unitRef="usd">19324000000</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="c-13" decimals="-6" id="f-112" unitRef="usd">18116000000</us-gaap:InventoryNet>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-12" decimals="-6" id="f-119" unitRef="usd">2697000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-13" decimals="-6" id="f-120" unitRef="usd">2725000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:Assets contextRef="c-12" decimals="-6" id="f-123" unitRef="usd">89045000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-13" decimals="-6" id="f-124" unitRef="usd">77099000000</us-gaap:Assets>
+  <us-gaap:InventoryNet contextRef="c-12" decimals="-6" id="f-379" unitRef="usd">19324000000</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="c-13" decimals="-6" id="f-380" unitRef="usd">18116000000</us-gaap:InventoryNet>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-12" decimals="-6" id="f-543" unitRef="usd">2697000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-13" decimals="-6" id="f-544" unitRef="usd">2725000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:Assets contextRef="c-136" decimals="-6" id="f-921" unitRef="usd">65090000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-137" decimals="-6" id="f-922" unitRef="usd">54862000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-138" decimals="-6" id="f-923" unitRef="usd">48816000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-139" decimals="-6" id="f-933" unitRef="usd">8026000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-140" decimals="-6" id="f-934" unitRef="usd">7304000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-141" decimals="-6" id="f-935" unitRef="usd">6915000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-142" decimals="-6" id="f-945" unitRef="usd">15929000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-143" decimals="-6" id="f-946" unitRef="usd">14933000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-144" decimals="-6" id="f-947" unitRef="usd">14100000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-12" decimals="-6" id="f-957" unitRef="usd">89045000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-13" decimals="-6" id="f-958" unitRef="usd">77099000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-27" decimals="-6" id="f-959" unitRef="usd">69831000000</us-gaap:Assets>
+</xbrl>

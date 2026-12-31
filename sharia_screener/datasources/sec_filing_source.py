@@ -13,6 +13,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Optional
 
 from sharia_screener.datasources.cover_page import listings
+from sharia_screener.datasources.predecessors import predecessor_of
 from sharia_screener.datasources.sec_xbrl_source import ANNUAL_FORMS, FOREIGN_ANNUAL_FORMS, SecXbrlSource
 from sharia_screener.exceptions import UpstreamDataError
 
@@ -118,9 +119,21 @@ class SecFilingSource:
         return self._filings[key]
 
     def _load_latest_annual(self, ticker: str) -> Optional[Filing]:
+        for cik in self._ciks(ticker):
+            filing = self._latest_annual_of(cik)
+            if filing is not None:
+                return filing
+        return None
+
+    def _ciks(self, ticker: str) -> list:
+        """The registrant's CIK, then that of the predecessor whose reports it took over."""
         cik = self.sec._get_cik(ticker)
         if not cik:
-            return None
+            return []
+        link = predecessor_of(cik)
+        return [cik, link.cik] if link else [cik]
+
+    def _latest_annual_of(self, cik: str) -> Optional[Filing]:
         recent = (
             self.sec._fetch_json(SecXbrlSource.SUBMISSIONS_URL.format(cik=cik))
             .get("filings", {}).get("recent", {})
@@ -171,9 +184,13 @@ class SecFilingSource:
 
     def filing_for_period(self, ticker: str, report_date: str) -> tuple[Optional[Filing], Optional[str]]:
         """The original 10-K or 10-Q for the period ending report_date, and its filing date."""
-        cik = self.sec._get_cik(ticker)
-        if not cik:
-            return None, None
+        for cik in self._ciks(ticker):
+            filing, filed = self._filing_of(cik, report_date)
+            if filed is not None:
+                return filing, filed
+        return None, None
+
+    def _filing_of(self, cik: str, report_date: str) -> tuple[Optional[Filing], Optional[str]]:
         recent = (
             self.sec._fetch_json(SecXbrlSource.SUBMISSIONS_URL.format(cik=cik))
             .get("filings", {}).get("recent", {})

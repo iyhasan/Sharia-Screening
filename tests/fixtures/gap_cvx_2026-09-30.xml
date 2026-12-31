@@ -1,0 +1,431 @@
+<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:cvx="http://www.chevron.com/20260930" xmlns:us-gaap="http://fasb.org/us-gaap/2026" xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xml:lang="en-US">
+  <context id="c-2">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-6">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-7">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-8">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+    </entity>
+    <period>
+      <instant>2025-09-30</instant>
+    </period>
+  </context>
+  <context id="c-123">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">us-gaap:AllOtherSegmentsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2026-07-01</startDate>
+      <endDate>2026-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-143">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">us-gaap:AllOtherSegmentsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-07-01</startDate>
+      <endDate>2025-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-163">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">us-gaap:AllOtherSegmentsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2026-01-01</startDate>
+      <endDate>2026-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-183">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">us-gaap:AllOtherSegmentsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-184">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">country:US</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cvx:UpstreamSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-185">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">country:US</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cvx:UpstreamSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-186">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">us-gaap:NonUsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cvx:UpstreamSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-187">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">us-gaap:NonUsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cvx:UpstreamSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-188">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cvx:UpstreamSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-189">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cvx:UpstreamSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-190">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">country:US</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cvx:DownstreamSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-191">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">country:US</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cvx:DownstreamSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-192">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">us-gaap:NonUsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cvx:DownstreamSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-193">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">us-gaap:NonUsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cvx:DownstreamSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-194">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cvx:DownstreamSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-195">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cvx:DownstreamSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-196">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-197">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-198">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:MaterialReconcilingItemsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">country:US</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-199">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:MaterialReconcilingItemsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">country:US</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-200">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:MaterialReconcilingItemsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">us-gaap:NonUsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-201">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:MaterialReconcilingItemsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">us-gaap:NonUsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-202">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:MaterialReconcilingItemsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-203">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:MaterialReconcilingItemsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-204">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">country:US</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-205">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">country:US</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-206">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">us-gaap:NonUsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-207">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000093410</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">us-gaap:NonUsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <unit id="usd">
+    <measure>iso4217:USD</measure>
+  </unit>
+  <cvx:CashAndCashEquivalentsExcludingTimeDeposits contextRef="c-2" decimals="-6" id="f-190" unitRef="usd">12804000000</cvx:CashAndCashEquivalentsExcludingTimeDeposits>
+  <cvx:CashAndCashEquivalentsExcludingTimeDeposits contextRef="c-6" decimals="-6" id="f-191" unitRef="usd">6293000000</cvx:CashAndCashEquivalentsExcludingTimeDeposits>
+  <us-gaap:TimeDepositsAtCarryingValue contextRef="c-2" decimals="-6" id="f-192" unitRef="usd">0</us-gaap:TimeDepositsAtCarryingValue>
+  <us-gaap:TimeDepositsAtCarryingValue contextRef="c-6" decimals="-6" id="f-193" unitRef="usd">4000000</us-gaap:TimeDepositsAtCarryingValue>
+  <us-gaap:InventoryNet contextRef="c-2" decimals="-6" id="f-204" unitRef="usd">11393000000</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="c-6" decimals="-6" id="f-205" unitRef="usd">9711000000</us-gaap:InventoryNet>
+  <us-gaap:Assets contextRef="c-2" decimals="-6" id="f-228" unitRef="usd">333786000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-6" decimals="-6" id="f-229" unitRef="usd">324012000000</us-gaap:Assets>
+  <us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents contextRef="c-6" decimals="-6" id="f-346" unitRef="usd">7285000000</us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents>
+  <us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents contextRef="c-7" decimals="-6" id="f-347" unitRef="usd">8262000000</us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents>
+  <us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents contextRef="c-2" decimals="-6" id="f-348" unitRef="usd">13919000000</us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents>
+  <us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents contextRef="c-8" decimals="-6" id="f-349" unitRef="usd">8783000000</us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents>
+  <cvx:CashAndCashEquivalentsExcludingTimeDeposits contextRef="c-2" decimals="-6" id="f-709" unitRef="usd">12804000000</cvx:CashAndCashEquivalentsExcludingTimeDeposits>
+  <cvx:CashAndCashEquivalentsExcludingTimeDeposits contextRef="c-8" decimals="-6" id="f-710" unitRef="usd">7725000000</cvx:CashAndCashEquivalentsExcludingTimeDeposits>
+  <cvx:CashAndCashEquivalentsExcludingTimeDeposits contextRef="c-6" decimals="-6" id="f-711" unitRef="usd">6293000000</cvx:CashAndCashEquivalentsExcludingTimeDeposits>
+  <cvx:CashAndCashEquivalentsExcludingTimeDeposits contextRef="c-7" decimals="-6" id="f-712" unitRef="usd">6781000000</cvx:CashAndCashEquivalentsExcludingTimeDeposits>
+  <us-gaap:RestrictedCashCurrent contextRef="c-2" decimals="-6" id="f-713" unitRef="usd">289000000</us-gaap:RestrictedCashCurrent>
+  <us-gaap:RestrictedCashCurrent contextRef="c-8" decimals="-6" id="f-714" unitRef="usd">247000000</us-gaap:RestrictedCashCurrent>
+  <us-gaap:RestrictedCashCurrent contextRef="c-6" decimals="-6" id="f-715" unitRef="usd">174000000</us-gaap:RestrictedCashCurrent>
+  <us-gaap:RestrictedCashCurrent contextRef="c-7" decimals="-6" id="f-716" unitRef="usd">281000000</us-gaap:RestrictedCashCurrent>
+  <us-gaap:RestrictedCashNoncurrent contextRef="c-2" decimals="-6" id="f-717" unitRef="usd">826000000</us-gaap:RestrictedCashNoncurrent>
+  <us-gaap:RestrictedCashNoncurrent contextRef="c-8" decimals="-6" id="f-718" unitRef="usd">811000000</us-gaap:RestrictedCashNoncurrent>
+  <us-gaap:RestrictedCashNoncurrent contextRef="c-6" decimals="-6" id="f-719" unitRef="usd">818000000</us-gaap:RestrictedCashNoncurrent>
+  <us-gaap:RestrictedCashNoncurrent contextRef="c-7" decimals="-6" id="f-720" unitRef="usd">1200000000</us-gaap:RestrictedCashNoncurrent>
+  <us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents contextRef="c-2" decimals="-6" id="f-721" unitRef="usd">13919000000</us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents>
+  <us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents contextRef="c-8" decimals="-6" id="f-722" unitRef="usd">8783000000</us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents>
+  <us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents contextRef="c-6" decimals="-6" id="f-723" unitRef="usd">7285000000</us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents>
+  <us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents contextRef="c-7" decimals="-6" id="f-724" unitRef="usd">8262000000</us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents>
+  <us-gaap:InvestmentIncomeInterest contextRef="c-123" decimals="-6" id="f-865" unitRef="usd">93000000</us-gaap:InvestmentIncomeInterest>
+  <us-gaap:InvestmentIncomeInterest contextRef="c-143" decimals="-6" id="f-972" unitRef="usd">61000000</us-gaap:InvestmentIncomeInterest>
+  <us-gaap:InvestmentIncomeInterest contextRef="c-163" decimals="-6" id="f-1079" unitRef="usd">214000000</us-gaap:InvestmentIncomeInterest>
+  <us-gaap:InvestmentIncomeInterest contextRef="c-183" decimals="-6" id="f-1186" unitRef="usd">193000000</us-gaap:InvestmentIncomeInterest>
+  <us-gaap:Assets contextRef="c-184" decimals="-6" id="f-1190" unitRef="usd">82274000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-185" decimals="-6" id="f-1191" unitRef="usd">84559000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-186" decimals="-6" id="f-1192" unitRef="usd">165651000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-187" decimals="-6" id="f-1193" unitRef="usd">168200000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-188" decimals="-6" id="f-1196" unitRef="usd">252141000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-189" decimals="-6" id="f-1197" unitRef="usd">256975000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-190" decimals="-6" id="f-1198" unitRef="usd">36530000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-191" decimals="-6" id="f-1199" unitRef="usd">33745000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-192" decimals="-6" id="f-1200" unitRef="usd">25638000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-193" decimals="-6" id="f-1201" unitRef="usd">21146000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-194" decimals="-6" id="f-1204" unitRef="usd">62520000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-195" decimals="-6" id="f-1205" unitRef="usd">55243000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-196" decimals="-6" id="f-1206" unitRef="usd">314661000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-197" decimals="-6" id="f-1207" unitRef="usd">312218000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-198" decimals="-6" id="f-1208" unitRef="usd">17075000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-199" decimals="-6" id="f-1209" unitRef="usd">10396000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-200" decimals="-6" id="f-1210" unitRef="usd">2050000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-201" decimals="-6" id="f-1211" unitRef="usd">1398000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-202" decimals="-6" id="f-1212" unitRef="usd">19125000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-203" decimals="-6" id="f-1213" unitRef="usd">11794000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-204" decimals="-6" id="f-1214" unitRef="usd">135879000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-205" decimals="-6" id="f-1215" unitRef="usd">128700000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-206" decimals="-6" id="f-1216" unitRef="usd">193339000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-207" decimals="-6" id="f-1217" unitRef="usd">190744000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-2" decimals="-6" id="f-1220" unitRef="usd">333786000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-6" decimals="-6" id="f-1221" unitRef="usd">324012000000</us-gaap:Assets>
+</xbrl>

@@ -9,8 +9,9 @@ from sharia_screener.exceptions import UpstreamDataError, ValidationError
 from sharia_screener.models import CompanyProfile, FigureRange, Financials, ShareClass, ShareClasses
 from sharia_screener.providers.base import DataProvider
 from sharia_screener.screening import PROHIBITED_KEYWORDS, matches_keyword
-from sharia_screener.datasources import figure_ranges
+from sharia_screener.datasources import currency, figure_ranges, filing_gaps
 from sharia_screener.datasources.filing_linkbase import FilingLinkbases
+from sharia_screener.datasources.foreign_filings import ForeignFilings
 from sharia_screener.datasources.yfinance_source import YFinanceSource
 from sharia_screener.datasources.market_cap_source import MarketCapSource
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
@@ -20,9 +21,7 @@ from sharia_screener.datasources.sec_filing_source import (
     cover_share_count,
     revenue_by_axis,
 )
-from sharia_screener.datasources.share_classes import issuer_classes
-from sharia_screener.datasources import currency
-from sharia_screener.datasources.foreign_filings import ForeignFilings
+from sharia_screener.datasources.share_classes import issuer_classes, with_listed_classes
 
 
 def _decimal_or_none(value) -> Optional[Decimal]:
@@ -207,6 +206,7 @@ class UnifiedProvider(DataProvider):
             return self.foreign.share_counts(ticker, filing, notes)
         issuer = issuer_classes(filing.cik)
         not_classes = issuer.not_classes if issuer else frozenset()
+        filing = with_listed_classes(filing, issuer)
         count = cover_share_count(filing, not_classes)
         source = f"SEC {filing.form} {filing.accession}"
         if count.total is None:
@@ -329,9 +329,11 @@ class UnifiedProvider(DataProvider):
         except UpstreamDataError as exc:
             raise UpstreamDataError(f"SEC financials lookup failed for {ticker.upper()}: {exc}") from exc
 
+        filing_notes = filing_gaps.fill(ticker, sec_fin, self.filings)
+
         yf_market = self.yf.get_market_data(ticker)
 
-        estimation_notes = []
+        estimation_notes = list(sec_fin.get("filer_notes", [])) + filing_notes
         unknown_reasons = {}
 
         market_cap = yf_market.get("market_cap")

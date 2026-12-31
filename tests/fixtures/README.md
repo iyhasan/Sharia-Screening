@@ -91,3 +91,9 @@ stays as recorded. The segment reader uses the `sec_filing_*.xml` instances as r
 
 **Added 2026-12-30 (ranges):** `sec_structure_*` for MSFT, GOOGL, BRK-B and AKAM, with
 `--structure-only`, for the latest filing in each recorded submissions file; nothing else was re-recorded.
+
+**Added 2026-12-30 (figures companyfacts lacks):** `gap_<t>_<period>.xml`, trimmed XBRL instances of
+the filings cited in `sharia_screener/data/filed_figures.json` (plus IDXX and COST), with every fact of
+the concepts those entries read, whatever its dimensions or period, and `gap_labels_<t>.xml`, the
+`InterestAndOtherIncome` labels of IDXX, FAST and COST. Recorded with
+`scripts/record_filing_gap_fixtures.py`; used by `tests/test_filing_gaps.py`.

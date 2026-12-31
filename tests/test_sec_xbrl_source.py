@@ -124,9 +124,21 @@ def test_reported_zero_is_zero():
 
 def test_interest_and_dividends_is_an_upper_bound_never_the_value():
     # Dividends are outside npi_scope (owner_default), so interest plus dividends is only a ceiling.
-    detail = interest_for(InvestmentIncomeInterestAndDividend=100, InterestAndOtherIncome=150)
+    detail = interest_for(InvestmentIncomeInterestAndDividend=100)
     assert (detail["status"], detail["value"]) == ("not_reported", None)
     assert detail["upper_bound"] == {"tag": "InvestmentIncomeInterestAndDividend", "value": Decimal("100"), "strict": True}
+
+
+def test_two_upper_bound_lines_are_added_since_each_may_hold_other_interest():
+    # VTR 2025: 22,593k on its loans and 21,010k of interest and other income are separate lines.
+    detail = interest_for(InterestAndDividendIncomeOperating=22593, InterestAndOtherIncome=21010)
+    assert detail["upper_bound"]["value"] == Decimal("43603")
+    # One of them at 0 does not show there is no interest.
+    detail = interest_for(InterestAndDividendIncomeOperating=22593, InterestAndOtherIncome=0)
+    assert (detail["status"], detail["upper_bound"]["value"]) == ("not_reported", Decimal("22593"))
+    # The same amount under two tags is one line tagged twice.
+    detail = interest_for(InterestAndDividendIncomeOperating=100, InterestAndOtherIncome=100)
+    assert detail["upper_bound"]["value"] == Decimal("100")
 
 
 def test_strict_upper_bound_of_zero_shows_no_interest():
@@ -145,3 +157,29 @@ def test_shares_outstanding_read_from_dei():
     # Cover page of MSFT's 10-Q for the quarter to 2026-09-30.
     assert financials_for(fixture("msft"))["shares_outstanding"] == Decimal("7426194552")
     assert financials_for(fixture("aapl"))["shares_outstanding"] == Decimal("14532182000")
+
+
+def test_revenue_tagged_including_assessed_tax_is_the_annual_income():
+    # CRWD (10-K for 2026-01-31), VLO and TJX tag their revenue line only this way.
+    fin = financials_for(gaap_payload(
+        RevenueFromContractWithCustomerIncludingAssessedTax=[annual("2025-07-01", "2026-06-30", 4812)],
+        Revenues=[annual("2014-07-01", "2015-06-30", 100)],
+    ))
+    assert fin["total_income"] == Decimal("4812")
+    assert fin["income_period_end"] == "2026-06-30"
+
+
+def test_total_operating_revenue_wins_over_the_contract_part():
+    # DUK 2025: 32,237m in all, of which 31,741m is from contracts with customers.
+    period = ("2025-07-01", "2026-06-30")
+    fin = financials_for(gaap_payload(
+        RevenueFromContractWithCustomerIncludingAssessedTax=[annual(*period, 31741)],
+        RegulatedAndUnregulatedOperatingRevenue=[annual(*period, 32237)],
+    ))
+    assert fin["total_income"] == Decimal("32237")
+    # HUM tags its services revenue this way beside Revenues.
+    fin = financials_for(gaap_payload(
+        RevenueFromContractWithCustomerIncludingAssessedTax=[annual(*period, 5833)],
+        Revenues=[annual(*period, 129000)],
+    ))
+    assert fin["total_income"] == Decimal("129000")

@@ -1,0 +1,125 @@
+<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:us-gaap="http://fasb.org/us-gaap/2026" xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xml:lang="en-US">
+  <context id="c-3">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067701</identifier>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-4">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067701</identifier>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-5">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067701</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:PropertyPlantAndEquipmentByTypeAxis">uri:RentalEquipmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-6">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067701</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:PropertyPlantAndEquipmentByTypeAxis">uri:RentalEquipmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-7">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067701</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:PropertyPlantAndEquipmentByTypeAxis">uri:PropertyPlantandEquipmentEquipmentNotLeasedToOtherPartyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-8">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067701</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:PropertyPlantAndEquipmentByTypeAxis">uri:PropertyPlantandEquipmentEquipmentNotLeasedToOtherPartyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-250">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067701</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">uri:GeneralRentalsSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-251">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067701</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">uri:SpecialtySegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-252">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067701</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">uri:GeneralRentalsSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-253">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001067701</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">uri:SpecialtySegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <unit id="usd">
+    <measure>iso4217:USD</measure>
+  </unit>
+  <us-gaap:InventoryNet contextRef="c-3" decimals="-6" id="f-35" unitRef="usd">313000000</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="c-4" decimals="-6" id="f-36" unitRef="usd">240000000</us-gaap:InventoryNet>
+  <us-gaap:PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization contextRef="c-5" decimals="-6" id="f-41" unitRef="usd">18363000000</us-gaap:PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization>
+  <us-gaap:PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization contextRef="c-6" decimals="-6" id="f-42" unitRef="usd">16069000000</us-gaap:PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization>
+  <us-gaap:PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization contextRef="c-7" decimals="-6" id="f-43" unitRef="usd">1154000000</us-gaap:PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization>
+  <us-gaap:PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization contextRef="c-8" decimals="-6" id="f-44" unitRef="usd">1134000000</us-gaap:PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-3" decimals="-6" id="f-49" unitRef="usd">1454000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-4" decimals="-6" id="f-50" unitRef="usd">1395000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:Assets contextRef="c-3" decimals="-6" id="f-53" unitRef="usd">32785000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-4" decimals="-6" id="f-54" unitRef="usd">29866000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-250" decimals="-6" id="f-774" unitRef="usd">23410000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-251" decimals="-6" id="f-775" unitRef="usd">9375000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-3" decimals="-6" id="f-776" unitRef="usd">32785000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-252" decimals="-6" id="f-777" unitRef="usd">21787000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-253" decimals="-6" id="f-778" unitRef="usd">8079000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-4" decimals="-6" id="f-779" unitRef="usd">29866000000</us-gaap:Assets>
+</xbrl>
