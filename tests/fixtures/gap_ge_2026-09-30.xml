@@ -1,0 +1,137 @@
+<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:ge="http://www.ge.com/20260930" xmlns:us-gaap="http://fasb.org/us-gaap/2026" xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xml:lang="en-US">
+  <context id="c-7">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000040545</identifier>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-19">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000040545</identifier>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-268">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000040545</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-269">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000040545</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-270">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000040545</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityNotPrimaryBeneficiaryMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-271">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000040545</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityNotPrimaryBeneficiaryMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-272">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000040545</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityNotPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeAxis">ge:U.S.TaxEquityInvestmentsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-273">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000040545</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityNotPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeAxis">ge:U.S.TaxEquityInvestmentsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-274">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000040545</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityNotPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeAxis">ge:InsuranceEntitiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-275">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000040545</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityNotPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeAxis">ge:InsuranceEntitiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <unit id="usd">
+    <measure>iso4217:USD</measure>
+  </unit>
+  <us-gaap:InventoryNet contextRef="c-7" decimals="-6" id="f-145" unitRef="usd">12743000000</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="c-19" decimals="-6" id="f-146" unitRef="usd">11868000000</us-gaap:InventoryNet>
+  <ge:PropertyPlantAndEquipmentAndOperatingLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization contextRef="c-7" decimals="-6" id="f-155" unitRef="usd">8333000000</ge:PropertyPlantAndEquipmentAndOperatingLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization>
+  <ge:PropertyPlantAndEquipmentAndOperatingLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization contextRef="c-19" decimals="-6" id="f-156" unitRef="usd">7987000000</ge:PropertyPlantAndEquipmentAndOperatingLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization>
+  <us-gaap:Assets contextRef="c-7" decimals="-6" id="f-169" unitRef="usd">127195000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-19" decimals="-6" id="f-170" unitRef="usd">130169000000</us-gaap:Assets>
+  <us-gaap:InventoryNet contextRef="c-7" decimals="-6" id="f-663" unitRef="usd">12743000000</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="c-19" decimals="-6" id="f-664" unitRef="usd">11868000000</us-gaap:InventoryNet>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-7" decimals="-6" id="f-667" unitRef="usd">18237000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-19" decimals="-6" id="f-668" unitRef="usd">17388000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <us-gaap:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipment contextRef="c-7" decimals="-6" id="f-669" unitRef="usd">11005000000</us-gaap:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipment>
+  <us-gaap:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipment contextRef="c-19" decimals="-6" id="f-670" unitRef="usd">10419000000</us-gaap:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipment>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-7" decimals="-6" id="f-673" unitRef="usd">1101000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-19" decimals="-6" id="f-674" unitRef="usd">1018000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <ge:PropertyPlantAndEquipmentAndOperatingLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization contextRef="c-7" decimals="-6" id="f-675" unitRef="usd">8333000000</ge:PropertyPlantAndEquipmentAndOperatingLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization>
+  <ge:PropertyPlantAndEquipmentAndOperatingLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization contextRef="c-19" decimals="-6" id="f-676" unitRef="usd">7987000000</ge:PropertyPlantAndEquipmentAndOperatingLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization>
+  <us-gaap:Assets contextRef="c-268" decimals="-6" id="f-1527" unitRef="usd">181000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-269" decimals="-6" id="f-1528" unitRef="usd">170000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-270" decimals="-6" id="f-1531" unitRef="usd">9058000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-271" decimals="-6" id="f-1532" unitRef="usd">8976000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-272" decimals="-6" id="f-1533" unitRef="usd">1081000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-273" decimals="-6" id="f-1534" unitRef="usd">1114000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-274" decimals="-6" id="f-1535" unitRef="usd">7753000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-275" decimals="-6" id="f-1536" unitRef="usd">7660000000</us-gaap:Assets>
+</xbrl>

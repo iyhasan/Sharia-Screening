@@ -1,0 +1,152 @@
+{
+  "about": "Foreign issuers whose annual report's cover page does not settle how many shares one US-listed security stands for, or how its share classes compare. Keyed by zero-padded CIK, each read by hand in the 20-F cited. receipts: shares_per_receipt is the number of ordinary shares one American depositary share represents. classes: per_share_rights gives each cover-page class's dividend and capital rights per share, relative to the class the US security is on. An issuer in neither list is read from its cover page alone; where that does not say, its market cap is unknown. docs/ESTIMATES.md section 7.",
+  "receipts": {
+    "0000313807": {
+      "name": "BP p.l.c.",
+      "accession": "0000313807-26-000006",
+      "checked": "2026-12-30",
+      "shares_per_receipt": "6",
+      "source": "notes: one ADS represents six ordinary shares"
+    },
+    "0000811809": {
+      "name": "BHP Group Limited",
+      "accession": "0001193125-26-354647",
+      "checked": "2026-12-30",
+      "shares_per_receipt": "2",
+      "source": "notes: each ADS represents two ordinary shares"
+    },
+    "0001122411": {
+      "name": "ASE Technology Holding Co., Ltd.",
+      "accession": "0001193125-26-135585",
+      "checked": "2026-12-30",
+      "shares_per_receipt": "2",
+      "source": "equity note: 157,164 thousand ADSs represent 314,328 thousand ordinary shares; the cover page calls the ADSs 'Common Shares'"
+    },
+    "0001046179": {
+      "name": "Taiwan Semiconductor Manufacturing Company Limited",
+      "accession": "0001628280-26-025362",
+      "checked": "2026-12-30",
+      "shares_per_receipt": "5",
+      "source": "equity note: 1,062.7 million ADSs represent 5,313.6 million common shares; the cover page calls the ADSs 'Common Shares'"
+    },
+    "0001395064": {
+      "name": "Takeda Pharmaceutical Company Limited",
+      "accession": "0001395064-26-000177",
+      "checked": "2026-12-30",
+      "shares_per_receipt": "0.5",
+      "source": "20-F: each ADS represents one half of one share"
+    },
+    "0000863064": {
+      "name": "Rio Tinto plc",
+      "accession": "0001628280-26-009531",
+      "checked": "2026-12-30",
+      "shares_per_receipt": "1",
+      "source": "20-F: one ADS represents one Rio Tinto plc ordinary share"
+    },
+    "0000313838": {
+      "name": "Sony Group Corporation",
+      "accession": "0001193125-26-274893",
+      "checked": "2026-12-30",
+      "shares_per_receipt": "1",
+      "source": "20-F: one ADS represents one share of common stock"
+    },
+    "0001140625": {
+      "name": "Equinor ASA",
+      "accession": "0001140625-26-000013",
+      "checked": "2026-12-30",
+      "shares_per_receipt": "1",
+      "source": "20-F: one ADS represents one ordinary share"
+    },
+    "0001002242": {
+      "name": "Eni S.p.A.",
+      "accession": "0001554855-26-000390",
+      "checked": "2026-12-30",
+      "shares_per_receipt": "2",
+      "source": "20-F: each ADS represents two ordinary shares; the cover page calls the ADSs 'Shares'"
+    },
+    "0000924613": {
+      "name": "Nokia Corporation",
+      "accession": "0001628280-26-015034",
+      "checked": "2026-12-30",
+      "shares_per_receipt": "1",
+      "source": "20-F: one ADS represents one share"
+    },
+    "0001119639": {
+      "name": "Petrobras",
+      "accession": "0001292814-26-002168",
+      "checked": "2026-12-30",
+      "shares_per_receipt": "2",
+      "source": "20-F: each common ADS represents two common shares"
+    },
+    "0001094517": {
+      "name": "Toyota Motor Corporation",
+      "accession": "0001193125-26-264811",
+      "checked": "2026-12-30",
+      "shares_per_receipt": "10",
+      "source": "20-F: one ADS represents ten shares of common stock"
+    },
+    "0000715153": {
+      "name": "Honda Motor Co., Ltd.",
+      "accession": "0001193125-26-274991",
+      "checked": "2026-12-30",
+      "shares_per_receipt": "3",
+      "source": "20-F: one ADS represents three shares of common stock"
+    },
+    "0001131399": {
+      "name": "GSK plc",
+      "accession": "0001131399-26-000004",
+      "checked": "2026-12-30",
+      "shares_per_receipt": "2",
+      "source": "20-F: each ADS represents two ordinary shares"
+    },
+    "0000901832": {
+      "name": "AstraZeneca PLC",
+      "accession": "0001104659-26-019130",
+      "checked": "2026-12-30",
+      "shares_per_receipt": "1",
+      "source": "20-F: the ADR programme ended on 2 February 2026 and the ordinary shares themselves are listed on the NYSE; AZN's cover page does not tag their symbol"
+    }
+  },
+  "classes": {
+    "0000353278": {
+      "name": "Novo Nordisk A/S",
+      "accession": "0000353278-26-000012",
+      "checked": "2026-12-30",
+      "per_share_rights": {
+        "nvo:AShareCapitalMember": "1",
+        "nvo:BShareCapitalMember": "1"
+      },
+      "source": "notes 4.2 and 4.3: A and B shares have the same nominal value (DKK 0.10) and one dividend and one earnings figure per share; they differ in votes"
+    },
+    "0001703399": {
+      "name": "Sea Limited",
+      "accession": "0001140361-26-015366",
+      "checked": "2026-12-30",
+      "per_share_rights": {
+        "us-gaap:CommonClassAMember": "1",
+        "us-gaap:CommonClassBMember": "1"
+      },
+      "source": "Item 7: Class A and Class B carry equal rights, dividends and other capital distributions included; they differ in votes"
+    },
+    "0001737806": {
+      "name": "PDD Holdings Inc.",
+      "accession": "0001104659-26-050727",
+      "checked": "2026-12-30",
+      "per_share_rights": {
+        "us-gaap:CommonClassAMember": "1",
+        "us-gaap:CommonClassBMember": "1"
+      },
+      "source": "Item 10: Class A and Class B have the same rights except for voting and conversion"
+    },
+    "0001648416": {
+      "name": "Ferrari N.V.",
+      "accession": "0001648416-26-000024",
+      "checked": "2026-12-30",
+      "per_share_rights": {
+        "ifrs-full:OrdinarySharesMember": "1",
+        "race:SpecialVotingSharesMember": "0"
+      },
+      "source": "equity note: special voting shares have only immaterial economic entitlements and are left out of earnings per share"
+    }
+  }
+}

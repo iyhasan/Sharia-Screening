@@ -3,7 +3,90 @@
 Methodology changes are listed with the decision point (`sharia_screener/data/rulings.json`)
 or tracker record they implement. Results carry `methodology_version`.
 
-## Unreleased
+## 0.3.0 (2026-12-31)
+
+### Added
+
+- **Finance leases count as debt** (owner ruling 2026-12-31, decision point `debt_scope`, default
+  now `borrowings_and_finance_leases`; it was `borrowings`, which stays selectable). Verdicts
+  change. `owner_default` and `pure_no_riba` follow it; the profiles of sources that do not name
+  leases keep `borrowings`. Local JSON files need `finance_leases` (0 if none) for a verdict
+  under the default rulings. Borrowings that fail the limit alone fail it even when the leases
+  are unknown.
+- **One failed check decides** (owner ruling 2026-12-31). A stock that fails a check is
+  `non_compliant` even when a required figure is missing; it was `insufficient_data`.
+- **Companies without an annual report** (owner ruling 2026-12-31, decision point
+  `income_period`, default `year_to_date`). Income comes from the latest 10-Q for the year so
+  far, at least six months, never scaled up. `data_period.income_months` gives the months, and
+  `purification.covers` says that the amount is not for a full year. `annual_only` keeps the
+  income unknown, as before.
+- **Checks decided from a range** (owner ruling 2026-12-30, decision point `unclear_figures`,
+  default `decide_from_range`). Debt, deposits, non-permissible income or tangible assets that
+  are unclear in the filing but provably within a range are checked at both ends: the worst
+  passing passes, the best failing fails, anything between stays unknown. Verdicts change from
+  `insufficient_data`. `decided_from_range` gives each range with its source, and purification
+  gets the status `maximum`. `stay_unknown` keeps the old behaviour. The unified provider reads
+  the filing's linkbases for it, up to six more SEC requests for a stock with an unclear figure.
+- Foreign companies that file 20-F or 40-F are read, with 6-K balance sheets where they
+  carry XBRL (docs/ESTIMATES.md section 7). IFRS statements are read from the filing itself
+  with a documented tag table (`sharia_screener/data/ifrs_tags.json`); debt is known only
+  when every liability line is accounted for and the lines add up to the filed total.
+- Statements in another currency are converted to US dollars for the market-cap ratios and
+  the purification amount. `market_cap_basis.statement_currency` and
+  `Financials.statement_currency` give the rate, date and source; with no rate they are unknown.
+- Market cap of depositary shares uses the filed ratio of ordinary shares to one depositary
+  share, and is unknown when there is none or when the result is over 10% from Yahoo's count.
+- `sharia_screener.guide.rules_guide()` and `sharia-screener --guide` explain each rule in
+  plain words, say which are this project's own choices rather than a scholar's ruling, and
+  link the sources, including those that rule otherwise. No verdict changes.
+
+### Changed
+
+- A missing required figure no longer hides the figures that were found. The unified
+  provider returns `Financials` with `None` for what is missing (`missing_required` names
+  it) instead of raising, so the result shows every figure, the checks they allow and one
+  reason per missing figure. The engine still raises `UpstreamDataError`
+  under `fail_on_insufficient_data=True`; `provider.get_financials()` itself no longer does.
+
+### Methodology
+
+- Figures companyfacts leaves out are read from the filing of the same date or period
+  (`sharia_screener/data/filed_figures.json`, cited by hand): property for GE, GEV, AEP, URI
+  and VTR, cash for CVX and TGT, interest income for CVX, and interest upper bounds for CMI,
+  MPWR and MSFT. `InterestAndOtherIncome` is interest income when the filer shows it as
+  "Interest income" alone (IDXX, FAST).
+
+### Fixed
+
+- Debt tags that do not show all of the debt are no longer taken as all of it. VTR's 17m of
+  commercial paper was read as its whole debt beside 12,437m on its balance sheet, which
+  could have made it compliant. `DebtLongtermAndShorttermCombinedAmount` is now read, and an
+  instrument, short-term or lease tag alone is only a low end unless the balance sheet shows
+  there is no other debt (docs/ESTIMATES.md section 4b, rule 8).
+- A us-gaap 20-F or 40-F filer's debt is unknown when no tag totals its long-term debt.
+  Alibaba's convertible notes alone would have been read as all its debt.
+- Debt due within a year was counted twice when a filer tags it as both `ShortTermBorrowings` and
+  `LongTermDebtCurrent`. LITE read 37.9% of total assets and failed; it is 19.2%.
+- Homebuilders' land and houses were counted as no inventory, so DHI failed the tangible-assets
+  minimum at 2.00%. `InventoryRealEstate` and `InventoryOperativeBuilders` are now read, and parts
+  of such inventory without a total are unknown, not none.
+- A foreign shipping company's ships (`ifrs-full:Ships`) count as property.
+- Annual income was missing (CRWD, VLO) or years old (TJX, DUK) for filers that tag their
+  revenue as `RevenueFromContractWithCustomerIncludingAssessedTax` or
+  `RegulatedAndUnregulatedOperatingRevenue`; both are now read, after `Revenues`.
+- XOM had no annual income or annual filing after its 2026-07-01 reorganisation: a cited
+  table now links a successor registrant to its predecessor's 10-Ks, used only when both
+  report the same year-end total assets.
+- GOOG and GOOGL had no statement-date market cap: their 10-Qs name class C differently from
+  the 10-K. The name is now a cited alias in `share_classes.json`.
+- Two interest upper-bound tags are added instead of the smaller one standing for both, and
+  interest income is 0 only when all of them are 0. One could be 0 beside a separate line of
+  interest, which would have counted as no interest.
+
+## 0.2.0 (2026-12-24)
+
+In development: versions start with 0 until the methodology is signed off. This replaces
+2026.3.8, whose command line crashed and which could call a casino operator compliant.
 
 ### Breaking
 
@@ -24,6 +107,9 @@ or tracker record they implement. Results carry `methodology_version`.
 
 ### Fixed
 
+- Yahoo Finance no longer fills a debt, income, total assets, tangible assets or cash
+  figure that SEC does not give: the result is `insufficient_data` (owner ruling
+  2026-12-23, bug 6b2d9164c26db4f9790477ae). TSLA was compliant on Yahoo's debt.
 - Purification amounts are rounded once from the exact figure, and up, to 4 decimal
   places. The investor amount was the per-share amount (already rounded) times the
   holding, so the error grew with the holding (1,000,000 shares: 333,300 instead of

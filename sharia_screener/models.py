@@ -42,18 +42,34 @@ class ShareClasses:
     problem: Optional[str] = None
 
 
+@dataclass(frozen=True)
+class FigureRange:
+    """Where a figure that is unclear in the filing provably lies (owner ruling 2026-12-30)."""
+    low: Decimal
+    high: Optional[Decimal]  # None when no upper bound can be proved
+    why: str  # what each end is, from the filed figures
+
+    def __post_init__(self):
+        if self.low < 0 or (self.high is not None and self.high < self.low):
+            raise ValueError(f"not a range: {self.low} to {self.high}")
+
+    def plus(self, amount: Decimal, why: str = "") -> "FigureRange":
+        high = None if self.high is None else self.high + amount
+        return FigureRange(self.low + amount, high, self.why + (f"; {why}" if why else ""))
+
+
 @dataclass
 class Financials:
-    market_cap: Decimal
-    interest_bearing_debt: Decimal
     # None means unknown: the input's screen is then unknown, never passed.
+    market_cap: Optional[Decimal]
+    interest_bearing_debt: Optional[Decimal]
     interest_bearing_deposits: Optional[Decimal]
-    total_income: Decimal
+    total_income: Optional[Decimal]
     non_permissible_income: Optional[Decimal]
-    total_assets: Decimal
-    tangible_assets: Decimal
-    outstanding_shares: Decimal
-    as_of: str
+    total_assets: Optional[Decimal]
+    tangible_assets: Optional[Decimal]
+    outstanding_shares: Optional[Decimal]
+    as_of: Optional[str]
     estimation_notes: List[str] = field(default_factory=list)
     # Why each None input is unknown, keyed by input name.
     unknown_reasons: Dict[str, str] = field(default_factory=dict)
@@ -71,12 +87,24 @@ class Financials:
     # which fails the check; income_period_end is None when not given apart from it.
     balance_sheet_date: Optional[date] = None
     income_period_end: Optional[date] = None
+    # None when not given; a start less than a year before the end is a first year to date.
+    income_period_start: Optional[date] = None
     # Parts the debt_scope and deposits_scope rulings add to interest_bearing_debt
     # (borrowings) and interest_bearing_deposits (cash): "finance_leases" and
     # "interest_bearing_securities". A part that is absent or None is unknown, and
     # unknown_reasons may say why under the same key.
     debt_components: Dict[str, Optional[Decimal]] = field(default_factory=dict)
     deposit_components: Dict[str, Optional[Decimal]] = field(default_factory=dict)
+    # How amounts in another currency were turned into US dollars: the statements' currency, the
+    # rate, its date and source. Empty when the statements are in US dollars.
+    statement_currency: Dict[str, object] = field(default_factory=dict)
+    # Figures the provider needs for any verdict and did not find. While one is unknown the
+    # result is insufficient_data, even when a check on the figures found already fails.
+    missing_required: List[str] = field(default_factory=list)
+    # The range of a None input, by input name; also "interest_bearing_securities", and
+    # "borrowings_and_finance_leases" for the debt_scope that counts leases. A None input
+    # without one has no provable range.
+    ranges: Dict[str, FigureRange] = field(default_factory=dict)
 
 
 @dataclass
@@ -98,6 +126,8 @@ class ScreeningResult:
     review_flags: List[str] = field(default_factory=list)
     screens: Dict[str, dict] = field(default_factory=dict)
     unknown_inputs: List[dict] = field(default_factory=list)
+    # status, reason and, for status "maximum" only, maximum: the most that can be owed when
+    # the exact amount is unknown. The wash_* fields hold exact amounts only.
     purification: dict = field(default_factory=dict)
     share_count_methods: Dict[str, object] = field(default_factory=dict)
     # How the two methods combine into the headline verdict; empty when no method ran.
@@ -116,3 +146,6 @@ class ScreeningResult:
     # value, and its date or averaging window with the price and SEC share-count inputs;
     # value None with unknown_reason when it could not be computed.
     market_cap_basis: dict = field(default_factory=dict)
+    # One entry per check of a deciding method that passed or failed on a range instead of an
+    # exact figure: check, method, status, input, low, high, low_ratio, high_ratio, threshold, why.
+    decided_from_range: List[dict] = field(default_factory=list)

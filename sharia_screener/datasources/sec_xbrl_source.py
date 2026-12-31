@@ -9,10 +9,29 @@ from datetime import date
 from decimal import Decimal
 from typing import Optional
 
-from sharia_screener.datasources import balance_sheet
+from sharia_screener.datasources import balance_sheet, currency
+from sharia_screener.datasources.predecessors import predecessor_of, with_predecessor
 from sharia_screener.exceptions import ConfigurationError, UpstreamDataError
 
-ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A"}
+# Annual reports of foreign companies: 20-F, and 40-F for some Canadian ones.
+FOREIGN_ANNUAL_FORMS = {"20-F", "20-F/A", "20-FT", "20-FT/A", "40-F", "40-F/A", "40-FT", "40-FT/A"}
+# A foreign company may furnish its full-year statements on a 6-K before the annual report
+# (Canadian National); companyfacts then keeps them under that form.
+FULL_YEAR_FORMS = {"6-K", "6-K/A"}
+QUARTERLY_FORMS = {"10-Q", "10-Q/A"}
+# Owner ruling 2026-12-31: a company with no annual report yet is read for its year to date,
+# at least six months of it (26 weeks, or 177 days for HONA's first half), never scaled up.
+YEAR_TO_DATE_DAYS = (175, 349)
+ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A"} | FOREIGN_ANNUAL_FORMS
+
+# Total revenue; on an equal period end the earlier tag wins. docs/ESTIMATES.md section 4.
+REVENUE_TAGS = [
+    "Revenues",
+    "RegulatedAndUnregulatedOperatingRevenue",
+    "SalesRevenueNet",
+    "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "RevenueFromContractWithCustomerIncludingAssessedTax",
+]
 
 # Real (physical) assets for the tangible-asset screen; see docs/ESTIMATES.md section 3.
 PROPERTY_TAGS = [
@@ -24,8 +43,17 @@ PROPERTY_TAGS = [
     "OilAndGasPropertyFullCostMethodNet",
     "OilAndGasPropertySuccessfulEffortMethodNet",
     "MineralPropertiesNet",
+    # GM's own property: the vehicles it leases out are another line.
+    "PropertyPlantAndEquipmentExcludingLessorAssetUnderOperatingLeaseAfterAccumulatedDepreciation",
 ]
 INVENTORY_TAGS = ["InventoryNet", "InventoryNetOfAllowancesCustomerAdvancesAndProgressBillings"]
+# Homebuilders' land and houses for sale, each a total of the parts below.
+REAL_ESTATE_INVENTORY_TAGS = ["InventoryRealEstate", "InventoryOperativeBuilders"]
+# Parts alone show that there is inventory, but not how much.
+REAL_ESTATE_INVENTORY_PARTS = [
+    "InventoryHomesUnderConstruction", "InventoryRealEstateLandAndLandDevelopmentCosts",
+    "InventoryLandHeldForDevelopmentAndSale", "InventoryLandHeldForSale", "InventoryOperativeBuildersOther",
+]
 OPERATING_ROU_TAGS = ["OperatingLeaseRightOfUseAsset"]
 
 # Interest income, read for revenue's annual period; docs/ESTIMATES.md section 2.
@@ -40,6 +68,10 @@ INTEREST_UPPER_BOUND_TAGS = {
     "InterestAndOtherIncome": True,
     "InvestmentIncomeNet": False,
 }
+
+
+def months_of(start: str, end: str) -> int:
+    return round(((date.fromisoformat(end) - date.fromisoformat(start)).days + 1) / 30.4375)
 
 
 class SecXbrlSource:
@@ -94,7 +126,16 @@ class SecXbrlSource:
         cik = self._get_cik(ticker)
         if not cik:
             return None
-        return self._fetch_json(self.FACTS_URL.format(cik=cik))
+        payload = self._fetch_json(self.FACTS_URL.format(cik=cik))
+        link = predecessor_of(cik)
+        if link is None or self._files_annual_reports(payload):
+            return payload
+        return with_predecessor(payload, self._fetch_json(self.FACTS_URL.format(cik=link.cik)), link, ANNUAL_FORMS)
+
+    @staticmethod
+    def _files_annual_reports(payload: dict) -> bool:
+        assets = payload.get("facts", {}).get("us-gaap", {}).get("Assets", {}).get("units", {}).get("USD", [])
+        return any(e.get("form") in ANNUAL_FORMS for e in assets)
 
     def get_profile(self, ticker: str) -> Optional[dict]:
         cik = self._get_cik(ticker)
@@ -129,7 +170,7 @@ class SecXbrlSource:
 
     @staticmethod
     def _is_annual(entry: dict) -> bool:
-        if entry.get("form") not in ANNUAL_FORMS or entry.get("fp") != "FY" or not entry.get("start"):
+        if entry.get("form") not in ANNUAL_FORMS | FULL_YEAR_FORMS or entry.get("fp") != "FY" or not entry.get("start"):
             return False
         try:
             days = (date.fromisoformat(entry["end"]) - date.fromisoformat(entry["start"])).days
@@ -137,6 +178,28 @@ class SecXbrlSource:
             return False
         # 52/53-week fiscal years run 364 or 371 days.
         return 350 <= days <= 380
+
+    def _year_to_date(self, facts: dict) -> tuple[Optional[dict], Optional[str]]:
+        """Revenue for the year so far from the latest 10-Q of a company with no annual report, or why there is none."""
+        def days(e):
+            return (date.fromisoformat(e["end"]) - date.fromisoformat(e["start"])).days
+
+        entries = [e for units in facts.values() for e in units.get("units", {}).get("USD", [])]
+        if any(e.get("form") in ANNUAL_FORMS for e in entries):
+            return None, None
+        ends = [e["end"] for e in entries if e.get("form") in QUARTERLY_FORMS and e.get("end")]
+        periods = [e for t in REVENUE_TAGS for e in facts.get(t, {}).get("units", {}).get("USD", [])
+                   if e.get("form") in QUARTERLY_FORMS and e.get("start") and e.get("end") == max(ends)]
+        if not periods:
+            return None, None
+        start = min(e["start"] for e in periods)
+        longest = days({"start": start, "end": max(ends)})
+        if longest < YEAR_TO_DATE_DAYS[0]:
+            return None, (f"no annual report is filed yet, and the latest 10-Q gives income for only {months_of(start, max(ends))} "
+                          "months; at least 6 are needed")
+        if longest > YEAR_TO_DATE_DAYS[1]:
+            return None, None
+        return self._select(facts, REVENUE_TAGS, lambda e: e in periods and e["start"] == start), None
 
     def _instant(self, facts: dict, tags: list[str], on: Optional[str]) -> Optional[Decimal]:
         if on is None:
@@ -174,14 +237,28 @@ class SecXbrlSource:
         if not reported:
             return None, ["tangible_assets unknown: no PP&E or other property tag at the balance-sheet date"]
         tag, prop = max(reported.items(), key=lambda kv: kv[1])
-        parts = [f"{tag} {prop}"]
         notes = []
         for other, value in reported.items():
             if other != tag:
                 notes.append(f"tangible_assets leaves out {other} {value}: it may already be inside {tag}")
-        total = prop
-        for label, tags in (("inventory", INVENTORY_TAGS), ("operating-lease ROU", OPERATING_ROU_TAGS)):
+        return self.with_inventory_and_leases(facts, on, prop, f"{tag} {prop}", notes)
+
+    def with_inventory_and_leases(self, facts: dict, on: str, prop: Decimal, label: str,
+                                  notes: list) -> tuple[Optional[Decimal], list[str]]:
+        """Tangible assets from a property figure: plus inventory and operating-lease ROU at the same date."""
+        total, parts = prop, [label]
+        # One inventory figure may hold the other, so the largest counts, as with property.
+        built = {t: v for t in REAL_ESTATE_INVENTORY_TAGS if (v := self._instant(facts, [t], on)) is not None}
+        homes = max(built, key=built.get, default=None)
+        inventory = INVENTORY_TAGS
+        if homes and built[homes] > (self._instant(facts, INVENTORY_TAGS, on) or 0):
+            inventory = [homes]
+        for label, tags in (("inventory", inventory), ("operating-lease ROU", OPERATING_ROU_TAGS)):
             value = self._instant(facts, tags, on)
+            if value is None and label == "inventory":
+                part = next((t for t in REAL_ESTATE_INVENTORY_TAGS + REAL_ESTATE_INVENTORY_PARTS if self._dated(facts, t, on)), None)
+                if part:
+                    return None, [f"tangible_assets unknown: {part} is reported without one total of the inventory"]
             if value is None:
                 dated = any(
                     not e.get("start") and e.get("end") == on
@@ -197,12 +274,12 @@ class SecXbrlSource:
         notes.insert(0, "tangible_assets = real assets only: " + " + ".join(parts))
         return total, notes
 
-    def _interest_income(self, facts: dict, start: str, end: str) -> dict:
-        """Interest income for one annual period: reported, reported zero or not reported.
+    def _interest_income(self, facts: dict, start: str, end: str, label: str) -> dict:
+        """Interest income for one period: reported, reported zero or not reported.
 
         Not reported stays unknown (owner ruling 2026-12-17). An upper bound is recorded
-        beside it for the caller and is never the value, except that a strict upper
-        bound of 0 shows the interest income is 0.
+        beside it for the caller and is never the value, except that when every strict
+        upper bound is 0 the interest income is 0.
         """
         def period(tag):
             entry = self._select(facts, [tag], lambda e: e.get("start") == start and e["end"] == end)
@@ -211,7 +288,7 @@ class SecXbrlSource:
         exact = {t: v for t in INTEREST_TAGS if (v := period(t)) is not None}
         bounds = {t: v for t in INTEREST_UPPER_BOUND_TAGS if (v := period(t)) is not None}
         detail = {"status": "not_reported", "value": None, "tag": None, "operating": None,
-                  "period": f"FY {start} to {end}", "upper_bound": None, "notes": []}
+                  "period": f"{label} {start} to {end}", "upper_bound": None, "notes": []}
         if exact:
             # Two interest-only tags may overlap, so the larger stands alone, never their sum.
             tag, value = max(exact.items(), key=lambda kv: kv[1])
@@ -221,14 +298,18 @@ class SecXbrlSource:
                                 for t, v in exact.items() if t != tag]
             return detail
         strict = {t: v for t, v in bounds.items() if INTEREST_UPPER_BOUND_TAGS[t]}
-        if strict and min(strict.values()) == 0:
-            tag = min(strict, key=strict.get)
+        if strict and not any(strict.values()):
+            tag = next(iter(strict))
             detail.update(value=Decimal("0"), tag=tag, operating=False, status="reported_zero")
             detail["notes"].append(f"{tag} is 0, and it includes all interest income, so interest income is 0")
             return detail
         if bounds:
-            tag, value = min((strict or bounds).items(), key=lambda kv: kv[1])
-            detail["upper_bound"] = {"tag": tag, "value": value, "strict": tag in strict}
+            # Two lines can be separate income (VTR: interest on loans, and interest and other
+            # income), so only their sum is never below all interest income.
+            chosen = strict or bounds
+            if len(set(chosen.values())) == 1:
+                chosen = dict([next(iter(chosen.items()))])
+            detail["upper_bound"] = {"tag": " + ".join(chosen), "value": sum(chosen.values()), "strict": bool(strict)}
         return detail
 
     def get_financials(self, ticker: str) -> dict:
@@ -237,16 +318,19 @@ class SecXbrlSource:
             return {}
 
         facts = facts_payload.get("facts", {}).get("us-gaap", {})
+        statement_currency = currency.statement_currency(facts)
+        facts = currency.in_one_currency(facts, statement_currency)
 
         revenue = self._select(
             facts,
-            [
-                "Revenues",
-                "SalesRevenueNet",
-                "RevenueFromContractWithCustomerExcludingAssessedTax",
-            ],
+            REVENUE_TAGS,
             self._is_annual,
         )
+        income_label, income_problem = "FY", None
+        if revenue is None:
+            revenue, income_problem = self._year_to_date(facts)
+            if revenue:
+                income_label = f"{months_of(revenue['start'], revenue['end'])} months"
         total_income = Decimal(str(revenue["val"])) if revenue else None
         fy_start = revenue["start"] if revenue else None
         fy_end = revenue["end"] if revenue else None
@@ -280,32 +364,41 @@ class SecXbrlSource:
         )
         shares_outstanding = Decimal(str(shares["val"])) if shares else None
 
-        interest = self._interest_income(facts, fy_start, fy_end) if revenue else None
+        interest = self._interest_income(facts, fy_start, fy_end, income_label) if revenue else None
 
         periods = []
         if balance_date:
             periods.append(f"balance sheet {balance_date}")
         if revenue:
-            periods.append(f"income FY {fy_start} to {fy_end}")
+            periods.append(f"income {income_label} {fy_start} to {fy_end}")
         as_of = "; ".join(periods) or None
 
         return {
+            "statement_currency": statement_currency,
             "total_income": total_income,
             "total_assets": total_assets,
             "tangible_assets": tangible_assets,
             "tangible_assets_notes": tangible_notes,
-            # Borrowings: the figure under the default debt_scope; finance leases apart.
+            # Borrowings alone; the debt_scope ruling says whether the finance leases are added.
             "interest_bearing_debt": debt.borrowings,
             "finance_leases": debt.finance_leases,
             "debt_notes": debt.notes,
             "debt_problem": debt.problem,
+            "debt_unproven": debt.unproven,
+            "debt_components": debt.components,
             "cash_equivalents": cash,
             "interest_bearing_securities": securities,
             "securities_notes": securities_notes,
             "securities_problem": securities_problem,
+            # Every us-gaap amount at that date, for the range of a figure that is unclear.
+            "balance_figures": {t: v for t in facts if (v := self._instant(facts, [t], balance_date)) is not None},
             "shares_outstanding": shares_outstanding,
             "interest_income_detail": interest,
             "as_of": as_of,
             "balance_sheet_date": balance_date,
+            "income_period_start": fy_start,
             "income_period_end": fy_end,
+            "income_problem": income_problem,
+            "cik": facts_payload.get("cik") and str(facts_payload["cik"]).zfill(10),
+            "filer_notes": facts_payload.get("filer_notes", []),
         }

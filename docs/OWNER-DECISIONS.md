@@ -18,9 +18,44 @@ updated. Agents do not settle these.
 
 ## Decided
 
+- [x] **When scholars leave a question open** (2026-12-31, all rules). The owner: "For any
+  rulings lean on what scholars say, and try to be more conservative when there's no absolute
+  concrete ruling to what you think is religiously safer". Such a choice is recorded here as
+  this project's precaution, never as a scholar's ruling.
+- [x] **Kept at the stricter reading** (2026-12-31, applying the line above). Sources differ
+  on these and the stricter default stays; the others remain selectable or recorded.
+  - Tangible assets minimum: 30% (SS 21 3/19), though SS 59 8/1 and IIFA Resolutions 188 and
+    226 set none for an operating company.
+  - What counts as tangible: physical assets only, though SS 21 3/19 adds "benefits and rights".
+  - Both bases must pass, all cash counts as deposits, and statements are at most 18 months old.
+  - Declared activities: every declared prohibited activity excludes.
+- [x] **One failed check decides** (2026-12-31, applying the line above; rule: Missing data is
+  a hard stop). A stock that fails a check on filed figures is `non_compliant` even when
+  another required figure is missing. AAOIFI SS 21 3/4 sets the conditions together, and
+  3/4/8 requires giving up the investment when they cannot be applied; MSCI §2 treats
+  insufficient information as non-compliant. No missing figure could make it pass. Stale
+  statements still give `insufficient_data`.
+- [x] **Finance leases** (2026-12-31, rule: Interest-bearing debt ratio). They count as debt.
+  The owner: "Then we count them", on the advice that KMI counts them, no other source read
+  names them, and counting is stricter. An IFRS filer has one kind of lease, so all its lease
+  liabilities count. `borrowings` stays selectable, and the profiles that follow a source which
+  does not name leases keep it. It replaces the 2026-12-23 ruling below.
+- [x] **Companies without an annual report** (2026-12-31, rule: Data reference period). Read
+  income from the latest 10-Q for the year so far, at least six months, and never scale it up
+  to a year. Purification is then for those months only. The annual report is used once filed.
+  Coded as `income_period` (docs/ESTIMATES.md section 4); `annual_only` keeps the old behaviour,
+  which left the income unknown.
+- [x] **Unclear figures** (2026-12-30, rule: Missing data is a hard stop). When a figure is
+  unclear in the filing but provably lies within a range, run the check at both ends. The
+  worst case passes: pass. The best case fails: fail. Anything between: unknown. It covers
+  debt, deposits, non-permissible income and tangible assets (whose worst case is the low
+  end). Both ends must come from filed figures. Coded as `unclear_figures`
+  (docs/ESTIMATES.md section 6); `stay_unknown` keeps the old hard stop. It replaces the
+  2026-12-23 "Interest reported only with other income" where the filing shows the wider
+  line holds all interest income; MSFT's still does not qualify.
 - [x] **Tangible assets minimum** (2026-12-23, rule: Tangible assets composition).
   30% of total assets, SS 21 cl. 3/19. It was 0.3333.
-- [x] **Finance leases** (2026-12-23, rule: Interest-bearing debt ratio). Not debt:
+- [x] **Finance leases** (2026-12-23, replaced 2026-12-31, rule: Interest-bearing debt ratio). Not debt:
   paying to use an asset is not a loan. A total that cannot be split from its leases
   is still counted whole. KMI's reading stays selectable (`debt_scope`).
 - [x] **Zero-coupon convertibles** (2026-12-23, rule: Interest-bearing debt ratio). A
@@ -90,8 +125,3 @@ updated. Agents do not settle these.
   and defense companies screen on their ratios with a `weapons_review` flag.
   Coded 2026-12-17; the proposed list to sign off is in
   `docs/EXCLUDED-COMPANIES-REVIEW.md`, table changes in `docs/INDUSTRY-TABLE-REVIEW.md`.
-
-## Behaviour already coded, needs confirmation
-
-- [ ] **Declared activities**: every declared prohibited activity now excludes.
-  Confirm, or limit it to owner-listed activities.

@@ -5,13 +5,13 @@ import dataclasses
 import re
 from dataclasses import replace
 from datetime import date
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, ROUND_UP
 from typing import Optional
 
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
 from sharia_screener import market_cap_history
 from sharia_screener.industry import classify_industry, describe, excluded_company, industry_unknown
-from sharia_screener.models import ScreeningResult
+from sharia_screener.models import FigureRange, ScreeningResult
 from sharia_screener.providers.base import DataProvider
 from sharia_screener.rulings import load_rulebook, resolve
 from sharia_screener.share_methods import describe as describe_share_methods, share_count_methods, wash_amounts
@@ -100,6 +100,7 @@ UNKNOWN_INPUT_AFFECTS = {
     "tangible_assets": ["tangible_assets"],
     "outstanding_shares": ["purification"],
     "statement_date": ["debt", "deposits", "non_permissible_income", "tangible_assets", "purification"],
+    "as_of": ["debt", "deposits", "non_permissible_income", "tangible_assets", "purification"],
 }
 
 PROHIBITED_KEYWORDS = {
@@ -229,7 +230,9 @@ class ScreenEngine:
         balance, income = financials.balance_sheet_date, financials.income_period_end
         period = {
             "balance_sheet_date": balance,
+            "income_period_start": financials.income_period_start,
             "income_period_end": income,
+            "income_months": self._income_months(financials),
             "screened_on": today,
             "age_months": None,
             "max_age_months": self.max_age_months,
@@ -242,10 +245,35 @@ class ScreenEngine:
             period["stale"] = today > _add_months(oldest, self.max_age_months)
         return period
 
+    @staticmethod
+    def _income_months(financials) -> Optional[int]:
+        start, end = financials.income_period_start, financials.income_period_end
+        return None if start is None or end is None else round(((end - start).days + 1) / 30.4375)
+
+    def _part_year(self, financials) -> Optional[str]:
+        """The income period in words when it is a first year to date, else None."""
+        months = self._income_months(financials)
+        if months is None or months >= 12:
+            return None
+        return f"{months} months, {financials.income_period_start} to {financials.income_period_end}"
+
+    def _annual_income_only(self, financials):
+        part = self._part_year(financials)
+        if part is None or self.rulings.value("income_period") == "year_to_date":
+            return financials
+        why = f"the company has no annual report yet, only {part}, and income_period=annual_only"
+        return replace(
+            financials, total_income=None, non_permissible_income=None, non_permissible_income_floor=None,
+            ranges={k: v for k, v in financials.ranges.items() if k != "non_permissible_income"},
+            missing_required=[*financials.missing_required, "total_income"],
+            unknown_reasons={**(financials.unknown_reasons or {}), "total_income": why, "non_permissible_income": why})
+
     def _describe_period(self, period: dict) -> str:
         dates = f"balance sheet {period['balance_sheet_date'] or 'unknown'}"
         if period["income_period_end"] is not None:
             dates += f", income period ended {period['income_period_end']}"
+            if (period["income_months"] or 12) < 12:
+                dates += f" ({period['income_months']} months: no annual report yet)"
         if period["age_months"] is None:
             age = "age unknown"
         else:
@@ -323,6 +351,17 @@ class ScreenEngine:
             if variant not in SCOPE_PARTS:
                 continue
             base, extra = getattr(financials, field), (components or {}).get(part)
+            ranges = financials.ranges
+            if field == "interest_bearing_debt":
+                combined = ranges.get("borrowings_and_finance_leases") if base is None else None
+                if base is not None and extra is None and base.is_finite() and base >= 0:
+                    # Unknown leases can only add to the borrowings, which may fail the limit alone.
+                    combined = FigureRange(base, None, f"at least borrowings of {base}; finance leases unknown")
+            else:
+                combined = ranges.get(part) if base is not None and extra is None else None
+                combined = combined and combined.plus(base, f"plus cash {base}")
+            financials = replace(financials, ranges={**{k: r for k, r in ranges.items() if k != field},
+                                                     **({field: combined} if combined else {})})
             if base is not None and extra is not None:
                 changes[field] = base + extra
                 notes.append(f"{field} adds {part.replace('_', ' ')} of {extra} ({point}={variant})")
@@ -377,6 +416,25 @@ class ScreenEngine:
         if exceeds("non_permissible_income", "total_income"):
             problems.append("non_permissible_income exceeds total_income")
         return problems
+
+    def _most_owed(self, financials, shares_held) -> dict:
+        """Purification of a stock whose non-permissible income is known only to be at most a figure."""
+        most = financials.ranges["non_permissible_income"].high
+        methods = share_count_methods(
+            replace(financials, non_permissible_income=most), financials.outstanding_shares is not None, shares_held)
+        basis = methods[self.rulings.value("purification_share_basis")]
+        percentage = (most / financials.total_income * 100).quantize(Decimal("0.01"), rounding=ROUND_UP)
+        return {
+            "status": "maximum",
+            "reason": f"the exact amount is unknown; at most {percentage}% of income and "
+                      f"{basis['wash_amount_per_share'] or 'an unknown amount'} per share is to be given away",
+            "maximum": {
+                "non_permissible_income": most,
+                "wash_percentage": percentage,
+                "wash_amount_per_share": basis["wash_amount_per_share"],
+                "investor_wash_amount": basis["investor_wash_amount"],
+            },
+        }
 
     def _unknown_inputs(self, names: list[str], reasons: dict) -> list[dict]:
         return [
@@ -443,6 +501,11 @@ class ScreenEngine:
             ]
             if failed:
                 lines.append("Failed by: " + "; ".join(failed) + ".")
+        for d in result.decided_from_range:
+            lines.append(
+                f"Decided from a range: {d['check']} ({d['method']}) {d['status']}, {d['input']} between {d['low']} and "
+                f"{'no upper bound' if d['high'] is None else d['high']} (ratio {d['low_ratio']} to {d['high_ratio']}, "
+                f"limit {d['threshold']}): {d['why']}.")
         if result.wash_percentage is not None:
             lines.append(f"Wash %: {result.wash_percentage}")
         if result.wash_amount_per_share is not None:
@@ -452,6 +515,8 @@ class ScreenEngine:
         purification = result.purification
         if purification.get("status") not in (None, "computed"):
             lines.append(f"Purification: {purification['status']} ({purification['reason']}).")
+        if purification.get("covers"):
+            lines.append(f"Purification covers {purification['covers']}.")
         if result.share_count_methods:
             lines.append(describe_share_methods(result.share_count_methods) + ".")
         if result.estimation_notes:
@@ -469,9 +534,13 @@ class ScreenEngine:
         citation: str = AAOIFI_CITATIONS["data_period"],
         industry_matches: Optional[list[dict]] = None,
         review_flags: Optional[list[str]] = None,
+        reasons: Optional[dict] = None,
     ) -> ScreeningResult:
+        # reasons: why each missing input is unknown; without it, detail stands for all of them.
         report = f"{ticker}: insufficient data to evaluate."
-        if missing_inputs:
+        if missing_inputs and reasons:
+            report += " Missing: " + "; ".join(f"{n} ({reasons[n]})" for n in missing_inputs) + "."
+        elif missing_inputs:
             report += " Missing: " + ", ".join(missing_inputs) + "."
         if detail:
             report += f" {detail}"
@@ -497,7 +566,7 @@ class ScreenEngine:
             estimation_notes=estimation_notes or [],
             missing_inputs=missing_inputs or [],
             unknown_inputs=self._unknown_inputs(
-                missing_inputs or [], dict.fromkeys(missing_inputs or [], detail or None)
+                missing_inputs or [], reasons or dict.fromkeys(missing_inputs or [], detail or None)
             ),
             purification={"status": "unknown", "reason": "no screen could be run"},
             industry_matches=industry_matches or [],
@@ -658,19 +727,35 @@ class ScreenEngine:
             return self._insufficient_data_result(ticker, "missing_required_data", **industry)
 
         financials, market_cap_basis = self._market_cap(ticker, financials)
+        if self.rulings.value("unclear_figures") != "decide_from_range":
+            financials = replace(financials, ranges={})
+        financials = self._annual_income_only(financials)
         financials = self._apply_scopes(financials)
         financials = self._income_denominator(financials)
+        unknown = [name for name in FINANCIAL_INPUTS if getattr(financials, name) is None]
+        given = getattr(financials, "unknown_reasons", {}) or {}
+        reasons = {n: given.get(n) or "not provided by the data source" for n in [*unknown, "as_of"]}
+        missing_required = list(getattr(financials, "missing_required", []) or [])
+
+        def name_missing(result):
+            if missing_required and not result.missing_inputs:
+                result.reason_codes.insert(0, "missing_required_data")
+                result.missing_inputs = unknown
+                result.unknown_inputs = self._unknown_inputs(unknown, reasons)
+                result.report += " Missing: " + "; ".join(f"{n} ({reasons[n]})" for n in unknown) + "."
+            return result
+
         problems = self._invalid_financials(financials)
         if problems:
             if fail_on_insufficient_data:
                 raise ValidationError(f"Invalid financial data for {ticker}: {'; '.join(problems)}")
-            return self._insufficient_data_result(
+            return name_missing(self._insufficient_data_result(
                 ticker,
                 "invalid_financial_data",
                 estimation_notes=getattr(financials, "estimation_notes", []),
                 detail="Invalid: " + "; ".join(problems) + ".",
                 **industry,
-            )
+            ))
 
         period = self._data_period(financials)
         period_note = " " + self._describe_period(period)
@@ -679,7 +764,17 @@ class ScreenEngine:
             "citation": "; ".join(self.rulings.decisions["statement_age"].citations),
             **industry,
         }
-        if period["age_months"] is None:
+        if period["age_months"] is None and missing_required:
+            missing = unknown + [n for n in missing_required if n not in unknown]
+            if fail_on_insufficient_data:
+                raise UpstreamDataError(
+                    f"Unknown inputs for {ticker}: " + "; ".join(f"{n} ({reasons[n]})" for n in missing),
+                    missing_inputs=missing,
+                )
+            result = self._insufficient_data_result(
+                ticker, "missing_required_data", missing_inputs=missing, reasons=reasons, **stale_context,
+            )
+        elif period["age_months"] is None:
             # Owner ruling 2026-12-17: an undated statement cannot show it is recent enough.
             if fail_on_insufficient_data:
                 raise UpstreamDataError(
@@ -714,6 +809,7 @@ class ScreenEngine:
         else:
             result = None
         if result is not None:
+            result = name_missing(result)
             result.data_period = period
             result.market_cap_basis = market_cap_basis
             result.report += period_note
@@ -727,15 +823,31 @@ class ScreenEngine:
                     f"({financials.outstanding_shares})"
                 )
 
-        unknown = [name for name in FINANCIAL_INPUTS if getattr(financials, name) is None]
-        given = getattr(financials, "unknown_reasons", {}) or {}
-        reasons = {n: given.get(n) or "not provided by the data source" for n in unknown}
-
         def exact(numerator, denominator):
             num, den = getattr(financials, numerator), getattr(financials, denominator)
             if num is None or den is None:
                 return None
             return self._exact_ratio(num, den)
+
+        def from_range(numerator, denominator, threshold, is_minimum, screen):
+            """(status, detail) of a check on a figure known only within a range; (None, None) without one."""
+            known, den = financials.ranges.get(numerator), getattr(financials, denominator)
+            if known is None or den is None or getattr(financials, numerator) is not None:
+                return None, None
+            low = self._exact_ratio(known.low, den)
+            high = None if known.high is None else self._exact_ratio(known.high, den)
+            worst, best = (low, high) if is_minimum else (high, low)
+            if worst is not None and not self._breaches(worst, threshold, is_minimum, screen):
+                status = "pass"
+            elif best is not None and self._breaches(best, threshold, is_minimum, screen):
+                status = "fail"
+            else:
+                status = "unknown"
+            return status, {
+                "input": numerator, "low": known.low, "high": known.high,
+                "low_ratio": self._round_ratio(low), "high_ratio": self._round_ratio(high),
+                "decided": status != "unknown", "why": known.why,
+            }
 
         def pct(numerator, denominator):
             num, den = getattr(financials, numerator), getattr(financials, denominator)
@@ -756,6 +868,8 @@ class ScreenEngine:
                 ratio = exact(numerator, denominator)
                 threshold = self.thresholds[threshold_key]
                 floor = financials.non_permissible_income_floor if numerator == "non_permissible_income" else None
+                ranged, detail = (None, None) if threshold is None else from_range(
+                    numerator, denominator, threshold, is_minimum, screen)
                 if threshold is None:
                     point = LIMIT_POINTS[threshold_key]
                     status = "pass"
@@ -767,9 +881,19 @@ class ScreenEngine:
                     status = "fail"
                     reason = f"{numerator} unknown: {reasons[numerator]}; its known part ({floor}) alone is over the limit"
                     codes.append(fail_code)
+                elif ranged in ("pass", "fail"):
+                    status = ranged
+                    top = "no upper bound" if detail["high"] is None else f"{detail['high']} ({detail['high_ratio']})"
+                    reason = (f"decided from a range: {numerator} is unclear, but between {detail['low']} "
+                              f"({detail['low_ratio']}) and {top}, limit {threshold}")
+                    if ranged == "fail":
+                        codes.append(fail_code)
                 elif missing:
                     status = "unknown"
                     reason = "; ".join(f"{n} unknown: {reasons[n]}" for n in missing)
+                    if ranged:
+                        reason += (f"; its range, {detail['low_ratio']} to {detail['high_ratio'] or 'no upper bound'}, "
+                                   f"has the limit {threshold} inside it")
                 elif ratio is None:
                     status, reason = "unknown", "ratio could not be calculated"
                 elif self._breaches(ratio, threshold, is_minimum, screen):
@@ -784,6 +908,8 @@ class ScreenEngine:
                     "comparison": "minimum" if is_minimum else "maximum",
                     "reason": reason,
                 }
+                if detail:
+                    screens[screen]["range"] = detail
             # A failed screen decides the verdict on its own; otherwise any unknown
             # screen means compliance is not established.
             if codes:
@@ -824,6 +950,23 @@ class ScreenEngine:
 
         book_status, book_codes, book_screens = evaluate_method("total_assets")
         market_status, market_codes, market_screens = evaluate_method("market_cap")
+        by_method = {"total_assets_method": book_screens, "market_cap_method": market_screens}
+        decided_from_range = [
+            {"check": name, "method": method, "status": s["status"], "threshold": s["threshold"],
+             **{k: v for k, v in s["range"].items() if k != "decided"}}
+            for method in deciding for name, s in by_method[method].items() if s.get("range", {}).get("decided")
+        ]
+
+        def settled(name):
+            # A range stands in for a missing required figure once it passes all of its checks.
+            return any(d["input"] == name for d in decided_from_range) and all(
+                by_method[method][screen]["status"] == "pass"
+                for method in deciding for screen, numerator, *_ in SCREENS if numerator == name)
+
+        if not all(settled(name) for name in missing_required):
+            # Owner ruling 2026-12-31: no missing figure can undo a failed check, so a failure stands.
+            book_status, market_status = (
+                s if s == "non_compliant" else "insufficient_data" for s in (book_status, market_status))
 
         uncalculable = [
             name
@@ -913,6 +1056,8 @@ class ScreenEngine:
                 purification = {"status": "unknown", "reason": reason + "; no amount or lower bound is given"}
             else:
                 purification = {"status": "unknown", "reason": "compliance is not established"}
+        elif npi is None:
+            purification = self._most_owed(financials, shares_held)
         elif npi == 0:
             purification = {"status": "not_required", "reason": "non-permissible income is 0"}
         else:
@@ -939,6 +1084,10 @@ class ScreenEngine:
                     "reason": f"normalized share count unknown: {normalized['unknown_reason']}; no per-share amount is given",
                 }
 
+        part_year = self._part_year(financials)
+        if part_year and purification["status"] in ("computed", "maximum"):
+            purification["covers"] = f"{part_year}; not a full year"
+
         result = ScreeningResult(
             ticker=ticker,
             compliant=compliant,
@@ -963,6 +1112,7 @@ class ScreenEngine:
             data_period=period,
             non_permissible_income_coverage=getattr(financials, "non_permissible_income_coverage", ""),
             market_cap_basis=market_cap_basis,
+            decided_from_range=decided_from_range,
         )
         market_note = " " + market_cap_history.describe(market_cap_basis)
         result.report = self._report(result) + period_note + market_note + industry_note

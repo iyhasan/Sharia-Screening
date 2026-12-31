@@ -1,0 +1,410 @@
+{
+ "about": "Plain explanations of the rules in rulings.json, for people who are not reading the code. 'choice' marks a decision this project made where the sources leave room or disagree; it is not a scholar's ruling. 'differs' lists sources that rule otherwise, 'also' sources the text mentions. Links come from the register in docs/RULINGS.md.",
+ "groups": {
+  "standard": "AAOIFI standard",
+  "scholars": "Scholars and Shariah boards",
+  "providers": "Index providers and regulators"
+ },
+ "sources": {
+  "AAOIFI-21": {
+   "group": "standard",
+   "url": "https://aaoifi.com/wp-content/uploads/2020/08/SS-21-Financial-Paper-Shares-and-Bonds.pdf"
+  },
+  "AAOIFI-59": {
+   "group": "standard",
+   "url": "https://pkic.com/wp-content/uploads/2025/07/SS-59-Sale-of-Debt.pdf"
+  },
+  "IIFA-188": {
+   "group": "scholars",
+   "url": "https://iifa-aifi.org/en/33034.html"
+  },
+  "IIFA-226": {
+   "group": "scholars",
+   "url": "https://iifa-aifi.org/en/33122.html"
+  },
+  "IIFA-63": {
+   "group": "scholars",
+   "url": "https://iifa-aifi.org/en/32438.html"
+  },
+  "LAJNAH": {
+   "group": "scholars",
+   "url": "https://shamela.ws/book/8381/10533"
+  },
+  "IBNBAZ": {
+   "group": "scholars",
+   "url": "https://binbaz.org.sa/fatwas/18074"
+  },
+  "ISLAMQA": {
+   "group": "scholars",
+   "url": "https://islamqa.info/ar/answers/349427"
+  },
+  "OSAIMI": {
+   "group": "scholars"
+  },
+  "USMANI": {
+   "group": "scholars"
+  },
+  "RAJHI": {
+   "group": "scholars",
+   "url": "https://alrajhi-capital.sa/shariah-group/about-us-guidelines"
+  },
+  "ALBILAD": {
+   "group": "scholars",
+   "url": "https://saaid.org/book/19/12822.pdf"
+  },
+  "SC-MY": {
+   "group": "scholars",
+   "url": "https://www.sc.com.my/development/icm/shariah-compliant-securities/shariah-compliant-securities-screening-methodology"
+  },
+  "SPSH": {
+   "group": "providers",
+   "url": "https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-shariah-indices.pdf"
+  },
+  "DJIM": {
+   "group": "providers",
+   "url": "https://www.spglobal.com/spdji/en/documents/methodologies/methodology-dj-islamic-market-indices.pdf"
+  },
+  "MSCI": {
+   "group": "providers",
+   "url": "https://www.msci.com/documents/10199/11c651fc-44a0-2740-be99-2163f074fcce"
+  },
+  "FTSE-YAS": {
+   "group": "providers",
+   "url": "https://www.lseg.com/content/dam/ftse-russell/en_us/documents/ground-rules/ftse-yasaar-global-equity-shariah-index-series-ground-rules.pdf"
+  },
+  "FTSE-IR": {
+   "group": "providers",
+   "url": "https://www.lseg.com/content/dam/ftse-russell/en_us/documents/ground-rules/ftse-idealratings-islamic-index-series-ground-rules.pdf"
+  },
+  "FR-IR": {
+   "group": "providers",
+   "url": "https://www.lseg.com/content/dam/ftse-russell/en_us/documents/methodology/idealratings-islamic-indices-methodology.pdf"
+  },
+  "KMI": {
+   "group": "providers",
+   "url": "https://www.psx.com.pk/psx/resources-and-tools/islamic-capital-market"
+  },
+  "OJK": {
+   "group": "providers",
+   "url": "https://www.ojk.go.id/en/regulasi/Documents/Pages/POJK-8-2025/"
+  }
+ },
+ "rules": [
+  {
+   "point": "mixed_companies",
+   "title": "Companies with some non-permissible income or debt",
+   "variants": {
+    "permit_with_screens": {
+     "rule": "A company whose main business is permissible can pass even if it has some interest or prohibited income, as long as it stays within the limits below. That part of the income is given away.",
+     "why": "AAOIFI starts from prohibition, then allows these companies under conditions because of general need. Other scholars forbid them however small the amount.",
+     "choice": true,
+     "differs": [
+      "IIFA-63",
+      "LAJNAH",
+      "IBNBAZ",
+      "ISLAMQA"
+     ]
+    }
+   }
+  },
+  {
+   "point": "sector_list",
+   "title": "Prohibited business",
+   "variants": {
+    "owner": {
+     "rule": "Each industry is classed as permitted, prohibited, mixed or needing a check, from a hand-kept list. Alcohol producers, interest-based lenders and card networks are excluded. Weapons makers are excluded only when they are on a short list of companies whose products are tied to genocide or similar. A company with no known industry gets no ruling.",
+     "why": "The standard names prohibited activities, not stock-market industries, so each industry had to be classed by hand. The weapons list rests on UN and human-rights reports; no scholarly source was found for that test.",
+     "choice": true
+    }
+   }
+  },
+  {
+   "point": "debt_threshold",
+   "title": "Debt limit",
+   "variants": {
+    "aaoifi_30pct": {
+     "rule": "Interest-bearing debt can be at most 30%.",
+     "why": "Borrowing at interest stays prohibited at any amount. The limit only decides whether the shares may be held.",
+     "choice": false
+    }
+   }
+  },
+  {
+   "point": "debt_scope",
+   "title": "What counts as debt",
+   "variants": {
+    "borrowings": {
+     "rule": "Loans, bonds, notes and drawn credit lines count. Finance leases don't, when the filing shows them separately.",
+     "why": "Paying to use an asset is not a loan. The sources below don't mention leases. Pakistan's KMI index counts them as debt.",
+     "choice": true,
+     "differs": [
+      "KMI"
+     ]
+    },
+    "borrowings_and_finance_leases": {
+     "rule": "Loans, bonds, notes and drawn credit lines count, and so do finance leases.",
+     "why": "A finance lease works much like buying the asset with borrowed money. Pakistan's KMI index counts them as debt. AAOIFI and the other sources read don't mention leases, so counting them is this project's precaution.",
+     "choice": true
+    }
+   }
+  },
+  {
+   "point": "deposits_threshold",
+   "title": "Deposits limit",
+   "variants": {
+    "aaoifi_30pct": {
+     "rule": "Interest-bearing deposits can be at most 30%.",
+     "why": "",
+     "choice": false
+    }
+   }
+  },
+  {
+   "point": "deposits_scope",
+   "title": "What counts as deposits",
+   "variants": {
+    "cash_plus_interest_bearing_securities": {
+     "rule": "All cash counts, plus bonds and short-term investments.",
+     "why": "AAOIFI counts only deposits that earn interest. This screener counts more, as the index providers below do.",
+     "choice": true,
+     "differs": [
+      "AAOIFI-21"
+     ]
+    }
+   }
+  },
+  {
+   "point": "non_permissible_income_threshold",
+   "title": "Income limit",
+   "variants": {
+    "aaoifi_5pct": {
+     "rule": "Non-permissible income can be at most 5% of total income.",
+     "why": "",
+     "choice": false
+    }
+   }
+  },
+  {
+   "point": "npi_denominator",
+   "title": "What counts as total income",
+   "variants": {
+    "revenue": {
+     "rule": "Total income means revenue.",
+     "why": "AAOIFI says \"total income\" without defining it. The sources below use revenue; others add interest or other income. This choice is not final.",
+     "choice": true
+    }
+   }
+  },
+  {
+   "point": "npi_scope",
+   "title": "What counts as non-permissible income",
+   "variants": {
+    "interest_and_prohibited_revenue": {
+     "rule": "Interest income, plus revenue from prohibited parts of the business.",
+     "why": "",
+     "choice": false
+    }
+   }
+  },
+  {
+   "point": "tangible_assets_minimum",
+   "title": "Tangible assets minimum",
+   "variants": {
+    "thirty_percent": {
+     "rule": "Tangible assets must be at least 30% of total assets.",
+     "why": "AAOIFI's clause says 30%, while its explanatory note says one third. This screener follows the clause. A later AAOIFI standard and the International Islamic Fiqh Academy set no minimum for a working business, so this is the more careful choice.",
+     "choice": true,
+     "differs": [
+      "AAOIFI-59",
+      "IIFA-188",
+      "IIFA-226"
+     ]
+    }
+   }
+  },
+  {
+   "point": "tangible_scope",
+   "title": "What counts as tangible",
+   "variants": {
+    "physical_only": {
+     "rule": "Only physical things count: property, equipment, inventory and leased assets. Cash, money owed to the company, patents and goodwill don't.",
+     "why": "This is stricter than AAOIFI's wording, which counts \"assets, benefits and rights\". Pakistan's KMI index uses a similar test.",
+     "choice": true,
+     "differs": [
+      "AAOIFI-21"
+     ]
+    }
+   }
+  },
+  {
+   "point": "tangible_value",
+   "title": "How assets are valued",
+   "variants": {
+    "book": {
+     "rule": "Assets are taken at the value in the company's statements.",
+     "why": "AAOIFI's clause speaks of market value, which companies rarely publish. This choice is not final.",
+     "choice": true,
+     "differs": [
+      "AAOIFI-21"
+     ]
+    }
+   }
+  },
+  {
+   "point": "liquid_assets_maximum",
+   "title": "Limit on cash and money owed",
+   "variants": {
+    "no_test": {
+     "rule": "There is no separate limit on cash and money owed to the company.",
+     "why": "Some index providers have one.",
+     "choice": false,
+     "differs": [
+      "MSCI",
+      "FTSE-YAS",
+      "FR-IR"
+     ]
+    }
+   }
+  },
+  {
+   "point": "price_vs_liquid_assets",
+   "title": "Share price against liquid assets",
+   "variants": {
+    "no_test": {
+     "rule": "The share price isn't compared with the company's liquid assets.",
+     "why": "Pakistan's KMI index has this test.",
+     "choice": false,
+     "differs": [
+      "KMI"
+     ]
+    }
+   }
+  },
+  {
+   "point": "headline_basis",
+   "title": "What debt and deposits are measured against",
+   "variants": {
+    "both_must_pass": {
+     "rule": "Debt and deposits are measured against both market cap and total assets, and must pass both.",
+     "why": "AAOIFI measures against market cap. Bank Albilad's Shariah board measures against total assets. No source read requires both, so this is stricter than either.",
+     "choice": true,
+     "also": [
+      "AAOIFI-21",
+      "ALBILAD"
+     ]
+    }
+   }
+  },
+  {
+   "point": "market_cap_date",
+   "title": "Which day's market cap",
+   "variants": {
+    "statement_date": {
+     "rule": "Market cap is taken on the balance-sheet date, not today.",
+     "why": "AAOIFI doesn't name a date. This comes from reading two of its clauses together. Some index providers average 12 to 36 months.",
+     "choice": true
+    }
+   }
+  },
+  {
+   "point": "limit_comparison",
+   "title": "Exactly at a limit",
+   "variants": {
+    "inclusive": {
+     "rule": "A figure exactly at a limit passes.",
+     "why": "AAOIFI says a figure must not exceed the limit. S&P, Dow Jones and Malaysia's Securities Commission require less than the limit.",
+     "choice": true,
+     "differs": [
+      "SPSH",
+      "DJIM",
+      "SC-MY"
+     ]
+    }
+   }
+  },
+  {
+   "point": "statement_age",
+   "title": "How old the figures can be",
+   "variants": {
+    "max_18_months": {
+     "rule": "Figures more than 18 months old give no ruling.",
+     "why": "AAOIFI asks for the latest statements but sets no maximum age. No other source read sets one either.",
+     "choice": true,
+     "also": [
+      "AAOIFI-21"
+     ]
+    }
+   }
+  },
+  {
+   "point": "purification_base",
+   "title": "How the amount to give away is worked out",
+   "variants": {
+    "prohibited_income_per_share": {
+     "rule": "Non-permissible income per share, times the shares you hold, whether or not a dividend was paid.",
+     "why": "Some scholars and index providers apply the percentage to dividends only.",
+     "choice": false,
+     "differs": [
+      "USMANI",
+      "MSCI"
+     ]
+    }
+   }
+  },
+  {
+   "point": "purification_gains",
+   "title": "Profit from selling shares",
+   "variants": {
+    "none": {
+     "rule": "Profit from a sale isn't purified.",
+     "why": "AAOIFI doesn't mention it. Usmani reports two views and calls purifying it the more cautious one.",
+     "choice": false
+    }
+   }
+  },
+  {
+   "point": "purification_share_basis",
+   "title": "Companies with several share classes",
+   "variants": {
+    "equal_weight": {
+     "rule": "The amount is split equally over all shares, even when some classes have larger dividend rights.",
+     "why": "This takes AAOIFI's wording literally.",
+     "choice": true
+    }
+   }
+  },
+  {
+   "point": "unclear_figures",
+   "title": "Figures given only as a range",
+   "variants": {
+    "decide_from_range": {
+     "rule": "Some filings don't give an exact figure but do show the least and most it can be. The check runs at both ends. If even the worst end passes, it passes. If even the best end fails, it fails. Anything between stays unknown.",
+     "why": "The answer is then the same whatever the exact figure is, so nothing is guessed. Both ends come from figures in the filing.",
+     "choice": true
+    }
+   }
+  },
+  {
+   "point": "income_period",
+   "title": "New companies without an annual report",
+   "variants": {
+    "year_to_date": {
+     "rule": "Income is read from the latest quarterly report, for the year so far. At least 6 months are needed, and the figures are never scaled up to a year. The annual report takes over once it is filed.",
+     "why": "The income limit is a share of income, so it also works for part of a year. Any amount to give away covers only those months.",
+     "choice": true
+    }
+   }
+  },
+  {
+   "point": "unknown_data",
+   "title": "Missing figures",
+   "variants": {
+    "unknown_is_not_zero": {
+     "rule": "A figure the filing doesn't give is unknown, never zero. There is then no compliant ruling and no amount to give away. One failed check is enough for not compliant, whatever else is missing, because no missing figure could undo it. The same goes when the known part alone is over a limit.",
+     "why": "Reading a gap as zero could make a stock look compliant when it isn't, or make the amount to give away too small. AAOIFI says to leave an investment when its conditions can't be met.",
+     "choice": true
+    }
+   }
+  }
+ ]
+}

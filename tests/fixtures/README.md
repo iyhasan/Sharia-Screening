@@ -14,6 +14,7 @@ tests serve them through `tests/recorded.py`, which patches only `SecXbrlSource.
 | `sec_submissions_<t>.json` | `data.sec.gov/submissions/CIK<cik>.json` | name, SIC, and recent filings up to the latest 10-K/10-Q, plus the latest annual filing if it comes later in the list |
 | `sec_filing_index_<t>.json` | `www.sec.gov/Archives/edgar/data/<cik>/<accession>/index.json` of the latest annual filing (`FILING_TICKERS`: all but TAP and LVS) | the directory name and its `.xml` file names |
 | `sec_filing_<t>.xml` | that filing's extracted XBRL instance, `<primary>_htm.xml` | the facts of `READ_CONCEPTS` in `sec_filing_source.py` with their contexts and units; re-serialized, so namespaces used only in QName values (`srt:`, the filer's prefix) are no longer declared |
+| `sec_structure_<t>.xml`, `sec_structure_index_<t>.json` | the balance-sheet filing's calculation linkbase (`*_cal.xml`, or the `.xsd` that embeds it for MSFT) and its file name, for `STRUCTURE_TICKERS` | the balance sheets' links only |
 | `yahoo_<t>.json` | `yf.Ticker(t).info`, `.balance_sheet`, `.financials` | the info keys and statement rows `YFinanceSource` reads, all columns, NaN as `null` |
 
 The Yahoo files' `Operating Revenue` row and `impliedSharesOutstanding` were added later on
@@ -60,6 +61,13 @@ and `us-gaap:CommonStockSharesOutstanding`, entries ending 2023-01-01 to 2026-12
 `scripts/record_market_cap_fixtures.py`. `tests/test_market_cap_date.py` merges the share
 tags into the companyfacts it serves and adds `history()` to the recorded Yahoo ticker.
 
+**Added 2026-12-30 (foreign filers):** `foreign/<t>/` for BABA (20-F, us-gaap, yuan), BHP (20-F, IFRS,
+US dollars), CVE (40-F and 6-K, IFRS, Canadian dollars) and HMC (20-F, IFRS, yen), recorded with
+`scripts/record_foreign_fixtures.py`. `manifest.json` maps each SEC address the provider asked for to its
+file; `yahoo.json` holds the info keys, daily closes, splits and currency closes. Instances keep the balance
+sheet, revenue, interest, share-count and cover-page facts; linkbases keep the balance-sheet roles.
+`tests/recorded_foreign.py` serves them; price histories were recorded for a screen on 2026-12-17.
+
 ## Re-recording
 
 Needs network and an SEC User-Agent (`Name email@example.com`). The script reads only the
@@ -80,3 +88,12 @@ a moved figure can mean a parsing change, not just a new filing.
 `InvestmentIncomeNet` (MSFT) and `InterestIncomeOther` (GOOGL) from live companyfacts, keeping
 only facts filed on or before each file's latest earlier `filed` date, so every other figure
 stays as recorded. The segment reader uses the `sec_filing_*.xml` instances as recorded.
+
+**Added 2026-12-30 (ranges):** `sec_structure_*` for MSFT, GOOGL, BRK-B and AKAM, with
+`--structure-only`, for the latest filing in each recorded submissions file; nothing else was re-recorded.
+
+**Added 2026-12-30 (figures companyfacts lacks):** `gap_<t>_<period>.xml`, trimmed XBRL instances of
+the filings cited in `sharia_screener/data/filed_figures.json` (plus IDXX and COST), with every fact of
+the concepts those entries read, whatever its dimensions or period, and `gap_labels_<t>.xml`, the
+`InterestAndOtherIncome` labels of IDXX, FAST and COST. Recorded with
+`scripts/record_filing_gap_fixtures.py`; used by `tests/test_filing_gaps.py`.

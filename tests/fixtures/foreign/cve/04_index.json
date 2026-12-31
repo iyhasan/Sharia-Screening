@@ -1,0 +1,27 @@
+{
+ "directory": {
+  "item": [
+   {
+    "name": "cve-20251231.xsd"
+   },
+   {
+    "name": "cve-20251231_cal.xml"
+   },
+   {
+    "name": "cve-20251231_d2_htm.xml"
+   },
+   {
+    "name": "cve-20251231_def.xml"
+   },
+   {
+    "name": "cve-20251231_lab.xml"
+   },
+   {
+    "name": "cve-20251231_pre.xml"
+   },
+   {
+    "name": "FilingSummary.xml"
+   }
+  ]
+ }
+}

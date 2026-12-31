@@ -11,7 +11,7 @@ from sharia_screener.screening import PROHIBITED_KEYWORDS, matches_keyword
 FINANCIALS = {
     "market_cap": 1000000,
     "interest_bearing_debt": 0,
-    "interest_bearing_deposits": 0, "interest_bearing_securities": 0,
+    "interest_bearing_deposits": 0, "interest_bearing_securities": 0, "finance_leases": 0,
     "total_income": 100000,
     "non_permissible_income": 0,
     "total_assets": 500000,

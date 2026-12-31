@@ -24,7 +24,7 @@ def financials(share_classes):
         interest_bearing_deposits=Decimal("10"), total_income=Decimal("1000000"),
         non_permissible_income=Decimal("22500"), total_assets=Decimal("1000000"),
         tangible_assets=Decimal("900000"), outstanding_shares=Decimal("1500500"), as_of="2025-12-31", balance_sheet_date=date(2025, 12, 31),
-        share_classes=share_classes, deposit_components={"interest_bearing_securities": Decimal("0")},
+        share_classes=share_classes, deposit_components={"interest_bearing_securities": Decimal("0")}, debt_components={"finance_leases": Decimal("0")},
     )
 
 

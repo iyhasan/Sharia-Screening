@@ -37,6 +37,8 @@ choose; `docs/OWNER-DECISIONS.md` records what the owner has chosen so far.
 | IIFA-77 | IIFA Resolution 77 (8/8), *Shareholding in Joint-Stock Companies Dealing with Riba* | 8th session, Brunei, 21–27 Jun 1993 | https://iifa-aifi.org/en/32481.html | P |
 | IIFA-87 | IIFA Resolution 87 (4/9), *Investment in Shares and Investment Units* | 9th session, Abu Dhabi, 1–6 Apr 1995 | https://iifa-aifi.org/en/32514.html | P |
 | IIFA-130 | IIFA Resolution 130 (4/14), *Modern Companies: Holding and Other Companies* | 14th session, Doha, Jan 2003 | https://iifa-aifi.org/en/32864.html | P |
+| IIFA-188 | IIFA Resolution 188 (3/20), *Pursuit of Research on Islamic Sukuk*, section Fifth (trading of securities) | 20th session, Oran, 13–18 Sep 2012 | https://iifa-aifi.org/en/33034.html | P (web text, some sentences garbled) |
+| IIFA-226 | IIFA Resolution 226 (10/23), *Majority and Subordination in Financial Transactions* | 23rd session, Madinah, 28 Oct – 1 Nov 2018 | https://iifa-aifi.org/en/33122.html | P (web text, some sentences garbled) |
 | MWL-14 | Islamic Fiqh Council of the Muslim World League, 14th session, Resolution 4 | Makkah, Jan 1995 | reproduced at https://erej.org/الأسهم-المختلطة/ and Islamweb fatwa 66665 | S |
 | LAJNAH | *Fatawa al-Lajnah al-Da'imah*, first collection (ed. al-Duwaysh): fatwa 6823 (vol. 14 pp. 310–311), fatwa 8996 (vol. 13 p. 508) | — | https://shamela.ws/book/8381/10533, https://shamela.ws/book/8381/9996 | PM |
 | IBNBAZ | *Majmu' Fatawa wa Maqalat Ibn Baz* 19/143 and 19/327 | 19/327 answered 5/10/1419 AH | https://binbaz.org.sa/fatwas/18074, https://binbaz.org.sa/fatwas/18813 | P |
@@ -368,8 +370,8 @@ Notes:
 | `debt.ojk_45_total_assets` | ≤ 45% of total assets | OJK | No |
 | `debt.rajhi_33_enterprise_value` | ≤ 33% of EV (total assets if EV is lower). Not implementable until EV is defined | RAJHI | No |
 | `debt.zero` | Any interest-bearing debt fails | OSAIMI; forbidders in §1 | No |
-| `debt_scope.borrowings` | Loans, notes, bonds, convertibles, commercial paper and drawn credit lines; finance leases left out where the filing separates them | AAOIFI-21 3/4/2 ("loan on interest"); DJIM; FR-IR; SC-MY; OJK (none names leases) | **Yes** (owner ruling 2026-12-23) |
-| `debt_scope.borrowings_and_finance_leases` | Borrowings plus finance-lease liabilities | KMI brochure §1.1.1 | No (KMI profile) |
+| `debt_scope.borrowings` | Loans, notes, bonds, convertibles, commercial paper and drawn credit lines; finance leases left out where the filing separates them | AAOIFI-21 3/4/2 ("loan on interest"); DJIM; FR-IR; SC-MY; OJK (none names leases) | No (the default until 2026-12-31; the profiles of these sources) |
+| `debt_scope.borrowings_and_finance_leases` | Borrowings plus finance-lease liabilities | KMI brochure §1.1.1 | **Yes** (owner ruling 2026-12-31, as the stricter choice) |
 | `market_cap_date.screen_date` | Market cap at the screening date | none found | No (the default until 2026-12-23) |
 | `market_cap_date.statement_date` | Market cap at the balance-sheet date | AAOIFI-21 3/4/5 read with 3/4/2 (inference, not stated) | **Yes** (owner ruling 2026-12-23) |
 | `market_cap_date.average_36m_month_end` | Mean of the 36 month-end market caps before the rebalancing | MSCI §2.2 (M-Series) | No (supported) |
@@ -518,7 +520,23 @@ property ("*'ayn*") a company must hold for its shares to trade freely.
     issue. (The SBP annotation reads 8/2/2 as at least 33%.)
   - Not checked against AAOIFI's own Arabic or English text.
 
-So AAOIFI's own texts give **30% (3/19), one third (footnote and basis), and no
+### The International Islamic Fiqh Academy
+
+- **IIFA-188, Fifth, 5.3 (2012):** where money and debts follow the tangible assets, benefits
+  and economic activity, the security trades "irrespective of the ratio" of debts and money.
+  Where they do not, the majority decides. 5.5 left the criteria for later study.
+- **IIFA-226 (2018), those criteria:** the subordination of 5.3 needs a working business that
+  stays in existence throughout (Second; Shares, 3). For a pool that is only shared ownership
+  of funds, physical properties and usufructs must be over 50% (Third). Shares of a company
+  whose assets are still only money wait until 10% of its capital has become fixed
+  (Shares, 2). Token physical assets may not be added to create a majority (Fourth).
+- Neither gives a 30% minimum, defines "rights", or rules on finance leases or on companies
+  that borrow or deposit at interest.
+
+So the Academy and AAOIFI-59 8/1 set no minimum for an operating company, and AAOIFI-21 3/19
+sets 30%. The default keeps the stricter 30% (owner instruction 2026-12-31).
+
+AAOIFI's own texts give **30% (3/19), one third (footnote and basis), and no
 minimum for an operating company (basis, second item; SS 59 8/1)**.
 
 ### Other positions
@@ -552,7 +570,7 @@ What counts differs:
 | `tangible_min.aaoifi_basis_one_third` | ≥ exactly 1/3 | AAOIFI-21 fn. 1 to 3/1; Appendix B; USMANI (one view) | No (near it, 0.3333, until 2026-12-23) |
 | `tangible_min.usmani_majority_51` | Illiquid assets ≥ 51% | USMANI (one view) | No |
 | `tangible_min.kmi_25` | Illiquid assets ≥ 25% | KMI | No |
-| `tangible_min.none_operating_company` | No minimum for an operating company with a permissible business that is not entirely cash or debt | AAOIFI-59 8/1 (PM); AAOIFI-21 Appendix B second item; USMANI (Hanafi view) | No |
+| `tangible_min.none_operating_company` | No minimum for an operating company with a permissible business that is not entirely cash or debt | AAOIFI-59 8/1 (PM); IIFA-188 Fifth 5.3; IIFA-226 Second and Shares 3; AAOIFI-21 Appendix B second item; USMANI (Hanafi view) | No |
 | `price_vs_liquid_assets.kmi` | Fails if the share price is below net liquid assets per share (total assets − illiquid assets − liabilities, per share) | KMI | No |
 | `price_vs_liquid_assets.usmani_hanafi` | Fails unless the share price is more than the liquid assets per share | USMANI pp. 144–145 (Hanafi view) | No |
 | `liquid_max.msci_70_total_assets` | Receivables plus cash ≤ 70% of total assets | MSCI | No |
@@ -747,9 +765,13 @@ comparators, as above, rather than one global setting.
 
 | Variant id | What it does | Sources | Owner default |
 |---|---|---|---|
-| `unknown_data.not_compliant` | A screen that cannot be computed never yields compliant (`insufficient_data`) | AAOIFI-21 3/4, 3/4/8; MSCI §2; LAJNAH 6823 (abstain when in doubt) | **Yes** |
+| `unknown_data.not_compliant` | A screen that cannot be computed never yields compliant (`insufficient_data`); one failed screen is `non_compliant` whatever else is missing | AAOIFI-21 3/4, 3/4/8; MSCI §2; LAJNAH 6823 (abstain when in doubt) | **Yes** |
 | `unknown_data.assume_permissible` | An undisclosed item is presumed absent | the default-permissibility maxim (SUYUTI, Shafi'i position). No screening source adopts it | No |
 | `estimates.stricter_only` | An estimate may be used only where it can only make the verdict stricter | ALBILAD p. 156 (presumption against bank facilities etc.) and ALBILAD 538 lean this way; not stated as such | No (owner ruling 2026-12-23: stay unknown) |
+| `unclear_figures.decide_from_range` | A figure that provably lies within a range is checked at both ends: the worst passing passes, the best failing fails, anything between is unknown | Owner ruling 2026-12-30; no external source | **Yes** |
+| `unclear_figures.stay_unknown` | An unclear figure leaves its check unknown, whatever its range | Owner ruling 2026-12-23 (the default until 2026-12-30) | No |
+| `income_period.year_to_date` | With no annual report yet, income is the actual year to date of the latest 10-Q, at least six months, never scaled up | Owner ruling 2026-12-31; RAJHI, SPSH and MSCI read the latest statements of any period | **Yes** |
+| `income_period.annual_only` | Income is unknown until the first annual report | The behaviour until 2026-12-31; SC-MY, ALBILAD and OSAIMI read annual statements only | No |
 | `statements.latest_any_period` | Latest statements of any period, audited or not | RAJHI; SPSH; MSCI | No |
 | `statements.latest_annual_audited` | Latest audited annual statements only | SC-MY; ALBILAD; OSAIMI | Unclear: the SEC source reads both 10-K and 10-Q facts |
 | `statement_age.max_18_months` | Statements older than 18 months give `insufficient_data` | Owner ruling 2026-12-17; no external source | **Yes** |
@@ -836,7 +858,8 @@ comparators, as above, rather than one global setting.
    plus interest, or total income. Dividends from non-compliant holdings are
    counted by SC-MY and KMI.
 5. **Tangible assets:** AAOIFI itself says 30% (3/19), one third (footnote and
-   basis), and no minimum for operating companies (basis; SS 59 8/1). Others:
+   basis), and no minimum for operating companies (basis; SS 59 8/1), as the Fiqh Academy also
+   holds (IIFA-188, IIFA-226). Others:
    51% or 33% or none (Usmani's three views), 25% (KMI), a cap on liquid
    assets of 49–70% (MSCI, FTSE-YAS, FR-IR), or nothing (S&P, DJIM, FTSE-IR,
    SC-MY, Saudi boards). AAOIFI uses market value; the owner uses book value and

@@ -1,0 +1,461 @@
+<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:us-gaap="http://fasb.org/us-gaap/2026" xmlns:vtr="http://www.ventasreit.com/20260930" xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xml:lang="en-US">
+  <context id="c-1">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+    </entity>
+    <period>
+      <startDate>2026-01-01</startDate>
+      <endDate>2026-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-3">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-4">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-13">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+    </entity>
+    <period>
+      <startDate>2026-07-01</startDate>
+      <endDate>2026-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-14">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+    </entity>
+    <period>
+      <startDate>2025-07-01</startDate>
+      <endDate>2025-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-15">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-104">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">vtr:SeniorHousingOperatingPortfolioSHOPMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2026-01-01</startDate>
+      <endDate>2026-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-106">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">vtr:OutpatientMedicalAndResearchPortfolioMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2026-01-01</startDate>
+      <endDate>2026-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-108">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">vtr:TripleNetLeasedPropertiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2026-01-01</startDate>
+      <endDate>2026-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-110">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:CorporateNonSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2026-01-01</startDate>
+      <endDate>2026-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-111">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">vtr:FondsImmobilierGroupeMauriceSECMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-112">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">vtr:FondsImmobilierGroupeMauriceSECMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-113">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">vtr:NhppmblpMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-114">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">vtr:NhppmblpMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-115">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">vtr:OtherIdentifiedVIEsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-116">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">vtr:OtherIdentifiedVIEsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-207">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FiniteLivedIntangibleAssetsByMajorClassAxis">us-gaap:AboveMarketLeasesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-208">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FiniteLivedIntangibleAssetsByMajorClassAxis">us-gaap:AboveMarketLeasesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-209">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FiniteLivedIntangibleAssetsByMajorClassAxis">vtr:LeasesAcquiredInPlaceAndOtherLeaseIntangiblesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-09-30</instant>
+    </period>
+  </context>
+  <context id="c-210">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:FiniteLivedIntangibleAssetsByMajorClassAxis">vtr:LeasesAcquiredInPlaceAndOtherLeaseIntangiblesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-323">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">vtr:SeniorHousingOperatingPortfolioSHOPMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2026-07-01</startDate>
+      <endDate>2026-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-324">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">vtr:OutpatientMedicalAndResearchPortfolioMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2026-07-01</startDate>
+      <endDate>2026-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-325">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">vtr:TripleNetLeasedPropertiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2026-07-01</startDate>
+      <endDate>2026-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-326">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:CorporateNonSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2026-07-01</startDate>
+      <endDate>2026-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-335">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">vtr:SeniorHousingOperatingPortfolioSHOPMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-07-01</startDate>
+      <endDate>2025-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-336">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">vtr:OutpatientMedicalAndResearchPortfolioMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-07-01</startDate>
+      <endDate>2025-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-337">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">vtr:TripleNetLeasedPropertiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-07-01</startDate>
+      <endDate>2025-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-338">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:CorporateNonSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-07-01</startDate>
+      <endDate>2025-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-355">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">vtr:SeniorHousingOperatingPortfolioSHOPMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-356">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">vtr:OutpatientMedicalAndResearchPortfolioMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-357">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">vtr:TripleNetLeasedPropertiesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-09-30</endDate>
+    </period>
+  </context>
+  <context id="c-358">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000740260</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:CorporateNonSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-09-30</endDate>
+    </period>
+  </context>
+  <unit id="usd">
+    <measure>iso4217:USD</measure>
+  </unit>
+  <us-gaap:LandAndLandImprovements contextRef="c-3" decimals="-3" id="f-32" unitRef="usd">3390024000</us-gaap:LandAndLandImprovements>
+  <us-gaap:LandAndLandImprovements contextRef="c-4" decimals="-3" id="f-33" unitRef="usd">2962738000</us-gaap:LandAndLandImprovements>
+  <us-gaap:InvestmentBuildingAndBuildingImprovements contextRef="c-3" decimals="-3" id="f-34" unitRef="usd">34209438000</us-gaap:InvestmentBuildingAndBuildingImprovements>
+  <us-gaap:InvestmentBuildingAndBuildingImprovements contextRef="c-4" decimals="-3" id="f-35" unitRef="usd">30872598000</us-gaap:InvestmentBuildingAndBuildingImprovements>
+  <us-gaap:ConstructionInProgressGross contextRef="c-3" decimals="-3" id="f-36" unitRef="usd">248737000</us-gaap:ConstructionInProgressGross>
+  <us-gaap:ConstructionInProgressGross contextRef="c-4" decimals="-3" id="f-37" unitRef="usd">358811000</us-gaap:ConstructionInProgressGross>
+  <us-gaap:FiniteLivedIntangibleAssetsGross contextRef="c-3" decimals="-3" id="f-38" unitRef="usd">2046823000</us-gaap:FiniteLivedIntangibleAssetsGross>
+  <us-gaap:FiniteLivedIntangibleAssetsGross contextRef="c-4" decimals="-3" id="f-39" unitRef="usd">1680567000</us-gaap:FiniteLivedIntangibleAssetsGross>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-3" decimals="-3" id="f-40" unitRef="usd">314623000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-4" decimals="-3" id="f-41" unitRef="usd">295838000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <vtr:RealEstateInvestmentsGross contextRef="c-3" decimals="-3" id="f-42" unitRef="usd">40209645000</vtr:RealEstateInvestmentsGross>
+  <vtr:RealEstateInvestmentsGross contextRef="c-3" decimals="-3" id="f-43" unitRef="usd">40209645000</vtr:RealEstateInvestmentsGross>
+  <vtr:RealEstateInvestmentsGross contextRef="c-4" decimals="-3" id="f-44" unitRef="usd">36170552000</vtr:RealEstateInvestmentsGross>
+  <vtr:RealEstateInvestmentsGross contextRef="c-4" decimals="-3" id="f-45" unitRef="usd">36170552000</vtr:RealEstateInvestmentsGross>
+  <vtr:AccumulatedDepreciationAndAmortization contextRef="c-3" decimals="-3" id="f-46" unitRef="usd">12912169000</vtr:AccumulatedDepreciationAndAmortization>
+  <vtr:AccumulatedDepreciationAndAmortization contextRef="c-4" decimals="-3" id="f-47" unitRef="usd">12043619000</vtr:AccumulatedDepreciationAndAmortization>
+  <vtr:NetRealEstateProperty contextRef="c-3" decimals="-3" id="f-48" unitRef="usd">27297476000</vtr:NetRealEstateProperty>
+  <vtr:NetRealEstateProperty contextRef="c-3" decimals="-3" id="f-49" unitRef="usd">27297476000</vtr:NetRealEstateProperty>
+  <vtr:NetRealEstateProperty contextRef="c-4" decimals="-3" id="f-50" unitRef="usd">24126933000</vtr:NetRealEstateProperty>
+  <vtr:NetRealEstateProperty contextRef="c-4" decimals="-3" id="f-51" unitRef="usd">24126933000</vtr:NetRealEstateProperty>
+  <us-gaap:Assets contextRef="c-3" decimals="-3" id="f-73" unitRef="usd">30625382000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-3" decimals="-3" id="f-74" unitRef="usd">30625382000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-4" decimals="-3" id="f-75" unitRef="usd">27591945000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-4" decimals="-3" id="f-76" unitRef="usd">27591945000</us-gaap:Assets>
+  <us-gaap:InterestAndOtherIncome contextRef="c-13" decimals="-3" id="f-155" unitRef="usd">1961000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-14" decimals="-3" id="f-156" unitRef="usd">4184000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-1" decimals="-3" id="f-157" unitRef="usd">6238000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-15" decimals="-3" id="f-158" unitRef="usd">13133000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:Assets contextRef="c-111" decimals="-3" id="f-749" unitRef="usd">1739598000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-112" decimals="-3" id="f-751" unitRef="usd">1822300000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-113" decimals="-3" id="f-753" unitRef="usd">640159000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-114" decimals="-3" id="f-755" unitRef="usd">656813000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-115" decimals="-3" id="f-757" unitRef="usd">1988589000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-116" decimals="-3" id="f-759" unitRef="usd">1469659000</us-gaap:Assets>
+  <us-gaap:FiniteLivedIntangibleAssetsGross contextRef="c-207" decimals="-3" id="f-923" unitRef="usd">115695000</us-gaap:FiniteLivedIntangibleAssetsGross>
+  <us-gaap:FiniteLivedIntangibleAssetsGross contextRef="c-208" decimals="-3" id="f-925" unitRef="usd">120178000</us-gaap:FiniteLivedIntangibleAssetsGross>
+  <us-gaap:FiniteLivedIntangibleAssetsGross contextRef="c-209" decimals="-3" id="f-927" unitRef="usd">1931128000</us-gaap:FiniteLivedIntangibleAssetsGross>
+  <us-gaap:FiniteLivedIntangibleAssetsGross contextRef="c-210" decimals="-3" id="f-929" unitRef="usd">1560389000</us-gaap:FiniteLivedIntangibleAssetsGross>
+  <us-gaap:FiniteLivedIntangibleAssetsGross contextRef="c-3" decimals="-3" id="f-931" unitRef="usd">2046823000</us-gaap:FiniteLivedIntangibleAssetsGross>
+  <us-gaap:FiniteLivedIntangibleAssetsGross contextRef="c-4" decimals="-3" id="f-932" unitRef="usd">1680567000</us-gaap:FiniteLivedIntangibleAssetsGross>
+  <us-gaap:InterestAndOtherIncome contextRef="c-323" decimals="-3" id="f-1309" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-324" decimals="-3" id="f-1310" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-325" decimals="-3" id="f-1311" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-326" decimals="-3" id="f-1312" unitRef="usd">1961000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-13" decimals="-3" id="f-1313" unitRef="usd">1961000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-323" decimals="-3" id="f-1324" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-324" decimals="-3" id="f-1325" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-325" decimals="-3" id="f-1326" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-326" decimals="-3" id="f-1327" unitRef="usd">1961000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-13" decimals="-3" id="f-1328" unitRef="usd">1961000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-13" decimals="-3" id="f-1359" unitRef="usd">1961000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-335" decimals="-3" id="f-1395" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-336" decimals="-3" id="f-1396" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-337" decimals="-3" id="f-1397" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-338" decimals="-3" id="f-1398" unitRef="usd">4184000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-14" decimals="-3" id="f-1399" unitRef="usd">4184000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-335" decimals="-3" id="f-1410" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-336" decimals="-3" id="f-1411" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-337" decimals="-3" id="f-1412" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-338" decimals="-3" id="f-1413" unitRef="usd">4184000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-14" decimals="-3" id="f-1414" unitRef="usd">4184000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-14" decimals="-3" id="f-1445" unitRef="usd">4184000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-104" decimals="-3" id="f-1478" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-106" decimals="-3" id="f-1479" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-108" decimals="-3" id="f-1480" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-110" decimals="-3" id="f-1481" unitRef="usd">6238000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-1" decimals="-3" id="f-1482" unitRef="usd">6238000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-104" decimals="-3" id="f-1493" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-106" decimals="-3" id="f-1494" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-108" decimals="-3" id="f-1495" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-110" decimals="-3" id="f-1496" unitRef="usd">6238000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-1" decimals="-3" id="f-1497" unitRef="usd">6238000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-1" decimals="-3" id="f-1528" unitRef="usd">6238000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-355" decimals="-3" id="f-1561" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-356" decimals="-3" id="f-1562" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-357" decimals="-3" id="f-1563" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-358" decimals="-3" id="f-1564" unitRef="usd">13133000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-15" decimals="-3" id="f-1565" unitRef="usd">13133000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-355" decimals="-3" id="f-1576" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-356" decimals="-3" id="f-1577" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-357" decimals="-3" id="f-1578" unitRef="usd">0</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-358" decimals="-3" id="f-1579" unitRef="usd">13133000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-15" decimals="-3" id="f-1580" unitRef="usd">13133000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-358" decimals="-3" id="f-1611" unitRef="usd">13133000</us-gaap:InterestAndOtherIncome>
+</xbrl>

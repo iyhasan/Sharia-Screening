@@ -1,0 +1,8 @@
+{
+ "https://www.sec.gov/files/company_tickers.json": "01_company_tickers.json",
+ "https://data.sec.gov/submissions/CIK0000715153.json": "02_CIK0000715153.json",
+ "https://data.sec.gov/api/xbrl/companyfacts/CIK0000715153.json": "03_CIK0000715153.json",
+ "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/index.json": "04_index.json",
+ "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/d116494d20f_htm.xml": "05_d116494d20f_htm.xml",
+ "https://www.sec.gov/Archives/edgar/data/715153/000119312526274991/hmc-20260331.xsd": "06_hmc-20260331.xsd"
+}

@@ -33,3 +33,8 @@ def test_any_other_market_cap_is_unknown(dated, reason):
 def test_securities_are_added_to_cash_and_unknown_when_not_given():
     assert screen(interest_bearing_securities=201).reason_codes == ["deposit_ratio_exceeded"]
     assert screen(interest_bearing_securities=None).screens["deposits"]["status"] == "unknown"
+
+
+def test_finance_leases_are_added_to_debt_and_unknown_when_not_given():
+    assert screen(finance_leases=900).reason_codes == ["debt_ratio_exceeded"]
+    assert screen(finance_leases=None).screens["debt"]["status"] == "unknown"

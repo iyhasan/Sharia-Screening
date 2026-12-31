@@ -1,0 +1,27 @@
+{
+ "directory": {
+  "item": [
+   {
+    "name": "cve-20260930.xsd"
+   },
+   {
+    "name": "cve-20260930_cal.xml"
+   },
+   {
+    "name": "cve-20260930_d2_htm.xml"
+   },
+   {
+    "name": "cve-20260930_def.xml"
+   },
+   {
+    "name": "cve-20260930_lab.xml"
+   },
+   {
+    "name": "cve-20260930_pre.xml"
+   },
+   {
+    "name": "FilingSummary.xml"
+   }
+  ]
+ }
+}

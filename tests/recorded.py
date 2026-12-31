@@ -14,8 +14,8 @@ def load(name):
     return json.loads((FIXTURES / name).read_text())
 
 
-def _filing_base(name):
-    index = FIXTURES / f"sec_filing_index_{name}.json"
+def _filing_base(name, kind="filing"):
+    index = FIXTURES / f"sec_{kind}_index_{name}.json"
     if not index.exists():
         return None
     return "https://www.sec.gov" + json.loads(index.read_text())["directory"]["name"] + "/"
@@ -29,6 +29,8 @@ def sec_fetch_json(url):
         name = entry["ticker"].lower()
         if url == f"{_filing_base(name)}index.json":
             return load(f"sec_filing_index_{name}.json")
+        if url == f"{_filing_base(name, 'structure')}index.json":
+            return load(f"sec_structure_index_{name}.json")
         if url == SecXbrlSource.FACTS_URL.format(cik=cik):
             return load(f"sec_companyfacts_{name}.json")
         if url == SecXbrlSource.SUBMISSIONS_URL.format(cik=cik):
@@ -42,6 +44,9 @@ def sec_fetch_text(url):
         base = _filing_base(name)
         if base and url.startswith(base) and url.endswith("_htm.xml"):
             return (FIXTURES / f"sec_filing_{name}.xml").read_text()
+        structure = _filing_base(name, "structure")
+        if structure and url.startswith(structure) and url.endswith(("_cal.xml", ".xsd")):
+            return (FIXTURES / f"sec_structure_{name}.xml").read_text()
     raise AssertionError(f"no recording for SEC request: {url}")
 
 

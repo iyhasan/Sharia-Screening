@@ -12,7 +12,7 @@ BASE_FINANCIALS = {
     "market_cap": "1000",
     "interest_bearing_debt": "0",
     "interest_bearing_deposits": "0",
-    "interest_bearing_securities": "0",
+    "interest_bearing_securities": "0", "finance_leases": "0",
     "total_income": "1000",
     "non_permissible_income": "0",
     "total_assets": "1000",
@@ -154,7 +154,7 @@ def test_known_part_of_non_permissible_income_at_the_limit(floor, status, screen
             figures = {k: Decimal(v) for k, v in BASE_FINANCIALS.items() if k in Financials.__dataclass_fields__ and "date" not in k and k != "as_of"}
             return Financials(**{**figures, "non_permissible_income": None}, as_of="2025-12-31",
                               balance_sheet_date=date(2025, 12, 31), non_permissible_income_floor=Decimal(floor),
-                              deposit_components={"interest_bearing_securities": Decimal("0")})
+                              deposit_components={"interest_bearing_securities": Decimal("0")}, debt_components={"finance_leases": Decimal("0")})
 
     result = ScreenEngine(Stub()).screen("TEST", fail_on_insufficient_data=False)
     assert result.status == status

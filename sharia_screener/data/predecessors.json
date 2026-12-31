@@ -1,0 +1,14 @@
+{
+  "about": "Registrants that took over an earlier registrant's business and SEC reporting in a reorganisation, so the annual reports before it are under another CIK. Added by hand from the successor's own filing under Exchange Act Rule 12g-3, never by name. Only for a successor that holds the same business and nothing else: not for a merger with, or a spin-off from, another company. Keyed by zero-padded successor CIK.",
+  "successors": {
+    "0002115436": {
+      "name": "ExxonMobil Holdings Corporation",
+      "predecessor": "0000034088",
+      "predecessor_name": "Exxon Mobil Corporation",
+      "effective": "2026-07-01",
+      "accession": "0001193125-26-291990",
+      "source": "8-K12B of 2026-07-01: filed 'for the purpose of establishing ExxonMobil Holdings Corporation as the successor registrant of ExxonMobil's common stock pursuant to Rule 12g-3(a)' after the redomiciliation merger",
+      "checked": "2026-12-30"
+    }
+  }
+}

@@ -12,10 +12,14 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Optional
 
-from sharia_screener.datasources.sec_xbrl_source import ANNUAL_FORMS, SecXbrlSource
+from sharia_screener.datasources.cover_page import listings
+from sharia_screener.datasources.predecessors import predecessor_of
+from sharia_screener.datasources.sec_xbrl_source import ANNUAL_FORMS, FOREIGN_ANNUAL_FORMS, SecXbrlSource
 from sharia_screener.exceptions import UpstreamDataError
 
 PERIOD_FORMS = {"10-K", "10-KT", "10-Q"}
+# A 20-F filer may still file 10-Qs (JBS).
+FOREIGN_INTERIM_FORMS = {"6-K", "6-K/A", "10-Q", "10-Q/A"}
 _XBRLI = "{http://www.xbrl.org/2003/instance}"
 _XBRLDI = "{http://xbrl.org/2006/xbrldi}"
 _XSI_NIL = "{http://www.w3.org/2001/XMLSchema-instance}nil"
@@ -42,6 +46,7 @@ class Filing:
     report_date: str
     instance_url: str
     facts: tuple
+    listings: tuple = ()  # the cover page's registered securities (depositary_receipts.py)
 
 
 def parse_instance(xml_text: str) -> list[Fact]:
@@ -99,11 +104,14 @@ class SecFilingSource:
     """Reads the latest annual report's XBRL instance through a SecXbrlSource's fetchers."""
 
     ARCHIVE_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{accession}/"
+    MAX_INTERIM_READS = 3
     MAX_ANNUAL_READS = 4  # amendments skipped before the original 10-K, newest first
 
     def __init__(self, sec: SecXbrlSource):
         self.sec = sec
         self._filings = {}
+        self._interims = {}
+        self._quarterlies = {}
 
     def latest_annual_filing(self, ticker: str) -> Optional[Filing]:
         key = ticker.upper()
@@ -112,9 +120,21 @@ class SecFilingSource:
         return self._filings[key]
 
     def _load_latest_annual(self, ticker: str) -> Optional[Filing]:
+        for cik in self._ciks(ticker):
+            filing = self._latest_annual_of(cik)
+            if filing is not None:
+                return filing
+        return None
+
+    def _ciks(self, ticker: str) -> list:
+        """The registrant's CIK, then that of the predecessor whose reports it took over."""
         cik = self.sec._get_cik(ticker)
         if not cik:
-            return None
+            return []
+        link = predecessor_of(cik)
+        return [cik, link.cik] if link else [cik]
+
+    def _latest_annual_of(self, cik: str) -> Optional[Filing]:
         recent = (
             self.sec._fetch_json(SecXbrlSource.SUBMISSIONS_URL.format(cik=cik))
             .get("filings", {}).get("recent", {})
@@ -129,11 +149,67 @@ class SecFilingSource:
             return filing
         return None
 
+    def latest_filing(self, ticker: str) -> Optional[Filing]:
+        """The latest annual report, or the latest 10-Q of a company that has not filed one yet."""
+        annual = self.latest_annual_filing(ticker)
+        if annual is not None:
+            return annual
+        key = ticker.upper()
+        if key not in self._quarterlies:
+            cik = self.sec._get_cik(key)
+            recent = {} if not cik else (
+                self.sec._fetch_json(SecXbrlSource.SUBMISSIONS_URL.format(cik=cik)).get("filings", {}).get("recent", {}))
+            rows = list(zip(recent.get("form", []), recent.get("accessionNumber", []), recent.get("reportDate", [])))
+            newest = max((r for r in rows if r[0] == "10-Q"), key=lambda r: r[2], default=None)
+            if newest is None or any(form in ANNUAL_FORMS for form, _, _ in rows):
+                self._quarterlies[key] = None
+            else:
+                self._quarterlies[key] = self._load(cik, *newest)
+        return self._quarterlies[key]
+
+    def foreign_interims(self, ticker: str, after: str) -> list[Filing]:
+        """A foreign company's interim reports with XBRL for periods ending after a date, newest first."""
+        key = (ticker.upper(), after)
+        if key not in self._interims:
+            cik = self.sec._get_cik(ticker)
+            recent = (
+                self.sec._fetch_json(SecXbrlSource.SUBMISSIONS_URL.format(cik=cik))
+                .get("filings", {}).get("recent", {})
+            )
+            rows = zip(*(recent.get(name, []) for name in
+                         ("reportDate", "filingDate", "form", "accessionNumber", "isXBRL")))
+            # Most 6-Ks are press releases without XBRL.
+            newest = sorted((r for r in rows if r[2] in FOREIGN_INTERIM_FORMS and r[4] and r[0] > after), reverse=True)
+            read = (self._load(cik, form, accession, period)
+                    for period, _, form, accession, _ in newest[: self.MAX_INTERIM_READS])
+            self._interims[key] = [filing for filing in read if filing]
+        return self._interims[key]
+
+    def calculation_linkbases(self, filing: Filing) -> list[str]:
+        base = filing.instance_url.rsplit("/", 1)[0] + "/"
+        names = [item.get("name", "") for item in self.sec._fetch_json(base + "index.json")
+                 .get("directory", {}).get("item", [])]
+        # Some filers put every linkbase inside their schema file instead.
+        found = [n for n in names if n.endswith("_cal.xml")] or [n for n in names if n.endswith(".xsd")]
+        return [self.sec._fetch_text(base + n) for n in found]
+
+    def filing_date(self, ticker: str, accession: str) -> Optional[date]:
+        recent = (
+            self.sec._fetch_json(SecXbrlSource.SUBMISSIONS_URL.format(cik=self.sec._get_cik(ticker)))
+            .get("filings", {}).get("recent", {})
+        )
+        filed = dict(zip(recent.get("accessionNumber", []), recent.get("filingDate", []))).get(accession)
+        return date.fromisoformat(filed) if filed else None
+
     def filing_for_period(self, ticker: str, report_date: str) -> tuple[Optional[Filing], Optional[str]]:
         """The original 10-K or 10-Q for the period ending report_date, and its filing date."""
-        cik = self.sec._get_cik(ticker)
-        if not cik:
-            return None, None
+        for cik in self._ciks(ticker):
+            filing, filed = self._filing_of(cik, report_date)
+            if filed is not None:
+                return filing, filed
+        return None, None
+
+    def _filing_of(self, cik: str, report_date: str) -> tuple[Optional[Filing], Optional[str]]:
         recent = (
             self.sec._fetch_json(SecXbrlSource.SUBMISSIONS_URL.format(cik=cik))
             .get("filings", {}).get("recent", {})
@@ -152,10 +228,11 @@ class SecFilingSource:
             return None
         url = base + name
         try:
-            facts = parse_instance(self.sec._fetch_text(url))
+            text = self.sec._fetch_text(url)
+            facts = parse_instance(text)
         except ET.ParseError as exc:
             raise UpstreamDataError(f"SEC XBRL instance could not be parsed: {url}") from exc
-        return Filing(cik, accession, form, report_date, url, tuple(facts))
+        return Filing(cik, accession, form, report_date, url, tuple(facts), listings(text))
 
     @staticmethod
     def _instance_name(index: dict) -> Optional[str]:
@@ -172,10 +249,14 @@ class SecFilingSource:
 
 def _has_statements(filing: Filing) -> bool:
     # A balance sheet shows as numeric instants at the report date outside the cover (dei) facts.
-    return any(f.concept == COVER_SHARES for f in filing.facts) and any(
-        not f.concept.startswith("dei:") and f.start is None and f.end == filing.report_date
-        for f in filing.facts
-    )
+    if not any(f.concept == COVER_SHARES for f in filing.facts):
+        return False
+    shown = {f.concept.split(":")[-1] for f in filing.facts
+             if not f.concept.startswith("dei:") and f.start is None and f.end == filing.report_date}
+    # A foreign amendment may repeat a few figures, total assets among them, without the statements (Ferrovial's 20-F/A).
+    if filing.form in FOREIGN_ANNUAL_FORMS:
+        return "Assets" in shown and bool(shown & {"EquityAndLiabilities", "LiabilitiesAndStockholdersEquity"})
+    return bool(shown)
 
 
 CLASS_AXIS = "us-gaap:StatementClassOfStockAxis"
@@ -268,11 +349,13 @@ def cover_share_count(filing: Filing, not_classes=frozenset()) -> ShareCount:
     return ShareCount(total, as_of, tuple(sorted(counts.items())))
 
 
-SEGMENT_AXES = {"us-gaap:StatementBusinessSegmentsAxis", "srt:ProductOrServiceAxis", "us-gaap:ProductOrServiceAxis"}
+SEGMENT_AXES = {"us-gaap:StatementBusinessSegmentsAxis", "srt:ProductOrServiceAxis", "us-gaap:ProductOrServiceAxis",
+                "ifrs-full:SegmentsAxis", "ifrs-full:ProductsAndServicesAxis"}
 REVENUE_CONCEPTS = {
     "us-gaap:Revenues", "us-gaap:SalesRevenueNet",
     "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
     "us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax",
+    "ifrs-full:Revenue", "ifrs-full:RevenueFromContractsWithCustomers", "ifrs-full:RevenueFromSaleOfGoods",
 }
 # Cash, securities and debt lines, for the deposit and debt features that will read them.
 BALANCE_SHEET_CONCEPTS = {f"us-gaap:{name}" for name in (
@@ -308,21 +391,25 @@ def segment_revenue(filing: Filing) -> list[Fact]:
 
 
 # A segment total before eliminations carries this beside its segment axis.
-_OPERATING_SEGMENTS = ("srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember")
+_OPERATING_SEGMENTS = {("srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember"),
+                       ("ifrs-full:SegmentConsolidationItemsAxis", "ifrs-full:OperatingSegmentsMember")}
 
 
-def revenue_by_axis(filing: Filing) -> tuple[set, dict]:
+def revenue_by_axis(filing: Filing, start: Optional[str] = None) -> tuple[set, dict]:
     """The fiscal year's total revenue figures, and each member's revenue per segment or product axis.
 
     A fact counts only when that axis is its one dimension (beside OperatingSegmentsMember),
-    so a product-by-segment or geographic split is never added in. A member reported
+    so a product-by-segment or geographic split is never added in. For a 10-Q, `start` names
+    the year to date instead. A member reported
     under several revenue concepts, or before and after eliminations, keeps the largest.
     """
     totals, axes = set(), {}
     for fact in filing.facts:
-        if fact.concept not in REVENUE_CONCEPTS or not _is_fiscal_year(fact, filing.report_date):
+        read = ((fact.start, fact.end) == (start, filing.report_date) if start and filing.form not in ANNUAL_FORMS
+                else _is_fiscal_year(fact, filing.report_date))
+        if fact.concept not in REVENUE_CONCEPTS or not read:
             continue
-        dims = [d for d in fact.dimensions if d != _OPERATING_SEGMENTS]
+        dims = [d for d in fact.dimensions if d not in _OPERATING_SEGMENTS]
         if not fact.dimensions:
             totals.add(fact.value)
         elif len(dims) == 1 and dims[0][0] in SEGMENT_AXES:

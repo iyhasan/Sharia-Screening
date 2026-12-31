@@ -6,9 +6,12 @@ from decimal import Decimal
 from typing import Optional
 
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
-from sharia_screener.models import CompanyProfile, Financials, ShareClass, ShareClasses
+from sharia_screener.models import CompanyProfile, FigureRange, Financials, ShareClass, ShareClasses
 from sharia_screener.providers.base import DataProvider
 from sharia_screener.screening import PROHIBITED_KEYWORDS, matches_keyword
+from sharia_screener.datasources import currency, figure_ranges, filing_gaps
+from sharia_screener.datasources.filing_linkbase import FilingLinkbases
+from sharia_screener.datasources.foreign_filings import ForeignFilings
 from sharia_screener.datasources.yfinance_source import YFinanceSource
 from sharia_screener.datasources.market_cap_source import MarketCapSource
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
@@ -18,14 +21,12 @@ from sharia_screener.datasources.sec_filing_source import (
     cover_share_count,
     revenue_by_axis,
 )
-from sharia_screener.datasources.share_classes import issuer_classes
+from sharia_screener.datasources.share_classes import issuer_classes, with_listed_classes
 
 
 def _decimal_or_none(value) -> Optional[Decimal]:
     return None if value is None else Decimal(str(value))
 
-
-BALANCE_SHEET_FIELDS = ("interest_bearing_debt", "total_assets", "tangible_assets", "cash_equivalents")
 
 
 def _member_words(member: str) -> str:
@@ -35,11 +36,28 @@ def _member_words(member: str) -> str:
     return re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", name)
 
 
-def _oldest_date(dates: list) -> Optional[date]:
-    """The oldest of the statement dates behind the figures used; None if any is unknown."""
-    if not dates or None in dates:
-        return None
-    return min(date.fromisoformat(d) for d in dates)
+def _missing_reasons(sec_fin: dict) -> dict:
+    """Why each required figure is missing, by input name; each reason is about that figure only."""
+    if not sec_fin:
+        return dict.fromkeys(
+            ("interest_bearing_debt", "total_income", "total_assets", "tangible_assets", "as_of"),
+            "SEC has no XBRL company facts for this ticker")
+    tangible = next((n.split(": ", 1)[1] for n in sec_fin.get("tangible_assets_notes") or []
+                     if n.startswith("tangible_assets unknown: ")), None)
+    if not sec_fin.get("balance_sheet_date"):
+        tangible = "no total assets figure, so there is no balance-sheet date to read property at"
+    return {
+        "interest_bearing_debt": sec_fin.get("debt_problem") or "no debt figure in the SEC data",
+        "total_income": sec_fin.get("income_problem") or "SEC's data gives no full-year revenue from an annual report (10-K) under the revenue "
+                        "tags the screener reads; a newly listed company may not have filed one yet",
+        "total_assets": "SEC's data gives no total assets on or after the end of the income year",
+        "tangible_assets": tangible or "no property figure in the SEC data",
+        "as_of": "no dated annual income or balance sheet in the SEC data",
+    }
+
+
+def _statement_date(value: Optional[str]) -> Optional[date]:
+    return date.fromisoformat(value) if value else None
 
 
 class UnifiedProvider(DataProvider):
@@ -51,8 +69,13 @@ class UnifiedProvider(DataProvider):
     def __init__(self, sec_user_agent: Optional[str] = None, segment_rules: Optional[dict] = None):
         self.sec = SecXbrlSource(user_agent=sec_user_agent)
         self.filings = SecFilingSource(self.sec)
+        self.linkbases = FilingLinkbases(self.sec)
         self.yf = YFinanceSource()
         self.segment_rules = segment_rules or {}
+
+    @property
+    def foreign(self) -> ForeignFilings:
+        return ForeignFilings(self.sec, self.filings, self.yf)
 
     def get_company_profile(self, ticker: str) -> CompanyProfile:
         try:
@@ -118,8 +141,9 @@ class UnifiedProvider(DataProvider):
     def _estimate_non_permissible_from_segments(self, segments: list[dict]) -> Decimal:
         return sum((Decimal(str(seg["revenue"])) for seg in self._prohibited_segments(segments)), Decimal("0"))
 
-    def _segment_revenue(self, ticker: str, period_end: Optional[str], notes: list[str]) -> tuple[Optional[Decimal], bool]:
-        """Prohibited revenue in the latest 10-K's segment and product axes (None when none were
+    def _segment_revenue(self, ticker: str, period_end: Optional[str], notes: list[str],
+                         unit: Optional[str] = None, start: Optional[str] = None) -> tuple[Optional[Decimal], bool]:
+        """Prohibited revenue in the latest annual report's (or first year's 10-Q's) segment and product axes (None when none were
         read), and whether some of it may be left out.
 
         Axes are never added together: each is a split of the same revenue, so the largest
@@ -127,15 +151,17 @@ class UnifiedProvider(DataProvider):
         up to total revenue (members may nest), only the largest prohibited member counts.
         """
         try:
-            filing = self.filings.latest_annual_filing(ticker)
+            filing = self.filings.latest_filing(ticker)
         except UpstreamDataError as exc:
             notes.append(f"segment revenue: SEC annual filing could not be read ({exc})")
             return None, True
         if filing is None or filing.report_date != period_end:
             notes.append("segment revenue: no SEC annual filing for the income period, so none was read")
             return None, True
+        if unit:
+            filing = currency.filing_in_one_currency(filing, unit)
         source = f"SEC {filing.form} {filing.accession}"
-        totals, axes = revenue_by_axis(filing)
+        totals, axes = revenue_by_axis(filing, start)
         if not axes:
             notes.append(f"segment revenue: {source} reports no revenue by business segment or product")
             return None, True
@@ -169,15 +195,18 @@ class UnifiedProvider(DataProvider):
             return ShareClasses([], None, None, None, problem)
 
         try:
-            filing = self.filings.latest_annual_filing(ticker)
+            filing = self.filings.latest_filing(ticker)
         except UpstreamDataError as exc:
             notes.append(f"shares_outstanding: SEC annual filing could not be read ({exc})")
             return None, unknown("no SEC annual filing could be read")
         if filing is None:
             notes.append("shares_outstanding: no SEC annual filing with an XBRL instance")
             return None, unknown("no SEC annual filing with an XBRL instance")
+        if self.foreign.annual(ticker):
+            return self.foreign.share_counts(ticker, filing, notes)
         issuer = issuer_classes(filing.cik)
         not_classes = issuer.not_classes if issuer else frozenset()
+        filing = with_listed_classes(filing, issuer)
         count = cover_share_count(filing, not_classes)
         source = f"SEC {filing.form} {filing.accession}"
         if count.total is None:
@@ -218,25 +247,81 @@ class UnifiedProvider(DataProvider):
         return count.total, detail
 
     @staticmethod
-    def _scope_parts(sec_fin: dict, from_yahoo: set, notes: list, reasons: dict) -> tuple:
+    def _scope_parts(sec_fin: dict, notes: list, reasons: dict) -> tuple:
         """Finance leases and securities for the debt_scope and deposits_scope rulings.
 
-        Each is added only to an SEC figure read at the same balance-sheet date, never to Yahoo's.
+        Each is added only to an SEC figure read at the same balance-sheet date.
         """
         parts = []
-        for field, part, problem_key, notes_key in (
-            ("interest_bearing_debt", "finance_leases", "debt_problem", "debt_notes"),
-            ("cash_equivalents", "interest_bearing_securities", "securities_problem", "securities_notes"),
+        for part, problem_key, notes_key in (
+            ("finance_leases", "debt_problem", "debt_notes"),
+            ("interest_bearing_securities", "securities_problem", "securities_notes"),
         ):
-            if field in from_yahoo:
-                reasons[part] = f"{field} is from Yahoo Finance, so the SEC {part.replace('_', ' ')} are not added to it"
-                parts.append({part: None})
-                continue
             notes.extend(sec_fin.get(notes_key) or [])
             if sec_fin.get(part) is None and sec_fin.get(problem_key):
                 reasons[part] = sec_fin[problem_key]
             parts.append({part: sec_fin.get(part)})
         return parts[0], parts[1]
+
+    def _balance_ranges(self, ticker: str, sec_fin: dict, notes: list) -> tuple:
+        """Ranges for the balance-sheet figures SEC's data leaves unclear, by input name, and
+        whether the debt read is all of the debt."""
+        figures = sec_fin.get("balance_figures")
+        unproven = sec_fin.get("debt_unproven")
+        if not figures:
+            return {}, not unproven
+        ranges, complete = {}, not unproven
+        no_debt = sec_fin.get("interest_bearing_debt") is None or bool(unproven)
+        no_tangible = sec_fin.get("tangible_assets") is None
+        no_securities = (sec_fin.get("interest_bearing_securities") is None
+                         and sec_fin.get("cash_equivalents") is not None)
+        if no_debt or no_tangible or no_securities:
+            try:
+                sheets = self.linkbases.balance_sheets(ticker, sec_fin["balance_sheet_date"])
+            except UpstreamDataError as exc:
+                sheets = []
+                notes.append(f"the filing's balance-sheet structure could not be read ({exc}), so a range uses totals only")
+            if unproven and figure_ranges.debt_is_complete(figures, sheets, sec_fin["debt_components"]):
+                notes.append("interest_bearing_debt is complete: the filed balance sheet shows no other debt line")
+                complete = True
+            elif no_debt:
+                found = unproven and {
+                    "interest_bearing_debt": sec_fin["interest_bearing_debt"],
+                    "borrowings_and_finance_leases": sum((v for _, v in sec_fin["debt_components"]), Decimal("0"))}
+                ranges.update(figure_ranges.debt_range(figures, sheets, found) or {})
+            if no_tangible:
+                ranges["tangible_assets"] = figure_ranges.tangible_range(figures, sheets)
+            if no_securities:
+                ranges["interest_bearing_securities"] = figure_ranges.securities_range(figures, sheets)
+        return {name: r for name, r in ranges.items() if r is not None}, complete
+
+    def _income_range(self, ticker: str, bound: Optional[dict], segments: Optional[Decimal],
+                      partial: bool) -> Optional[FigureRange]:
+        """Non-permissible income when only a wider income line is reported.
+
+        It holds all interest income only when the filed income statement has it as a line and
+        no other line that may hold some, and it is a bound only before losses and expense,
+        which the filer's own caption shows ("Interest income and other, net" is not).
+        Prohibited revenue is added, and must be fully measured.
+        """
+        if not bound or not bound["strict"] or segments is None or partial:
+            return None
+        try:
+            filing = self.filings.latest_filing(ticker)
+            tags = bound["tag"].split(" + ")
+            captions = [self.linkbases.captions(filing, tag) for tag in tags]
+            if not all(figure_ranges.is_gross(names) for names in captions):
+                return None
+            statements = self.linkbases.income_statement_lines(filing, tags)
+        except UpstreamDataError:
+            return None
+        if not statements or any(figure_ranges.other_interest_lines(lines, tags) for lines in statements):
+            return None
+        names = [name for group in captions for name in group]
+        return FigureRange(segments, segments + bound["value"], (
+            f"at least the prohibited segment revenue {segments}; at most that plus {bound['tag']} {bound['value']}, "
+            f"which the filer calls {' / '.join(repr(n) for n in dict.fromkeys(names))}: "
+            "no other line of the income statement may hold interest income"))
 
     def get_financials(self, ticker: str) -> Financials:
         try:
@@ -244,63 +329,57 @@ class UnifiedProvider(DataProvider):
         except UpstreamDataError as exc:
             raise UpstreamDataError(f"SEC financials lookup failed for {ticker.upper()}: {exc}") from exc
 
-        yf_fin = self.yf.get_financials(ticker)
+        filing_notes = filing_gaps.fill(ticker, sec_fin, self.filings)
+
         yf_market = self.yf.get_market_data(ticker)
 
-        estimation_notes = []
-        from_yahoo = set()
-
-        # A reported SEC 0 is a real figure, so fall back only on None, and say so:
-        # Yahoo's latest statement may cover a different period than the SEC as_of.
-        def sec_or_yahoo(field, yahoo):
-            value = sec_fin.get(field)
-            if value is not None:
-                return value
-            value = yahoo.get(field)
-            if value is not None:
-                from_yahoo.add(field)
-                estimation_notes.append(
-                    f"{field} taken from Yahoo Finance (no SEC figure); its period may differ from as_of"
-                )
-            return value
+        estimation_notes = list(sec_fin.get("filer_notes", [])) + filing_notes
+        unknown_reasons = {}
 
         market_cap = yf_market.get("market_cap")
+        as_filed = self.foreign.statements(ticker, sec_fin)
+        sec_fin, rate = self.foreign.in_usd(as_filed)
+        no_rate = rate is not None and rate.problem is not None
+        if rate is not None:
+            estimation_notes.append(rate.note())
         if sec_fin.get("debt_problem"):
             estimation_notes.append(f"SEC interest_bearing_debt unknown: {sec_fin['debt_problem']}")
-        interest_bearing_debt = sec_or_yahoo("interest_bearing_debt", yf_fin)
-        total_income = sec_or_yahoo("total_income", yf_fin)
-        total_assets = sec_or_yahoo("total_assets", yf_fin)
-        tangible_assets = sec_or_yahoo("tangible_assets", yf_fin)
+        # Owner ruling 2026-12-23: no estimate decides a screen, so a statement figure SEC
+        # does not give is unknown; Yahoo's may be for another period.
+        interest_bearing_debt = sec_fin.get("interest_bearing_debt")
+        total_income = sec_fin.get("total_income")
+        total_assets = sec_fin.get("total_assets")
+        tangible_assets = sec_fin.get("tangible_assets")
         outstanding_shares, share_classes = self._share_counts(
             ticker, sec_fin.get("shares_outstanding"), estimation_notes
         )
         if outstanding_shares is None:
-            # Not sec_or_yahoo: _share_counts already set companyfacts aside, as it may count one class only.
+            # Owner ruling 2026-12-17: Yahoo's count may stand in, flagged. It affects purification, not a screen.
             outstanding_shares = yf_market.get("shares_outstanding")
             if outstanding_shares is not None:
                 estimation_notes.append(
                     "shares_outstanding taken from Yahoo Finance (no SEC figure); its period may differ from as_of"
                 )
         as_of = sec_fin.get("as_of")
+        if no_rate:
+            # A US dollar price against amounts in another currency would be a wrong ratio, not an unknown one.
+            market_cap = outstanding_shares = None
+            unknown_reasons.update(dict.fromkeys(("market_cap", "outstanding_shares"), rate.note()))
 
-        # How the figure was built, and on a Yahoo fallback why SEC gave none.
         estimation_notes.extend(sec_fin.get("tangible_assets_notes", []))
-        if sec_fin.get("tangible_assets") is None:
-            estimation_notes.extend(yf_fin.get("tangible_assets_notes", []))
 
         if market_cap is not None and as_of:
             estimation_notes.append(f"market cap is current; financials as of {as_of}")
 
         # Estimate interest-bearing deposits using cash equivalents
-        cash_equivalents = sec_or_yahoo("cash_equivalents", yf_fin)
+        cash_equivalents = sec_fin.get("cash_equivalents")
         interest_bearing_deposits = cash_equivalents
-        unknown_reasons = {}
-        debt_components, deposit_components = self._scope_parts(sec_fin, from_yahoo, estimation_notes, unknown_reasons)
+        debt_components, deposit_components = self._scope_parts(sec_fin, estimation_notes, unknown_reasons)
         if cash_equivalents is not None:
             estimation_notes.append("interest_bearing_deposits estimated from cash and cash equivalents")
         else:
             unknown_reasons["interest_bearing_deposits"] = (
-                "no cash and cash equivalents figure from SEC or Yahoo Finance; deposits are unknown, not 0"
+                "no cash and cash equivalents figure from SEC; deposits are unknown, not 0"
             )
 
         # Owner ruling 2026-12-17: interest income the filer does not report is unknown,
@@ -312,18 +391,39 @@ class UnifiedProvider(DataProvider):
         estimation_notes.extend(f"interest_income: {n}" for n in interest["notes"])
 
         segment_estimate, segments_partial = self._segment_revenue(
-            ticker, sec_fin.get("income_period_end"), estimation_notes
+            ticker, sec_fin.get("income_period_end"), estimation_notes, sec_fin.get("statement_currency"),
+            sec_fin.get("income_period_start")
         )
+        if rate is not None and not no_rate:
+            segment_estimate = currency.to_usd(segment_estimate, rate)
 
+        ranges, debt_complete = self._balance_ranges(ticker, as_filed, estimation_notes)
+        ranges.update({name: FigureRange(*r) for name, r in (as_filed.get("ranges") or {}).items()})
+        if rate is not None and not no_rate:
+            ranges = {name: FigureRange(currency.to_usd(r.low, rate), currency.to_usd(r.high, rate), r.why)
+                      for name, r in ranges.items()}
+        if not debt_complete:
+            interest_bearing_debt = None
+            unknown_reasons["interest_bearing_debt"] = sec_fin["debt_unproven"]
+            estimation_notes.append(f"SEC interest_bearing_debt unknown: {sec_fin['debt_unproven']}")
         non_permissible_income = None
         non_permissible_income_floor = None
         if interest_income is None:
             non_permissible_income_floor = segment_estimate or None
             reason = "the SEC filing reports no interest income, so it is unknown, not 0"
+            if total_income is None:
+                reason = sec_fin.get("income_problem") or "no annual income period was found, so no interest income could be read"
             bound = interest.get("upper_bound")
-            if bound:
-                kind = "an upper bound" if bound["strict"] else "roughly an upper bound (net of investment expense)"
-                reason += f"; {bound['tag']} {bound['value']} is {kind} only and is not used"
+            income_range = self._income_range(ticker, bound, segment_estimate, segments_partial)
+            if income_range:
+                ranges["non_permissible_income"] = income_range
+            elif bound and bound["strict"]:
+                reason += (f"; {bound['tag']} {bound['value']} is an upper bound only and is not used: the filing does "
+                           "not show that it holds all interest income, before losses and expense, with all prohibited "
+                           "revenue measured")
+            elif bound:
+                reason += (f"; {bound['tag']} {bound['value']} is roughly an upper bound (net of investment expense) "
+                           "only and is not used")
             if segment_estimate:
                 reason += f"; prohibited segment revenue of {segment_estimate} is only part of the total"
             unknown_reasons["non_permissible_income"] = reason
@@ -345,11 +445,7 @@ class UnifiedProvider(DataProvider):
 
         # For npi_denominator=revenue_plus_interest: interest income that revenue does not already hold.
         interest_outside_revenue = None
-        if "total_income" in from_yahoo:
-            unknown_reasons["interest_income_outside_revenue"] = (
-                "revenue is from Yahoo Finance and interest income from SEC, so their periods may differ"
-            )
-        elif interest_income is None:
+        if interest_income is None:
             unknown_reasons["interest_income_outside_revenue"] = "the SEC filing reports no interest income"
         elif interest["operating"]:
             unknown_reasons["interest_income_outside_revenue"] = (
@@ -358,23 +454,12 @@ class UnifiedProvider(DataProvider):
         else:
             interest_outside_revenue = interest_income
 
-        # A Yahoo figure brings its own statement's date into the age check.
-        balance_dates = []
-        if any(sec_fin.get(f) is not None for f in BALANCE_SHEET_FIELDS):
-            balance_dates.append(sec_fin.get("balance_sheet_date"))
-        if from_yahoo.intersection(BALANCE_SHEET_FIELDS):
-            balance_dates.append(yf_fin.get("balance_sheet_date"))
-        income_dates = []
-        if sec_fin.get("total_income") is not None:
-            income_dates.append(sec_fin.get("income_period_end"))
-        if "total_income" in from_yahoo:
-            income_dates.append(yf_fin.get("income_period_end"))
-        balance_sheet_date = _oldest_date(balance_dates)
-        income_period_end = _oldest_date(income_dates)
-        if balance_sheet_date is None or income_period_end is None:
+        balance_sheet_date = _statement_date(sec_fin.get("balance_sheet_date"))
+        income_period_end = _statement_date(sec_fin.get("income_period_end"))
+        if balance_sheet_date is None or (income_period_end is None and total_income is not None):
             # An undated figure could be any age, so the statements' age is unknown.
             balance_sheet_date = None
-            unknown_reasons["statement_date"] = "the SEC or Yahoo Finance statement behind a figure has no date"
+            unknown_reasons["statement_date"] = "the SEC statement behind a figure has no date"
 
         required = {
             "market_cap": market_cap,
@@ -386,25 +471,32 @@ class UnifiedProvider(DataProvider):
             "as_of": as_of,
         }
 
-        missing = [k for k, v in required.items() if v is None]
-        if missing:
-            raise UpstreamDataError(
-                f"Missing required unified provider data for {ticker.upper()}: {', '.join(missing)}",
-                missing_inputs=missing,
-            )
+        # Kept, not raised, so the result still shows every figure that was found.
+        # Debt that may be only part of it was found: its check is unknown, and a check that
+        # fails on another figure still decides the ruling.
+        missing = [k for k, v in required.items()
+                   if v is None and (k != "interest_bearing_debt" or debt_complete)
+                   and not (no_rate and k in ("market_cap", "outstanding_shares"))]
+        why = {
+            **_missing_reasons(sec_fin),
+            "market_cap": "Yahoo Finance gives no market cap",
+            "outstanding_shares": "neither the SEC filing nor Yahoo Finance gives a share count",
+        }
+        unknown_reasons.update((name, why[name]) for name in missing)
 
         try:
             return Financials(
-                market_cap=Decimal(str(market_cap)),
-                interest_bearing_debt=Decimal(str(interest_bearing_debt)),
+                market_cap=_decimal_or_none(market_cap),
+                interest_bearing_debt=_decimal_or_none(interest_bearing_debt),
                 interest_bearing_deposits=_decimal_or_none(interest_bearing_deposits),
-                total_income=Decimal(str(total_income)),
+                total_income=_decimal_or_none(total_income),
                 non_permissible_income=_decimal_or_none(non_permissible_income),
-                total_assets=Decimal(str(total_assets)),
-                tangible_assets=Decimal(str(tangible_assets)),
-                outstanding_shares=Decimal(str(outstanding_shares)),
-                as_of=str(as_of),
+                total_assets=_decimal_or_none(total_assets),
+                tangible_assets=_decimal_or_none(tangible_assets),
+                outstanding_shares=_decimal_or_none(outstanding_shares),
+                as_of=as_of,
                 balance_sheet_date=balance_sheet_date,
+                income_period_start=_statement_date(sec_fin.get("income_period_start")),
                 income_period_end=income_period_end,
                 estimation_notes=estimation_notes,
                 unknown_reasons=unknown_reasons,
@@ -414,10 +506,18 @@ class UnifiedProvider(DataProvider):
                 deposit_components=deposit_components,
                 non_permissible_income_coverage=coverage,
                 interest_income_outside_revenue=interest_outside_revenue,
+                statement_currency=rate.describe() if rate else {},
+                missing_required=missing,
+                ranges=ranges,
             )
         except Exception as exc:
             raise ValidationError(f"Invalid numeric data from unified provider for {ticker.upper()}") from exc
 
     def market_cap_for(self, ticker: str, method: str, financials: Financials, today: date) -> dict:
         """The market cap a market_cap_date ruling other than provider_current asks for, with its inputs."""
-        return MarketCapSource(self.sec, self.filings, self.yf).market_cap(ticker, method, financials, today)
+        converted = financials.statement_currency
+        if converted.get("unknown_reason"):
+            return {"method": method, "value": None, "unknown_reason": financials.unknown_reasons["market_cap"]}
+        basis = self.foreign.market_cap(ticker, method, financials, today) or MarketCapSource(
+            self.sec, self.filings, self.yf).market_cap(ticker, method, financials, today)
+        return {**basis, "statement_currency": converted} if converted else basis

@@ -87,6 +87,35 @@ def test_convertible_notes_are_debt_and_a_reported_zero_adds_nothing():
     assert "no short-term borrowings tag at the balance-sheet date, counted as none" in d.notes
 
 
+def test_the_combined_debt_total_holds_the_instruments_beside_it():
+    # VTR 2026-09-30: 17 of commercial paper inside the 12,437 on its balance sheet.
+    d = debt(DebtLongtermAndShorttermCombinedAmount=12437, CommercialPaper=17)
+    assert (d.borrowings, d.components) == (12437, [("DebtLongtermAndShorttermCombinedAmount", 12437)])
+    assert "may be part of the debt" in d.unproven  # until it is found on the balance sheet
+
+
+@pytest.mark.parametrize("combined", [45183, 23304])
+def test_the_combined_total_gives_way_to_separate_debt_totals(combined):
+    # WMT leaves its short-term borrowings out of it.
+    d = debt(DebtLongtermAndShorttermCombinedAmount=combined, LongTermDebtCurrent=3221, LongTermDebtNoncurrent=41962,
+             ShortTermBorrowings=12277)
+    assert d.borrowings == 57460 and d.unproven is None
+    assert any(n.startswith("DebtLongtermAndShorttermCombinedAmount") for n in d.notes)
+
+
+@pytest.mark.parametrize("tags", [
+    {"CommercialPaper": 17}, {"SeniorNotes": 500}, {"NotesPayable": 500}, {"ShortTermBorrowings": 6343},
+    {"FinanceLeaseLiability": 44}, {"LineOfCredit": 0},
+])
+def test_debt_tags_without_a_long_term_total_do_not_show_all_the_debt(tags):
+    assert "other debt may be left out" in debt(**tags).unproven
+
+
+def test_a_long_term_total_shows_all_the_debt():
+    assert debt(LongTermDebtNoncurrent=500, CommercialPaper=17).unproven is None
+    assert debt(LongTermDebt=0).unproven is None
+
+
 def test_no_debt_tag_is_not_no_debt():
     d = debt()
     assert d.total is None and d.problem == "no debt tag at the balance-sheet date"
@@ -119,3 +148,13 @@ def test_liabilities_that_do_not_add_up_leave_debt_unknown(change):
 def test_total_liabilities_can_come_from_the_balance_sheet_total_less_equity():
     tags = {k: v for k, v in LIABILITIES.items() if k != "Liabilities"}
     assert no_debt(**tags, LiabilitiesAndStockholdersEquity=1500, StockholdersEquity=600)[0]
+
+
+def test_one_line_tagged_as_short_term_and_as_current_long_term_debt_counts_once():
+    # LITE at 2026-09-26, in $0.1m: current liabilities have no room for a second 13,603.
+    assert debt(ShortTermBorrowings=13603, LongTermDebtCurrent=13603, LongTermDebtNoncurrent=393).total == 13996
+    devon = {"LongTermDebtCurrent": 822, "LongTermDebt": 10636}
+    assert debt(**devon, ShortTermBorrowings=822, CommercialPaper=0).total == 10636
+    assert debt(**devon, ShortTermBorrowings=800).total == 11436
+    # Commercial paper of that amount shows that it is a line of its own.
+    assert debt(**devon, ShortTermBorrowings=822, CommercialPaper=822).total == 11458

@@ -1,5 +1,5 @@
 {
-  "methodology_version": "aaoifi-ss21+owner-2026-12-23",
+  "methodology_version": "aaoifi-ss21+owner-2026-12-31",
   "notes": "Each decision point lists its variants. A variant cites its sources (keys in 'sources', from the register in docs/RULINGS.md, with clause and page) or, while none is cited, says so (pending_source) and may only be chosen by an explicit override. A variant the engine cannot compute from the data it has is 'unsupported': choosing it raises. Profiles pick a variant for every decision point ('extends' takes the rest from another profile); 'deviations' says where the profile's source does it another way the engine cannot follow.",
   "sources": {
     "AAOIFI-21": {
@@ -10,8 +10,24 @@
       "name": "AAOIFI SS 59 (2018)",
       "status": "PM"
     },
+    "IIFA-188": {
+      "name": "IIFA Resolution 188 (3/20), 2012",
+      "status": "P"
+    },
+    "IIFA-226": {
+      "name": "IIFA Resolution 226 (10/23), 2018",
+      "status": "P"
+    },
     "OWNER": {
       "name": "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md)",
+      "status": "OWNER"
+    },
+    "OWNER-20261230": {
+      "name": "Owner ruling 2026-12-30 (docs/OWNER-DECISIONS.md)",
+      "status": "OWNER"
+    },
+    "OWNER-20261231": {
+      "name": "Owner ruling 2026-12-31 (docs/OWNER-DECISIONS.md)",
       "status": "OWNER"
     },
     "IIFA-63": {
@@ -247,9 +263,10 @@
         },
         "borrowings_and_finance_leases": {
           "value": "borrowings_and_finance_leases",
-          "description": "Borrowings plus finance-lease liabilities, current and non-current.",
+          "description": "Borrowings plus finance-lease liabilities, current and non-current. An IFRS filer has one kind of lease, so all its lease liabilities count.",
           "citations": [
-            {"key": "KMI", "clause": "brochure §1.1.1 (finance leases and hire purchase count as debt)"}
+            {"key": "KMI", "clause": "brochure §1.1.1 (finance leases and hire purchase count as debt)"},
+            {"key": "OWNER-20261231", "clause": "Finance leases"}
           ]
         }
       }
@@ -515,6 +532,8 @@
           "description": "No minimum for an operating company with a permissible business that is not entirely cash or debt.",
           "citations": [
             {"key": "AAOIFI-59", "clause": "8/1"},
+            {"key": "IIFA-188", "clause": "Fifth, 5.3"},
+            {"key": "IIFA-226", "clause": "Second; Shares, 3"},
             {"key": "AAOIFI-21", "clause": "Appendix B, pp. 576-577 (second item)"},
             {"key": "USMANI", "clause": "pp. 144-145 (Hanafi view)"}
           ]
@@ -880,14 +899,55 @@
         }
       }
     },
+    "unclear_figures": {
+      "description": "Whether a check may be decided when a figure is unclear in the filing but provably lies within a range (docs/ESTIMATES.md section 6).",
+      "kind": "behaviour",
+      "variants": {
+        "decide_from_range": {
+          "value": "decide_from_range",
+          "description": "The check is run at both ends of the range, each proved from filed figures: it passes when the worst end passes, fails when the best end fails, and is unknown between them or where an end that matters cannot be proved.",
+          "citations": [
+            {"key": "OWNER-20261230", "clause": "Unclear figures"}
+          ]
+        },
+        "stay_unknown": {
+          "value": "stay_unknown",
+          "description": "An unclear figure leaves its check unknown, whatever its range (the default until 2026-12-30).",
+          "citations": [
+            {"key": "OWNER", "clause": "Estimates (the default until 2026-12-30)"}
+          ]
+        }
+      }
+    },
+    "income_period": {
+      "description": "Which period income is read for when a company has not filed an annual report yet.",
+      "kind": "behaviour",
+      "variants": {
+        "year_to_date": {
+          "value": "year_to_date",
+          "description": "The actual income of the year so far from its latest 10-Q, at least six months, never scaled up to a year. The annual report is used once it is filed.",
+          "citations": [
+            {"key": "OWNER-20261231", "clause": "Companies without an annual report"}
+          ]
+        },
+        "annual_only": {
+          "value": "annual_only",
+          "description": "Income is unknown until the first annual report (the behaviour until 2026-12-31).",
+          "citations": [
+            {"key": "OWNER-20261231", "clause": "Companies without an annual report (before)"}
+          ]
+        }
+      }
+    },
     "unknown_data": {
       "description": "How an input the data source does not give is treated.",
       "kind": "behaviour",
       "variants": {
         "unknown_is_not_zero": {
           "value": "unknown_is_not_zero",
-          "description": "An unknown input is never taken as zero: its screen is unknown and compliance is not established, unless a known part alone already fails.",
+          "description": "An unknown input is never taken as zero: its screen is unknown and compliance is not established. One failed screen, or a known part that alone fails, is not compliant whatever else is unknown.",
           "citations": [
+            {"key": "OWNER-20261231", "clause": "One failed check decides"},
             {"key": "OWNER", "clause": "No interest income reported"},
             {"key": "OWNER", "clause": "Known part over 5%"},
             {"key": "OWNER", "clause": "Purification with unknown income"},
@@ -900,12 +960,12 @@
   },
   "profiles": {
     "owner_default": {
-      "description": "The owner's rulings of 2026-12-17 and 2026-12-23 on AAOIFI SS 21.",
+      "description": "The owner's rulings of 2026-12-17, 2026-12-23, 2026-12-30 and 2026-12-31 on AAOIFI SS 21.",
       "rulings": {
         "mixed_companies": "permit_with_screens",
         "sector_list": "owner",
         "debt_threshold": "aaoifi_30pct",
-        "debt_scope": "borrowings",
+        "debt_scope": "borrowings_and_finance_leases",
         "deposits_threshold": "aaoifi_30pct",
         "deposits_scope": "cash_plus_interest_bearing_securities",
         "non_permissible_income_threshold": "aaoifi_5pct",
@@ -923,6 +983,8 @@
         "purification_base": "prohibited_income_per_share",
         "purification_gains": "none",
         "purification_share_basis": "equal_weight",
+        "unclear_figures": "decide_from_range",
+        "income_period": "year_to_date",
         "unknown_data": "unknown_is_not_zero"
       }
     },
@@ -930,6 +992,7 @@
       "description": "AAOIFI Shari'ah Standard 21 as written: limits against market capitalisation, 30% tangible minimum of cl. 3/19 (exact_one_third gives the footnote's one third).",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "headline_basis": "market_cap_only",
         "tangible_assets_minimum": "thirty_percent"
       },
@@ -947,6 +1010,7 @@
       "description": "S&P Shariah and Dow Jones Islamic Market indices: under 30% of market cap for debt and cash, under 5% income, no tangible test.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "index_30pct",
         "deposits_threshold": "index_30pct",
         "deposits_scope": "cash_plus_interest_bearing_securities",
@@ -969,6 +1033,7 @@
       "description": "MSCI Islamic Index Series: 33.33% of total assets for debt and cash, 5% income, at the limit passes.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "msci_one_third",
         "deposits_threshold": "msci_one_third",
         "deposits_scope": "cash_plus_interest_bearing_securities",
@@ -992,6 +1057,7 @@
       "description": "MSCI Islamic M-Series: 33.33% of the 36-month month-end average market cap for debt and cash, 5% income, at the limit passes.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "msci_one_third",
         "deposits_threshold": "msci_one_third",
         "non_permissible_income_threshold": "five_pct",
@@ -1017,6 +1083,7 @@
       "description": "FTSE Yasaar: under 33.333% of total assets for debt and cash, 5% income.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "yasaar_one_third",
         "deposits_threshold": "yasaar_one_third",
         "deposits_scope": "cash_plus_interest_bearing_securities",
@@ -1038,6 +1105,7 @@
       "description": "Securities Commission Malaysia: under 33% of total assets for debt and conventional cash, under 5% income.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "thirty_three_pct",
         "deposits_threshold": "thirty_three_pct",
         "non_permissible_income_threshold": "five_pct",
@@ -1082,6 +1150,7 @@
       "description": "Al Rajhi Bank Shari'ah Board: debt at most 33%, income at most 5% of revenue, no deposits test.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "thirty_three_pct",
         "deposits_threshold": "none",
         "non_permissible_income_threshold": "five_pct",
@@ -1098,6 +1167,7 @@
       "description": "Bank Albilad Shari'ah Board rule 505: debt and prohibited investments at most 30% of total assets, prohibited revenue at most 5% of revenues.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "albilad_30pct",
         "deposits_threshold": "albilad_30pct",
         "non_permissible_income_threshold": "five_pct",
@@ -1115,6 +1185,7 @@
       "description": "Indonesia OJK POJK 8/2025: interest-based debt at most 45% of total assets, non-halal income at most 5%, no deposits test.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "ojk_45pct",
         "deposits_threshold": "none",
         "non_permissible_income_threshold": "five_pct",
@@ -1131,6 +1202,7 @@
       "description": "FR IdealRatings (AAOIFI basis): 30% of market cap for debt and cash, 5% income.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "index_30pct",
         "deposits_threshold": "index_30pct",
         "deposits_scope": "cash_plus_interest_bearing_securities",

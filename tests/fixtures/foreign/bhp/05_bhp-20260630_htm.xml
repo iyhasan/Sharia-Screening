@@ -1,0 +1,1181 @@
+<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:bhp="http://www.bhp.com/20260630" xmlns:dei="http://xbrl.sec.gov/dei/2025" xmlns:ifrs-full="https://xbrl.ifrs.org/taxonomy/2025-03-27/ifrs-full" xmlns:xbrldi="http://xbrl.org/2006/xbrldi">
+    <context id="C_818096d3-3ee2-413b-920a-878d94fa677e">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ProductsAndServicesAxis">bhp:CopperProductMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="ifrs-full:SegmentsAxis">bhp:CopperMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_863affdf-e107-41fc-863a-a7f744983179">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:CategoriesOfRelatedPartiesAxis">bhp:CompanaMineraAntaminaSaMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_8a0c88f4-0cd7-4668-a450-86767cc73565">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ClassesOfPropertyPlantAndEquipmentAxis">ifrs-full:OtherPropertyPlantAndEquipmentMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_8b22f6bd-32fc-4a1c-ab3e-4033654dc2da">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:SegmentConsolidationItemsAxis">ifrs-full:MaterialReconcilingItemsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_8b809903-166c-4533-a2fd-d636fb0d2419">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:GeographicalAreasAxis">country:CN</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_8ba8897c-004f-4fbd-a4a7-f7a6ffcd0c51">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ClassesOfFinancialInstrumentsAxis">ifrs-full:FinancialAssetsAtAmortisedCostCategoryMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_91557eb5-d82b-40d2-be2e-fdb52b9c6365">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ProductsAndServicesAxis">bhp:WesternAustraliaNickelMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="ifrs-full:SegmentConsolidationItemsAxis">ifrs-full:MaterialReconcilingItemsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_929038a2-3d14-4c11-8fe2-1e9843fcc2d5">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ClassesOfProvisionsAxis">ifrs-full:ProvisionForDecommissioningRestorationAndRehabilitationCostsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_96f71b7e-cee5-492e-9539-3fdeca79073d">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ComponentsOfEquityAxis">ifrs-full:NoncontrollingInterestsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_9c41ed60-2b70-4306-a3e1-98f050a096f7">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:JointVenturesAxis">ifrs-full:AggregatedIndividuallyImmaterialJointVenturesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_9d101261-1595-4b5e-99ed-7e5a6bfa00a4">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:JointVenturesAxis">bhp:VicunaCorpMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_9f3fb476-8713-4dea-b7c2-22dcfcd56e59">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:TemporaryDifferenceUnusedTaxLossesAndUnusedTaxCreditsAxis">ifrs-full:UnrealisedForeignExchangeGainsLossesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_a5f9517e-c6b6-4572-9dc5-0ac4e56b9fae">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:CarryingAmountAccumulatedDepreciationAmortisationAndImpairmentAndGrossCarryingAmountAxis">ifrs-full:AccumulatedDepreciationAmortisationAndImpairmentMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_a79f208f-d54b-41b9-b02f-b0121b981955">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:JointOperationsAxis">ifrs-full:JointOperationsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_b121b055-e18b-400d-b03c-0ad604664ed3">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="bhp:AgreementsAxis">bhp:StreamingAgreementMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_b1e25acb-f9e7-44f4-9f8b-87216bf74a25">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:GeographicalAreasAxis">country:JP</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_b350c5e0-6793-4783-b2a9-5aab0a1fa3d1">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ClassesOfPropertyPlantAndEquipmentAxis">ifrs-full:TangibleExplorationAndEvaluationAssetsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_b9ddf53b-6319-4aa7-83db-cb237d551ca0">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:CurrencyAxis">srt:OtherCurrencyMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_c13b4bc6-6c50-498c-ab26-d3adf49b97bf">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ClassesOfPropertyPlantAndEquipmentAxis">ifrs-full:ConstructionInProgressMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_c1b3f4db-fb14-4014-8a4c-9a3071d46be9">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="dei:LegalEntityAxis">bhp:BHPGroupLtdMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="ifrs-full:ClassesOfShareCapitalAxis">dei:AdrMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_c3bbca8b-2bdf-4c56-b6c0-2a2574c16798">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:GeographicalAreasAxis">srt:NorthAmericaMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_c82c3035-5276-4c14-a87b-fdd208944905">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:GeographicalAreasAxis">srt:EuropeMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_d0c3c820-24f4-484c-ac98-8907fd2ff102">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="bhp:ExceptionalItemsAxis">bhp:SamarcoDamFailureMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_d7b14081-ee5a-4c86-a07c-53746f4d7f84">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:GeographicalAreasAxis">country:IN</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_da59d8e8-aa05-4453-b34e-ce52b268444b">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:SignificantInvestmentsInAssociatesAxis">ifrs-full:AssociatesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_db5c2bae-49c9-4a1e-badf-bac391267bcc">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:GeographicalAreasAxis">bhp:RestOfAsiaMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_dc2c95b7-2854-4016-a0fa-4d09d6a8b51d">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:SegmentConsolidationItemsAxis">ifrs-full:OperatingSegmentsMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="ifrs-full:SegmentsAxis">bhp:CoalMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_df0b92da-9844-407c-a69f-61af61610e06">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:CurrencyAxis">currency:GBP</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_e14b8167-24d6-4a4e-ae73-86efec637b09">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:TemporaryDifferenceUnusedTaxLossesAndUnusedTaxCreditsAxis">ifrs-full:ProvisionForDecommissioningRestorationAndRehabilitationCostsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_e860afcb-1db2-4db3-bb49-75037f40820a">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:TemporaryDifferenceUnusedTaxLossesAndUnusedTaxCreditsAxis">bhp:AdjustmentsForDeferredTaxAssetLiabilityDeferredChargesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_ea1d7856-3f7f-4892-9385-1b2f3b98ed4f">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ClassesOfPropertyPlantAndEquipmentAxis">ifrs-full:MiningAssetsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_eb41226d-bb00-49cf-984a-193e52f918e7">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_ede0653f-f6a1-48f4-8b48-241d39cbffef">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:CategoriesOfRelatedPartiesAxis">ifrs-full:AggregatedIndividuallyImmaterialAssociatesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_efd0b11a-b4c3-4f68-a1d6-2c4d162f598d">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:TemporaryDifferenceUnusedTaxLossesAndUnusedTaxCreditsAxis">ifrs-full:LeaseLiabilitiesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_efe20f63-160b-476c-a576-dd52438302f0">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:TypesOfInterestRatesAxis">bhp:FixedInterestRateNotSwappedToFloatingRateMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_f0bcfd41-4037-4cee-9fc6-72eeeb4b491c">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:SignificantInvestmentsInSubsidiariesAxis">bhp:MineraEscondidaLimitadaMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_f1d73952-32fd-423e-9e9f-96fffe27d69e">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:SegmentConsolidationItemsAxis">ifrs-full:UnallocatedAmountsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_f61ab00d-9efc-4b19-af1b-27b1ddda7b6b">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:GeographicalAreasAxis">country:AU</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_f72d397b-c59c-438a-ae03-72ab303a5fb5">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ProductsAndServicesAxis">bhp:EnergyCoalMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="ifrs-full:SegmentsAxis">bhp:CoalMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_fbd01af6-02a6-4904-9452-f7a53f3b6e6d">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:GeographicalAreasAxis">srt:NorthAmericaMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_fe862361-fe7a-4059-a1f3-7b447b31d395">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_02278717-0265-43e5-9d63-6e276a6abf26">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:TemporaryDifferenceUnusedTaxLossesAndUnusedTaxCreditsAxis">ifrs-full:UnusedTaxLossesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_0421318f-14f6-44ba-a423-2f18df94280c">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ComponentsOfEquityAxis">ifrs-full:RetainedEarningsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_04e776ea-4151-43ab-b713-1d76e786950c">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:GeographicalAreasAxis">bhp:RestOfWorldMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_0c1d4617-b107-490a-918b-13c76a7f2a2b">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:TemporaryDifferenceUnusedTaxLossesAndUnusedTaxCreditsAxis">ifrs-full:OtherTemporaryDifferencesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_0c2159b8-eaad-4706-bc87-13d231b97c41">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:SegmentConsolidationItemsAxis">ifrs-full:MaterialReconcilingItemsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_10df8637-4c9e-4b29-8bbb-71dda9d7e216">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ClassesOfFinancialInstrumentsAxis">ifrs-full:FinancialLiabilitiesAtAmortisedCostCategoryMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_1b6722eb-09e7-40c4-98b2-1da29d58a2d3">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ComponentsOfEquityAxis">ifrs-full:TreasurySharesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_1bc09639-5509-48c9-b7a9-3a02083396f3">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="dei:LegalEntityAxis">bhp:BHPGroupLtdMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="ifrs-full:ClassesOfShareCapitalAxis">ifrs-full:OrdinarySharesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_1bf5ee6d-71d9-46b4-889a-b67fe6755e81">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:TypesOfCustomersAxis">bhp:ExternalCustomersMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_2033f796-a129-4990-b163-9d07629c0d75">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:SignificantInvestmentsInSubsidiariesAxis">bhp:OtherIndividuallyImmaterialSubsidiariesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_22f09aa8-d6e6-4741-9b60-a7d4123f7c96">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ClassesOfIntangibleAssetsAndGoodwillAxis">ifrs-full:GoodwillMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_2456119b-a923-4260-b4d8-9312fe728cfa">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:CategoriesOfRelatedPartiesAxis">ifrs-full:InvestmentsAccountedForUsingEquityMethodMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_2c6308cc-2dcc-4752-ae74-9fd6f4ae46f0">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:CarryingAmountAccumulatedDepreciationAmortisationAndImpairmentAndGrossCarryingAmountAxis">ifrs-full:GrossCarryingAmountMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_2cf81d07-6ebe-4f52-83f9-3c72c69df27b">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:TemporaryDifferenceUnusedTaxLossesAndUnusedTaxCreditsAxis">bhp:AdjustmentsForEmployeeBenefitsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_2d97de12-8eb8-4009-bff7-9bb74a8e110e">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:TemporaryDifferenceUnusedTaxLossesAndUnusedTaxCreditsAxis">bhp:AdjustmentsForDeferredIncomeMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_2de3fbb2-c5d5-4256-91f5-bdcc933c33dd">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:CurrencyAxis">currency:AUD</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_3279940f-52fc-495d-aeb4-e58ce04db00d">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:SignificantInvestmentsInSubsidiariesAxis">bhp:MineraEscondidaLimitadaMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_333a2933-f63e-4a5e-863f-f07767b8e637">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:JointVenturesAxis">bhp:VicunaMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_34d8ab2a-d444-4638-bbf0-4f2179ef05f4">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ComponentsOfEquityAxis">ifrs-full:EquityAttributableToOwnersOfParentMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_3f28dc41-623a-4c15-a40b-4414cc086e9c">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ProductsAndServicesAxis">bhp:SteelmakingCoalMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="ifrs-full:SegmentsAxis">bhp:CoalMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_40dda1d9-7a78-40e9-a0fd-084fbdaa220a">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ClassesOfPropertyPlantAndEquipmentAxis">ifrs-full:LandAndBuildingsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_43d6493b-d180-459c-9f32-41283f967cdd">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:GeographicalAreasAxis">country:AU</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_4492c8bc-736f-4200-b679-a4598724d174">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ComponentsOfEquityAxis">ifrs-full:IssuedCapitalMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_49cdc364-4c8c-4a19-88d2-b6c4f3444a8d">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:CurrencyAxis">currency:EUR</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_4df944ce-e86d-42a4-a617-a77c466468ec">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ClassesOfProvisionsAxis">bhp:ProvisionForDividendsAndOtherLiabilitiesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_4f616884-f7c6-4303-8017-71aa9a09b325">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ProductsAndServicesAxis">bhp:OtherMetalsMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="ifrs-full:SegmentsAxis">bhp:CopperMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_56c16908-7864-4151-811c-292c6923b60d">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:SegmentConsolidationItemsAxis">ifrs-full:OperatingSegmentsMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="ifrs-full:SegmentsAxis">bhp:CopperMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_57617588-46db-4ea3-869d-f1b0ff25a00b">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:CurrencyAxis">currency:USD</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_581de009-4755-415b-b4c1-04a7fae34b17">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:JointVenturesAxis">ifrs-full:JointVenturesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_5972e7e1-2042-4f93-b4e6-47fe7ac022ff">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:GeographicalAreasAxis">srt:SouthAmericaMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_5f8dda43-62be-4ac1-a8f1-a5eb45f5867d">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:JointVenturesAxis">bhp:SamarcoMineracaoSAMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_613a2919-eb2b-4128-a070-58721fd384c3">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:SegmentConsolidationItemsAxis">ifrs-full:MaterialReconcilingItemsMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="ifrs-full:TypesOfCustomersAxis">bhp:ExternalCustomersMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_627da3c2-6ead-4d59-8ff3-81bd4ea81178">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="srt:CurrencyAxis">currency:CAD</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_62df07f6-5db2-4e6f-addd-b20d8430275a">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:SegmentConsolidationItemsAxis">ifrs-full:OperatingSegmentsMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="ifrs-full:SegmentsAxis">bhp:IronOreMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_634b5eb3-b57a-4f00-8d82-3cca8dc5cc4c">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ComponentsOfEquityAxis">ifrs-full:OtherReservesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_68fecc86-eaee-46dc-8112-51cac58fbbcf">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ClassesOfIntangibleAssetsAndGoodwillAxis">ifrs-full:IntangibleAssetsOtherThanGoodwillMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_69488599-c3d2-4525-8e22-18caf8660d3b">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:TemporaryDifferenceUnusedTaxLossesAndUnusedTaxCreditsAxis">bhp:AdjustmentsForDepreciationMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_6b718a98-dd34-4cb3-8d9f-95ab8e3dee9d">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:GeographicalAreasAxis">country:KR</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_6bdbd7d4-ec41-46b1-bb23-c3dc48c62cac">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:ProductsAndServicesAxis">bhp:OtherRevenueMember</xbrldi:explicitMember>
+                <xbrldi:explicitMember dimension="ifrs-full:SegmentConsolidationItemsAxis">ifrs-full:MaterialReconcilingItemsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+    <context id="C_6c264d3e-303d-4977-b582-74c0768f9244">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:TemporaryDifferenceUnusedTaxLossesAndUnusedTaxCreditsAxis">bhp:AdjustmentsForOtherProvisionsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_6dee3457-bafd-438a-a47e-47eab4c58a30">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:GeographicalAreasAxis">srt:SouthAmericaMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_6f9620f2-abee-4ac0-a713-c6821ee68258">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:CategoriesOfRelatedPartiesAxis">bhp:SamarcoMineracaoSAMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_6ffce64b-f38d-41c9-a440-0fd0ad66980e">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:LiabilitiesArisingFromFinancingActivitiesAxis">ifrs-full:LeaseLiabilitiesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <context id="C_7a817844-afc5-411e-900d-ced080f12031">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000811809</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="ifrs-full:TemporaryDifferenceUnusedTaxLossesAndUnusedTaxCreditsAxis">bhp:InvestmentsIncludingForeignTaxCreditsMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <instant>2026-06-30</instant>
+        </period>
+    </context>
+    <unit id="U_shares">
+        <measure>shares</measure>
+    </unit>
+    <unit id="U_USD">
+        <measure>iso4217:USD</measure>
+    </unit>
+    <dei:Security12bTitle contextRef="C_c1b3f4db-fb14-4014-8a4c-9a3071d46be9" id="F_a88418b6-f785-4ef5-8dd6-6dbe7100689b">American Depositary Shares</dei:Security12bTitle>
+    <dei:TradingSymbol contextRef="C_c1b3f4db-fb14-4014-8a4c-9a3071d46be9" id="F_2eb24af7-36c3-4257-987e-d53bc1bcc194">BHP</dei:TradingSymbol>
+    <dei:Security12bTitle contextRef="C_1bc09639-5509-48c9-b7a9-3a02083396f3" id="F_392fa46b-13ed-43fd-92b0-1153340f0df0">Ordinary Shares</dei:Security12bTitle>
+    <dei:TradingSymbol contextRef="C_1bc09639-5509-48c9-b7a9-3a02083396f3" id="F_629e9c36-3bd8-4652-80b9-158d4a02c5dd">BHP</dei:TradingSymbol>
+    <dei:EntityCommonStockSharesOutstanding contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="0" id="F_8aa32523-0473-42f7-8091-03e83e2030f2" unitRef="U_shares">5081391706</dei:EntityCommonStockSharesOutstanding>
+    <ifrs-full:Revenue contextRef="C_fe862361-fe7a-4059-a1f3-7b447b31d395" decimals="-6" id="F_2e0cf489-092f-4705-a176-6db165883ebd" unitRef="U_USD">58760000000</ifrs-full:Revenue>
+    <ifrs-full:FinanceIncome contextRef="C_fe862361-fe7a-4059-a1f3-7b447b31d395" decimals="-6" id="F_963550e7-5d2c-457c-878a-d21b2c674b68" unitRef="U_USD">604000000</ifrs-full:FinanceIncome>
+    <ifrs-full:CashAndCashEquivalents contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_db1f4142-6c58-4b4d-a64e-92cd459a4528" unitRef="U_USD">18532000000</ifrs-full:CashAndCashEquivalents>
+    <ifrs-full:TradeAndOtherCurrentReceivables contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_70ab29c5-f767-4f22-8016-4688e3c621a3" unitRef="U_USD">5011000000</ifrs-full:TradeAndOtherCurrentReceivables>
+    <ifrs-full:OtherCurrentFinancialAssets contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_390a0a42-f469-4dfe-9d75-b53fde4bd087" unitRef="U_USD">619000000</ifrs-full:OtherCurrentFinancialAssets>
+    <ifrs-full:Inventories contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_db01dd94-b3d3-4272-8af1-46d449271e04" unitRef="U_USD">6591000000</ifrs-full:Inventories>
+    <ifrs-full:CurrentTaxAssetsCurrent contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_d4b720c4-dd7b-46e7-8291-a2c820cd4344" unitRef="U_USD">33000000</ifrs-full:CurrentTaxAssetsCurrent>
+    <ifrs-full:OtherCurrentNonfinancialAssets contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_735f0f86-9dfe-4a87-bd14-1fcc3b599386" unitRef="U_USD">247000000</ifrs-full:OtherCurrentNonfinancialAssets>
+    <ifrs-full:CurrentAssets contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_5b8890fc-baaa-4fbf-9ff1-071c32e9bb85" unitRef="U_USD">31033000000</ifrs-full:CurrentAssets>
+    <ifrs-full:NoncurrentReceivables contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_fc422b15-b687-4f24-9986-86db1d65f537" unitRef="U_USD">79000000</ifrs-full:NoncurrentReceivables>
+    <ifrs-full:OtherNoncurrentFinancialAssets contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_1ebe9fd3-ff17-495d-8fe9-0adc2adf24bc" unitRef="U_USD">911000000</ifrs-full:OtherNoncurrentFinancialAssets>
+    <ifrs-full:NoncurrentInventories contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_e20bf95e-b5c0-4b92-84ba-a7535a66d148" unitRef="U_USD">1790000000</ifrs-full:NoncurrentInventories>
+    <ifrs-full:PropertyPlantAndEquipment contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_b8ee1e69-2658-4826-9816-21dd3a90c185" unitRef="U_USD">80046000000</ifrs-full:PropertyPlantAndEquipment>
+    <ifrs-full:IntangibleAssetsAndGoodwill contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_d7b87f87-3cfc-4b8a-87c6-2412f5151828" unitRef="U_USD">2113000000</ifrs-full:IntangibleAssetsAndGoodwill>
+    <ifrs-full:InvestmentAccountedForUsingEquityMethod contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_a8fb013c-fe54-45fe-b3ff-b3959a391943" unitRef="U_USD">4414000000</ifrs-full:InvestmentAccountedForUsingEquityMethod>
+    <ifrs-full:CurrentTaxAssetsNoncurrent contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_99b429e8-8f75-427a-b7d7-9288fbb284cd" unitRef="U_USD">37000000</ifrs-full:CurrentTaxAssetsNoncurrent>
+    <ifrs-full:DeferredTaxAssets contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_4aa78460-66b1-49b5-9077-5418e105a49e" unitRef="U_USD">114000000</ifrs-full:DeferredTaxAssets>
+    <ifrs-full:OtherNoncurrentNonfinancialAssets contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_fb4ff8cf-c384-4d73-8798-91ed926a8703" unitRef="U_USD">850000000</ifrs-full:OtherNoncurrentNonfinancialAssets>
+    <ifrs-full:NoncurrentAssets contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_d9f56e70-47fe-489e-b07b-f009a40bb678" unitRef="U_USD">90354000000</ifrs-full:NoncurrentAssets>
+    <ifrs-full:Assets contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_a1a4b343-e403-4318-a8e2-2ed9e97b2d9c" unitRef="U_USD">121387000000</ifrs-full:Assets>
+    <ifrs-full:TradeAndOtherCurrentPayables contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_27126f14-9aa5-4ff5-8fcf-109301c5596b" unitRef="U_USD">7579000000</ifrs-full:TradeAndOtherCurrentPayables>
+    <bhp:CurrentInterestBearingLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_3991f878-8e60-466c-af90-39be647990da" unitRef="U_USD">2684000000</bhp:CurrentInterestBearingLiabilities>
+    <ifrs-full:OtherCurrentFinancialLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_e4cd8ef4-7707-42ad-a22f-5e2ed60680da" unitRef="U_USD">317000000</ifrs-full:OtherCurrentFinancialLiabilities>
+    <ifrs-full:CurrentTaxLiabilitiesCurrent contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_e80cb154-df9e-4125-9003-50a2aeaa5476" unitRef="U_USD">1049000000</ifrs-full:CurrentTaxLiabilitiesCurrent>
+    <ifrs-full:CurrentProvisions contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_884c38ae-3ac8-469d-a276-9a1cf5ea3034" unitRef="U_USD">4768000000</ifrs-full:CurrentProvisions>
+    <ifrs-full:CurrentDeferredIncomeIncludingCurrentContractLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_3b98bfd8-2934-4e07-afc0-80d685dbe1c6" unitRef="U_USD">68000000</ifrs-full:CurrentDeferredIncomeIncludingCurrentContractLiabilities>
+    <ifrs-full:CurrentLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_705fd25a-d4fb-49ee-a2e6-7e6c5d97133f" unitRef="U_USD">16465000000</ifrs-full:CurrentLiabilities>
+    <ifrs-full:NoncurrentPayables contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_8a1b3e9d-c965-4633-a3fd-d4b44d9c6287" unitRef="U_USD">48000000</ifrs-full:NoncurrentPayables>
+    <bhp:NonCurrentInterestBearingLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_20f90c1c-4694-4dd7-b9e2-90a967c70b54" unitRef="U_USD">24437000000</bhp:NonCurrentInterestBearingLiabilities>
+    <ifrs-full:OtherNoncurrentFinancialLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_8fed7edc-2681-4ffd-8467-0452ef0974f3" unitRef="U_USD">5606000000</ifrs-full:OtherNoncurrentFinancialLiabilities>
+    <ifrs-full:CurrentTaxLiabilitiesNoncurrent contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_8e80e890-684c-44a0-8aff-b4f3428f3828" unitRef="U_USD">37000000</ifrs-full:CurrentTaxLiabilitiesNoncurrent>
+    <ifrs-full:DeferredTaxLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_95de3302-3806-4c47-889c-4bdf020638d6" unitRef="U_USD">3101000000</ifrs-full:DeferredTaxLiabilities>
+    <ifrs-full:NoncurrentProvisions contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_d45f8338-891a-4207-9fc0-398a7c44bead" unitRef="U_USD">15336000000</ifrs-full:NoncurrentProvisions>
+    <ifrs-full:NoncurrentDeferredIncomeIncludingNoncurrentContractLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_ffe0949e-ce41-41ef-a65d-6da26d54e97f" unitRef="U_USD">36000000</ifrs-full:NoncurrentDeferredIncomeIncludingNoncurrentContractLiabilities>
+    <ifrs-full:NoncurrentLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_9202b5f8-9ab8-448a-987b-5d7b7a039838" unitRef="U_USD">48601000000</ifrs-full:NoncurrentLiabilities>
+    <ifrs-full:Liabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_023b0f2f-25c4-4ef6-b0d8-640f63b2598e" unitRef="U_USD">65066000000</ifrs-full:Liabilities>
+    <ifrs-full:NetAssetsLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_15728263-1236-4b0e-a437-0490d37ed66a" unitRef="U_USD">56321000000</ifrs-full:NetAssetsLiabilities>
+    <ifrs-full:IssuedCapital contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_3c57127a-44ec-4f72-a03d-16c6978c2131" unitRef="U_USD">5179000000</ifrs-full:IssuedCapital>
+    <ifrs-full:TreasuryShares contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_5693f4c8-d48f-4336-86ce-c0a06d843797" unitRef="U_USD">39000000</ifrs-full:TreasuryShares>
+    <ifrs-full:OtherReserves contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_508f55dc-3550-4dd4-a27c-99c1c98e028b" unitRef="U_USD">62000000</ifrs-full:OtherReserves>
+    <ifrs-full:RetainedEarnings contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_3e39b6be-e39c-46a6-b4f9-d7e1d2f942a2" unitRef="U_USD">45721000000</ifrs-full:RetainedEarnings>
+    <ifrs-full:EquityAttributableToOwnersOfParent contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_6b090221-5c71-4bea-9b94-b7689cecb207" unitRef="U_USD">50923000000</ifrs-full:EquityAttributableToOwnersOfParent>
+    <ifrs-full:NoncontrollingInterests contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_7482b525-ec46-4b01-9cb1-590264cc8e84" unitRef="U_USD">5398000000</ifrs-full:NoncontrollingInterests>
+    <ifrs-full:Equity contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_2d2b3b8b-7589-4fce-bb54-f339953da7c3" unitRef="U_USD">56321000000</ifrs-full:Equity>
+    <ifrs-full:InterestReceivedClassifiedAsOperatingActivities contextRef="C_fe862361-fe7a-4059-a1f3-7b447b31d395" decimals="-6" id="F_68f0a81b-21a7-46d7-b7fc-a28fb57c0182" unitRef="U_USD">536000000</ifrs-full:InterestReceivedClassifiedAsOperatingActivities>
+    <ifrs-full:Equity contextRef="C_4492c8bc-736f-4200-b679-a4598724d174" decimals="-6" id="F_a49fdee9-e6e2-407c-9509-91ad19d1a98b" unitRef="U_USD">5179000000</ifrs-full:Equity>
+    <ifrs-full:Equity contextRef="C_1b6722eb-09e7-40c4-98b2-1da29d58a2d3" decimals="-6" id="F_90740b0a-5920-46b4-a3fd-ce6bf8ff5473" unitRef="U_USD">-39000000</ifrs-full:Equity>
+    <ifrs-full:Equity contextRef="C_634b5eb3-b57a-4f00-8d82-3cca8dc5cc4c" decimals="-6" id="F_6c380c89-407b-49e0-9fea-c994b374d52a" unitRef="U_USD">62000000</ifrs-full:Equity>
+    <ifrs-full:Equity contextRef="C_0421318f-14f6-44ba-a423-2f18df94280c" decimals="-6" id="F_f8496e9a-6eea-4627-9806-50908cc63540" unitRef="U_USD">45721000000</ifrs-full:Equity>
+    <ifrs-full:Equity contextRef="C_34d8ab2a-d444-4638-bbf0-4f2179ef05f4" decimals="-6" id="F_e3451ff0-7fd9-41cd-b86d-7d27b5b17a40" unitRef="U_USD">50923000000</ifrs-full:Equity>
+    <ifrs-full:Equity contextRef="C_96f71b7e-cee5-492e-9539-3fdeca79073d" decimals="-6" id="F_32cf9d46-ffa3-4263-9015-97e4de0bd272" unitRef="U_USD">5398000000</ifrs-full:Equity>
+    <ifrs-full:Equity contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_63d8e99c-cb73-42ae-82aa-9f8e26b65e17" unitRef="U_USD">56321000000</ifrs-full:Equity>
+    <ifrs-full:Revenue contextRef="C_613a2919-eb2b-4128-a070-58721fd384c3" decimals="-6" id="F_91aa5d71-6846-494b-8776-0f3f221c5e2e" unitRef="U_USD">256000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_1bf5ee6d-71d9-46b4-889a-b67fe6755e81" decimals="-6" id="F_23caab3c-d80a-428a-8a08-00954539a4ea" unitRef="U_USD">58760000000</ifrs-full:Revenue>
+    <ifrs-full:InvestmentAccountedForUsingEquityMethod contextRef="C_8b22f6bd-32fc-4a1c-ab3e-4033654dc2da" decimals="-6" id="F_4e94615c-2596-4ab0-aa19-609b5579644b" unitRef="U_USD">0</ifrs-full:InvestmentAccountedForUsingEquityMethod>
+    <ifrs-full:InvestmentAccountedForUsingEquityMethod contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_4d57f25c-e02f-43b9-b6e7-06e1d87fa7f6" unitRef="U_USD">4414000000</ifrs-full:InvestmentAccountedForUsingEquityMethod>
+    <ifrs-full:Assets contextRef="C_8b22f6bd-32fc-4a1c-ab3e-4033654dc2da" decimals="-6" id="F_fe6752f9-28ec-4b03-b9f7-5628954b61de" unitRef="U_USD">32432000000</ifrs-full:Assets>
+    <ifrs-full:Assets contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_39344547-72e7-498b-a901-607990030851" unitRef="U_USD">121387000000</ifrs-full:Assets>
+    <ifrs-full:Liabilities contextRef="C_8b22f6bd-32fc-4a1c-ab3e-4033654dc2da" decimals="-6" id="F_bcd2e00f-57e4-430c-b0c5-9893ae70d793" unitRef="U_USD">42803000000</ifrs-full:Liabilities>
+    <ifrs-full:Liabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_abfe807e-2531-455f-8f16-0940af6a64ad" unitRef="U_USD">65066000000</ifrs-full:Liabilities>
+    <ifrs-full:Revenue contextRef="C_f61ab00d-9efc-4b19-af1b-27b1ddda7b6b" decimals="-6" id="F_0d8fd62d-d7a4-41e7-874e-b84ed690b9d4" unitRef="U_USD">2855000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_c82c3035-5276-4c14-a87b-fdd208944905" decimals="-6" id="F_1e61dfe1-784e-4914-9a6f-cae8b304420e" unitRef="U_USD">2183000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_8b809903-166c-4533-a2fd-d636fb0d2419" decimals="-6" id="F_01861402-2812-4b99-9f20-c1f10290ba39" unitRef="U_USD">34206000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_b1e25acb-f9e7-44f4-9f8b-87216bf74a25" decimals="-6" id="F_940a8cad-80c1-4c0a-b0f9-ec2f2c308f93" unitRef="U_USD">5810000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_d7b14081-ee5a-4c86-a07c-53746f4d7f84" decimals="-6" id="F_9e95fef4-72e1-443f-8999-b60a17960418" unitRef="U_USD">3660000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_6b718a98-dd34-4cb3-8d9f-95ab8e3dee9d" decimals="-6" id="F_f35478b3-9215-403f-94ba-174fd72fd84e" unitRef="U_USD">3218000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_db5c2bae-49c9-4a1e-badf-bac391267bcc" decimals="-6" id="F_d62de519-36a3-48f2-ac93-84d8a118c27d" unitRef="U_USD">3632000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_c3bbca8b-2bdf-4c56-b6c0-2a2574c16798" decimals="-6" id="F_7eedc9a7-ddfa-43ba-8b6d-dea8dae9d3d4" unitRef="U_USD">2707000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_5972e7e1-2042-4f93-b4e6-47fe7ac022ff" decimals="-6" id="F_ecfe4569-43df-4219-a761-d4db628478d4" unitRef="U_USD">489000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_fe862361-fe7a-4059-a1f3-7b447b31d395" decimals="-6" id="F_255ae19d-6e22-42d3-95bd-49ad6bd117a2" unitRef="U_USD">58760000000</ifrs-full:Revenue>
+    <ifrs-full:NoncurrentAssets contextRef="C_43d6493b-d180-459c-9f32-41283f967cdd" decimals="-6" id="F_cf3ade8f-ae5f-4d2f-891b-a2a43c3b9d77" unitRef="U_USD">52854000000</ifrs-full:NoncurrentAssets>
+    <ifrs-full:NoncurrentAssets contextRef="C_fbd01af6-02a6-4904-9452-f7a53f3b6e6d" decimals="-6" id="F_ab6ea3e6-fd2c-4921-b107-a17efbbab03d" unitRef="U_USD">9498000000</ifrs-full:NoncurrentAssets>
+    <ifrs-full:NoncurrentAssets contextRef="C_6dee3457-bafd-438a-a47e-47eab4c58a30" decimals="-6" id="F_8a7526c2-0b79-4405-952d-dccd7d3f4dc4" unitRef="U_USD">25848000000</ifrs-full:NoncurrentAssets>
+    <ifrs-full:NoncurrentAssets contextRef="C_04e776ea-4151-43ab-b713-1d76e786950c" decimals="-6" id="F_ae233594-3d2f-4cdb-b717-4c90d88ddad3" unitRef="U_USD">1092000000</ifrs-full:NoncurrentAssets>
+    <ifrs-full:NoncurrentAssets contextRef="C_f1d73952-32fd-423e-9e9f-96fffe27d69e" decimals="-6" id="F_d2c0be3b-1d02-48ea-8bc9-e05e7e6e425a" unitRef="U_USD">1062000000</ifrs-full:NoncurrentAssets>
+    <ifrs-full:NoncurrentAssets contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_c5d76f74-7560-4381-b077-5c9ca437d54c" unitRef="U_USD">90354000000</ifrs-full:NoncurrentAssets>
+    <ifrs-full:Revenue contextRef="C_56c16908-7864-4151-811c-292c6923b60d" decimals="-6" id="F_b8743c37-e9c3-45ff-b2ab-63e3435995e1" unitRef="U_USD">29031000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_62df07f6-5db2-4e6f-addd-b20d8430275a" decimals="-6" id="F_96872083-b1e6-481d-a375-db6e1e78914b" unitRef="U_USD">23883000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_dc2c95b7-2854-4016-a0fa-4d09d6a8b51d" decimals="-6" id="F_0f870785-b4ae-4344-91ee-298c02625c31" unitRef="U_USD">5590000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_0c2159b8-eaad-4706-bc87-13d231b97c41" decimals="-6" id="F_858da797-c5c7-491a-9062-340c5c2cb90f" unitRef="U_USD">256000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_fe862361-fe7a-4059-a1f3-7b447b31d395" decimals="-6" id="F_822e9093-b4dd-450c-a5ff-f1b4a2a3a1a2" unitRef="U_USD">58760000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_818096d3-3ee2-413b-920a-878d94fa677e" decimals="-6" id="F_b31772ba-9026-4d01-be0c-ee7cd3a7d9c1" unitRef="U_USD">24485000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_4f616884-f7c6-4303-8017-71aa9a09b325" decimals="-6" id="F_f2b7916d-8c35-4b1c-968d-3d1133106005" unitRef="U_USD">4546000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_3f28dc41-623a-4c15-a40b-4414cc086e9c" decimals="-6" id="F_6cbc9df1-7b6f-499a-93d3-124cf9d46cb0" unitRef="U_USD">3804000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_f72d397b-c59c-438a-ae03-72ab303a5fb5" decimals="-6" id="F_77612a3c-75e5-41fb-b823-2545434cdfa1" unitRef="U_USD">1786000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_91557eb5-d82b-40d2-be2e-fdb52b9c6365" decimals="-6" id="F_94df12fa-c245-4a04-b5c3-68f81504079f" unitRef="U_USD">245000000</ifrs-full:Revenue>
+    <ifrs-full:Revenue contextRef="C_6bdbd7d4-ec41-46b1-bb23-c3dc48c62cac" decimals="-6" id="F_7a9c58ff-edc5-4d3e-b54b-d0ea2f2ce20e" unitRef="U_USD">11000000</ifrs-full:Revenue>
+    <ifrs-full:RevenueFromContractsWithCustomers contextRef="C_fe862361-fe7a-4059-a1f3-7b447b31d395" decimals="-6" id="F_d84000d3-9eec-44db-96fe-2d572738e535" unitRef="U_USD">57495000000</ifrs-full:RevenueFromContractsWithCustomers>
+    <ifrs-full:CurrentProvisions contextRef="C_d0c3c820-24f4-484c-ac98-8907fd2ff102" decimals="-6" id="F_58d54059-904c-4df6-a518-428dd847cfb0" unitRef="U_USD">1653000000</ifrs-full:CurrentProvisions>
+    <ifrs-full:NoncurrentProvisions contextRef="C_d0c3c820-24f4-484c-ac98-8907fd2ff102" decimals="-6" id="F_eab7ef14-a4bd-4301-a738-132094029aab" unitRef="U_USD">3544000000</ifrs-full:NoncurrentProvisions>
+    <ifrs-full:TradeAndOtherReceivables contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_bcb88dc7-2ac6-4198-869f-ea675163eb77" unitRef="U_USD">5090000000</ifrs-full:TradeAndOtherReceivables>
+    <ifrs-full:TradeAndOtherCurrentReceivables contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_eeb71379-7db2-4580-8b5c-8e5cebe6b29d" unitRef="U_USD">5011000000</ifrs-full:TradeAndOtherCurrentReceivables>
+    <ifrs-full:NoncurrentReceivables contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_0174118c-66f5-4773-ba66-50b0ddf3eb94" unitRef="U_USD">79000000</ifrs-full:NoncurrentReceivables>
+    <ifrs-full:TradeAndOtherPayables contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_844347ea-99e1-40fd-9605-c67c5d1bbf01" unitRef="U_USD">7627000000</ifrs-full:TradeAndOtherPayables>
+    <ifrs-full:TradeAndOtherCurrentPayables contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_9a5015e3-7a61-4644-9cb2-2064bcf9bd95" unitRef="U_USD">7579000000</ifrs-full:TradeAndOtherCurrentPayables>
+    <ifrs-full:NoncurrentPayables contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_134215b5-a429-465f-8eff-8760965a0a6f" unitRef="U_USD">48000000</ifrs-full:NoncurrentPayables>
+    <ifrs-full:Inventories contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_4d47f6c6-41d6-4820-a47b-31d3c1ba04e3" unitRef="U_USD">6591000000</ifrs-full:Inventories>
+    <ifrs-full:NoncurrentInventories contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_7d4ec3d8-6e34-48ae-8a3d-00d2e26bcc6c" unitRef="U_USD">1790000000</ifrs-full:NoncurrentInventories>
+    <ifrs-full:PropertyPlantAndEquipment contextRef="C_40dda1d9-7a78-40e9-a0fd-084fbdaa220a" decimals="-6" id="F_1e82484e-2c8a-4455-8333-02cbde5d0300" unitRef="U_USD">7833000000</ifrs-full:PropertyPlantAndEquipment>
+    <ifrs-full:PropertyPlantAndEquipment contextRef="C_8a0c88f4-0cd7-4668-a450-86767cc73565" decimals="-6" id="F_8c6b41b6-1a8f-4b8c-8354-87906d1b449e" unitRef="U_USD">40066000000</ifrs-full:PropertyPlantAndEquipment>
+    <ifrs-full:PropertyPlantAndEquipment contextRef="C_ea1d7856-3f7f-4892-9385-1b2f3b98ed4f" decimals="-6" id="F_d1a205f7-6ac7-4965-9d0a-930704a472da" unitRef="U_USD">12293000000</ifrs-full:PropertyPlantAndEquipment>
+    <ifrs-full:PropertyPlantAndEquipment contextRef="C_c13b4bc6-6c50-498c-ab26-d3adf49b97bf" decimals="-6" id="F_9cd2642f-f326-4d79-a7b9-be7e4a03ec73" unitRef="U_USD">19634000000</ifrs-full:PropertyPlantAndEquipment>
+    <ifrs-full:PropertyPlantAndEquipment contextRef="C_b350c5e0-6793-4783-b2a9-5aab0a1fa3d1" decimals="-6" id="F_03d52b95-7fbd-487f-8a09-b14e34106c72" unitRef="U_USD">220000000</ifrs-full:PropertyPlantAndEquipment>
+    <ifrs-full:PropertyPlantAndEquipment contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_75d21043-dbb8-4d6f-9521-e302fafde7c8" unitRef="U_USD">80046000000</ifrs-full:PropertyPlantAndEquipment>
+    <ifrs-full:PropertyPlantAndEquipment contextRef="C_2c6308cc-2dcc-4752-ae74-9fd6f4ae46f0" decimals="-6" id="F_0302e4ab-bc9c-4022-9bc3-ea0fe4eae6e3" unitRef="U_USD">162920000000</ifrs-full:PropertyPlantAndEquipment>
+    <ifrs-full:PropertyPlantAndEquipment contextRef="C_a5f9517e-c6b6-4572-9dc5-0ac4e56b9fae" decimals="-6" id="F_73a7ee6f-e1ec-4907-8dd6-3c06f3ecedbf" unitRef="U_USD">-82874000000</ifrs-full:PropertyPlantAndEquipment>
+    <ifrs-full:IntangibleAssetsAndGoodwill contextRef="C_22f09aa8-d6e6-4741-9b60-a7d4123f7c96" decimals="-6" id="F_a21e2593-bae1-4c67-99fa-6ea82eb1dcc0" unitRef="U_USD">1341000000</ifrs-full:IntangibleAssetsAndGoodwill>
+    <ifrs-full:IntangibleAssetsAndGoodwill contextRef="C_68fecc86-eaee-46dc-8112-51cac58fbbcf" decimals="-6" id="F_0bfdc4bf-5947-404f-a836-67180d349013" unitRef="U_USD">772000000</ifrs-full:IntangibleAssetsAndGoodwill>
+    <ifrs-full:IntangibleAssetsAndGoodwill contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_48e8977c-9afa-40b7-9ede-ea2a5a1ba719" unitRef="U_USD">2113000000</ifrs-full:IntangibleAssetsAndGoodwill>
+    <ifrs-full:IntangibleAssetsAndGoodwill contextRef="C_2c6308cc-2dcc-4752-ae74-9fd6f4ae46f0" decimals="-6" id="F_d2c9debf-291e-4de5-88a6-2a72b9cd96f5" unitRef="U_USD">3850000000</ifrs-full:IntangibleAssetsAndGoodwill>
+    <ifrs-full:IntangibleAssetsAndGoodwill contextRef="C_a5f9517e-c6b6-4572-9dc5-0ac4e56b9fae" decimals="-6" id="F_1bc535a2-a378-462d-9af0-debd5c5c7fda" unitRef="U_USD">-1737000000</ifrs-full:IntangibleAssetsAndGoodwill>
+    <ifrs-full:DeferredTaxAssets contextRef="C_69488599-c3d2-4525-8e22-18caf8660d3b" decimals="-6" id="F_bfe190b0-d84f-4272-9064-5a85d3cf4650" unitRef="U_USD">-507000000</ifrs-full:DeferredTaxAssets>
+    <ifrs-full:DeferredTaxLiabilities contextRef="C_69488599-c3d2-4525-8e22-18caf8660d3b" decimals="-6" id="F_ad16a0a9-9d3b-4284-8a02-6c5929c84d8c" unitRef="U_USD">5296000000</ifrs-full:DeferredTaxLiabilities>
+    <ifrs-full:DeferredTaxAssets contextRef="C_2cf81d07-6ebe-4f52-83f9-3c72c69df27b" decimals="-6" id="F_e6315c7f-fdea-4479-91ad-a6ae69616ac6" unitRef="U_USD">41000000</ifrs-full:DeferredTaxAssets>
+    <ifrs-full:DeferredTaxLiabilities contextRef="C_2cf81d07-6ebe-4f52-83f9-3c72c69df27b" decimals="-6" id="F_3217464e-c3e0-41f2-ab87-24cac5c446b5" unitRef="U_USD">-541000000</ifrs-full:DeferredTaxLiabilities>
+    <ifrs-full:DeferredTaxAssets contextRef="C_e14b8167-24d6-4a4e-ae73-86efec637b09" decimals="-6" id="F_c4401e68-8504-4d00-8010-4bc3e2e47929" unitRef="U_USD">221000000</ifrs-full:DeferredTaxAssets>
+    <ifrs-full:DeferredTaxLiabilities contextRef="C_e14b8167-24d6-4a4e-ae73-86efec637b09" decimals="-6" id="F_e1ab838f-46ba-47f1-b329-9582d3f8ea4a" unitRef="U_USD">-2111000000</ifrs-full:DeferredTaxLiabilities>
+    <ifrs-full:DeferredTaxAssets contextRef="C_6c264d3e-303d-4977-b582-74c0768f9244" decimals="-6" id="F_29c977a5-72ed-46c9-b0df-4a3c65fc2b9c" unitRef="U_USD">39000000</ifrs-full:DeferredTaxAssets>
+    <ifrs-full:DeferredTaxLiabilities contextRef="C_6c264d3e-303d-4977-b582-74c0768f9244" decimals="-6" id="F_001daf0a-e960-4500-8846-5a7fa21fba1d" unitRef="U_USD">-180000000</ifrs-full:DeferredTaxLiabilities>
+    <ifrs-full:DeferredTaxLiabilities contextRef="C_2d97de12-8eb8-4009-bff7-9bb74a8e110e" decimals="-6" id="F_91420f6b-90b3-4633-b888-1890b6ea58a5" unitRef="U_USD">-16000000</ifrs-full:DeferredTaxLiabilities>
+    <ifrs-full:DeferredTaxAssets contextRef="C_e860afcb-1db2-4db3-bb49-75037f40820a" decimals="-6" id="F_708533bd-2896-422e-92eb-0a286ac9328e" unitRef="U_USD">-38000000</ifrs-full:DeferredTaxAssets>
+    <ifrs-full:DeferredTaxLiabilities contextRef="C_e860afcb-1db2-4db3-bb49-75037f40820a" decimals="-6" id="F_dbe623b0-ef13-41d2-a955-a000e5371fef" unitRef="U_USD">588000000</ifrs-full:DeferredTaxLiabilities>
+    <ifrs-full:DeferredTaxAssets contextRef="C_7a817844-afc5-411e-900d-ced080f12031" decimals="-6" id="F_bfdcb4c6-cb89-4431-aa25-207b8684ade7" unitRef="U_USD">281000000</ifrs-full:DeferredTaxAssets>
+    <ifrs-full:DeferredTaxLiabilities contextRef="C_7a817844-afc5-411e-900d-ced080f12031" decimals="-6" id="F_ff6c7132-1b63-4e90-9986-f03bb1248036" unitRef="U_USD">660000000</ifrs-full:DeferredTaxLiabilities>
+    <ifrs-full:DeferredTaxAssets contextRef="C_9f3fb476-8713-4dea-b7c2-22dcfcd56e59" decimals="-6" id="F_ec40ce18-e2f8-4f7e-b053-dafe8b16eb96" unitRef="U_USD">-21000000</ifrs-full:DeferredTaxAssets>
+    <ifrs-full:DeferredTaxLiabilities contextRef="C_9f3fb476-8713-4dea-b7c2-22dcfcd56e59" decimals="-6" id="F_66fc852e-9666-42bd-8e96-2280f3cd0292" unitRef="U_USD">32000000</ifrs-full:DeferredTaxLiabilities>
+    <ifrs-full:DeferredTaxAssets contextRef="C_02278717-0265-43e5-9d63-6e276a6abf26" decimals="-6" id="F_ddacdd86-6b97-47a8-b448-47e409aa57f4" unitRef="U_USD">88000000</ifrs-full:DeferredTaxAssets>
+    <ifrs-full:DeferredTaxLiabilities contextRef="C_02278717-0265-43e5-9d63-6e276a6abf26" decimals="-6" id="F_63e54c14-7032-473a-96a0-5b58e953e71c" unitRef="U_USD">-32000000</ifrs-full:DeferredTaxLiabilities>
+    <ifrs-full:DeferredTaxAssets contextRef="C_efd0b11a-b4c3-4f68-a1d6-2c4d162f598d" decimals="-6" id="F_d9b8abfe-7e08-4d78-a7c5-e7352e578223" unitRef="U_USD">35000000</ifrs-full:DeferredTaxAssets>
+    <ifrs-full:DeferredTaxLiabilities contextRef="C_efd0b11a-b4c3-4f68-a1d6-2c4d162f598d" decimals="-6" id="F_76065ae5-9ac8-418d-8d77-82e9f659eef0" unitRef="U_USD">-749000000</ifrs-full:DeferredTaxLiabilities>
+    <ifrs-full:DeferredTaxAssets contextRef="C_0c1d4617-b107-490a-918b-13c76a7f2a2b" decimals="-6" id="F_e7ee9fc6-3306-4703-bbea-4a5b633ec648" unitRef="U_USD">-25000000</ifrs-full:DeferredTaxAssets>
+    <ifrs-full:DeferredTaxLiabilities contextRef="C_0c1d4617-b107-490a-918b-13c76a7f2a2b" decimals="-6" id="F_4cfb4ab9-2bf5-49a3-9a6a-065ac03c9639" unitRef="U_USD">154000000</ifrs-full:DeferredTaxLiabilities>
+    <ifrs-full:DeferredTaxAssets contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_221738b2-aee0-4108-9095-9ad26fe06e17" unitRef="U_USD">114000000</ifrs-full:DeferredTaxAssets>
+    <ifrs-full:DeferredTaxLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_bdf76522-46c2-4681-821b-22b690812a7e" unitRef="U_USD">3101000000</ifrs-full:DeferredTaxLiabilities>
+    <ifrs-full:CurrentProvisions contextRef="C_929038a2-3d14-4c11-8fe2-1e9843fcc2d5" decimals="-6" id="F_ac8b9b71-e232-4344-b6da-f269786334c5" unitRef="U_USD">645000000</ifrs-full:CurrentProvisions>
+    <ifrs-full:NoncurrentProvisions contextRef="C_929038a2-3d14-4c11-8fe2-1e9843fcc2d5" decimals="-6" id="F_9770791c-893c-4ed4-9a5d-d11a19cc6323" unitRef="U_USD">10953000000</ifrs-full:NoncurrentProvisions>
+    <ifrs-full:OtherReserves contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_70f2a93c-053c-40fc-b791-f88e21d6d907" unitRef="U_USD">62000000</ifrs-full:OtherReserves>
+    <ifrs-full:CurrentAssets contextRef="C_f0bcfd41-4037-4cee-9fc6-72eeeb4b491c" decimals="-6" id="F_f08109b6-0726-45a5-8798-7cb8b676ff3e" unitRef="U_USD">4682000000</ifrs-full:CurrentAssets>
+    <ifrs-full:NoncurrentAssets contextRef="C_f0bcfd41-4037-4cee-9fc6-72eeeb4b491c" decimals="-6" id="F_21f21441-b69a-481b-b6cd-70507442535c" unitRef="U_USD">14850000000</ifrs-full:NoncurrentAssets>
+    <ifrs-full:CurrentLiabilities contextRef="C_f0bcfd41-4037-4cee-9fc6-72eeeb4b491c" decimals="-6" id="F_643c30c8-f4d6-4522-adf1-9df4cb438781" unitRef="U_USD">2949000000</ifrs-full:CurrentLiabilities>
+    <ifrs-full:NoncurrentLiabilities contextRef="C_f0bcfd41-4037-4cee-9fc6-72eeeb4b491c" decimals="-6" id="F_779a2506-a338-41f7-9ec0-98d004523d0d" unitRef="U_USD">5060000000</ifrs-full:NoncurrentLiabilities>
+    <ifrs-full:NetAssetsLiabilities contextRef="C_f0bcfd41-4037-4cee-9fc6-72eeeb4b491c" decimals="-6" id="F_3dfa4040-a271-4ff7-8203-369d39e226c2" unitRef="U_USD">11523000000</ifrs-full:NetAssetsLiabilities>
+    <ifrs-full:NoncontrollingInterests contextRef="C_f0bcfd41-4037-4cee-9fc6-72eeeb4b491c" decimals="-6" id="F_58b78839-dda4-4535-8740-9491f4045b77" unitRef="U_USD">4897000000</ifrs-full:NoncontrollingInterests>
+    <ifrs-full:NoncontrollingInterests contextRef="C_2033f796-a129-4990-b163-9d07629c0d75" decimals="-6" id="F_31fd9c8c-9e26-40d9-82d7-6031544e9abf" unitRef="U_USD">501000000</ifrs-full:NoncontrollingInterests>
+    <ifrs-full:NoncontrollingInterests contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_7a6150c7-ed8d-47f1-bb23-4394c76008cd" unitRef="U_USD">5398000000</ifrs-full:NoncontrollingInterests>
+    <ifrs-full:Revenue contextRef="C_3279940f-52fc-495d-aeb4-e58ce04db00d" decimals="-6" id="F_f028abab-2b1e-497c-8da5-2076150fa071" unitRef="U_USD">17054000000</ifrs-full:Revenue>
+    <ifrs-full:CurrentProvisions contextRef="C_4df944ce-e86d-42a4-a617-a77c466468ec" decimals="-6" id="F_8f92c4ee-70a1-40bf-bf9a-50ba18af2cd5" unitRef="U_USD">296000000</ifrs-full:CurrentProvisions>
+    <ifrs-full:NoncurrentProvisions contextRef="C_4df944ce-e86d-42a4-a617-a77c466468ec" decimals="-6" id="F_bfe2f57c-ca8c-46fe-9fbd-9fa0d6e25bf5" unitRef="U_USD">406000000</ifrs-full:NoncurrentProvisions>
+    <bhp:BankOverdraftsAndShortTermDebt contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_b988ea89-af4a-4c4b-844e-1013bdf22b05" unitRef="U_USD">0</bhp:BankOverdraftsAndShortTermDebt>
+    <bhp:CurrentInterestBearingLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_0ee7c9f4-f53b-4af8-890e-eb48b89e07ce" unitRef="U_USD">2684000000</bhp:CurrentInterestBearingLiabilities>
+    <bhp:NonCurrentInterestBearingLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_43646a20-caf6-4730-a418-3ce84cd78a62" unitRef="U_USD">24437000000</bhp:NonCurrentInterestBearingLiabilities>
+    <ifrs-full:CashAndCashEquivalents contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_fff7f7d4-c7b6-4a25-bba5-657b769e740a" unitRef="U_USD">18532000000</ifrs-full:CashAndCashEquivalents>
+    <ifrs-full:NetAssetsLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_86ec5a65-4cb4-4984-a8f8-74558e0b34b8" unitRef="U_USD">56321000000</ifrs-full:NetAssetsLiabilities>
+    <ifrs-full:CashAndCashEquivalents contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_b6641d92-c26f-496d-a300-3dc8952e9d05" unitRef="U_USD">18532000000</ifrs-full:CashAndCashEquivalents>
+    <bhp:BankOverdraftsAndShortTermDebt contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_f2b8598b-0f36-4f6c-9c08-a25018131008" unitRef="U_USD">0</bhp:BankOverdraftsAndShortTermDebt>
+    <ifrs-full:CashAndCashEquivalents contextRef="C_57617588-46db-4ea3-869d-f1b0ff25a00b" decimals="-6" id="F_d7cbba7c-70b8-4282-af23-c9b5fd4d4566" unitRef="U_USD">8867000000</ifrs-full:CashAndCashEquivalents>
+    <ifrs-full:CashAndCashEquivalents contextRef="C_49cdc364-4c8c-4a19-88d2-b6c4f3444a8d" decimals="-6" id="F_58384f44-06e1-4277-ae75-e2220b8e45bd" unitRef="U_USD">4000000</ifrs-full:CashAndCashEquivalents>
+    <ifrs-full:CashAndCashEquivalents contextRef="C_2de3fbb2-c5d5-4256-91f5-bdcc933c33dd" decimals="-6" id="F_106edb89-8d28-4249-9061-18b31d4dc6fd" unitRef="U_USD">5879000000</ifrs-full:CashAndCashEquivalents>
+    <ifrs-full:CashAndCashEquivalents contextRef="C_df0b92da-9844-407c-a69f-61af61610e06" decimals="-6" id="F_598011ff-4413-497f-b4ec-8724001ea3a8" unitRef="U_USD">28000000</ifrs-full:CashAndCashEquivalents>
+    <ifrs-full:CashAndCashEquivalents contextRef="C_627da3c2-6ead-4d59-8ff3-81bd4ea81178" decimals="-6" id="F_1af3f459-d076-4da6-844e-5a512c6baf95" unitRef="U_USD">3283000000</ifrs-full:CashAndCashEquivalents>
+    <ifrs-full:CashAndCashEquivalents contextRef="C_b9ddf53b-6319-4aa7-83db-cb237d551ca0" decimals="-6" id="F_bdf50e3b-d308-4792-ae3b-fa99bec10d3c" unitRef="U_USD">471000000</ifrs-full:CashAndCashEquivalents>
+    <ifrs-full:CashAndCashEquivalents contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_75c907c3-9030-454f-9ca2-ca11cf61203e" unitRef="U_USD">18532000000</ifrs-full:CashAndCashEquivalents>
+    <ifrs-full:Borrowings contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_949b0782-ed63-445b-9668-067584d7a10e" unitRef="U_USD">23625000000</ifrs-full:Borrowings>
+    <ifrs-full:LeaseLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_3967574e-90a6-4d22-a661-8c6236ee1985" unitRef="U_USD">3496000000</ifrs-full:LeaseLiabilities>
+    <ifrs-full:LeaseLiabilities contextRef="C_6ffce64b-f38d-41c9-a440-0fd0ad66980e" decimals="-6" id="F_a8f8783e-a6df-448e-a8e2-a93901a1fa3b" unitRef="U_USD">3496000000</ifrs-full:LeaseLiabilities>
+    <ifrs-full:RevenueFromInterest contextRef="C_fe862361-fe7a-4059-a1f3-7b447b31d395" decimals="-6" id="F_296cb5b5-6d78-44b7-aa77-dd702d9a30c6" unitRef="U_USD">573000000</ifrs-full:RevenueFromInterest>
+    <ifrs-full:FinanceIncome contextRef="C_fe862361-fe7a-4059-a1f3-7b447b31d395" decimals="-6" id="F_b13a115d-6d02-4ad2-b169-c49cae5ea953" unitRef="U_USD">604000000</ifrs-full:FinanceIncome>
+    <ifrs-full:OtherFinancialAssets contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_eea342fc-e0ce-4903-b1e6-0aa0c81b6461" unitRef="U_USD">1530000000</ifrs-full:OtherFinancialAssets>
+    <ifrs-full:CashAndCashEquivalents contextRef="C_8ba8897c-004f-4fbd-a4a7-f7a6ffcd0c51" decimals="-6" id="F_38baeff0-6b4b-4536-abe2-29e9ee793eda" unitRef="U_USD">18532000000</ifrs-full:CashAndCashEquivalents>
+    <ifrs-full:FinancialAssets contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_e115a884-448c-4400-a5ad-65f7065b8bf1" unitRef="U_USD">24634000000</ifrs-full:FinancialAssets>
+    <ifrs-full:OtherNonfinancialAssets contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_6de4a204-5736-4305-a50d-b20085e51639" unitRef="U_USD">96753000000</ifrs-full:OtherNonfinancialAssets>
+    <ifrs-full:Assets contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_e48cb367-a761-4f28-ae24-8d5b057f845a" unitRef="U_USD">121387000000</ifrs-full:Assets>
+    <ifrs-full:OtherFinancialLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_a3cc7a98-ad50-40d1-84b5-0827bdff4888" unitRef="U_USD">5923000000</ifrs-full:OtherFinancialLiabilities>
+    <bhp:BankOverdraftsAndShortTermDebt contextRef="C_10df8637-4c9e-4b29-8bbb-71dda9d7e216" decimals="-6" id="F_940b05f0-12e3-48ea-8b15-96b3cfc2dec9" unitRef="U_USD">0</bhp:BankOverdraftsAndShortTermDebt>
+    <ifrs-full:LoansReceived contextRef="C_10df8637-4c9e-4b29-8bbb-71dda9d7e216" decimals="-6" id="F_1c07d316-084e-431a-80e4-92030e3f602f" unitRef="U_USD">4534000000</ifrs-full:LoansReceived>
+    <ifrs-full:NotesAndDebenturesIssued contextRef="C_10df8637-4c9e-4b29-8bbb-71dda9d7e216" decimals="-6" id="F_62ba5912-6a16-473a-9814-8dc08b89d38b" unitRef="U_USD">18945000000</ifrs-full:NotesAndDebenturesIssued>
+    <ifrs-full:LeaseLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_b19e6a77-6c48-4e83-b450-cec2ae43974f" unitRef="U_USD">3496000000</ifrs-full:LeaseLiabilities>
+    <ifrs-full:OtherBorrowings contextRef="C_10df8637-4c9e-4b29-8bbb-71dda9d7e216" decimals="-6" id="F_a851059e-0f0a-45e5-9dde-b00241000e5e" unitRef="U_USD">146000000</ifrs-full:OtherBorrowings>
+    <ifrs-full:FinancialLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_87b34307-ca6a-46a6-aef6-370934b9dd5b" unitRef="U_USD">40583000000</ifrs-full:FinancialLiabilities>
+    <ifrs-full:OtherNonfinancialLiabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_b771713e-5792-4e61-9cab-7af7249eef87" unitRef="U_USD">24483000000</ifrs-full:OtherNonfinancialLiabilities>
+    <ifrs-full:Liabilities contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_40384dc5-bc75-4c2f-a11a-a1136c1e8688" unitRef="U_USD">65066000000</ifrs-full:Liabilities>
+    <ifrs-full:OtherFinancialLiabilities contextRef="C_b121b055-e18b-400d-b03c-0ad604664ed3" decimals="-6" id="F_7c858fa6-388f-4953-9fc3-5a4a18f581cb" unitRef="U_USD">4273000000</ifrs-full:OtherFinancialLiabilities>
+    <ifrs-full:Borrowings contextRef="C_efe20f63-160b-476c-a576-dd52438302f0" decimals="-6" id="F_f5efc086-9afb-4462-8b36-c635d6548866" unitRef="U_USD">200000000</ifrs-full:Borrowings>
+    <ifrs-full:NotesAndDebenturesIssued contextRef="C_57617588-46db-4ea3-869d-f1b0ff25a00b" decimals="-6" id="F_6d54f331-f13a-4105-9b7a-9e40af906565" unitRef="U_USD">14945000000</ifrs-full:NotesAndDebenturesIssued>
+    <ifrs-full:NotesAndDebenturesIssued contextRef="C_df0b92da-9844-407c-a69f-61af61610e06" decimals="-6" id="F_1b2913a2-ccdb-423f-9903-291c9d1bb6e0" unitRef="U_USD">1000000000</ifrs-full:NotesAndDebenturesIssued>
+    <ifrs-full:NotesAndDebenturesIssued contextRef="C_49cdc364-4c8c-4a19-88d2-b6c4f3444a8d" decimals="-6" id="F_0386fee2-771d-441b-8801-ceab4ba81604" unitRef="U_USD">3997000000</ifrs-full:NotesAndDebenturesIssued>
+    <ifrs-full:NotesAndDebenturesIssued contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_9cc166d9-a3df-4819-9ef3-b5f1f4da4cd6" unitRef="U_USD">19942000000</ifrs-full:NotesAndDebenturesIssued>
+    <ifrs-full:Borrowings contextRef="C_efe20f63-160b-476c-a576-dd52438302f0" decimals="-6" id="F_bfa51fe2-2153-439e-97b0-2ad2e11d609a" unitRef="U_USD">200000000</ifrs-full:Borrowings>
+    <ifrs-full:InvestmentAccountedForUsingEquityMethod contextRef="C_da59d8e8-aa05-4453-b34e-ce52b268444b" decimals="-6" id="F_7f478306-d15d-4188-bbce-c0c99760f21c" unitRef="U_USD">1821000000</ifrs-full:InvestmentAccountedForUsingEquityMethod>
+    <ifrs-full:InvestmentAccountedForUsingEquityMethod contextRef="C_581de009-4755-415b-b4c1-04a7fae34b17" decimals="-6" id="F_f0ff574f-f180-4f2f-bf67-f8206ddecf38" unitRef="U_USD">2593000000</ifrs-full:InvestmentAccountedForUsingEquityMethod>
+    <ifrs-full:InvestmentAccountedForUsingEquityMethod contextRef="C_eb41226d-bb00-49cf-984a-193e52f918e7" decimals="-6" id="F_02252592-ade5-460b-811f-82bbd407239c" unitRef="U_USD">4414000000</ifrs-full:InvestmentAccountedForUsingEquityMethod>
+    <ifrs-full:InvestmentAccountedForUsingEquityMethod contextRef="C_863affdf-e107-41fc-863a-a7f744983179" decimals="-6" id="F_7ed2d4f3-da4c-405d-8dd0-134b9f7a1f2d" unitRef="U_USD">1788000000</ifrs-full:InvestmentAccountedForUsingEquityMethod>
+    <ifrs-full:InvestmentAccountedForUsingEquityMethod contextRef="C_ede0653f-f6a1-48f4-8b48-241d39cbffef" decimals="-6" id="F_7c1b01ae-3728-4fbd-b7d9-8fc21ef33dc3" unitRef="U_USD">33000000</ifrs-full:InvestmentAccountedForUsingEquityMethod>
+    <ifrs-full:InvestmentAccountedForUsingEquityMethod contextRef="C_6f9620f2-abee-4ac0-a713-c6821ee68258" decimals="-6" id="F_775998c8-3775-4581-bcb8-c75ca3840ee9" unitRef="U_USD">0</ifrs-full:InvestmentAccountedForUsingEquityMethod>
+    <ifrs-full:InvestmentAccountedForUsingEquityMethod contextRef="C_9d101261-1595-4b5e-99ed-7e5a6bfa00a4" decimals="-6" id="F_bd0ec7c1-e827-4b45-b114-691c7c6c7164" unitRef="U_USD">2593000000</ifrs-full:InvestmentAccountedForUsingEquityMethod>
+    <ifrs-full:InvestmentAccountedForUsingEquityMethod contextRef="C_9c41ed60-2b70-4306-a3e1-98f050a096f7" decimals="-6" id="F_b537409c-ca82-4d77-8197-03019d3bb020" unitRef="U_USD">0</ifrs-full:InvestmentAccountedForUsingEquityMethod>
+    <ifrs-full:InvestmentAccountedForUsingEquityMethod contextRef="C_2456119b-a923-4260-b4d8-9312fe728cfa" decimals="-6" id="F_f32457a0-fc52-45b6-a578-62cb638028d3" unitRef="U_USD">4414000000</ifrs-full:InvestmentAccountedForUsingEquityMethod>
+    <ifrs-full:CashAndCashEquivalents contextRef="C_5f8dda43-62be-4ac1-a8f1-a5eb45f5867d" decimals="-6" id="F_313f63d0-e237-4d9f-8d0d-a86469ac6dbb" unitRef="U_USD">454000000</ifrs-full:CashAndCashEquivalents>
+    <ifrs-full:CashAndCashEquivalents contextRef="C_333a2933-f63e-4a5e-863f-f07767b8e637" decimals="-6" id="F_aae0a0ec-8007-4afb-8cb9-bdf3bce1a537" unitRef="U_USD">103000000</ifrs-full:CashAndCashEquivalents>
+    <ifrs-full:CurrentAssets contextRef="C_a79f208f-d54b-41b9-b02f-b0121b981955" decimals="-6" id="F_644a54f2-f76c-4b0e-a055-edfcc37d8226" unitRef="U_USD">2490000000</ifrs-full:CurrentAssets>
+    <ifrs-full:NoncurrentAssets contextRef="C_a79f208f-d54b-41b9-b02f-b0121b981955" decimals="-6" id="F_c03ad867-b7cc-410f-b88d-60e46cd29c94" unitRef="U_USD">26710000000</ifrs-full:NoncurrentAssets>
+    <ifrs-full:Assets contextRef="C_a79f208f-d54b-41b9-b02f-b0121b981955" decimals="-6" id="F_e3d94a8e-6c65-453c-b094-f2959b1137db" unitRef="U_USD">29200000000</ifrs-full:Assets>
+    </xbrl>

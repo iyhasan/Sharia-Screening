@@ -12,7 +12,7 @@ COMPLIANT_PAYLOAD = {
             "financials": {
                 "market_cap": 1000,
                 "interest_bearing_debt": 100,
-                "interest_bearing_deposits": 100, "interest_bearing_securities": 0,
+                "interest_bearing_deposits": 100, "interest_bearing_securities": 0, "finance_leases": 0,
                 "total_income": 1000,
                 "non_permissible_income": 10,
                 "total_assets": 1000,
