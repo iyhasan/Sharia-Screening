@@ -21,8 +21,8 @@ AAOIFI-based Sharia compliance screening tool. Provides a CLI and a Python libra
 
 ## Features
 - Sector/activity exclusions: an industry table keyed by SEC SIC code
-  (`sharia_screener/data/industry_classification.json`), keywords,
-  and a cited list of companies excluded by name (`sharia_screener/data/excluded_companies.json`)
+  (`sharia_screener/data/industry_classification.json`) and keywords. No company is excluded by
+  name: card networks such as Visa are excluded only by your own company reviews (below)
 - Labor Department industry codes, which can exclude or flag a company but never clear it
   ([docs/INDUSTRY-SOURCES.md](https://github.com/iyhasan/Sharia-Screening/blob/main/docs/INDUSTRY-SOURCES.md))
 - Your own readings of single companies where the SEC's code is too broad

@@ -138,7 +138,7 @@
       "variants": {
         "owner": {
           "value": "owner",
-          "description": "The owner's industry table and keyword list (industry_classification.json, excluded_companies.json).",
+          "description": "The owner's industry table and keyword list (industry_classification.json).",
           "citations": [
             {"key": "OWNER", "clause": "Sector coverage"},
             {"key": "OWNER", "clause": "No industry found"},

@@ -27,6 +27,9 @@ or tracker record they implement. Results carry `methodology_version`.
 
 - A failed check decides even while the business is unknown: `non_compliant` instead of
   `insufficient_data`, with the review flag `industry_unknown`.
+- No company is excluded by name any more. The seven that were (Visa, Mastercard, American Express,
+  Lockheed Martin, Elbit, Boeing, Caterpillar) are screened like any other unless your company
+  reviews exclude them (docs/COMPANY-REVIEWS.md). `excluded_companies.json` is gone.
 - A foreign filer's leases that no balance-sheet line shows are no longer counted as none: debt with
   leases is a range up to the lease liabilities in the notes, or has no high end when the data gives
   none (docs/ESTIMATES.md section 7). No ruling changed in the 661 stocks compared.

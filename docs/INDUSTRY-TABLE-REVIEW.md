@@ -11,9 +11,8 @@ SIC codes (SEC SIC code list, retrieved 2026-12-16). Every entry is
 44 mixed, 11 `review` (weapons) and 370 permitted. Six codes (2084, 2085, 3482, 3483, 3484, 3489) come from the 1987 SIC
 manual, not SEC's list, and say so in `origin`.
 
-Companies excluded by name (card networks, and weapons cited as contributing
-to genocide) are in `sharia_screener/data/excluded_companies.json`; their review
-sheet is `docs/EXCLUDED-COMPANIES-REVIEW.md`.
+No company is excluded by name since 0.5.0; a caller lists its own in company reviews
+(`docs/COMPANY-REVIEWS.md`).
 
 ## What the engine does today
 
