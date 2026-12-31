@@ -36,3 +36,34 @@ is the same mapping, or that mapping under `companies`.
 - Every entry is checked before the first screen. A missing or misspelt field raises
   `ValidationError`.
 - An approved entry can turn "unknown" into a pass. That judgment is yours, not the package's.
+
+## Citing a mixed company's prohibited sales
+
+An approved `mixed` entry without figures is screened on interest income and any prohibited segment
+the filing names. Sales of alcohol inside a grocery line are not counted. To count them, cite what
+the filing publishes:
+
+```python
+"prohibited_sales": {
+    "period_start": "2025-01-01",      # the fiscal year the figures are for
+    "period_end": "2025-12-31",
+    "lines": [{
+        "line": "Premium revenues, Commercial",
+        "amount": 31387000000,         # US dollars, never a float
+        "holds": "only",               # "only" prohibited sales, or "some"
+        "quote": "Commercial 31,387 34,416 29,050 (in millions)",
+        "url": "https://www.sec.gov/...",
+    }],
+    "covers_all": "...",               # optional: why no prohibited sales lie outside these lines
+}
+```
+
+- **Least:** the sum of the `only` lines. **Most:** the sum of all lines, and only with `covers_all`;
+  without it there is no upper bound and the entry cannot help a stock pass.
+- Both are added to interest income. The 5% check passes or fails only if both ends agree;
+  otherwise the result is `insufficient_data`.
+- The figures count only for the exact income period they cite. In another year an approved entry
+  gives `insufficient_data` until they are read again.
+- A `proposed` entry can fail a stock on its `only` lines. It never helps one pass.
+- Cite lines that do not overlap. The quote must show the amount, and the address must be a `.gov`
+  site. Anything else raises `ValidationError`.

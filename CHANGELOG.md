@@ -3,6 +3,15 @@
 Methodology changes are listed with the decision point (`sharia_screener/data/rulings.json`)
 or tracker record they implement. Results carry `methodology_version`.
 
+## Unreleased
+
+### Added
+
+- `prohibited_sales` in a `mixed` company review: the prohibited sales, or a wider line that holds
+  them, as the company's own filing publishes them. They count toward the 5% income check as an
+  exact figure or a range, for the cited period only. A proposed entry can only fail a stock.
+  Entries without the field behave as before (docs/COMPANY-REVIEWS.md).
+
 ## 0.4.0 (2026-12-31)
 
 ### Changed
