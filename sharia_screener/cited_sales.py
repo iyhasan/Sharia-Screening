@@ -131,4 +131,7 @@ def apply(financials, cited: dict):
     return replace(
         financials, non_permissible_income=None, non_permissible_income_floor=low or None,
         non_permissible_income_coverage="unknown", unknown_reasons=reasons, estimation_notes=notes,
-        ranges={**financials.ranges, "non_permissible_income": whole})
+        ranges={**financials.ranges, "non_permissible_income": whole},
+        # The provider's estimate knows nothing of these sales. With no upper bound for them it bounds nothing.
+        estimates={} if most is None else {
+            name: FigureRange(low, max(low, e.high + most), f"{e.why}; {why}") for name, e in financials.estimates.items()})

@@ -89,6 +89,10 @@ LIMIT_POINTS = {
 TOTAL_ASSETS_CITATION = f"{load_rulebook()['sources']['ALBILAD']['name']} rule 505, p. 154 (total assets)"
 
 # The scope variants that add a part to the provider's figure, by the part they add.
+# What the estimate of unreported interest is multiplied by (undisclosed_interest). An amount to give
+# away always takes the larger one: too little is the worse mistake.
+ESTIMATE_MARGINS = {"fed_rates": 1, "fed_rates_doubled": 2}
+GIVEN_AWAY_MARGIN = 2
 SCOPE_PARTS = {
     "borrowings_and_finance_leases": "finance_leases",
     "cash_plus_interest_bearing_securities": "interest_bearing_securities",
@@ -383,16 +387,29 @@ class ScreenEngine:
         return dataclasses.replace(financials, **changes, unknown_reasons=reasons, estimation_notes=notes)
 
     def _undisclosed_interest(self, financials):
-        """The provider's high estimate as the range of an income the filing leaves unknown, where the ruling allows it."""
+        """The provider's estimate as the range of an income the filing leaves unknown, times the ruling's margin.
+
+        `estimates` then holds the amount to give away, always at the larger margin."""
         estimate = financials.estimates.get("non_permissible_income")
-        if (self.rulings.value("undisclosed_interest") != "high_estimate" or estimate is None
-                or financials.non_permissible_income is not None):
-            return financials
+        margin = ESTIMATE_MARGINS.get(self.rulings.value("undisclosed_interest"))
+        if margin is None or estimate is None or financials.non_permissible_income is not None:
+            return replace(financials, estimates={}) if financials.estimates else financials
+
         proved = financials.ranges.get("non_permissible_income")
-        if proved is not None and proved.high is not None and proved.high <= estimate.high:
-            return financials
-        return replace(financials, ranges={**financials.ranges, "non_permissible_income": estimate},
-                       estimation_notes=[*financials.estimation_notes, f"non_permissible_income: {estimate.why}"])
+        if proved is not None and proved.low > estimate.low:
+            estimate = replace(estimate, low=proved.low, high=max(proved.low, estimate.high))
+
+        def times(n):
+            why = estimate.why + (f"; the estimated part is multiplied by {n} as a margin" if n != 1 else "")
+            return FigureRange(estimate.low, estimate.low + n * (estimate.high - estimate.low), why)
+
+        used, give = times(margin), times(GIVEN_AWAY_MARGIN)
+        if proved is not None and proved.high is not None:
+            if proved.high <= used.high:
+                return replace(financials, estimates={})
+            give = min(give, proved, key=lambda r: r.high)
+        return replace(financials, ranges={**financials.ranges, "non_permissible_income": used}, estimates={"given_away": give},
+                       estimation_notes=[*financials.estimation_notes, f"non_permissible_income: {used.why}"])
 
     def _named_rights(self, ticker: str, financials):
         """tangible_assets with patents, brands, licenses and software, where the ruling counts them."""
@@ -461,15 +478,19 @@ class ScreenEngine:
 
     def _most_owed(self, financials, shares_held) -> dict:
         """Purification of a stock whose non-permissible income is known only to be at most a figure."""
-        most = financials.ranges["non_permissible_income"].high
+        estimated = financials.estimates.get("given_away")
+        most = (estimated or financials.ranges["non_permissible_income"]).high
         methods = share_count_methods(
             replace(financials, non_permissible_income=most), financials.outstanding_shares is not None, shares_held)
         basis = methods[self.rulings.value("purification_share_basis")]
         percentage = (most / financials.total_income * 100).quantize(Decimal("0.01"), rounding=ROUND_UP)
         return {
             "status": "maximum",
-            "reason": f"the exact amount is unknown; at most {percentage}% of income and "
-                      f"{basis['wash_amount_per_share'] or 'an unknown amount'} per share is to be given away",
+            "reason": ("the company does not report its interest income; estimated on the high side at "
+                       if estimated else "the exact amount is unknown; at most ")
+                      + f"{percentage}% of income and {basis['wash_amount_per_share'] or 'an unknown amount'} per share"
+                      + ("" if estimated else " is to be given away"),
+            "estimated": bool(estimated),
             "maximum": {
                 "non_permissible_income": most,
                 "wash_percentage": percentage,
@@ -543,6 +564,8 @@ class ScreenEngine:
             ]
             if failed and not (result.compliant and result.headline_basis == "either_may_pass"):
                 lines.append("Failed by: " + "; ".join(failed) + ".")
+        if result.estimated_inputs:
+            lines.append("ESTIMATED, not reported by the company: " + ", ".join(result.estimated_inputs) + ".")
         for d in result.decided_from_range:
             lines.append(
                 f"Decided from a range: {d['check']} ({d['method']}) {d['status']}, {d['input']} between {d['low']} and "
@@ -1184,6 +1207,7 @@ class ScreenEngine:
             non_permissible_income_coverage=getattr(financials, "non_permissible_income_coverage", ""),
             market_cap_basis=market_cap_basis,
             decided_from_range=decided_from_range,
+            estimated_inputs=["non_permissible_income"] if compliant and financials.estimates else [],
         )
         market_note = " " + market_cap_history.describe(market_cap_basis)
         result.report = self._report(result) + period_note + market_note + self._industry_note(industry_matches)

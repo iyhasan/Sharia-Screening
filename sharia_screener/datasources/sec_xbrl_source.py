@@ -406,7 +406,7 @@ class SecXbrlSource:
             "balance_figures": {t: v for t in facts if (v := self._instant(facts, [t], balance_date)) is not None},
             "shares_outstanding": shares_outstanding,
             "interest_income_detail": interest,
-            "most_held": interest_estimate.most_held(
+            "held": interest_estimate.held(
                 facts, fy_start, balance_date, lambda tag, on: self._instant(facts, [tag], on)),
             "as_of": as_of,
             "balance_sheet_date": balance_date,

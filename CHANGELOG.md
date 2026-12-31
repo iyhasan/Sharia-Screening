@@ -17,7 +17,7 @@ or tracker record they implement. Results carry `methodology_version`.
 - Profile `owner_lenient`, the project's own looser set beside the default: patents, brands,
   licenses and software count as real assets (`tangible_scope=physical_and_named_rights`), debt and
   deposits may pass against market cap or total assets (`headline_basis=either_may_pass`), and
-  interest income a filing does not give is estimated high (`undisclosed_interest=high_estimate`).
+  the interest estimate below has no added margin (`undisclosed_interest=fed_rates`).
   Defaults do not change (docs/ESTIMATES.md section 9).
 - `screen_fund` and `--fund` list what an ETF holds, from its latest SEC Form N-PORT, with each
   stock's ruling and the weight that is compliant, non-compliant, unknown or not a stock. No verdict
@@ -25,6 +25,11 @@ or tracker record they implement. Results carry `methodology_version`.
 
 ### Changed
 
+- Interest income a filing does not give is estimated instead of ending in `insufficient_data`: all
+  its cash and investments at the Federal Reserve's highest rate of each month, doubled
+  (`undisclosed_interest=fed_rates_doubled`). It can pass the income check, never fail it. The result
+  lists it in the new `estimated_inputs`, and the amount to give away is marked `estimated`.
+  `stay_unknown` restores the old behaviour (docs/ESTIMATES.md section 10).
 - A failed check decides even while the business is unknown: `non_compliant` instead of
   `insufficient_data`, with the review flag `industry_unknown`.
 - No company is excluded by name any more. The seven that were (Visa, Mastercard, American Express,

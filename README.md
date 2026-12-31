@@ -211,7 +211,7 @@ default) is the owner's rulings of 2026-12-17, 2026-12-23, 2026-12-30 and 2026-1
 | `purification_gains` | `none`; `average_interest_pct`† |
 | `purification_share_basis` | `equal_weight`, `normalized` (the other is always reported beside it) |
 | `unclear_figures` | `decide_from_range`, `stay_unknown` |
-| `undisclosed_interest` | `stay_unknown`, `high_estimate` |
+| `undisclosed_interest` | `fed_rates_doubled`, `fed_rates`, `stay_unknown` |
 | `unknown_data` | `unknown_is_not_zero` |
 
 † **Unsupported**: the position needs data the providers do not give, or a definition

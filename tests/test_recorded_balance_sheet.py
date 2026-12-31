@@ -73,7 +73,7 @@ def test_msft_deposits_pass_even_if_every_long_term_investment_counts(unified):
     known = result.screens["deposits"]["range"]
     assert result.screens["deposits"]["status"] == "pass"
     assert known["low"] < known["high"] and "LongTermInvestments 37808000000" in known["why"]
-    assert {(d["check"], d["method"]) for d in result.decided_from_range} == {
+    assert {(d["check"], d["method"]) for d in result.decided_from_range if d["check"] == "deposits"} == {
         ("deposits", "total_assets_method"), ("deposits", "market_cap_method")}
 
 
