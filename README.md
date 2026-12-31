@@ -76,6 +76,12 @@ data source fails gets `"status": "insufficient_data"`, never a verdict, with a 
 code (`missing_required_data`, `data_source_error` or `invalid_source_data`) and the
 names of any missing inputs in `missing_inputs`.
 
+### Funds and ETFs
+```bash
+sharia-screener --provider unified --fund SPUS --max-stocks 25
+```
+Lists what the fund held in its latest report to the SEC (Form N-PORT), the ruling of each stock, and the weight that is compliant, non-compliant, unknown or not a stock. It gives no verdict on the fund. `--max-stocks` screens only the largest; the rest are counted as unknown. In Python: `screen_fund("SPUS", UnifiedProvider(), max_stocks=25)`. See `docs/ETFS.md`.
+
 ### Unknown inputs
 
 An input the data source does not report (for example interest income a filer does
