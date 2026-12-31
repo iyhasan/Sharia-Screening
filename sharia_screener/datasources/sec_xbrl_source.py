@@ -92,15 +92,17 @@ class SecXbrlSource:
         self.user_agent = user_agent
         self._ticker_map = None
 
-    def _fetch_text(self, url: str) -> str:
+    def _fetch_bytes(self, url: str) -> bytes:
         req = urllib.request.Request(url, headers={"User-Agent": self.user_agent})
         try:
             with urllib.request.urlopen(req, timeout=self.TIMEOUT_SECONDS) as resp:
-                body = resp.read()
+                return resp.read()
         except self._NETWORK_ERRORS as exc:
             raise UpstreamDataError(f"SEC request failed: {url}") from exc
+
+    def _fetch_text(self, url: str) -> str:
         try:
-            return body.decode("utf-8")
+            return self._fetch_bytes(url).decode("utf-8")
         except UnicodeDecodeError as exc:
             raise UpstreamDataError(f"Invalid response from SEC (not UTF-8): {url}") from exc
 
