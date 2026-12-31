@@ -3,6 +3,14 @@
 Methodology changes are listed with the decision point (`sharia_screener/data/rulings.json`)
 or tracker record they implement. Results carry `methodology_version`.
 
+## Unreleased
+
+### Fixed
+
+- Annual income was missing (CRWD, VLO) or years old (TJX, DUK) for filers that tag their
+  revenue as `RevenueFromContractWithCustomerIncludingAssessedTax` or
+  `RegulatedAndUnregulatedOperatingRevenue`; both are now read, after `Revenues`.
+
 ## 0.2.0 (2026-12-24)
 
 In development: versions start with 0 until the methodology is signed off. This replaces

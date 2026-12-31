@@ -145,3 +145,29 @@ def test_shares_outstanding_read_from_dei():
     # Cover page of MSFT's 10-Q for the quarter to 2026-09-30.
     assert financials_for(fixture("msft"))["shares_outstanding"] == Decimal("7426194552")
     assert financials_for(fixture("aapl"))["shares_outstanding"] == Decimal("14532182000")
+
+
+def test_revenue_tagged_including_assessed_tax_is_the_annual_income():
+    # CRWD (10-K for 2026-01-31), VLO and TJX tag their revenue line only this way.
+    fin = financials_for(gaap_payload(
+        RevenueFromContractWithCustomerIncludingAssessedTax=[annual("2025-07-01", "2026-06-30", 4812)],
+        Revenues=[annual("2014-07-01", "2015-06-30", 100)],
+    ))
+    assert fin["total_income"] == Decimal("4812")
+    assert fin["income_period_end"] == "2026-06-30"
+
+
+def test_total_operating_revenue_wins_over_the_contract_part():
+    # DUK 2025: 32,237m in all, of which 31,741m is from contracts with customers.
+    period = ("2025-07-01", "2026-06-30")
+    fin = financials_for(gaap_payload(
+        RevenueFromContractWithCustomerIncludingAssessedTax=[annual(*period, 31741)],
+        RegulatedAndUnregulatedOperatingRevenue=[annual(*period, 32237)],
+    ))
+    assert fin["total_income"] == Decimal("32237")
+    # HUM tags its services revenue this way beside Revenues.
+    fin = financials_for(gaap_payload(
+        RevenueFromContractWithCustomerIncludingAssessedTax=[annual(*period, 5833)],
+        Revenues=[annual(*period, 129000)],
+    ))
+    assert fin["total_income"] == Decimal("129000")

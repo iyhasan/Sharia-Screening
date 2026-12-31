@@ -14,6 +14,15 @@ from sharia_screener.exceptions import ConfigurationError, UpstreamDataError
 
 ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A"}
 
+# Total revenue; on an equal period end the earlier tag wins. docs/ESTIMATES.md section 4.
+REVENUE_TAGS = [
+    "Revenues",
+    "RegulatedAndUnregulatedOperatingRevenue",
+    "SalesRevenueNet",
+    "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "RevenueFromContractWithCustomerIncludingAssessedTax",
+]
+
 # Real (physical) assets for the tangible-asset screen; see docs/ESTIMATES.md section 3.
 PROPERTY_TAGS = [
     "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization",
@@ -240,11 +249,7 @@ class SecXbrlSource:
 
         revenue = self._select(
             facts,
-            [
-                "Revenues",
-                "SalesRevenueNet",
-                "RevenueFromContractWithCustomerExcludingAssessedTax",
-            ],
+            REVENUE_TAGS,
             self._is_annual,
         )
         total_income = Decimal(str(revenue["val"])) if revenue else None
