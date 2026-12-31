@@ -19,6 +19,9 @@ or tracker record they implement. Results carry `methodology_version`.
   deposits may pass against market cap or total assets (`headline_basis=either_may_pass`), and
   interest income a filing does not give is estimated high (`undisclosed_interest=high_estimate`).
   Defaults do not change (docs/ESTIMATES.md section 9).
+- `screen_fund` and `--fund` list what an ETF holds, from its latest SEC Form N-PORT, with each
+  stock's ruling and the weight that is compliant, non-compliant, unknown or not a stock. No verdict
+  is given on the fund. `--max-stocks` and `known` limit how many stocks are screened (docs/ETFS.md).
 
 ### Changed
 
