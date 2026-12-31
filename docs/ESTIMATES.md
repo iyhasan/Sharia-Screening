@@ -160,6 +160,8 @@ No tangible assets figure from SEC means unknown (section 5).
 
 **Rationale:** Taking each tag's latest value independently mixed quarters with years and added overlapping totals (e.g. `LongTermDebt` + `LongTermDebtCurrent`). When a figure can't be determined consistently, the SEC source returns `None` rather than a guess.
 
+**Reports the feed lacks.** For some companies companyfacts runs one or two quarters behind. When SEC's list of filings has a 10-K or 10-Q for a later period than the feed's last total assets, each such report's own XBRL is read and added, and `estimation_notes` names it. Only figures for the whole company are added.
+
 ## 4a) Share-count methods: equal weight and normalized
 **Goal:** Purification per share that is right for each class of a multi-class issuer (owner ruling 2026-12-17: support both methods).
 

@@ -11,6 +11,11 @@ or tracker record they implement. Results carry `methodology_version`.
   report (docs/ESTIMATES.md section 8). Anthropic (ANT) is `non_compliant` instead of
   `insufficient_data`: interest income was 9.4% of 2025 revenue.
 
+### Fixed
+
+- Reports missing from SEC's data feed are read from the filings. Of 22 stocks that were one or two
+  quarters behind (Duke, NextEra, Ross), all now use the latest quarter; no verdict changed.
+
 ## 0.4.0 (2026-12-31)
 
 ### Changed
