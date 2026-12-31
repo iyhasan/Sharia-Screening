@@ -106,6 +106,7 @@ Whether a `lower_bound` (or `complete` in the sense above) may support a complia
 | | `MineralPropertiesNet` | mineral properties, net |
 | | `PropertyPlantAndEquipmentExcludingLessorAssetUnderOperatingLeaseAfterAccumulatedDepreciation` | PP&E net, without equipment leased out to customers (GM) |
 | Inventory | `InventoryNet`, else `InventoryNetOfAllowancesCustomerAdvancesAndProgressBillings` | inventory net of reserves (the second, used by GHC, is also net of customer advances) |
+| | `InventoryRealEstate`, `InventoryOperativeBuilders` | homebuilders' land and houses for sale, as one total; the largest inventory figure counts, never a sum |
 | Operating‑lease ROU | `OperatingLeaseRightOfUseAsset` | operating‑lease right‑of‑use assets |
 
 **Property on a line of the filer's own.** Some balance sheets give property only under the filer's own tag or split by a dimension, which companyfacts drops. `sharia_screener/data/filed_figures.json` lists them by hand; the figure is read from the 10‑K or 10‑Q of the balance‑sheet date and used only while the identities listed with it hold in that filing:
@@ -125,6 +126,7 @@ Gross PP&E less accumulated depreciation is not used as a general rule: of 3,087
 - **Missing data:**
   - No property tag at the balance‑sheet date: tangible assets are **unknown**. Every operating company has some PP&E, so a missing tag means a tag the screener does not read, not zero.
   - No inventory or no operating‑lease ROU tag at that date: **counted as none**, with a note (`no inventory reported, counted as none`). A software company has no inventory line and a company without leases has no ROU line. Counting them as none can only understate tangible assets. This is a judgement call, recorded as an open question on the "Tangible assets composition" rule.
+  - Parts of a homebuilder's inventory without a total (`InventoryHomesUnderConstruction`, `InventoryLandHeldForSale` and the like): **unknown**, not none, and checked as a range (section 6).
   - A component reported at that date with conflicting values is **unknown**, not none.
 - Biological assets and timber have no general us‑gaap tag here; filers under IFRS (20‑F) are not covered by this tag set.
 
@@ -220,7 +222,7 @@ When SEC debt is unknown and no range settles it (section 6), the result is `ins
 | Debt | The debt lines of the balance sheet, or one debt tag where the balance sheet shows none for that part, or the tags read when they may not be all (section 4b, rule 8); reported finance leases come off a line that may hold them. 0 with no debt tag | Total liabilities less the balance-sheet lines that by definition hold no borrowing (`ranges.not_debt`) |
 | Securities | The current investment line; 0 for long-term investments that are not split | Every investment line and tag added up, even where one may hold another; a line under the filer's own tag gets all of its total that the lines beside it do not explain |
 | Non-permissible income | Prohibited segment revenue | That plus the wider income line, under the conditions below |
-| Tangible assets, only with no property tag | Inventory and operating-lease right-of-use assets | Total assets less the lines that are never physical (`ranges.not_real_assets`) |
+| Tangible assets, with no property figure or only parts of the inventory | The property, inventory and operating-lease right-of-use assets that are reported | Total assets less the lines that are never physical (`ranges.not_real_assets`) |
 
 **Why the high end of debt holds.** Debt is a liability, so it cannot exceed total liabilities less what is not debt. "Total" is the larger of `Liabilities` and the balance-sheet total less the smallest equity figure. "Other liabilities" and disposal-group lines are never taken off, as they may hold debt. Accrued liabilities are taken off only beside debt lines for all current debt: FedEx puts 2,051m of current debt inside its accrued liabilities. Adding up the known debt tags would not be a bound: Deere's 40,612m of long-term debt is under `de_LongTermDebtAndFinanceLeasesNoncurrent`.
 
@@ -254,7 +256,7 @@ Code: `foreign_filings.py`, `ifrs_statements.py`, `statement_lines.py`, `currenc
 - "Other financial liabilities", hedging and fair-value lines are cleared only when the filer's own `ifrs-full:Borrowings` total equals the borrowings lines read. Liabilities held for sale are never cleared.
 - **Leases:** IFRS 16 has one kind of lease, so all lease liabilities are treated as finance leases are (`debt_scope`). Leases inside a borrowings line with no filed split count as debt, which is stricter.
 - **Securities** follow the same rule: an unsplit "other financial assets" line makes them unknown. **Restricted cash** on its own line counts as cash.
-- **Tangible assets** are property, investment property, right-of-use assets and inventory. Royalty and stream interests, exploration assets and concession assets are left unclear.
+- **Tangible assets** are property, ships, investment property, right-of-use assets and inventory. Royalty and stream interests, exploration assets and concession assets are left unclear.
 - **Interest income** is `RevenueFromInterest` or another interest-only tag. It is unknown when interest-only figures disagree, or when cash interest received is over 1.25 times it. `FinanceIncome` may hold dividends and gains, so it is only named as a rough upper bound.
 
 **us-gaap foreign filers.** Debt is unknown unless a tag totals the long-term debt. Alibaba's companyfacts show 55,861m yuan of convertible notes; the 193,159m of bank borrowings and senior notes are under its own tags.

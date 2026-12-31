@@ -43,6 +43,13 @@ PROPERTY_TAGS = [
     "PropertyPlantAndEquipmentExcludingLessorAssetUnderOperatingLeaseAfterAccumulatedDepreciation",
 ]
 INVENTORY_TAGS = ["InventoryNet", "InventoryNetOfAllowancesCustomerAdvancesAndProgressBillings"]
+# Homebuilders' land and houses for sale, each a total of the parts below.
+REAL_ESTATE_INVENTORY_TAGS = ["InventoryRealEstate", "InventoryOperativeBuilders"]
+# Parts alone show that there is inventory, but not how much.
+REAL_ESTATE_INVENTORY_PARTS = [
+    "InventoryHomesUnderConstruction", "InventoryRealEstateLandAndLandDevelopmentCosts",
+    "InventoryLandHeldForDevelopmentAndSale", "InventoryLandHeldForSale", "InventoryOperativeBuildersOther",
+]
 OPERATING_ROU_TAGS = ["OperatingLeaseRightOfUseAsset"]
 
 # Interest income, read for revenue's annual period; docs/ESTIMATES.md section 2.
@@ -210,8 +217,18 @@ class SecXbrlSource:
                                   notes: list) -> tuple[Optional[Decimal], list[str]]:
         """Tangible assets from a property figure: plus inventory and operating-lease ROU at the same date."""
         total, parts = prop, [label]
-        for label, tags in (("inventory", INVENTORY_TAGS), ("operating-lease ROU", OPERATING_ROU_TAGS)):
+        # One inventory figure may hold the other, so the largest counts, as with property.
+        built = {t: v for t in REAL_ESTATE_INVENTORY_TAGS if (v := self._instant(facts, [t], on)) is not None}
+        homes = max(built, key=built.get, default=None)
+        inventory = INVENTORY_TAGS
+        if homes and built[homes] > (self._instant(facts, INVENTORY_TAGS, on) or 0):
+            inventory = [homes]
+        for label, tags in (("inventory", inventory), ("operating-lease ROU", OPERATING_ROU_TAGS)):
             value = self._instant(facts, tags, on)
+            if value is None and label == "inventory":
+                part = next((t for t in REAL_ESTATE_INVENTORY_TAGS + REAL_ESTATE_INVENTORY_PARTS if self._dated(facts, t, on)), None)
+                if part:
+                    return None, [f"tangible_assets unknown: {part} is reported without one total of the inventory"]
             if value is None:
                 dated = any(
                     not e.get("start") and e.get("end") == on

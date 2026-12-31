@@ -53,6 +53,10 @@ or tracker record they implement. Results carry `methodology_version`.
   there is no other debt (docs/ESTIMATES.md section 4b, rule 8).
 - A us-gaap 20-F or 40-F filer's debt is unknown when no tag totals its long-term debt.
   Alibaba's convertible notes alone would have been read as all its debt.
+- Homebuilders' land and houses were counted as no inventory, so DHI failed the tangible-assets
+  minimum at 2.00%. `InventoryRealEstate` and `InventoryOperativeBuilders` are now read, and parts
+  of such inventory without a total are unknown, not none.
+- A foreign shipping company's ships (`ifrs-full:Ships`) count as property.
 - Annual income was missing (CRWD, VLO) or years old (TJX, DUK) for filers that tag their
   revenue as `RevenueFromContractWithCustomerIncludingAssessedTax` or
   `RegulatedAndUnregulatedOperatingRevenue`; both are now read, after `Revenues`.

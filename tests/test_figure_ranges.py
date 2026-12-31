@@ -179,6 +179,12 @@ def test_tangible_assets_run_from_the_known_real_assets_to_all_that_may_be_physi
     assert bounds(tangible_range(known, [])) == (150, 1000)
 
 
+def test_parts_of_an_inventory_count_at_the_low_end_with_the_property():
+    known = figures(Assets=1000, PropertyPlantAndEquipmentNet=200, FinanceLeaseRightOfUseAsset=60,
+                    InventoryHomesUnderConstruction=150, InventoryLandHeldForSale=40)
+    assert bounds(tangible_range(known, [])) == (350, 1000)
+
+
 @pytest.mark.parametrize("captions, gross", [
     (["Interest income", "Interest and Other Income"], True),  # Fastenal
     (["Interest income and other, net"], False),  # Costco

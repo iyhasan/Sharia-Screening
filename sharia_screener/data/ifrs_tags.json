@@ -92,6 +92,7 @@
     "ifrs-full:ShorttermDepositsNotClassifiedAsCashEquivalents": ["securities", "short-term deposits"],
     "ifrs-full:PropertyPlantAndEquipment": ["property", "property, plant and equipment, net"],
     "ifrs-full:PropertyPlantAndEquipmentIncludingRightofuseAssets": ["property", "property, plant and equipment with right-of-use assets"],
+    "ifrs-full:Ships": ["property", "ships used in operations, a class of property, plant and equipment"],
     "ifrs-full:InvestmentProperty": ["property", "investment property"],
     "ifrs-full:RightofuseAssets": ["right_of_use", "right-of-use assets on their own line"],
     "ifrs-full:Inventories": ["inventory", "inventories, current"],

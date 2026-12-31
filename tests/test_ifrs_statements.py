@@ -48,6 +48,10 @@ def test_borrowings_leases_and_real_assets_are_read_from_a_sheet_that_adds_up():
     assert found["tangible_assets"] == 750
 
 
+def test_ships_are_property():
+    assert read(assets={**ASSETS, "PropertyPlantAndEquipment": 5, "Ships": 595})["tangible_assets"] == 750
+
+
 def test_a_borrowing_the_list_of_lines_leaves_out_is_caught_by_the_total():
     # 200 of borrowings are listed, but the liabilities add up only with another 100.
     owed = {"LongtermBorrowings": 200, "TradeAndOtherCurrentPayables": 100}

@@ -12,6 +12,8 @@ from typing import Optional
 
 from sharia_screener.datasources.balance_sheet import LEASE_CELLS, tag_table
 from sharia_screener.datasources.filing_linkbase import LIABILITIES_AND_EQUITY
+from sharia_screener.datasources.sec_xbrl_source import (
+    INVENTORY_TAGS, OPERATING_ROU_TAGS, PROPERTY_TAGS, REAL_ESTATE_INVENTORY_PARTS, REAL_ESTATE_INVENTORY_TAGS)
 from sharia_screener.models import FigureRange
 
 ZERO = Decimal("0")
@@ -235,15 +237,15 @@ def securities_range(figures: dict, sheets: list) -> FigureRange:
 
 
 def tangible_range(figures: dict, sheets: list) -> Optional[FigureRange]:
-    """Real assets when no property figure can be read: at least inventory and right-of-use
-    assets, at most total assets less the balance-sheet lines that are never physical."""
+    """Real assets when property or inventory cannot be read: at least the property, inventory and
+    right-of-use assets that can, at most total assets less the balance-sheet lines that are never physical."""
     if "Assets" not in figures:
         return None
     known = {}
-    for tags in (("InventoryNet", "InventoryNetOfAllowancesCustomerAdvancesAndProgressBillings"),
-                 ("OperatingLeaseRightOfUseAsset",)):
-        tag = next((t for t in tags if figures.get(t, ZERO) > 0), None)
-        if tag:
+    # Tags of one kind can hold each other, so the largest counts, never their sum.
+    for tags in (PROPERTY_TAGS, INVENTORY_TAGS + REAL_ESTATE_INVENTORY_TAGS + REAL_ESTATE_INVENTORY_PARTS, OPERATING_ROU_TAGS):
+        tag = max(tags, key=lambda t: figures.get(t, ZERO))
+        if figures.get(tag, ZERO) > 0:
             known[tag] = figures[tag]
     not_real = tag_table()["ranges"]["not_real_assets"]
     left_out = _smallest([_face_lines(s, "Assets", lambda line, _: line in not_real, figures) for s in sheets])
