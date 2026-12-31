@@ -11,7 +11,7 @@ from decimal import Decimal
 from typing import Optional
 
 from sharia_screener import market_cap_history as history
-from sharia_screener.datasources import currency, depositary_receipts, ifrs_statements
+from sharia_screener.datasources import balance_sheet, currency, depositary_receipts, ifrs_statements
 from sharia_screener.datasources.sec_filing_source import SecFilingSource
 from sharia_screener.datasources.sec_xbrl_source import FOREIGN_ANNUAL_FORMS, SecXbrlSource
 from sharia_screener.datasources.yfinance_source import YFinanceSource
@@ -23,6 +23,26 @@ from sharia_screener.models import Financials, ShareClasses
 # ratio or a missing share class moves it far more.
 COUNT_TOLERANCE = Decimal("0.10")
 _HISTORY_MARGIN = timedelta(days=history.SHARE_COUNT_MAX_AGE_DAYS + history.PRICE_LOOKBACK_DAYS)
+
+
+def _with_whole_debt_only(sec_fin: dict) -> dict:
+    """us-gaap figures with the debt unknown unless a tag totals the long-term debt.
+
+    Foreign filers often put borrowings under their own tags, which companyfacts leaves out:
+    Alibaba's convertible notes are tagged as such, its larger bank borrowings and senior
+    notes are not.
+    """
+    if sec_fin.get("interest_bearing_debt") is None:
+        return sec_fin
+    concepts = balance_sheet.tag_table()["debt"]["concepts"]
+    components = sec_fin["debt_components"]
+    # A part got by subtraction is named "total - known part".
+    read = [concepts[tag.split(" - ")[0]] for tag, _ in components]
+    if any(c["level"] == "total" and "long_term_noncurrent" in c["cells"] for c in read):
+        return sec_fin
+    named = ", ".join(f"{tag} {value}" for tag, value in components) or "none"
+    problem = f"the debt tags read ({named}) give no total of long-term debt, so other debt may be left out"
+    return {**sec_fin, "interest_bearing_debt": None, "finance_leases": None, "debt_problem": problem}
 
 
 class ForeignFilings:
@@ -56,7 +76,7 @@ class ForeignFilings:
             return sec_fin  # noted where the share count is read; companyfacts holds no current IFRS figure
         annual, latest = self._ifrs(ticker)
         if annual is None:
-            return sec_fin
+            return _with_whole_debt_only(sec_fin) if self.annual(ticker) else sec_fin
         return ifrs_statements.figures(annual, latest, self.filings.calculation_linkbases(latest))
 
     def in_usd(self, sec_fin: dict) -> tuple:

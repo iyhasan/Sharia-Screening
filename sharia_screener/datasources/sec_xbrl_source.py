@@ -307,6 +307,7 @@ class SecXbrlSource:
             "finance_leases": debt.finance_leases,
             "debt_notes": debt.notes,
             "debt_problem": debt.problem,
+            "debt_components": debt.components,
             "cash_equivalents": cash,
             "interest_bearing_securities": securities,
             "securities_notes": securities_notes,

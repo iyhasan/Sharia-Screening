@@ -1,11 +1,14 @@
 """Foreign filers end to end, from recorded filings (tests/fixtures/foreign/)."""
+from datetime import date
 from decimal import Decimal
+from types import SimpleNamespace
 
 import pytest
 
 import recorded_foreign
 from sharia_screener import screen_ticker
 from sharia_screener.datasources.cover_page import Listing
+from sharia_screener.datasources.foreign_filings import _with_whole_debt_only
 from sharia_screener.datasources.sec_filing_source import SecFilingSource
 from sharia_screener.providers.unified_provider import UnifiedProvider
 
@@ -16,6 +19,11 @@ def served(monkeypatch):
         return recorded_foreign.patch_network(monkeypatch, ticker), UnifiedProvider("Test test@example.com")
 
     return serve
+
+
+def market_cap(ticker, provider):
+    figures = SimpleNamespace(balance_sheet_date=date(2026, 3, 31))
+    return provider.foreign.market_cap(ticker, "statement_date", figures, date(2026, 12, 30))
 
 
 def screen(ticker, provider):
@@ -87,9 +95,7 @@ def test_a_receipt_with_no_filed_ratio_gives_no_market_cap(served, monkeypatch):
         return filing
 
     monkeypatch.setattr(SecFilingSource, "_load", without_ratio)
-    result = screen("BABA", provider)
-    assert result.market_cap_basis["value"] is None
-    assert "does not say of how many shares" in result.market_cap_basis["unknown_reason"]
+    assert "does not say of how many shares" in market_cap("BABA", provider)["unknown_reason"]
 
 
 def test_honda_is_read_under_ifrs_only_though_old_us_gaap_figures_remain(served):
@@ -105,7 +111,29 @@ def test_honda_is_read_under_ifrs_only_though_old_us_gaap_figures_remain(served)
 
 
 def test_alibaba_uses_the_yuan_figures_and_its_balance_sheet_count(served):
-    result = screen("BABA", served("BABA")[1])
-    assert result.market_cap_basis["statement_currency"]["currency"] == "CNY"
+    provider = served("BABA")[1]
+    assert provider.foreign.statements("BABA", provider.sec.get_financials("BABA"))["statement_currency"] == "CNY"
     # The 20-F cover count, 1,858,037,427, lost its last digit; the balance sheet has 18,580,374,278.
-    assert result.market_cap_basis["shares"]["shares"] == Decimal("18580374278") / 8
+    assert market_cap("BABA", provider)["shares"]["shares"] == Decimal("18580374278") / 8
+
+
+def test_debt_partly_under_the_filers_own_tags_is_unknown(served):
+    """Alibaba's balance sheet has 193,159 million yuan of bank borrowings and senior notes that companyfacts lacks."""
+    provider = served("BABA")[1]
+    companyfacts = provider.sec.get_financials("BABA")
+    assert companyfacts["interest_bearing_debt"] == Decimal("55861000000")
+    figures = provider.foreign.statements("BABA", companyfacts)
+    assert figures["interest_bearing_debt"] is None
+    assert "ConvertibleDebtNoncurrent 55861000000" in figures["debt_problem"]
+    assert "interest_bearing_debt" in screen("BABA", provider).missing_inputs
+
+
+def test_debt_is_known_when_a_tag_totals_the_long_term_debt():
+    def debt(*tags):
+        figures = {"interest_bearing_debt": Decimal(1), "debt_components": [(t, Decimal(1)) for t in tags]}
+        return _with_whole_debt_only(figures)["interest_bearing_debt"]
+
+    assert debt("LongTermDebtNoncurrent", "ShortTermBorrowings") == 1
+    assert debt("LongTermDebt - LongTermDebtCurrent", "LongTermDebtCurrent") == 1
+    assert debt("LongTermDebtCurrent", "OtherLongTermDebtNoncurrent") is None
+    assert debt("FinanceLeaseLiability - FinanceLeaseLiabilityCurrent") is None
