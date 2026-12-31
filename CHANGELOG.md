@@ -32,6 +32,9 @@ or tracker record they implement. Results carry `methodology_version`.
 - A 10-K that covers a company and its subsidiaries (Duke, Southern) gives the company's own share
   count, once the average shares behind its earnings per share confirm it. Sixteen utilities are
   `non_compliant` under AAOIFI instead of `insufficient_data`: debt is 74% or more of market cap.
+- 55 standard debt tags that were ignored now count, such as `ShortTermBankLoansAndNotesPayable`.
+  Colgate's debt is 46.1% of assets, not 42.9%, so it is `non_compliant` instead of `compliant` under
+  `ojk`. Nordson and Block become `insufficient_data` under some profiles. No stock became compliant.
 - Minority interests no longer raise the upper bound of unclear debt where the balance sheet proves
   total liabilities.
 
