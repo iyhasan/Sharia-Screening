@@ -9,6 +9,7 @@ from sharia_screener.exceptions import UpstreamDataError
 from sharia_screener.models import CompanyProfile, FigureRange, Financials
 from sharia_screener.providers.base import DataProvider
 from stubs import StatementDatedCap
+from test_unified_financials import FakeSec, build, interest_detail, sec_financials
 
 KNOWN = {
     "interest_bearing_debt": 100, "interest_bearing_deposits": 100, "non_permissible_income": 10,
@@ -136,3 +137,37 @@ def test_a_range_must_run_upwards_from_zero():
     for low, high in ((5, 4), (-1, 4)):
         with pytest.raises(ValueError):
             FigureRange(Decimal(low), Decimal(high), "")
+
+
+def unified(sheets=(), captions=(), lines=(), **sec):
+    provider = build(FakeSec(sec_financials(**sec), [{"name": "Tools", "revenue": Decimal("1000")}]))
+    provider.linkbases = type("Filed", (), {
+        "balance_sheets": lambda self, ticker, day: list(sheets), "captions": lambda self, filing, tag: list(captions),
+        "income_statement_lines": lambda self, filing, tags: list(lines)})()
+    return ScreenEngine(provider).screen("TEST", fail_on_insufficient_data=False)
+
+
+BOUND = {"interest_income_detail": interest_detail(None, upper_bound={
+    "tag": "InterestAndOtherIncome", "value": Decimal("20"), "strict": True})}
+
+
+@pytest.mark.parametrize("captions, lines, status", [
+    (["Interest income"], [["InterestAndOtherIncome", "Revenues"]], "pass"),
+    (["Interest income, net"], [["InterestAndOtherIncome", "Revenues"]], "unknown"),
+    (["Interest income"], [["InterestAndOtherIncome", "InterestAndDividendIncomeOperating"]], "unknown"),
+    (["Interest income"], [], "unknown"),
+])
+def test_a_wider_income_line_bounds_interest_only_when_the_filing_shows_it_holds_it_all(captions, lines, status):
+    assert unified(captions=captions, lines=lines, **BOUND).screens["non_permissible_income"]["status"] == status
+
+
+def test_a_lone_instrument_never_passes_debt_and_does_not_undo_another_failure():
+    # VTR without its combined total: 17 of commercial paper, liabilities of 1,500 of 2,000.
+    lone = dict(interest_bearing_debt=Decimal("17"), debt_unproven="other debt may be left out",
+                debt_components=[("CommercialPaper", Decimal("17"))], finance_leases=Decimal("0"),
+                balance_figures={"Liabilities": Decimal("1500"), "CommercialPaper": Decimal("17")})
+    result = unified(**lone)
+    assert (result.status, result.screens["debt"]["status"]) == ("insufficient_data", "unknown")
+    assert result.screens["debt"]["range"]["low"] == 17
+    failed = unified(**lone, tangible_assets=Decimal("100"))
+    assert (failed.status, failed.reason_codes) == ("non_compliant", ["tangible_assets_below_threshold"])

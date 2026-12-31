@@ -6,9 +6,11 @@ from decimal import Decimal
 from typing import Optional
 
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
-from sharia_screener.models import CompanyProfile, Financials, ShareClass, ShareClasses
+from sharia_screener.models import CompanyProfile, FigureRange, Financials, ShareClass, ShareClasses
 from sharia_screener.providers.base import DataProvider
 from sharia_screener.screening import PROHIBITED_KEYWORDS, matches_keyword
+from sharia_screener.datasources import figure_ranges
+from sharia_screener.datasources.filing_linkbase import FilingLinkbases
 from sharia_screener.datasources.yfinance_source import YFinanceSource
 from sharia_screener.datasources.market_cap_source import MarketCapSource
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
@@ -66,6 +68,7 @@ class UnifiedProvider(DataProvider):
     def __init__(self, sec_user_agent: Optional[str] = None, segment_rules: Optional[dict] = None):
         self.sec = SecXbrlSource(user_agent=sec_user_agent)
         self.filings = SecFilingSource(self.sec)
+        self.linkbases = FilingLinkbases(self.sec)
         self.yf = YFinanceSource()
         self.segment_rules = segment_rules or {}
 
@@ -249,6 +252,66 @@ class UnifiedProvider(DataProvider):
             parts.append({part: sec_fin.get(part)})
         return parts[0], parts[1]
 
+    def _balance_ranges(self, ticker: str, sec_fin: dict, notes: list) -> tuple:
+        """Ranges for the balance-sheet figures SEC's data leaves unclear, by input name, and
+        whether the debt read is all of the debt."""
+        figures = sec_fin.get("balance_figures")
+        unproven = sec_fin.get("debt_unproven")
+        if not figures:
+            return {}, not unproven
+        ranges, complete = {}, not unproven
+        no_debt = sec_fin.get("interest_bearing_debt") is None or bool(unproven)
+        no_tangible = sec_fin.get("tangible_assets") is None
+        no_securities = (sec_fin.get("interest_bearing_securities") is None
+                         and sec_fin.get("cash_equivalents") is not None)
+        if no_debt or no_tangible or no_securities:
+            try:
+                sheets = self.linkbases.balance_sheets(ticker, sec_fin["balance_sheet_date"])
+            except UpstreamDataError as exc:
+                sheets = []
+                notes.append(f"the filing's balance-sheet structure could not be read ({exc}), so a range uses totals only")
+            if unproven and figure_ranges.debt_is_complete(figures, sheets, sec_fin["debt_components"]):
+                notes.append("interest_bearing_debt is complete: the filed balance sheet shows no other debt line")
+                complete = True
+            elif no_debt:
+                found = unproven and {
+                    "interest_bearing_debt": sec_fin["interest_bearing_debt"],
+                    "borrowings_and_finance_leases": sum((v for _, v in sec_fin["debt_components"]), Decimal("0"))}
+                ranges.update(figure_ranges.debt_range(figures, sheets, found) or {})
+            if no_tangible:
+                ranges["tangible_assets"] = figure_ranges.tangible_range(figures, sheets)
+            if no_securities:
+                ranges["interest_bearing_securities"] = figure_ranges.securities_range(figures, sheets)
+        return {name: r for name, r in ranges.items() if r is not None}, complete
+
+    def _income_range(self, ticker: str, bound: Optional[dict], segments: Optional[Decimal],
+                      partial: bool) -> Optional[FigureRange]:
+        """Non-permissible income when only a wider income line is reported.
+
+        It holds all interest income only when the filed income statement has it as a line and
+        no other line that may hold some, and it is a bound only before losses and expense,
+        which the filer's own caption shows ("Interest income and other, net" is not).
+        Prohibited revenue is added, and must be fully measured.
+        """
+        if not bound or not bound["strict"] or segments is None or partial:
+            return None
+        try:
+            filing = self.filings.latest_annual_filing(ticker)
+            tags = bound["tag"].split(" + ")
+            captions = [self.linkbases.captions(filing, tag) for tag in tags]
+            if not all(figure_ranges.is_gross(names) for names in captions):
+                return None
+            statements = self.linkbases.income_statement_lines(filing, tags)
+        except UpstreamDataError:
+            return None
+        if not statements or any(figure_ranges.other_interest_lines(lines, tags) for lines in statements):
+            return None
+        names = [name for group in captions for name in group]
+        return FigureRange(segments, segments + bound["value"], (
+            f"at least the prohibited segment revenue {segments}; at most that plus {bound['tag']} {bound['value']}, "
+            f"which the filer calls {' / '.join(repr(n) for n in dict.fromkeys(names))}: "
+            "no other line of the income statement may hold interest income"))
+
     def get_financials(self, ticker: str) -> Financials:
         try:
             sec_fin = self.sec.get_financials(ticker)
@@ -309,6 +372,11 @@ class UnifiedProvider(DataProvider):
             ticker, sec_fin.get("income_period_end"), estimation_notes
         )
 
+        ranges, debt_complete = self._balance_ranges(ticker, sec_fin, estimation_notes)
+        if not debt_complete:
+            interest_bearing_debt = None
+            unknown_reasons["interest_bearing_debt"] = sec_fin["debt_unproven"]
+            estimation_notes.append(f"SEC interest_bearing_debt unknown: {sec_fin['debt_unproven']}")
         non_permissible_income = None
         non_permissible_income_floor = None
         if interest_income is None:
@@ -317,9 +385,16 @@ class UnifiedProvider(DataProvider):
             if total_income is None:
                 reason = "no annual income period was found, so no interest income could be read"
             bound = interest.get("upper_bound")
-            if bound:
-                kind = "an upper bound" if bound["strict"] else "roughly an upper bound (net of investment expense)"
-                reason += f"; {bound['tag']} {bound['value']} is {kind} only and is not used"
+            income_range = self._income_range(ticker, bound, segment_estimate, segments_partial)
+            if income_range:
+                ranges["non_permissible_income"] = income_range
+            elif bound and bound["strict"]:
+                reason += (f"; {bound['tag']} {bound['value']} is an upper bound only and is not used: the filing does "
+                           "not show that it holds all interest income, before losses and expense, with all prohibited "
+                           "revenue measured")
+            elif bound:
+                reason += (f"; {bound['tag']} {bound['value']} is roughly an upper bound (net of investment expense) "
+                           "only and is not used")
             if segment_estimate:
                 reason += f"; prohibited segment revenue of {segment_estimate} is only part of the total"
             unknown_reasons["non_permissible_income"] = reason
@@ -368,7 +443,10 @@ class UnifiedProvider(DataProvider):
         }
 
         # Kept, not raised, so the result still shows every figure that was found.
-        missing = [k for k, v in required.items() if v is None]
+        # Debt that may be only part of it was found: its check is unknown, and a check that
+        # fails on another figure still decides the ruling.
+        missing = [k for k, v in required.items()
+                   if v is None and (k != "interest_bearing_debt" or debt_complete)]
         why = {
             **_missing_reasons(sec_fin),
             "market_cap": "Yahoo Finance gives no market cap",
@@ -398,6 +476,7 @@ class UnifiedProvider(DataProvider):
                 non_permissible_income_coverage=coverage,
                 interest_income_outside_revenue=interest_outside_revenue,
                 missing_required=missing,
+                ranges=ranges,
             )
         except Exception as exc:
             raise ValidationError(f"Invalid numeric data from unified provider for {ticker.upper()}") from exc

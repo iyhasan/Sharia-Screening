@@ -63,9 +63,19 @@ def test_aapl_fails_msci_on_cash_and_securities_but_passes_on_cash_alone(unified
 
 
 def test_msft_securities_are_unknown_beside_mixed_long_term_investments(unified):
-    result = ScreenEngine(unified, profile="msci").screen("MSFT", fail_on_insufficient_data=False)
+    result = ScreenEngine(unified, profile="msci", rulings={"unclear_figures": "stay_unknown"}).screen(
+        "MSFT", fail_on_insufficient_data=False)
     assert result.screens["deposits"]["status"] == "unknown"
     assert "LongTermInvestments 37808000000 may hold debt securities" in result.screens["deposits"]["reason"]
+
+
+def test_msft_deposits_pass_even_if_every_long_term_investment_counts(unified):
+    result = ScreenEngine(unified, rulings=TODAYS_CAP).screen("MSFT", fail_on_insufficient_data=False)
+    known = result.screens["deposits"]["range"]
+    assert result.screens["deposits"]["status"] == "pass"
+    assert known["low"] < known["high"] and "LongTermInvestments 37808000000" in known["why"]
+    assert {(d["check"], d["method"]) for d in result.decided_from_range} == {
+        ("deposits", "total_assets_method"), ("deposits", "market_cap_method")}
 
 
 def test_kmi_adds_walmart_finance_leases_to_its_debt(unified):

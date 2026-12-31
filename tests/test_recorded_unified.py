@@ -64,13 +64,19 @@ def test_nvda_non_permissible_income_is_interest_with_no_prohibited_segment(unif
 
 
 def test_msft_unknown_interest_income_is_insufficient_data_not_compliant(unified):
-    result = ScreenEngine(unified, rulings=TODAYS_CAP).screen("MSFT", fail_on_insufficient_data=False)
+    result = ScreenEngine(unified, rulings={**TODAYS_CAP, "unclear_figures": "stay_unknown"}).screen(
+        "MSFT", fail_on_insufficient_data=False)
     assert result.status == "insufficient_data"
     assert {k: s["status"] for k, s in result.screens.items()} == {
         "debt": "pass", "deposits": "unknown", "non_permissible_income": "unknown", "tangible_assets": "pass",
     }
     # Its long-term investments may hold debt securities, so cash plus securities is unknown.
     assert set(result.missing_inputs) == {"non_permissible_income", "interest_bearing_deposits"}
+
+    # Its deposits pass by range, but InvestmentIncomeNet bounds no interest income.
+    default = ScreenEngine(unified, rulings=TODAYS_CAP).screen("MSFT", fail_on_insufficient_data=False)
+    assert default.status == "insufficient_data"
+    assert {k for k, s in default.screens.items() if s["status"] == "unknown"} == {"non_permissible_income"}
 
 
 def test_aapl_fails_deposits_and_tangible_assets_whatever_its_interest_income(unified):
