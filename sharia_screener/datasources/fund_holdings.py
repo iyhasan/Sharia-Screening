@@ -125,3 +125,23 @@ def _holding(item, net_assets: Decimal) -> Holding:
         cash_collateral=flags.get("isCashCollateral") == "Y",
         notional=_notional(item),
     )
+
+
+def parse_report(body: bytes, url: str, filed: date) -> FundReport:
+    try:
+        root = ET.fromstring(body)
+    except ET.ParseError as exc:
+        raise UpstreamDataError(f"SEC Form N-PORT could not be parsed: {url}") from exc
+    general, fund = root.find(f"{_NPORT}formData/{_NPORT}genInfo"), root.find(f"{_NPORT}formData/{_NPORT}fundInfo")
+    net_assets = None if fund is None else _number(_text(fund, "netAssets"))
+    if general is None or not net_assets or net_assets < 0 or not _text(general, "repPdDate"):
+        raise UpstreamDataError(f"SEC Form N-PORT lacks its report date or net assets: {url}")
+    loans = [_number(line.text) for line in fund if line.tag.startswith(_NPORT + "amtPay")]
+    return FundReport(
+        name=_text(general, "seriesName") or _text(general, "regName"), cik=str(int(_text(general, "regCik") or 0)),
+        series_id=_text(general, "seriesId"), report_date=date.fromisoformat(_text(general, "repPdDate")),
+        filed=filed, url=url, net_assets=net_assets, cash=_number(_text(fund, "cshNotRptdInCorD")),
+        borrowed=sum(loans, Decimal(0)) if loans and None not in loans else None,
+        unnamed_securities=_number(_text(fund, "assetsAttrMiscSec")), final=_text(general, "isFinalFiling") == "Y",
+        holdings=tuple(_holding(item, net_assets) for item in root.iter(_NPORT + "invstOrSec")),
+    )
