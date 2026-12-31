@@ -35,7 +35,7 @@ def source(facts, tickers=None):
     sec = SecXbrlSource(user_agent="sharia-screener tests")
     sec._ticker_map = tickers or {"XOM": XOM}
     urls = {SecXbrlSource.FACTS_URL.format(cik=c): p for c, p in facts.items()}
-    sec._fetch_json = lambda url: urls[url]
+    sec._fetch_json = lambda url: urls[url] if url in urls else {}  # no list of filings: nothing newer than the feed
     return sec
 
 
