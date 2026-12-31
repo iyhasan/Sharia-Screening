@@ -117,6 +117,7 @@ OWNER_ONLY = {
     ("statement_age", "max_18_months"), ("headline_basis", "both_must_pass"),
     ("tangible_assets_minimum", "one_third_4dp"), ("market_cap_date", "provider_current"),
     ("sector_list", "owner"), ("purification_share_basis", "normalized"),
+    ("unclear_figures", "stay_unknown"),
 }
 # Owner rulings that docs/RULINGS.md also finds in an external source (§6, §7, §9, §10).
 OWNER_AND_SOURCES = {

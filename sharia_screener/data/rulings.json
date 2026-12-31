@@ -1,5 +1,5 @@
 {
-  "methodology_version": "aaoifi-ss21+owner-2026-12-23",
+  "methodology_version": "aaoifi-ss21+owner-2026-12-30",
   "notes": "Each decision point lists its variants. A variant cites its sources (keys in 'sources', from the register in docs/RULINGS.md, with clause and page) or, while none is cited, says so (pending_source) and may only be chosen by an explicit override. A variant the engine cannot compute from the data it has is 'unsupported': choosing it raises. Profiles pick a variant for every decision point ('extends' takes the rest from another profile); 'deviations' says where the profile's source does it another way the engine cannot follow.",
   "sources": {
     "AAOIFI-21": {
@@ -12,6 +12,10 @@
     },
     "OWNER": {
       "name": "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md)",
+      "status": "OWNER"
+    },
+    "OWNER-20261230": {
+      "name": "Owner ruling 2026-12-30 (docs/OWNER-DECISIONS.md)",
       "status": "OWNER"
     },
     "IIFA-63": {
@@ -880,6 +884,26 @@
         }
       }
     },
+    "unclear_figures": {
+      "description": "Whether a check may be decided when a figure is unclear in the filing but provably lies within a range (docs/ESTIMATES.md section 6).",
+      "kind": "behaviour",
+      "variants": {
+        "decide_from_range": {
+          "value": "decide_from_range",
+          "description": "The check is run at both ends of the range, each proved from filed figures: it passes when the worst end passes, fails when the best end fails, and is unknown between them or where an end that matters cannot be proved.",
+          "citations": [
+            {"key": "OWNER-20261230", "clause": "Unclear figures"}
+          ]
+        },
+        "stay_unknown": {
+          "value": "stay_unknown",
+          "description": "An unclear figure leaves its check unknown, whatever its range (the default until 2026-12-30).",
+          "citations": [
+            {"key": "OWNER", "clause": "Estimates (the default until 2026-12-30)"}
+          ]
+        }
+      }
+    },
     "unknown_data": {
       "description": "How an input the data source does not give is treated.",
       "kind": "behaviour",
@@ -900,7 +924,7 @@
   },
   "profiles": {
     "owner_default": {
-      "description": "The owner's rulings of 2026-12-17 and 2026-12-23 on AAOIFI SS 21.",
+      "description": "The owner's rulings of 2026-12-17, 2026-12-23 and 2026-12-30 on AAOIFI SS 21.",
       "rulings": {
         "mixed_companies": "permit_with_screens",
         "sector_list": "owner",
@@ -923,6 +947,7 @@
         "purification_base": "prohibited_income_per_share",
         "purification_gains": "none",
         "purification_share_basis": "equal_weight",
+        "unclear_figures": "decide_from_range",
         "unknown_data": "unknown_is_not_zero"
       }
     },

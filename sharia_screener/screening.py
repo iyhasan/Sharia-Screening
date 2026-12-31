@@ -5,7 +5,7 @@ import dataclasses
 import re
 from dataclasses import replace
 from datetime import date
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, ROUND_UP
 from typing import Optional
 
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
@@ -324,6 +324,14 @@ class ScreenEngine:
             if variant not in SCOPE_PARTS:
                 continue
             base, extra = getattr(financials, field), (components or {}).get(part)
+            ranges = financials.ranges
+            if field == "interest_bearing_debt":
+                combined = ranges.get("borrowings_and_finance_leases") if base is None else None
+            else:
+                combined = ranges.get(part) if base is not None and extra is None else None
+                combined = combined and combined.plus(base, f"plus cash {base}")
+            financials = replace(financials, ranges={**{k: r for k, r in ranges.items() if k != field},
+                                                     **({field: combined} if combined else {})})
             if base is not None and extra is not None:
                 changes[field] = base + extra
                 notes.append(f"{field} adds {part.replace('_', ' ')} of {extra} ({point}={variant})")
@@ -378,6 +386,25 @@ class ScreenEngine:
         if exceeds("non_permissible_income", "total_income"):
             problems.append("non_permissible_income exceeds total_income")
         return problems
+
+    def _most_owed(self, financials, shares_held) -> dict:
+        """Purification of a stock whose non-permissible income is known only to be at most a figure."""
+        most = financials.ranges["non_permissible_income"].high
+        methods = share_count_methods(
+            replace(financials, non_permissible_income=most), financials.outstanding_shares is not None, shares_held)
+        basis = methods[self.rulings.value("purification_share_basis")]
+        percentage = (most / financials.total_income * 100).quantize(Decimal("0.01"), rounding=ROUND_UP)
+        return {
+            "status": "maximum",
+            "reason": f"the exact amount is unknown; at most {percentage}% of income and "
+                      f"{basis['wash_amount_per_share'] or 'an unknown amount'} per share is to be given away",
+            "maximum": {
+                "non_permissible_income": most,
+                "wash_percentage": percentage,
+                "wash_amount_per_share": basis["wash_amount_per_share"],
+                "investor_wash_amount": basis["investor_wash_amount"],
+            },
+        }
 
     def _unknown_inputs(self, names: list[str], reasons: dict) -> list[dict]:
         return [
@@ -449,6 +476,11 @@ class ScreenEngine:
             ]
             if failed:
                 lines.append("Failed by: " + "; ".join(failed) + ".")
+        for d in result.decided_from_range:
+            lines.append(
+                f"Decided from a range: {d['check']} ({d['method']}) {d['status']}, {d['input']} between {d['low']} and "
+                f"{'no upper bound' if d['high'] is None else d['high']} (ratio {d['low_ratio']} to {d['high_ratio']}, "
+                f"limit {d['threshold']}): {d['why']}.")
         if result.wash_percentage is not None:
             lines.append(f"Wash %: {result.wash_percentage}")
         if result.wash_amount_per_share is not None:
@@ -668,6 +700,8 @@ class ScreenEngine:
             return self._insufficient_data_result(ticker, "missing_required_data", **industry)
 
         financials, market_cap_basis = self._market_cap(ticker, financials)
+        if self.rulings.value("unclear_figures") != "decide_from_range":
+            financials = replace(financials, ranges={})
         financials = self._apply_scopes(financials)
         financials = self._income_denominator(financials)
         unknown = [name for name in FINANCIAL_INPUTS if getattr(financials, name) is None]
@@ -767,6 +801,26 @@ class ScreenEngine:
                 return None
             return self._exact_ratio(num, den)
 
+        def from_range(numerator, denominator, threshold, is_minimum, screen):
+            """(status, detail) of a check on a figure known only within a range; (None, None) without one."""
+            known, den = financials.ranges.get(numerator), getattr(financials, denominator)
+            if known is None or den is None or getattr(financials, numerator) is not None:
+                return None, None
+            low = self._exact_ratio(known.low, den)
+            high = None if known.high is None else self._exact_ratio(known.high, den)
+            worst, best = (low, high) if is_minimum else (high, low)
+            if worst is not None and not self._breaches(worst, threshold, is_minimum, screen):
+                status = "pass"
+            elif best is not None and self._breaches(best, threshold, is_minimum, screen):
+                status = "fail"
+            else:
+                status = "unknown"
+            return status, {
+                "input": numerator, "low": known.low, "high": known.high,
+                "low_ratio": self._round_ratio(low), "high_ratio": self._round_ratio(high),
+                "decided": status != "unknown", "why": known.why,
+            }
+
         def pct(numerator, denominator):
             num, den = getattr(financials, numerator), getattr(financials, denominator)
             if num is None or den is None:
@@ -786,6 +840,8 @@ class ScreenEngine:
                 ratio = exact(numerator, denominator)
                 threshold = self.thresholds[threshold_key]
                 floor = financials.non_permissible_income_floor if numerator == "non_permissible_income" else None
+                ranged, detail = (None, None) if threshold is None else from_range(
+                    numerator, denominator, threshold, is_minimum, screen)
                 if threshold is None:
                     point = LIMIT_POINTS[threshold_key]
                     status = "pass"
@@ -797,9 +853,19 @@ class ScreenEngine:
                     status = "fail"
                     reason = f"{numerator} unknown: {reasons[numerator]}; its known part ({floor}) alone is over the limit"
                     codes.append(fail_code)
+                elif ranged in ("pass", "fail"):
+                    status = ranged
+                    top = "no upper bound" if detail["high"] is None else f"{detail['high']} ({detail['high_ratio']})"
+                    reason = (f"decided from a range: {numerator} is unclear, but between {detail['low']} "
+                              f"({detail['low_ratio']}) and {top}, limit {threshold}")
+                    if ranged == "fail":
+                        codes.append(fail_code)
                 elif missing:
                     status = "unknown"
                     reason = "; ".join(f"{n} unknown: {reasons[n]}" for n in missing)
+                    if ranged:
+                        reason += (f"; its range, {detail['low_ratio']} to {detail['high_ratio'] or 'no upper bound'}, "
+                                   f"has the limit {threshold} inside it")
                 elif ratio is None:
                     status, reason = "unknown", "ratio could not be calculated"
                 elif self._breaches(ratio, threshold, is_minimum, screen):
@@ -814,12 +880,11 @@ class ScreenEngine:
                     "comparison": "minimum" if is_minimum else "maximum",
                     "reason": reason,
                 }
-            # A failed screen decides the verdict on its own, unless a figure the provider
-            # needs for any verdict is missing; otherwise any unknown screen means compliance
-            # is not established.
-            if missing_required:
-                status, codes = "insufficient_data", []
-            elif codes:
+                if detail:
+                    screens[screen]["range"] = detail
+            # A failed screen decides the verdict on its own; otherwise any unknown
+            # screen means compliance is not established.
+            if codes:
                 status = "non_compliant"
             elif any(s["status"] == "unknown" for s in screens.values()):
                 status = "insufficient_data"
@@ -857,6 +922,23 @@ class ScreenEngine:
 
         book_status, book_codes, book_screens = evaluate_method("total_assets")
         market_status, market_codes, market_screens = evaluate_method("market_cap")
+        by_method = {"total_assets_method": book_screens, "market_cap_method": market_screens}
+        decided_from_range = [
+            {"check": name, "method": method, "status": s["status"], "threshold": s["threshold"],
+             **{k: v for k, v in s["range"].items() if k != "decided"}}
+            for method in deciding for name, s in by_method[method].items() if s.get("range", {}).get("decided")
+        ]
+
+        def settled(name):
+            # A range stands in for a missing required figure once it fails a check, or passes all of them.
+            found = [d["status"] for d in decided_from_range if d["input"] == name]
+            return "fail" in found or (bool(found) and all(
+                by_method[method][screen]["status"] == "pass"
+                for method in deciding for screen, numerator, *_ in SCREENS if numerator == name))
+
+        if not all(settled(name) for name in missing_required):
+            book_status = market_status = "insufficient_data"
+            book_codes, market_codes = [], []
 
         uncalculable = [
             name
@@ -946,6 +1028,8 @@ class ScreenEngine:
                 purification = {"status": "unknown", "reason": reason + "; no amount or lower bound is given"}
             else:
                 purification = {"status": "unknown", "reason": "compliance is not established"}
+        elif npi is None:
+            purification = self._most_owed(financials, shares_held)
         elif npi == 0:
             purification = {"status": "not_required", "reason": "non-permissible income is 0"}
         else:
@@ -996,6 +1080,7 @@ class ScreenEngine:
             data_period=period,
             non_permissible_income_coverage=getattr(financials, "non_permissible_income_coverage", ""),
             market_cap_basis=market_cap_basis,
+            decided_from_range=decided_from_range,
         )
         market_note = " " + market_cap_history.describe(market_cap_basis)
         result.report = self._report(result) + period_note + market_note + industry_note
