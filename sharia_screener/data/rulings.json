@@ -729,7 +729,7 @@
         },
         "statement_date": {
           "value": "statement_date",
-          "description": "Market cap at the balance-sheet date: the last Yahoo close on or before it (at most 7 days earlier, split-adjusted, not dividend-adjusted) times the latest SEC shares-outstanding count on or before it (at most 120 days earlier), moved to the same split basis. Multi-class issuers: every class in the screened class's units by economic weight, from that period's 10-K or 10-Q. Unknown, never today's figure, when either input is missing.",
+          "description": "Market cap at the balance-sheet date: the close of that day, or of the last trading day before it, times the latest SEC shares-outstanding count on or before it (at most 120 days earlier), moved to the same split basis. Multi-class issuers: every class in the screened class's units by economic weight, from that period's 10-K or 10-Q. Unknown, never today's figure, when either input is missing.",
           "citations": [
             {"key": "AAOIFI-21", "clause": "§3/4/5 read with §3/4/2 (inference)"}
           ]
@@ -752,7 +752,7 @@
         },
         "average_24m_daily": {
           "value": "average_24m_daily",
-          "description": "Average daily market cap over the prior 24 months: every Yahoo close from the date 24 months before the screening day to the day before it, each times the latest SEC share count on or before that day, moved to the same split basis. Unknown if the price history does not reach back 24 months or a day has no share count within 120 days. Single-class issuers only.",
+          "description": "Average daily market cap over the prior 24 months: every close from the date 24 months before the screening day to the day before it, each times the latest SEC share count on or before that day, moved to the same split basis. Unknown if the price history does not reach back 24 months or a day has no share count within 120 days. Single-class issuers only.",
           "citations": [
             {"key": "FTSE-IR", "clause": "§4.4 ('average daily market capitalisation for the prior 24 months')"}
           ]
@@ -767,7 +767,7 @@
         },
         "average_36m_month_end": {
           "value": "average_36m_month_end",
-          "description": "Average of month-end market caps over the 36 whole months before the screening month: each month's last Yahoo close times the latest SEC share count on or before it, moved to the same split basis. Months before the price history starts are left out, as MSCI does; a later month with no close makes it unknown. Single-class issuers only.",
+          "description": "Average of month-end market caps over the 36 whole months before the screening month: each month's last close times the latest SEC share count on or before it, moved to the same split basis. Months before the price history starts are left out, as MSCI does; a later month with no close makes it unknown. Single-class issuers only.",
           "citations": [
             {"key": "MSCI", "clause": "§2.2 (M-Series: 'average of month-end market capitalization of the last 36 months prior to the rebalancing')"}
           ]

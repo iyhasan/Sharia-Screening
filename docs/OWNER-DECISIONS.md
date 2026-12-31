@@ -53,6 +53,11 @@ updated. Agents do not settle these.
   (docs/ESTIMATES.md section 6); `stay_unknown` keeps the old hard stop. It replaces the
   2026-12-23 "Interest reported only with other income" where the filing shows the wider
   line holds all interest income; MSFT's still does not qualify.
+- [x] **Official sources only** (2026-12-31). Figures come from the body that publishes them.
+  Yahoo Finance is removed (`docs/PRICE-SOURCES.md`).
+- [x] **Industry names** (2026-12-31, rule: Prohibited activity exclusion). The SEC's codes for
+  now; our own categories later. Where a code is too broad, the company's annual report is read;
+  each reading waits for approval (`docs/COMPANY-INDUSTRY-REVIEW.md`).
 - [x] **Tangible assets minimum** (2026-12-23, rule: Tangible assets composition).
   30% of total assets, SS 21 cl. 3/19. It was 0.3333.
 - [x] **Finance leases** (2026-12-23, replaced 2026-12-31, rule: Interest-bearing debt ratio). Not debt:
@@ -108,8 +113,8 @@ updated. Agents do not settle these.
   weight is the headline wash per share; normalized is reported beside it. Class
   weights live in the hand-kept, cited `sharia_screener/data/share_classes.json`,
   and a company not in it gets normalized `unknown`. Equal dividend rights are
-  enough for weight 1 (GHC). When no complete SEC count exists, Yahoo's count is
-  used as an estimate, flagged in `estimation_notes`.
+  enough for weight 1 (GHC). When no complete SEC count exists, the count is
+  unknown (Yahoo's was used until 2026-12-31).
 - [x] **Headline basis** (2026-12-17, rule: Interest-bearing debt ratio). A
   stock must pass both the market-cap and the total-assets method.
 - [x] **Statement age** (2026-12-17, rule: Data reference period). At most 18

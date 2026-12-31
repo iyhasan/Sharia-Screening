@@ -3,6 +3,26 @@
 Methodology changes are listed with the decision point (`sharia_screener/data/rulings.json`)
 or tracker record they implement. Results carry `methodology_version`.
 
+## Unreleased
+
+### Changed
+
+- **Yahoo Finance is gone** (owner's decision 2026-12-31). Prices come from the SEC's
+  fails-to-deliver files and Form 13F data sets, exchange rates from the Federal Reserve, and the
+  industry from the SEC. The package has no dependencies. Verdicts change: where neither SEC
+  source has a price for the exact day, the market cap is unknown. There is no price for today, so
+  `market_cap_date=provider_current` and the two averages need a price service passed as
+  `UnifiedProvider(prices=...)`.
+- Shares outstanding are unknown when the SEC filing gives no complete count.
+
+### Added
+
+- `sharia_screener/data/company_industries.json`: what 112 companies do, from their annual
+  reports, for SEC codes that are too broad. Until the owner approves an entry it can only make
+  the screen stricter (`docs/COMPANY-INDUSTRY-REVIEW.md`).
+- Aircraft, engine and guidance SIC codes (3720, 3721, 3724, 3728, 3812) carry `weapons_review`,
+  which Yahoo's industry label used to give.
+
 ## 0.3.0 (2026-12-31)
 
 ### Added

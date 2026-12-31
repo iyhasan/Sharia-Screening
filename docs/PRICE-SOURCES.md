@@ -1,8 +1,7 @@
 # Prices and exchange rates from their official publishers
 
-Owner's decision 2026-12-31: Yahoo Finance is to be removed, and figures may come only from
-the body that publishes them. The modules below are written and tested; the screener does
-not use them yet.
+Owner's decision 2026-12-31: Yahoo Finance is removed, and figures come only from the
+body that publishes them.
 
 | Figure | Publisher | Covers | Delay |
 |---|---|---|---|

@@ -18,9 +18,10 @@ AAOIFI-based Sharia compliance screening tool. Provides a CLI and a Python libra
 - The industry list and the non-permissible income rules are still under review.
 
 ## Features
-- Sector/activity exclusions: an industry table keyed by SEC SIC code and Yahoo
-  industry (`sharia_screener/data/industry_classification.json`), keywords, and a
-  cited list of companies excluded by name (`sharia_screener/data/excluded_companies.json`)
+- Sector/activity exclusions: an industry table keyed by SEC SIC code
+  (`sharia_screener/data/industry_classification.json`), keywords, a list of what single
+  companies do according to their annual reports (`sharia_screener/data/company_industries.json`),
+  and a cited list of companies excluded by name (`sharia_screener/data/excluded_companies.json`)
 - Weapons and defense makers are not excluded for that alone: they screen on their
   ratios and the result carries the review flag `weapons_review` (owner ruling 2026-12-17)
 - Financial ratio screens (30% / 30% / 5% / 30%)
@@ -59,7 +60,7 @@ sharia-screener --tickers AAPL,MSFT --provider local --data data/example.json
 # non-numeric or above-outstanding count is refused)
 sharia-screener --tickers AAPL,MSFT --provider local --data data/example.json --holdings '{"AAPL": 120, "MSFT": 50}'
 
-# Use unified provider (SEC + yfinance)
+# Use unified provider (official sources)
 sharia-screener --ticker AAPL --provider unified \
   --segment-rules data/segment_rules.json \
   --sec-user-agent "Your Name contact@example.com"
@@ -126,8 +127,12 @@ Template files live in `config/`:
 - `config/supplemental.template.json`
 - `config/segment_rules.template.json`
 
-### Unified provider (SEC + yfinance)
-The unified provider pulls **market data from yfinance** and **financials from SEC**, and never fills a missing statement figure from Yahoo. See `docs/ESTIMATES.md` for full details.
+### Unified provider (official sources)
+The unified provider reads only the bodies that publish the figures: the SEC for statements,
+share counts, industry codes and closing prices, and the Federal Reserve for exchange rates.
+There is no price for today, and some past days have none; the market cap is then unknown.
+See `docs/PRICE-SOURCES.md` and `docs/ESTIMATES.md`. A paid price service can be passed as
+`UnifiedProvider(prices=...)`; it needs `name` and `get_price_history`.
 
 Output includes `methodologies.total_assets_method` (ratios vs total assets; named `aaoifi_book_method` before 2026-12-18, see `CHANGELOG.md`) and `methodologies.market_cap_method` (ratios vs market cap). Tangible assets always use **total assets** in both methodologies.
 
@@ -229,11 +234,11 @@ profile ... on:" listing the points that may pass a stock the source would fail.
 **Market-cap date.** `provider_current` divides by the data provider's market cap on
 the screening day. A local JSON file gives `statement_date` its `market_cap` only when its
 `market_cap_date` is the balance-sheet date, and must state `interest_bearing_securities` and `finance_leases` (0 if
-none) or deposits and debt are unknown. The others need `UnifiedProvider` and build it from Yahoo's daily close, which Yahoo restates for later splits
-but not for dividends, times the SEC shares-outstanding count:
+none) or deposits and debt are unknown. The others need `UnifiedProvider` and build it from a closing price times the SEC shares-outstanding count.
+The SEC's prices give `statement_date` only; the two averages, and `provider_current`, are unknown without a price
+service of your own:
 
-- `statement_date`: the last close on or before the balance-sheet date (at most 7 days
-  earlier) times the latest count on or before it (at most 120 days earlier).
+- `statement_date`: the close of the balance-sheet date, or of the last trading day before it, times the latest count on or before it (at most 120 days earlier).
 - `average_36m_month_end`: the mean of the last close of each of the 36 whole months
   before the screening month, each with the latest count on or before it.
 - `average_24m_daily`: the mean over every close from 24 months before the screening day

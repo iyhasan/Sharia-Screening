@@ -3,9 +3,15 @@
 Real SEC and Yahoo Finance responses for AAPL, MSFT, NVDA, GHC, GOOGL, BRK-B, AKAM, WMT and ANET, and for the
 sector-excluded TAP (Molson Coors, a brewer) and LVS (Las Vegas Sands, a casino operator). The `test_recorded_*.py`
 tests serve them through `tests/recorded.py`, which patches only `SecXbrlSource._fetch_json`,
-`SecXbrlSource._fetch_text` and `yfinance.Ticker`, so the parsing code runs unchanged and offline.
+`SecXbrlSource._fetch_text` and the price source, so the parsing code runs unchanged and offline.
 
 **Recorded 2026-12-15** with yfinance 1.8.0.
+
+**Changed 2026-12-31 (Yahoo Finance removed):** the `yahoo_<t>.json` files are gone. The recorded
+price histories stay as test data for a price service passed by the user, renamed
+`price_history_<t>.json` and `foreign/<t>/prices.json`; they came from Yahoo Finance and are not
+part of the package. The notes below are the record of how each file was made. The recording
+scripts in `scripts/` still ask Yahoo and no longer match the code.
 
 | File | Source | Kept |
 |---|---|---|
@@ -15,7 +21,6 @@ tests serve them through `tests/recorded.py`, which patches only `SecXbrlSource.
 | `sec_filing_index_<t>.json` | `www.sec.gov/Archives/edgar/data/<cik>/<accession>/index.json` of the latest annual filing (`FILING_TICKERS`: all but TAP and LVS) | the directory name and its `.xml` file names |
 | `sec_filing_<t>.xml` | that filing's extracted XBRL instance, `<primary>_htm.xml` | the facts of `READ_CONCEPTS` in `sec_filing_source.py` with their contexts and units; re-serialized, so namespaces used only in QName values (`srt:`, the filer's prefix) are no longer declared |
 | `sec_structure_<t>.xml`, `sec_structure_index_<t>.json` | the balance-sheet filing's calculation linkbase (`*_cal.xml`, or the `.xsd` that embeds it for MSFT) and its file name, for `STRUCTURE_TICKERS` | the balance sheets' links only |
-| `yahoo_<t>.json` | `yf.Ticker(t).info`, `.balance_sheet`, `.financials` | the info keys and statement rows `YFinanceSource` reads, all columns, NaN as `null` |
 
 The Yahoo files' `Operating Revenue` row and `impliedSharesOutstanding` were added later on
 2026-12-15 from live data (same statement columns).

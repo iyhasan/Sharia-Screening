@@ -1,6 +1,3 @@
-# Core runtime dependencies (kept in sync with pyproject.toml)
-yfinance>=0.2.43
-
 # Dev/test helpers
 pytest>=7.4
 build>=1.2
