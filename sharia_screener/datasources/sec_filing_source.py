@@ -111,6 +111,7 @@ class SecFilingSource:
         self.sec = sec
         self._filings = {}
         self._interims = {}
+        self._quarterlies = {}
 
     def latest_annual_filing(self, ticker: str) -> Optional[Filing]:
         key = ticker.upper()
@@ -147,6 +148,24 @@ class SecFilingSource:
                 continue
             return filing
         return None
+
+    def latest_filing(self, ticker: str) -> Optional[Filing]:
+        """The latest annual report, or the latest 10-Q of a company that has not filed one yet."""
+        annual = self.latest_annual_filing(ticker)
+        if annual is not None:
+            return annual
+        key = ticker.upper()
+        if key not in self._quarterlies:
+            cik = self.sec._get_cik(key)
+            recent = {} if not cik else (
+                self.sec._fetch_json(SecXbrlSource.SUBMISSIONS_URL.format(cik=cik)).get("filings", {}).get("recent", {}))
+            rows = list(zip(recent.get("form", []), recent.get("accessionNumber", []), recent.get("reportDate", [])))
+            newest = max((r for r in rows if r[0] == "10-Q"), key=lambda r: r[2], default=None)
+            if newest is None or any(form in ANNUAL_FORMS for form, _, _ in rows):
+                self._quarterlies[key] = None
+            else:
+                self._quarterlies[key] = self._load(cik, *newest)
+        return self._quarterlies[key]
 
     def foreign_interims(self, ticker: str, after: str) -> list[Filing]:
         """A foreign company's interim reports with XBRL for periods ending after a date, newest first."""
@@ -376,16 +395,19 @@ _OPERATING_SEGMENTS = {("srt:ConsolidationItemsAxis", "us-gaap:OperatingSegments
                        ("ifrs-full:SegmentConsolidationItemsAxis", "ifrs-full:OperatingSegmentsMember")}
 
 
-def revenue_by_axis(filing: Filing) -> tuple[set, dict]:
+def revenue_by_axis(filing: Filing, start: Optional[str] = None) -> tuple[set, dict]:
     """The fiscal year's total revenue figures, and each member's revenue per segment or product axis.
 
     A fact counts only when that axis is its one dimension (beside OperatingSegmentsMember),
-    so a product-by-segment or geographic split is never added in. A member reported
+    so a product-by-segment or geographic split is never added in. For a 10-Q, `start` names
+    the year to date instead. A member reported
     under several revenue concepts, or before and after eliminations, keeps the largest.
     """
     totals, axes = set(), {}
     for fact in filing.facts:
-        if fact.concept not in REVENUE_CONCEPTS or not _is_fiscal_year(fact, filing.report_date):
+        read = ((fact.start, fact.end) == (start, filing.report_date) if start and filing.form not in ANNUAL_FORMS
+                else _is_fiscal_year(fact, filing.report_date))
+        if fact.concept not in REVENUE_CONCEPTS or not read:
             continue
         dims = [d for d in fact.dimensions if d not in _OPERATING_SEGMENTS]
         if not fact.dimensions:

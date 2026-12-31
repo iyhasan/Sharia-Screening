@@ -230,7 +230,9 @@ class ScreenEngine:
         balance, income = financials.balance_sheet_date, financials.income_period_end
         period = {
             "balance_sheet_date": balance,
+            "income_period_start": financials.income_period_start,
             "income_period_end": income,
+            "income_months": self._income_months(financials),
             "screened_on": today,
             "age_months": None,
             "max_age_months": self.max_age_months,
@@ -243,10 +245,35 @@ class ScreenEngine:
             period["stale"] = today > _add_months(oldest, self.max_age_months)
         return period
 
+    @staticmethod
+    def _income_months(financials) -> Optional[int]:
+        start, end = financials.income_period_start, financials.income_period_end
+        return None if start is None or end is None else round(((end - start).days + 1) / 30.4375)
+
+    def _part_year(self, financials) -> Optional[str]:
+        """The income period in words when it is a first year to date, else None."""
+        months = self._income_months(financials)
+        if months is None or months >= 12:
+            return None
+        return f"{months} months, {financials.income_period_start} to {financials.income_period_end}"
+
+    def _annual_income_only(self, financials):
+        part = self._part_year(financials)
+        if part is None or self.rulings.value("income_period") == "year_to_date":
+            return financials
+        why = f"the company has no annual report yet, only {part}, and income_period=annual_only"
+        return replace(
+            financials, total_income=None, non_permissible_income=None, non_permissible_income_floor=None,
+            ranges={k: v for k, v in financials.ranges.items() if k != "non_permissible_income"},
+            missing_required=[*financials.missing_required, "total_income"],
+            unknown_reasons={**(financials.unknown_reasons or {}), "total_income": why, "non_permissible_income": why})
+
     def _describe_period(self, period: dict) -> str:
         dates = f"balance sheet {period['balance_sheet_date'] or 'unknown'}"
         if period["income_period_end"] is not None:
             dates += f", income period ended {period['income_period_end']}"
+            if (period["income_months"] or 12) < 12:
+                dates += f" ({period['income_months']} months: no annual report yet)"
         if period["age_months"] is None:
             age = "age unknown"
         else:
@@ -490,6 +517,8 @@ class ScreenEngine:
         purification = result.purification
         if purification.get("status") not in (None, "computed"):
             lines.append(f"Purification: {purification['status']} ({purification['reason']}).")
+        if purification.get("covers"):
+            lines.append(f"Purification covers {purification['covers']}.")
         if result.share_count_methods:
             lines.append(describe_share_methods(result.share_count_methods) + ".")
         if result.estimation_notes:
@@ -702,6 +731,7 @@ class ScreenEngine:
         financials, market_cap_basis = self._market_cap(ticker, financials)
         if self.rulings.value("unclear_figures") != "decide_from_range":
             financials = replace(financials, ranges={})
+        financials = self._annual_income_only(financials)
         financials = self._apply_scopes(financials)
         financials = self._income_denominator(financials)
         unknown = [name for name in FINANCIAL_INPUTS if getattr(financials, name) is None]
@@ -1055,6 +1085,10 @@ class ScreenEngine:
                     "status": "unknown",
                     "reason": f"normalized share count unknown: {normalized['unknown_reason']}; no per-share amount is given",
                 }
+
+        part_year = self._part_year(financials)
+        if part_year and purification["status"] in ("computed", "maximum"):
+            purification["covers"] = f"{part_year}; not a full year"
 
         result = ScreeningResult(
             ticker=ticker,

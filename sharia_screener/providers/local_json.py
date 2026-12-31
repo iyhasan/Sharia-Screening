@@ -105,6 +105,7 @@ class LocalJsonProvider(DataProvider):
             outstanding_shares=self._decimal(fin.get("outstanding_shares"), "outstanding_shares"),
             as_of=str(fin.get("as_of")),
             balance_sheet_date=self._date(fin.get("balance_sheet_date"), "balance_sheet_date"),
+            income_period_start=self._date(fin.get("income_period_start"), "income_period_start"),
             income_period_end=self._date(fin.get("income_period_end"), "income_period_end"),
             estimation_notes=[],
             deposit_components=self._securities(fin),

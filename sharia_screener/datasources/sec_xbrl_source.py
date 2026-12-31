@@ -18,6 +18,10 @@ FOREIGN_ANNUAL_FORMS = {"20-F", "20-F/A", "20-FT", "20-FT/A", "40-F", "40-F/A", 
 # A foreign company may furnish its full-year statements on a 6-K before the annual report
 # (Canadian National); companyfacts then keeps them under that form.
 FULL_YEAR_FORMS = {"6-K", "6-K/A"}
+QUARTERLY_FORMS = {"10-Q", "10-Q/A"}
+# Owner ruling 2026-12-31: a company with no annual report yet is read for its year to date,
+# at least six months of it (26 weeks, or 177 days for HONA's first half), never scaled up.
+YEAR_TO_DATE_DAYS = (175, 349)
 ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A"} | FOREIGN_ANNUAL_FORMS
 
 # Total revenue; on an equal period end the earlier tag wins. docs/ESTIMATES.md section 4.
@@ -64,6 +68,10 @@ INTEREST_UPPER_BOUND_TAGS = {
     "InterestAndOtherIncome": True,
     "InvestmentIncomeNet": False,
 }
+
+
+def months_of(start: str, end: str) -> int:
+    return round(((date.fromisoformat(end) - date.fromisoformat(start)).days + 1) / 30.4375)
 
 
 class SecXbrlSource:
@@ -171,6 +179,28 @@ class SecXbrlSource:
         # 52/53-week fiscal years run 364 or 371 days.
         return 350 <= days <= 380
 
+    def _year_to_date(self, facts: dict) -> tuple[Optional[dict], Optional[str]]:
+        """Revenue for the year so far from the latest 10-Q of a company with no annual report, or why there is none."""
+        def days(e):
+            return (date.fromisoformat(e["end"]) - date.fromisoformat(e["start"])).days
+
+        entries = [e for units in facts.values() for e in units.get("units", {}).get("USD", [])]
+        if any(e.get("form") in ANNUAL_FORMS for e in entries):
+            return None, None
+        ends = [e["end"] for e in entries if e.get("form") in QUARTERLY_FORMS and e.get("end")]
+        periods = [e for t in REVENUE_TAGS for e in facts.get(t, {}).get("units", {}).get("USD", [])
+                   if e.get("form") in QUARTERLY_FORMS and e.get("start") and e.get("end") == max(ends)]
+        if not periods:
+            return None, None
+        start = min(e["start"] for e in periods)
+        longest = days({"start": start, "end": max(ends)})
+        if longest < YEAR_TO_DATE_DAYS[0]:
+            return None, (f"no annual report is filed yet, and the latest 10-Q gives income for only {months_of(start, max(ends))} "
+                          "months; at least 6 are needed")
+        if longest > YEAR_TO_DATE_DAYS[1]:
+            return None, None
+        return self._select(facts, REVENUE_TAGS, lambda e: e in periods and e["start"] == start), None
+
     def _instant(self, facts: dict, tags: list[str], on: Optional[str]) -> Optional[Decimal]:
         if on is None:
             return None
@@ -244,8 +274,8 @@ class SecXbrlSource:
         notes.insert(0, "tangible_assets = real assets only: " + " + ".join(parts))
         return total, notes
 
-    def _interest_income(self, facts: dict, start: str, end: str) -> dict:
-        """Interest income for one annual period: reported, reported zero or not reported.
+    def _interest_income(self, facts: dict, start: str, end: str, label: str) -> dict:
+        """Interest income for one period: reported, reported zero or not reported.
 
         Not reported stays unknown (owner ruling 2026-12-17). An upper bound is recorded
         beside it for the caller and is never the value, except that when every strict
@@ -258,7 +288,7 @@ class SecXbrlSource:
         exact = {t: v for t in INTEREST_TAGS if (v := period(t)) is not None}
         bounds = {t: v for t in INTEREST_UPPER_BOUND_TAGS if (v := period(t)) is not None}
         detail = {"status": "not_reported", "value": None, "tag": None, "operating": None,
-                  "period": f"FY {start} to {end}", "upper_bound": None, "notes": []}
+                  "period": f"{label} {start} to {end}", "upper_bound": None, "notes": []}
         if exact:
             # Two interest-only tags may overlap, so the larger stands alone, never their sum.
             tag, value = max(exact.items(), key=lambda kv: kv[1])
@@ -296,6 +326,11 @@ class SecXbrlSource:
             REVENUE_TAGS,
             self._is_annual,
         )
+        income_label, income_problem = "FY", None
+        if revenue is None:
+            revenue, income_problem = self._year_to_date(facts)
+            if revenue:
+                income_label = f"{months_of(revenue['start'], revenue['end'])} months"
         total_income = Decimal(str(revenue["val"])) if revenue else None
         fy_start = revenue["start"] if revenue else None
         fy_end = revenue["end"] if revenue else None
@@ -329,13 +364,13 @@ class SecXbrlSource:
         )
         shares_outstanding = Decimal(str(shares["val"])) if shares else None
 
-        interest = self._interest_income(facts, fy_start, fy_end) if revenue else None
+        interest = self._interest_income(facts, fy_start, fy_end, income_label) if revenue else None
 
         periods = []
         if balance_date:
             periods.append(f"balance sheet {balance_date}")
         if revenue:
-            periods.append(f"income FY {fy_start} to {fy_end}")
+            periods.append(f"income {income_label} {fy_start} to {fy_end}")
         as_of = "; ".join(periods) or None
 
         return {
@@ -363,6 +398,7 @@ class SecXbrlSource:
             "balance_sheet_date": balance_date,
             "income_period_start": fy_start,
             "income_period_end": fy_end,
+            "income_problem": income_problem,
             "cik": facts_payload.get("cik") and str(facts_payload["cik"]).zfill(10),
             "filer_notes": facts_payload.get("filer_notes", []),
         }

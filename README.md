@@ -102,7 +102,7 @@ Fields added alongside the existing ones (nothing was removed or renamed):
 | `missing_inputs` | Names of the unknown inputs, now also on results that have a verdict. Each has its own reason in `unknown_inputs`. Figures that were found, and the checks they allow, are shown beside them; while debt, income, assets, tangible assets or the share count is missing, a failed check alone gives no verdict. |
 | `headline_basis` | `both_must_pass` (default): how the methods combine into the verdict (see Headline verdict and Choosing rulings). |
 | `methodology_version`, `profile`, `rulings` | The rulebook version, the rulings profile and each decision's variant with its citations (see Choosing rulings). |
-| `data_period` | `balance_sheet_date`, `income_period_end`, `screened_on`, `age_months`, `max_age_months` (18), `stale`. |
+| `data_period` | `balance_sheet_date`, `income_period_start`, `income_period_end`, `income_months` (under 12 for a new company with no annual report yet), `screened_on`, `age_months`, `max_age_months` (18), `stale`. |
 | `purification` | `status`: `computed`, `not_required` (no non-permissible income), `not_applicable` (not compliant), `maximum` or `unknown`, with a `reason`. For `maximum` the exact amount is unknown and `maximum` holds the most that can be owed (`non_permissible_income`, `wash_percentage`, `wash_amount_per_share`, `investor_wash_amount`); the top-level `wash_*` fields stay `null`. |
 | `decided_from_range` | One entry per check of a deciding method that a range decided: `check`, `method`, `status`, `threshold`, `input`, `low`, `high`, `low_ratio`, `high_ratio` and `why` (what each end is, from the filing). `high` is `null` when no upper bound was needed. The input stays in `unknown_inputs`, as its exact figure is unknown. |
 | `screens.<name>.range` | Only on a check whose input has a range: the same ends and `decided`, also when they do not decide it. |
@@ -190,6 +190,7 @@ default) is the owner's rulings of 2026-12-17, 2026-12-23 and 2026-12-30 and giv
 | `market_cap_date` | `statement_date`, `provider_current`, `average_24m_daily` (FTSE IdealRatings), `average_36m_month_end` (MSCI M-Series); `average_12m`†, `average_24m`†, `average_36m`† |
 | `limit_comparison` | `inclusive`, `exclusive`, `exclusive_maximums` (KMI), `exclusive_debt_deposits` (FTSE Yasaar). A zero limit always fails any amount. |
 | `statement_age` | `max_18_months` |
+| `income_period` | `year_to_date` |
 | `purification_base` | `prohibited_income_per_share`; `dividend_ratio`† |
 | `purification_gains` | `none`; `average_interest_pct`† |
 | `purification_share_basis` | `equal_weight`, `normalized` (the other is always reported beside it) |

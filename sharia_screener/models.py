@@ -87,6 +87,8 @@ class Financials:
     # which fails the check; income_period_end is None when not given apart from it.
     balance_sheet_date: Optional[date] = None
     income_period_end: Optional[date] = None
+    # None when not given; a start less than a year before the end is a first year to date.
+    income_period_start: Optional[date] = None
     # Parts the debt_scope and deposits_scope rulings add to interest_bearing_debt
     # (borrowings) and interest_bearing_deposits (cash): "finance_leases" and
     # "interest_bearing_securities". A part that is absent or None is unknown, and

@@ -7,6 +7,11 @@ or tracker record they implement. Results carry `methodology_version`.
 
 ### Added
 
+- **Companies without an annual report** (owner ruling 2026-12-31, decision point
+  `income_period`, default `year_to_date`). Income comes from the latest 10-Q for the year so
+  far, at least six months, never scaled up. `data_period.income_months` gives the months, and
+  `purification.covers` says that the amount is not for a full year. `annual_only` keeps the
+  income unknown, as before.
 - **Checks decided from a range** (owner ruling 2026-12-30, decision point `unclear_figures`,
   default `decide_from_range`). Debt, deposits, non-permissible income or tangible assets that
   are unclear in the filing but provably within a range are checked at both ends: the worst

@@ -80,6 +80,8 @@ class NoFilings:
     def latest_annual_filing(self, ticker):
         return None
 
+    latest_filing = latest_annual_filing
+
 
 class SegmentFiling:
     """A 10-K for the income period whose business segments are FakeSec's segments and add up to revenue."""
@@ -95,6 +97,8 @@ class SegmentFiling:
 
     def latest_annual_filing(self, ticker):
         return self.filing
+
+    latest_filing = latest_annual_filing
 
 
 class DatedUnified(StatementDatedCap, UnifiedProvider):

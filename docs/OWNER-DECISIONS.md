@@ -18,6 +18,11 @@ updated. Agents do not settle these.
 
 ## Decided
 
+- [x] **Companies without an annual report** (2026-12-31, rule: Data reference period). Read
+  income from the latest 10-Q for the year so far, at least six months, and never scale it up
+  to a year. Purification is then for those months only. The annual report is used once filed.
+  Coded as `income_period` (docs/ESTIMATES.md section 4); `annual_only` keeps the old behaviour,
+  which left the income unknown.
 - [x] **Unclear figures** (2026-12-30, rule: Missing data is a hard stop). When a figure is
   unclear in the filing but provably lies within a range, run the check at both ends. The
   worst case passes: pass. The best case fails: fail. Anything between: unknown. It covers

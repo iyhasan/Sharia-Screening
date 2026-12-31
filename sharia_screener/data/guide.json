@@ -370,6 +370,17 @@
    }
   },
   {
+   "point": "income_period",
+   "title": "New companies without an annual report",
+   "variants": {
+    "year_to_date": {
+     "rule": "Income is read from the latest quarterly report, for the year so far. At least 6 months are needed, and the figures are never scaled up to a year. The annual report takes over once it is filed.",
+     "why": "The income limit is a share of income, so it also works for part of a year. Any amount to give away covers only those months.",
+     "choice": true
+    }
+   }
+  },
+  {
    "point": "unknown_data",
    "title": "Missing figures",
    "variants": {

@@ -48,7 +48,7 @@ def _missing_reasons(sec_fin: dict) -> dict:
         tangible = "no total assets figure, so there is no balance-sheet date to read property at"
     return {
         "interest_bearing_debt": sec_fin.get("debt_problem") or "no debt figure in the SEC data",
-        "total_income": "SEC's data gives no full-year revenue from an annual report (10-K) under the revenue "
+        "total_income": sec_fin.get("income_problem") or "SEC's data gives no full-year revenue from an annual report (10-K) under the revenue "
                         "tags the screener reads; a newly listed company may not have filed one yet",
         "total_assets": "SEC's data gives no total assets on or after the end of the income year",
         "tangible_assets": tangible or "no property figure in the SEC data",
@@ -142,8 +142,8 @@ class UnifiedProvider(DataProvider):
         return sum((Decimal(str(seg["revenue"])) for seg in self._prohibited_segments(segments)), Decimal("0"))
 
     def _segment_revenue(self, ticker: str, period_end: Optional[str], notes: list[str],
-                         unit: Optional[str] = None) -> tuple[Optional[Decimal], bool]:
-        """Prohibited revenue in the latest 10-K's segment and product axes (None when none were
+                         unit: Optional[str] = None, start: Optional[str] = None) -> tuple[Optional[Decimal], bool]:
+        """Prohibited revenue in the latest annual report's (or first year's 10-Q's) segment and product axes (None when none were
         read), and whether some of it may be left out.
 
         Axes are never added together: each is a split of the same revenue, so the largest
@@ -151,7 +151,7 @@ class UnifiedProvider(DataProvider):
         up to total revenue (members may nest), only the largest prohibited member counts.
         """
         try:
-            filing = self.filings.latest_annual_filing(ticker)
+            filing = self.filings.latest_filing(ticker)
         except UpstreamDataError as exc:
             notes.append(f"segment revenue: SEC annual filing could not be read ({exc})")
             return None, True
@@ -161,7 +161,7 @@ class UnifiedProvider(DataProvider):
         if unit:
             filing = currency.filing_in_one_currency(filing, unit)
         source = f"SEC {filing.form} {filing.accession}"
-        totals, axes = revenue_by_axis(filing)
+        totals, axes = revenue_by_axis(filing, start)
         if not axes:
             notes.append(f"segment revenue: {source} reports no revenue by business segment or product")
             return None, True
@@ -195,7 +195,7 @@ class UnifiedProvider(DataProvider):
             return ShareClasses([], None, None, None, problem)
 
         try:
-            filing = self.filings.latest_annual_filing(ticker)
+            filing = self.filings.latest_filing(ticker)
         except UpstreamDataError as exc:
             notes.append(f"shares_outstanding: SEC annual filing could not be read ({exc})")
             return None, unknown("no SEC annual filing could be read")
@@ -307,7 +307,7 @@ class UnifiedProvider(DataProvider):
         if not bound or not bound["strict"] or segments is None or partial:
             return None
         try:
-            filing = self.filings.latest_annual_filing(ticker)
+            filing = self.filings.latest_filing(ticker)
             tags = bound["tag"].split(" + ")
             captions = [self.linkbases.captions(filing, tag) for tag in tags]
             if not all(figure_ranges.is_gross(names) for names in captions):
@@ -391,7 +391,8 @@ class UnifiedProvider(DataProvider):
         estimation_notes.extend(f"interest_income: {n}" for n in interest["notes"])
 
         segment_estimate, segments_partial = self._segment_revenue(
-            ticker, sec_fin.get("income_period_end"), estimation_notes, sec_fin.get("statement_currency")
+            ticker, sec_fin.get("income_period_end"), estimation_notes, sec_fin.get("statement_currency"),
+            sec_fin.get("income_period_start")
         )
         if rate is not None and not no_rate:
             segment_estimate = currency.to_usd(segment_estimate, rate)
@@ -411,7 +412,7 @@ class UnifiedProvider(DataProvider):
             non_permissible_income_floor = segment_estimate or None
             reason = "the SEC filing reports no interest income, so it is unknown, not 0"
             if total_income is None:
-                reason = "no annual income period was found, so no interest income could be read"
+                reason = sec_fin.get("income_problem") or "no annual income period was found, so no interest income could be read"
             bound = interest.get("upper_bound")
             income_range = self._income_range(ticker, bound, segment_estimate, segments_partial)
             if income_range:
@@ -495,6 +496,7 @@ class UnifiedProvider(DataProvider):
                 outstanding_shares=_decimal_or_none(outstanding_shares),
                 as_of=as_of,
                 balance_sheet_date=balance_sheet_date,
+                income_period_start=_statement_date(sec_fin.get("income_period_start")),
                 income_period_end=income_period_end,
                 estimation_notes=estimation_notes,
                 unknown_reasons=unknown_reasons,
