@@ -14,6 +14,14 @@
    "group": "standard",
    "url": "https://pkic.com/wp-content/uploads/2025/07/SS-59-Sale-of-Debt.pdf"
   },
+  "IIFA-188": {
+   "group": "scholars",
+   "url": "https://iifa-aifi.org/en/33034.html"
+  },
+  "IIFA-226": {
+   "group": "scholars",
+   "url": "https://iifa-aifi.org/en/33122.html"
+  },
   "IIFA-63": {
    "group": "scholars",
    "url": "https://iifa-aifi.org/en/32438.html"
@@ -199,10 +207,12 @@
    "variants": {
     "thirty_percent": {
      "rule": "Tangible assets must be at least 30% of total assets.",
-     "why": "AAOIFI's clause says 30%, while its explanatory note says one third. This screener follows the clause. A later AAOIFI standard sets no minimum for an operating company.",
+     "why": "AAOIFI's clause says 30%, while its explanatory note says one third. This screener follows the clause. A later AAOIFI standard and the International Islamic Fiqh Academy set no minimum for a working business, so this is the more careful choice.",
      "choice": true,
      "differs": [
-      "AAOIFI-59"
+      "AAOIFI-59",
+      "IIFA-188",
+      "IIFA-226"
      ]
     }
    }

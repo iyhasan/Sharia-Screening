@@ -22,6 +22,13 @@ updated. Agents do not settle these.
   rulings lean on what scholars say, and try to be more conservative when there's no absolute
   concrete ruling to what you think is religiously safer". Such a choice is recorded here as
   this project's precaution, never as a scholar's ruling.
+- [x] **Kept at the stricter reading** (2026-12-31, applying the line above). Sources differ
+  on these and the stricter default stays; the others remain selectable or recorded.
+  - Tangible assets minimum: 30% (SS 21 3/19), though SS 59 8/1 and IIFA Resolutions 188 and
+    226 set none for an operating company.
+  - What counts as tangible: physical assets only, though SS 21 3/19 adds "benefits and rights".
+  - Both bases must pass, all cash counts as deposits, and statements are at most 18 months old.
+  - Declared activities: every declared prohibited activity excludes.
 - [x] **One failed check decides** (2026-12-31, applying the line above; rule: Missing data is
   a hard stop). A stock that fails a check on filed figures is `non_compliant` even when
   another required figure is missing. AAOIFI SS 21 3/4 sets the conditions together, and
@@ -114,7 +121,8 @@ updated. Agents do not settle these.
   Coded 2026-12-17; the proposed list to sign off is in
   `docs/EXCLUDED-COMPANIES-REVIEW.md`, table changes in `docs/INDUSTRY-TABLE-REVIEW.md`.
 
-## Behaviour already coded, needs confirmation
+## Open since the 2026-12-31 instruction
 
-- [ ] **Declared activities**: every declared prohibited activity now excludes.
-  Confirm, or limit it to owner-listed activities.
+- [ ] **Finance leases** (rule: Interest-bearing debt ratio). The 2026-12-23 ruling leaves them
+  out of debt. KMI counts them and no other source names them, so the stricter reading would
+  count them. It is an explicit ruling, so it stands until the owner changes it.

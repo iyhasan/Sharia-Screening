@@ -10,6 +10,14 @@
       "name": "AAOIFI SS 59 (2018)",
       "status": "PM"
     },
+    "IIFA-188": {
+      "name": "IIFA Resolution 188 (3/20), 2012",
+      "status": "P"
+    },
+    "IIFA-226": {
+      "name": "IIFA Resolution 226 (10/23), 2018",
+      "status": "P"
+    },
     "OWNER": {
       "name": "Owner ruling 2026-12-17 (docs/OWNER-DECISIONS.md)",
       "status": "OWNER"
@@ -523,6 +531,8 @@
           "description": "No minimum for an operating company with a permissible business that is not entirely cash or debt.",
           "citations": [
             {"key": "AAOIFI-59", "clause": "8/1"},
+            {"key": "IIFA-188", "clause": "Fifth, 5.3"},
+            {"key": "IIFA-226", "clause": "Second; Shares, 3"},
             {"key": "AAOIFI-21", "clause": "Appendix B, pp. 576-577 (second item)"},
             {"key": "USMANI", "clause": "pp. 144-145 (Hanafi view)"}
           ]
