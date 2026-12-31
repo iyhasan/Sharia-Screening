@@ -6,6 +6,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
+from sharia_screener import cited_sales
 from sharia_screener.exceptions import ValidationError
 from sharia_screener.models import CompanyProfile
 
@@ -194,6 +195,10 @@ def check_company_reviews(reviews: dict | None) -> dict:
         ):
             raise ValidationError(f"Company review {key}: each source needs a title and a url or ref")
         checked[cik] = {**entry, "tickers": [str(t).upper() for t in entry["tickers"]]}
+        if "prohibited_sales" in entry:
+            if entry["classification"] != "mixed":
+                raise ValidationError(f"Company review {key}: only a mixed entry takes prohibited_sales")
+            checked[cik]["prohibited_sales"] = cited_sales.check(key, entry["prohibited_sales"])
     return checked
 
 

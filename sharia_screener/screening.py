@@ -9,7 +9,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, ROUND_UP
 from typing import Optional
 
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
-from sharia_screener import market_cap_history
+from sharia_screener import cited_sales, market_cap_history
 from sharia_screener.industry import (
     check_company_reviews, classify_industry, company_review, describe, employer_code, excluded_company,
     industry_unknown, needs_revenue_check,
@@ -273,6 +273,23 @@ class ScreenEngine:
             ranges={k: v for k, v in financials.ranges.items() if k != "non_permissible_income"},
             missing_required=[*financials.missing_required, "total_income"],
             unknown_reasons={**(financials.unknown_reasons or {}), "total_income": why, "non_permissible_income": why})
+
+    def _failing_on_cited_sales(self, ticker: str, cited: dict):
+        """The company's financials if the cited sales alone put it over the income limit, else None."""
+        try:
+            given = self.provider.get_financials(ticker)
+        except (UpstreamDataError, ValidationError):
+            return None
+        limit = self.thresholds["non_perm_income_pct"]
+        if not given or limit is None:
+            return None
+        checked = self._income_denominator(self._annual_income_only(cited_sales.apply(given, cited)))
+        least = checked.non_permissible_income
+        least = checked.non_permissible_income_floor if least is None else least
+        if least is None or not checked.total_income:
+            return None
+        over = self._breaches(self._exact_ratio(least, checked.total_income), limit, False, "non_permissible_income")
+        return given if over else None
 
     def _describe_period(self, period: dict) -> str:
         dates = f"balance sheet {period['balance_sheet_date'] or 'unknown'}"
@@ -711,7 +728,10 @@ class ScreenEngine:
         industry = {"industry_matches": industry_matches, "review_flags": review_flags}
         # Owner ruling 2026-12-17: without an industry the sector screen cannot pass.
         unknown = industry_unknown(industry_matches)
-        if unknown:
+        cited = next((m["prohibited_sales"] for m in industry_matches if m.get("prohibited_sales")), None)
+        # Figures the caller has not approved cannot clear the industry, but they can fail it.
+        financials = self._failing_on_cited_sales(ticker, cited) if unknown and cited else None
+        if unknown and financials is None:
             if fail_on_insufficient_data:
                 raise UpstreamDataError(
                     f"Industry of {ticker} is unknown ({unknown}); the sector screen cannot pass",
@@ -727,7 +747,7 @@ class ScreenEngine:
             )
 
         try:
-            financials = self.provider.get_financials(ticker)
+            financials = financials or self.provider.get_financials(ticker)
         except (UpstreamDataError, ValidationError) as exc:
             return self._fetch_failure(ticker, exc, fail_on_insufficient_data, **industry)
         if not financials:
@@ -736,6 +756,8 @@ class ScreenEngine:
             return self._insufficient_data_result(ticker, "missing_required_data", **industry)
 
         financials, market_cap_basis = self._market_cap(ticker, financials)
+        if cited:
+            financials = cited_sales.apply(financials, cited)
         if self.rulings.value("unclear_figures") != "decide_from_range":
             financials = replace(financials, ranges={})
         financials = self._annual_income_only(financials)

@@ -10,6 +10,10 @@ or tracker record they implement. Results carry `methodology_version`.
 - A company fresh from its IPO is screened on the statements in its prospectus until its first
   report (docs/ESTIMATES.md section 8). Anthropic (ANT) is `non_compliant` instead of
   `insufficient_data`: interest income was 9.4% of 2025 revenue.
+- `prohibited_sales` in a `mixed` company review: the prohibited sales, or a wider line that holds
+  them, as the company's own filing publishes them. They count toward the 5% income check as an
+  exact figure or a range, for the cited period only. A proposed entry can only fail a stock.
+  Entries without the field behave as before (docs/COMPANY-REVIEWS.md).
 
 ### Fixed
 

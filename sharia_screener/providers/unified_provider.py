@@ -475,6 +475,7 @@ class UnifiedProvider(DataProvider):
                 unknown_reasons=unknown_reasons,
                 share_classes=share_classes,
                 non_permissible_income_floor=_decimal_or_none(non_permissible_income_floor),
+                prohibited_revenue_found=_decimal_or_none(segment_estimate) or Decimal("0"),
                 debt_components=debt_components,
                 deposit_components=deposit_components,
                 non_permissible_income_coverage=coverage,

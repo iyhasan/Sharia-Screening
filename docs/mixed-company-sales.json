@@ -1,0 +1,175 @@
+{
+  "about": "For the owner to review: prohibited_sales proposed for mixed companies, copied from their own 10-Ks. Every entry is proposed. The web app's list has the same companies without these figures; to use one, copy its prohibited_sales there. Evidence and open questions: docs/MIXED-COMPANY-SALES.md.",
+  "companies": {
+    "0000064803": {
+      "name": "CVS HEALTH Corp",
+      "tickers": [
+        "CVS"
+      ],
+      "classification": "mixed",
+      "category": "health_insurance_part",
+      "reason": "Health services and pharmacy business that also sells health insurance",
+      "quote": "The Company refers to insurance products (where it assumes all or a majority of the risk for medical and dental care costs) as “Insured” and administrative services contract products (where the plan sponsor assumes all or a majority of the risk of medical and dental care costs) as “ASC.” Health …",
+      "sources": [
+        {
+          "title": "CVS HEALTH Corp Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm"
+        }
+      ],
+      "status": "proposed",
+      "prohibited_sales": {
+        "period_start": "2025-01-01",
+        "period_end": "2025-12-31",
+        "lines": [
+          {
+            "line": "Premium revenues, Commercial",
+            "amount": 31387000000,
+            "holds": "only",
+            "quote": "Premium revenues (by business): Government $ 103,362 $ 88,433 $ 70,094 [...] Commercial 31,387 34,416 29,050 (in millions)",
+            "url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm"
+          }
+        ]
+      }
+    },
+    "0000104169": {
+      "name": "Walmart Inc.",
+      "tickers": [
+        "WMT"
+      ],
+      "classification": "mixed",
+      "category": "retail",
+      "reason": "General or food retailer; sells some of alcohol, pork or tobacco",
+      "quote": "Walmart U.S. does business primarily in three strategic merchandise units, listed below: • Grocery consists of a full line of grocery items, including dry grocery, snacks, dairy, meat, produce, deli and bakery, frozen foods, alcoholic and nonalcoholic beverages, as well as consumables such as health and beauty aids, pet supplies, household chemicals, paper goods and baby products;",
+      "sources": [
+        {
+          "title": "Walmart Inc. Form 10-K for the year ended 2026-01-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/wmt-20260131.htm"
+        }
+      ],
+      "status": "proposed",
+      "prohibited_sales": {
+        "period_start": "2025-02-01",
+        "period_end": "2026-01-31",
+        "lines": [
+          {
+            "line": "Walmart U.S. net sales, Grocery",
+            "amount": 285482000000,
+            "holds": "some",
+            "quote": "Grocery $ 285,482 $ 276,003 $ 264,210 (in millions). \"Grocery consists of a full line of grocery items, including dry grocery, snacks, dairy, meat, produce, deli and bakery, frozen foods, alcoholic and nonalcoholic beverages\"",
+            "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/wmt-20260131.htm"
+          },
+          {
+            "line": "Sam's Club U.S. net sales, Grocery",
+            "amount": 64706000000,
+            "holds": "some",
+            "quote": "Grocery $ 64,706 $ 61,253 $ 57,565 (in millions). \"Grocery consists of dairy, meat, bakery, deli, produce, dry, chilled or frozen packaged foods, alcoholic and nonalcoholic beverages\"",
+            "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/wmt-20260131.htm"
+          }
+        ]
+      }
+    },
+    "0000909832": {
+      "name": "COSTCO WHOLESALE CORP /NEW",
+      "tickers": [
+        "COST"
+      ],
+      "classification": "mixed",
+      "category": "retail",
+      "reason": "General or food retailer; sells some of alcohol, pork or tobacco",
+      "quote": "Foods and Sundries (including sundries, dry grocery, candy, cooler, freezer, liquor, and tobacco) • Non-Foods (including consumer electronics, appliances, small electrics, health and beauty aids, hardware, lawn and garden, sporting goods, tires, toys and seasonal, automotive, stamps, tickets, …",
+      "sources": [
+        {
+          "title": "COSTCO WHOLESALE CORP /NEW Form 10-K for the year ended 2026-08-30",
+          "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000093/cost-20260830.htm"
+        }
+      ],
+      "status": "proposed",
+      "prohibited_sales": {
+        "period_start": "2025-09-01",
+        "period_end": "2026-08-30",
+        "lines": [
+          {
+            "line": "Foods and Sundries",
+            "amount": 116788000000,
+            "holds": "some",
+            "quote": "Foods and Sundries $ 116,788 $ 109,564 $ 101,463 (in millions). \"Foods and Sundries (including sundries, dry grocery, candy, cooler, freezer, liquor, and tobacco)\"",
+            "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000093/cost-20260830.htm"
+          },
+          {
+            "line": "Fresh Foods",
+            "amount": 41715000000,
+            "holds": "some",
+            "quote": "Fresh Foods 41,715 37,988 34,220 (in millions). \"Fresh Foods (including meat, produce, deli, and bakery)\"",
+            "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000093/cost-20260830.htm"
+          }
+        ]
+      }
+    },
+    "0000027419": {
+      "name": "TARGET CORP",
+      "tickers": [
+        "TGT"
+      ],
+      "classification": "mixed",
+      "category": "retail",
+      "reason": "General or food retailer; sells some of alcohol, pork or tobacco",
+      "sources": [
+        {
+          "title": "TARGET CORP Form 10-K for the year ended 2026-01-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/27419/000002741926000016/tgt-20260131.htm"
+        }
+      ],
+      "status": "proposed",
+      "prohibited_sales": {
+        "period_start": "2025-02-02",
+        "period_end": "2026-01-31",
+        "lines": [
+          {
+            "line": "Food & beverage",
+            "amount": 24136000000,
+            "holds": "some",
+            "quote": "Food & beverage (c) 24,136 23,828 23,899 (in millions). \"(c)Includes dry and perishable grocery, including snacks, candy, beverages, deli, bakery, meat, produce, and food service (primarily Starbucks) in our stores.\"",
+            "url": "https://www.sec.gov/Archives/edgar/data/27419/000002741926000016/tgt-20260131.htm"
+          }
+        ]
+      }
+    },
+    "0000056873": {
+      "name": "KROGER CO",
+      "tickers": [
+        "KR"
+      ],
+      "classification": "mixed",
+      "category": "retail",
+      "reason": "General or food retailer; sells some of alcohol, pork or tobacco",
+      "quote": "The Company is a food and drug retailer that operates 2,697 supermarkets, 2,250 pharmacies and 1,731 fuel centers in 35 states and the District of Columbia while also operating online through a digital ecosystem to offer customers an omnichannel shopping experience.",
+      "sources": [
+        {
+          "title": "KROGER CO Form 10-K for the year ended 2026-01-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/56873/000110465926037723/kr-20260131x10k.htm"
+        }
+      ],
+      "status": "proposed",
+      "prohibited_sales": {
+        "period_start": "2025-02-02",
+        "period_end": "2026-01-31",
+        "lines": [
+          {
+            "line": "Non perishable",
+            "amount": 77569000000,
+            "holds": "some",
+            "quote": "Non perishable(1) $ 77,569 52.5% (in millions)",
+            "url": "https://www.sec.gov/Archives/edgar/data/56873/000110465926037723/kr-20260131x10k.htm"
+          },
+          {
+            "line": "Fresh",
+            "amount": 37189000000,
+            "holds": "some",
+            "quote": "Fresh(2) 37,189 25.2% (in millions)",
+            "url": "https://www.sec.gov/Archives/edgar/data/56873/000110465926037723/kr-20260131x10k.htm"
+          }
+        ]
+      }
+    }
+  }
+}
