@@ -93,9 +93,10 @@ def test_a_passed_range_beside_another_unknown_stays_unknown():
     assert result.status == "insufficient_data"
 
 
-def test_an_unclear_required_figure_beside_a_failed_check_gives_no_verdict():
+def test_a_failed_check_decides_beside_an_unclear_required_figure():
     result = screen({"interest_bearing_debt": (200, 400)}, interest_bearing_deposits=900)
-    assert (result.status, result.reason_codes) == ("insufficient_data", ["missing_required_data"])
+    assert (result.status, result.reason_codes) == ("non_compliant", ["deposit_ratio_exceeded"])
+    assert result.screens["debt"]["status"] == "unknown"
 
 
 def test_the_result_says_what_was_decided_from_a_range_and_why():

@@ -385,7 +385,7 @@
    "title": "Missing figures",
    "variants": {
     "unknown_is_not_zero": {
-     "rule": "A figure the filing doesn't give is unknown, never zero. There is then no compliant ruling and no amount to give away. If the known part alone is over a limit, the stock fails.",
+     "rule": "A figure the filing doesn't give is unknown, never zero. There is then no compliant ruling and no amount to give away. One failed check is enough for not compliant, whatever else is missing, because no missing figure could undo it. The same goes when the known part alone is over a limit.",
      "why": "Reading a gap as zero could make a stock look compliant when it isn't, or make the amount to give away too small. AAOIFI says to leave an investment when its conditions can't be met.",
      "choice": true
     }

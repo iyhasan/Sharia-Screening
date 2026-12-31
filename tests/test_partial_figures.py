@@ -1,4 +1,4 @@
-"""A missing required figure hides none of the figures found, has its own reason, and gives no verdict."""
+"""A missing required figure hides none of the figures found, has its own reason, and never gives a compliant verdict."""
 from decimal import Decimal
 
 import pytest
@@ -38,13 +38,29 @@ def test_each_missing_figure_has_its_own_reason():
     assert "full-year revenue" in reasons(result)["total_income"] and "debt" not in reasons(result)["total_income"]
 
 
-def test_a_failed_check_beside_a_missing_required_figure_gives_no_verdict():
-    _, result = screen(total_income=None, tangible_assets=Decimal("100"))
+@pytest.mark.parametrize("missing", ["total_income", "interest_bearing_debt"])
+def test_a_failed_check_decides_beside_a_missing_required_figure(missing):
+    # Owner ruling 2026-12-31: whatever the missing figure is, it cannot undo the failure.
+    _, result = screen(**{missing: None}, tangible_assets=Decimal("100"))
 
-    assert result.screens["tangible_assets"]["status"] == "fail"
-    assert (result.status, result.reason_codes) == ("insufficient_data", ["missing_required_data"])
-    assert {m["status"] for m in result.methodologies.values()} == {"insufficient_data"}
-    assert "Failed on the figures found: tangible_assets" in result.report
+    assert (result.status, result.reason_codes) == ("non_compliant", ["tangible_assets_below_threshold"])
+    assert missing in result.missing_inputs
+    assert result.purification["status"] == "not_applicable"
+
+
+def test_a_failed_check_in_one_method_leaves_the_other_method_open():
+    _, result = screen(FakeYahoo(market={"market_cap": Decimal("100"), "shares_outstanding": Decimal("10")}),
+                       tangible_assets=None)
+
+    assert result.status == "non_compliant"
+    assert result.methodologies["total_assets_method"]["status"] == "insufficient_data"
+    assert result.methodologies["market_cap_method"]["status"] == "non_compliant"
+
+
+def test_a_failed_check_does_not_decide_on_stale_statements():
+    _, result = screen(interest_bearing_debt=None, tangible_assets=Decimal("100"),
+                       balance_sheet_date="2024-09-30", income_period_end="2024-09-30")
+    assert result.status == "insufficient_data"
 
 
 def test_a_ticker_sec_knows_nothing_about_names_every_figure():

@@ -934,8 +934,9 @@
       "variants": {
         "unknown_is_not_zero": {
           "value": "unknown_is_not_zero",
-          "description": "An unknown input is never taken as zero: its screen is unknown and compliance is not established, unless a known part alone already fails.",
+          "description": "An unknown input is never taken as zero: its screen is unknown and compliance is not established. One failed screen, or a known part that alone fails, is not compliant whatever else is unknown.",
           "citations": [
+            {"key": "OWNER-20261231", "clause": "One failed check decides"},
             {"key": "OWNER", "clause": "No interest income reported"},
             {"key": "OWNER", "clause": "Known part over 5%"},
             {"key": "OWNER", "clause": "Purification with unknown income"},

@@ -7,6 +7,8 @@ or tracker record they implement. Results carry `methodology_version`.
 
 ### Added
 
+- **One failed check decides** (owner ruling 2026-12-31). A stock that fails a check is
+  `non_compliant` even when a required figure is missing; it was `insufficient_data`.
 - **Companies without an annual report** (owner ruling 2026-12-31, decision point
   `income_period`, default `year_to_date`). Income comes from the latest 10-Q for the year so
   far, at least six months, never scaled up. `data_period.income_months` gives the months, and
@@ -37,8 +39,7 @@ or tracker record they implement. Results carry `methodology_version`.
 - A missing required figure no longer hides the figures that were found. The unified
   provider returns `Financials` with `None` for what is missing (`missing_required` names
   it) instead of raising, so the result shows every figure, the checks they allow and one
-  reason per missing figure. No verdict changes: the result stays `insufficient_data`, even
-  when a check on the figures found fails. The engine still raises `UpstreamDataError`
+  reason per missing figure. The engine still raises `UpstreamDataError`
   under `fail_on_insufficient_data=True`; `provider.get_financials()` itself no longer does.
 
 ### Methodology

@@ -18,6 +18,16 @@ updated. Agents do not settle these.
 
 ## Decided
 
+- [x] **When scholars leave a question open** (2026-12-31, all rules). The owner: "For any
+  rulings lean on what scholars say, and try to be more conservative when there's no absolute
+  concrete ruling to what you think is religiously safer". Such a choice is recorded here as
+  this project's precaution, never as a scholar's ruling.
+- [x] **One failed check decides** (2026-12-31, applying the line above; rule: Missing data is
+  a hard stop). A stock that fails a check on filed figures is `non_compliant` even when
+  another required figure is missing. AAOIFI SS 21 3/4 sets the conditions together, and
+  3/4/8 requires giving up the investment when they cannot be applied; MSCI §2 treats
+  insufficient information as non-compliant. No missing figure could make it pass. Stale
+  statements still give `insufficient_data`.
 - [x] **Companies without an annual report** (2026-12-31, rule: Data reference period). Read
   income from the latest 10-Q for the year so far, at least six months, and never scale it up
   to a year. Purification is then for those months only. The annual report is used once filed.

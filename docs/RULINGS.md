@@ -747,7 +747,7 @@ comparators, as above, rather than one global setting.
 
 | Variant id | What it does | Sources | Owner default |
 |---|---|---|---|
-| `unknown_data.not_compliant` | A screen that cannot be computed never yields compliant (`insufficient_data`) | AAOIFI-21 3/4, 3/4/8; MSCI §2; LAJNAH 6823 (abstain when in doubt) | **Yes** |
+| `unknown_data.not_compliant` | A screen that cannot be computed never yields compliant (`insufficient_data`); one failed screen is `non_compliant` whatever else is missing | AAOIFI-21 3/4, 3/4/8; MSCI §2; LAJNAH 6823 (abstain when in doubt) | **Yes** |
 | `unknown_data.assume_permissible` | An undisclosed item is presumed absent | the default-permissibility maxim (SUYUTI, Shafi'i position). No screening source adopts it | No |
 | `estimates.stricter_only` | An estimate may be used only where it can only make the verdict stricter | ALBILAD p. 156 (presumption against bank facilities etc.) and ALBILAD 538 lean this way; not stated as such | No (owner ruling 2026-12-23: stay unknown) |
 | `unclear_figures.decide_from_range` | A figure that provably lies within a range is checked at both ends: the worst passing passes, the best failing fails, anything between is unknown | Owner ruling 2026-12-30; no external source | **Yes** |

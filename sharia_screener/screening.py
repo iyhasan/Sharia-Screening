@@ -491,11 +491,6 @@ class ScreenEngine:
                 f"Methodologies ({HEADLINE_WORDING[result.headline_basis]}): total_assets_method={book.get('status')}, "
                 f"market_cap_method={market.get('status')}."
             )
-            if result.status == "insufficient_data":
-                over = [name for name, s in result.screens.items() if s["status"] == "fail"]
-                if over:
-                    lines.append(f"Failed on the figures found: {', '.join(over)}; no verdict is given while a "
-                                 "required figure is missing.")
             failed = [
                 f"{name} ({', '.join(m['reason_codes'])})"
                 for name, m in result.methodologies.items()
@@ -960,15 +955,15 @@ class ScreenEngine:
         ]
 
         def settled(name):
-            # A range stands in for a missing required figure once it fails a check, or passes all of them.
-            found = [d["status"] for d in decided_from_range if d["input"] == name]
-            return "fail" in found or (bool(found) and all(
+            # A range stands in for a missing required figure once it passes all of its checks.
+            return any(d["input"] == name for d in decided_from_range) and all(
                 by_method[method][screen]["status"] == "pass"
-                for method in deciding for screen, numerator, *_ in SCREENS if numerator == name))
+                for method in deciding for screen, numerator, *_ in SCREENS if numerator == name)
 
         if not all(settled(name) for name in missing_required):
-            book_status = market_status = "insufficient_data"
-            book_codes, market_codes = [], []
+            # Owner ruling 2026-12-31: no missing figure can undo a failed check, so a failure stands.
+            book_status, market_status = (
+                s if s == "non_compliant" else "insufficient_data" for s in (book_status, market_status))
 
         uncalculable = [
             name

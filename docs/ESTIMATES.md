@@ -234,7 +234,7 @@ When SEC debt is unknown and no range settles it (section 6), the result is `ins
 - none of the filer's captions for it says net, loss, expense or charge (COST: "Interest income and other, net"; FAST: "Interest income");
 - prohibited segment revenue was read in full, and is added.
 
-**Required figures.** Debt, income, assets, tangible assets and the share count are needed for any verdict. A range stands in for one only when it fails a check of a deciding method or passes all of them.
+**Required figures.** Debt, income, assets, tangible assets and the share count are needed for a compliant verdict; a range stands in for one only when it passes every check of the deciding methods. One failed check of a deciding method is `non_compliant` whatever else is missing (owner ruling 2026-12-31).
 
 **Purification.** With non-permissible income in a range, `purification.status` is `maximum`: `purification.maximum` holds the most that can be owed, rounded up. The `wash_*` fields stay `null`, as they hold exact amounts only.
 
