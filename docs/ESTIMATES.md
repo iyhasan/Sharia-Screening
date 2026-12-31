@@ -13,6 +13,8 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 | Current securities and deposits | `CashCashEquivalentsAndShortTermInvestments` less cash, else the balance‑sheet lines `MarketableSecuritiesCurrent`, `ShortTermInvestments`, `OtherShortTermInvestments`, `DebtSecuritiesCurrent`; only when none is tagged, the note figures `AvailableForSaleSecuritiesDebtSecuritiesCurrent`, `HeldToMaturitySecuritiesCurrent`, `TimeDepositsAtCarryingValue`, `CertificatesOfDepositAtCarryingValue` | time deposits are usually inside short‑term investments, so they are read only when no line is tagged |
 | Non‑current securities | the lines `MarketableSecuritiesNoncurrent`, `DebtSecuritiesNoncurrent`; else the note figures `AvailableForSaleSecuritiesDebtSecuritiesNoncurrent`, `HeldToMaturitySecuritiesNoncurrent` | |
 
+Chevron and Target give cash only under another tag (`cvx:CashAndCashEquivalentsExcludingTimeDeposits`; `CashCashEquivalentsAndShortTermInvestments` on a line shown as "Cash and cash equivalents"). Both are listed in `sharia_screener/data/filed_figures.json` and must agree with the cash‑flow statement's cash total in the same filing.
+
 **By scope:**
 - `cash_and_equivalents`: cash only, flagged in `estimation_notes`. The `owner_default` until 2026-12-23.
 - `cash_plus_interest_bearing_securities` (`sp_djim`, `msci`, `ftse_yasaar`, `fr_idealratings`): cash + current + non‑current securities. Each part is listed in `estimation_notes`.
@@ -48,6 +50,13 @@ Three cases are kept apart and recorded in `estimation_notes` and the unknown re
 - **Reported:** an interest‑only tag for the period. Note: `non_permissible_income includes SEC-reported interest income (<tag>, FY <start> to <end>)`.
 - **Reported zero:** an interest‑only tag of 0, or a strict upper‑bound tag of 0 (interest plus something non‑negative is 0, so interest is 0). Non‑permissible income is then a figure, 0 plus any prohibited segment revenue.
 - **Not reported:** no interest‑only tag for the period. Interest income is **unknown, not 0** (owner ruling 2026‑12‑17), so non‑permissible income is unknown: the 5% screen is `unknown`, the verdict cannot be `compliant` and no purification amount is given. An upper bound, if tagged, is named in the reason (`InvestmentIncomeNet 3301000000 is roughly an upper bound (net of investment expense) only and is not used`) and is **not used**, neither to pass nor to fail: failing on it is an estimate that can only be stricter, which the owner has not ruled on (docs/OWNER-DECISIONS.md, Estimates). A tag of another period is never read.
+
+**Two bound tags are added, not compared.** Each can be a separate income line (VTR 2025: $22.6m of interest on its loans under `InterestAndDividendIncomeOperating`, $21.0m under `InterestAndOtherIncome`), so only their sum is never below all interest income, and interest is 0 only when every one of them is 0. The same amount under two tags is one line tagged twice.
+
+**From the filing itself.** When companyfacts gives no interest‑only figure, the 10‑K for the same annual period is read (`filing_gaps.py`):
+- `InterestAndOtherIncome` is the figure, not a bound, when every label the filer shows for it in that filing is exactly "Interest income" (IDXX, FAST). Costco's "Interest income and other, net" stays a bound. Labels are compared whole, and only for this standard tag.
+- `sharia_screener/data/filed_figures.json` lists, by hand and with the words of the note, figures tagged with a dimension: Chevron's $257m is on its "All Other" segment, and the note says investment interest income is managed there for the whole company. A segment's or component's figure without such a statement is never the total. Where only a ceiling can be shown it is an upper bound: Cummins (segments' interest income plus investees' "royalty and interest income"), Monolithic Power (interest, discount amortization and other), Microsoft (interest and dividends). These entries are used only for the filing they were read in; a newer 10‑K must be read before they apply again.
+- Interest income stated only in the MD&A text (COST, COR, COHR) has no tag and is not read. FERG, DAL, CAH, GWW, TGT, FCX, CEG and VLO give only net interest expense or a net "other" line: unknown.
 
 As recorded: NVDA, KO, WMT and GHC report `InvestmentIncomeInterest`, GOOGL `InterestIncomeOther`; MSFT reports only `InvestmentIncomeNet` and AAPL no interest tag at all (it stopped tagging `InvestmentIncomeInterestAndDividend` after FY2023), so both stay `insufficient_data` on this screen.
 
@@ -95,8 +104,20 @@ Whether a `lower_bound` (or `complete` in the sense above) may support a complia
 | | `RealEstateInvestmentPropertyNet` | real estate held for investment (REITs), net |
 | | `OilAndGasPropertyFullCostMethodNet`, `OilAndGasPropertySuccessfulEffortMethodNet` | oil and gas properties, net |
 | | `MineralPropertiesNet` | mineral properties, net |
+| | `PropertyPlantAndEquipmentExcludingLessorAssetUnderOperatingLeaseAfterAccumulatedDepreciation` | PP&E net, without equipment leased out to customers (GM) |
 | Inventory | `InventoryNet`, else `InventoryNetOfAllowancesCustomerAdvancesAndProgressBillings` | inventory net of reserves (the second, used by GHC, is also net of customer advances) |
 | Operating‑lease ROU | `OperatingLeaseRightOfUseAsset` | operating‑lease right‑of‑use assets |
+
+**Property on a line of the filer's own.** Some balance sheets give property only under the filer's own tag or split by a dimension, which companyfacts drops. `sharia_screener/data/filed_figures.json` lists them by hand; the figure is read from the 10‑K or 10‑Q of the balance‑sheet date and used only while the identities listed with it hold in that filing:
+
+| Filer | Property |
+|---|---|
+| GE, GEV | the property line less the operating‑lease ROU it holds (= `PropertyPlantAndEquipmentGross` less accumulated depreciation) |
+| AEP | the parent's total property, plant and equipment, net |
+| URI | rental equipment, net + property and equipment, net (two lines, one tag, split by asset type) |
+| VTR | net real estate property less acquired lease intangibles (not physical) and less the operating leases it holds |
+
+Gross PP&E less accumulated depreciation is not used as a general rule: of 3,087 filers at 2025‑12‑31 that also tag net PP&E, 87 would come out too high. ABNB's 10‑Q gives no property figure at all, so it stays unknown.
 
 **Rules:**
 - **Property counts the largest reported property tag once, never their sum.** The tags can overlap: Apple's `PropertyPlantAndEquipmentNet` already includes its finance‑lease ROU (also tagged `FinanceLeaseRightOfUseAsset`), while Walmart reports it as a separate line, and companyfacts cannot say which. Taking the largest never double‑counts. When the parts are separate it understates, which can only fail a company, never pass it. Every tag left out is named in `estimation_notes`.

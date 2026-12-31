@@ -15,6 +15,17 @@ or tracker record they implement. Results carry `methodology_version`.
   report the same year-end total assets.
 - GOOG and GOOGL had no statement-date market cap: their 10-Qs name class C differently from
   the 10-K. The name is now a cited alias in `share_classes.json`.
+- Two interest upper-bound tags are added instead of the smaller one standing for both, and
+  interest income is 0 only when all of them are 0. One could be 0 beside a separate line of
+  interest, which would have counted as no interest.
+
+### Methodology
+
+- Figures companyfacts leaves out are read from the filing of the same date or period
+  (`sharia_screener/data/filed_figures.json`, cited by hand): property for GE, GEV, AEP, URI
+  and VTR, cash for CVX and TGT, interest income for CVX, and interest upper bounds for CMI,
+  MPWR and MSFT. `InterestAndOtherIncome` is interest income when the filer shows it as
+  "Interest income" alone (IDXX, FAST).
 
 ## 0.2.0 (2026-12-24)
 
