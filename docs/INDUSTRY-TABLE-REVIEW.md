@@ -1,16 +1,14 @@
 # Industry table: owner review sheet
 
-As of 2026-12-17 (sector coverage ruling applied). Tracker: Feature "Owner-reviewed industry classification for
+As of 2026-12-31 (SEC codes only). Tracker: Feature "Owner-reviewed industry classification for
 the sector screen" (`6b20c6f4b2a8db9df80a14bc`); the questions below are also on
 the Methodology Rule "Prohibited activity exclusion". Agents do not settle them.
 
 The table is `sharia_screener/data/industry_classification.json`: all 444 SEC
-SIC codes (SEC SIC code list, retrieved 2026-12-16) and all 145 Yahoo industry
-labels (yfinance sector industries, retrieved 2026-12-16). Every entry is
+SIC codes (SEC SIC code list, retrieved 2026-12-16). Every entry is
 `"status": "proposed"`. To sign one off, change it to `"approved"` (or change its
-`classification`, `clause` or `reason` first). Now 25 SIC codes and 15 Yahoo
-labels prohibited, 44 and 23 mixed, 6 and 1 `review` (weapons), the rest
-permitted. Six codes (2084, 2085, 3482, 3483, 3484, 3489) come from the 1987 SIC
+`classification`, `clause` or `reason` first). Now 25 codes are prohibited,
+44 mixed, 11 `review` (weapons) and 370 permitted. Six codes (2084, 2085, 3482, 3483, 3484, 3489) come from the 1987 SIC
 manual, not SEC's list, and say so in `origin`.
 
 Companies excluded by name (card networks, and weapons cited as contributing
@@ -19,8 +17,8 @@ sheet is `docs/EXCLUDED-COMPANIES-REVIEW.md`.
 
 ## What the engine does today
 
-- The sector screen looks up the SEC SIC code and each industry label (Yahoo
-  label or SEC SIC description) and names every matched entry in
+- The sector screen looks up the SEC SIC code and each industry label (the
+  SEC's name for a code) and names every matched entry in
   `industry_matches` and in the report ("Industry table: ...").
 - While entries are only proposed, the table can only make the screen
   stricter. A **prohibited** entry excludes (`prohibited_activity`). The keyword
@@ -30,10 +28,10 @@ sheet is `docs/EXCLUDED-COMPANIES-REVIEW.md`.
 - Since 2026-12-17 (ruling "no industry never passes"), a profile whose only
   codes and labels are unmapped, or whose only classified entry is a mixed SIC
   code, ends in `insufficient_data` / `industry_unknown`. See
-  `docs/INDUSTRY-SOURCES.md`. A mixed entry with a finer label is still a
-  flagged pass until you rule on question 2.
-- A **review** entry (SIC 3480, 3482-3489, 3760 and Yahoo "Aerospace &
-  Defense") does not stop the screen: the stock screens on its ratios and
+  `docs/INDUSTRY-SOURCES.md`. A mixed entry beside a known permitted one is
+  still a flagged pass until you rule on question 2.
+- A **review** entry (SIC 3480, 3482-3489, 3720, 3721, 3724, 3728, 3760
+  and 3812) does not stop the screen: the stock screens on its ratios and
   `review_flags` gets the entry's flag, `weapons_review` (owner ruling
   2026-12-17). The keywords "weapons", "arms" and "defense" are gone. Those
   three words hit no table label except the ones that are now review entries.
@@ -47,8 +45,7 @@ sheet is `docs/EXCLUDED-COMPANIES-REVIEW.md`.
 The "Keywords already exclude?" column says whether today's keyword screen
 already excludes that label on its own. "New exclusion" rows are where the
 table changes a verdict: those companies would have passed before, unless
-their name, Yahoo sector (e.g. "Financial Services") or Yahoo label already hit
-a keyword. The tables below are generated from the JSON file.
+their name or industry name already hit a keyword. The tables below are generated from the JSON file.
 
 ## Questions that need a ruling
 
@@ -62,9 +59,7 @@ a keyword. The tables below are generated from the JSON file.
    approve them (as now, since this only makes the screen stricter), or only
    after?
 4. **Permitted overriding keywords.** Once approved, may a permitted entry lift
-   a keyword hit? Example: every Yahoo "Financial Services" sector stock is
-   excluded today by the keyword "financial services", including exchanges and
-   data vendors. Today: no.
+   a keyword hit? Today: no.
 5. **Tobacco, conventional insurance** (firearms: ruled 2026-12-17, now review). §2/1's examples name
    alcohol, pork and riba. Confirm these three are prohibited, and under which
    clause.
@@ -72,23 +67,23 @@ a keyword. The tables below are generated from the JSON file.
    entries cite §2/1. Confirm the mapping.
 7. **Finance other than banking.** Brokers, asset managers, exchanges, finance
    lessors and insurance brokers are proposed as mixed, not prohibited. Right?
-   ("Credit Services" ruled 2026-12-17: prohibited. This excludes PayPal,
-   which Yahoo files there, although SEC files it under 7389. Confirm.)
-8. **Health plans** (SIC 6324, Yahoo "Healthcare Plans"): conventional
+   (Card networks and lenders ruled 2026-12-17: prohibited. The SEC files PayPal
+   under 7389, a permitted code, so its industry no longer excludes it. List it
+   by name?)
+8. **Health plans** (SIC 6324): conventional
    insurance (prohibited) or mixed?
 9. **Defense** (ruled 2026-12-17). Weapons makers are review entries, not
    excluded. Since 2026-12-31 the aircraft, engine and guidance codes
-   (3720, 3721, 3724, 3728, 3812) are review entries too: Yahoo's "Aerospace &
-   Defense" label used to give the flag. Confirm.
+   (3720, 3721, 3724, 3728, 3812) are review entries too. Confirm.
 10. **Racetracks** (SIC 7948): prohibited as betting, or mixed?
 11. **Media and entertainment** (film, broadcasting, music, cinemas): mixed or
     permitted?
 12. **Placeholder codes** (8880 ADRs, 8888 foreign governments, 9721, 9995
     non-operating): proposed as mixed. Should they be `insufficient_data`?
-13. **Islamic banks.** A bank filed under SIC 6021 or Yahoo "Banks - Regional"
+13. **Islamic banks.** A bank filed under SIC 6021
     is excluded by the table, as by today's keywords. How should an Islamic
     bank be recognised (the open question on the rule)?
-14. **Permitted entries.** 375 SIC codes and 106 Yahoo labels are proposed
+14. **Permitted entries.** 370 SIC codes are proposed
     permitted. They change no verdict today; approve them in bulk or review the
     file before question 4 lets them matter.
 
@@ -109,16 +104,6 @@ a keyword. The tables below are generated from the JSON file.
 | SIC 6361 | Title Insurance | Conventional insurance (gharar, riba-based investment of premiums); not named in §2/1's examples, so the owner must confirm. | yes | ☐ approve ☐ change |
 | SIC 6399 | Insurance Carriers, Nec | Conventional insurance (gharar, riba-based investment of premiums); not named in §2/1's examples, so the owner must confirm. | yes | ☐ approve ☐ change |
 | SIC 7948 | Services-Racing, Including Track Operation | Racetrack operators earn mainly from pari-mutuel betting (gambling). | **no: new exclusion** | ☐ approve ☐ change |
-| Yahoo | Beverages - Brewers | Alcohol is named among prohibited activities. | yes (since 2026-12-17) | ☐ approve ☐ change |
-| Yahoo | Beverages - Wineries & Distilleries | Alcohol is named among prohibited activities. | yes (since 2026-12-17) | ☐ approve ☐ change |
-| Yahoo | Gambling | Gambling (maysir). | yes | ☐ approve ☐ change |
-| Yahoo | Insurance - Diversified | Conventional insurance (gharar, riba-based investment of premiums); not named in §2/1's examples, so the owner must confirm. | yes | ☐ approve ☐ change |
-| Yahoo | Insurance - Life | Conventional insurance (gharar, riba-based investment of premiums); not named in §2/1's examples, so the owner must confirm. | yes | ☐ approve ☐ change |
-| Yahoo | Insurance - Property & Casualty | Conventional insurance (gharar, riba-based investment of premiums); not named in §2/1's examples, so the owner must confirm. | yes | ☐ approve ☐ change |
-| Yahoo | Insurance - Reinsurance | Conventional insurance (gharar, riba-based investment of premiums); not named in §2/1's examples, so the owner must confirm. | yes | ☐ approve ☐ change |
-| Yahoo | Insurance - Specialty | Conventional insurance (gharar, riba-based investment of premiums); not named in §2/1's examples, so the owner must confirm. | yes | ☐ approve ☐ change |
-| Yahoo | Resorts & Casinos | Casino resorts earn mainly from gambling (maysir). | yes | ☐ approve ☐ change |
-| Yahoo | Tobacco | Tobacco; not named in §2/1's examples, so the owner must confirm. | yes | ☐ approve ☐ change |
 
 ### Prohibited, §2/1, §3/4/1
 
@@ -136,11 +121,6 @@ a keyword. The tables below are generated from the JSON file.
 | SIC 6162 | Mortgage Bankers & Loan Correspondents | Mortgage lending is interest-based (riba). | yes | ☐ approve ☐ change |
 | SIC 6163 | Loan Brokers | Brokering interest-bearing loans. | **no: new exclusion** | ☐ approve ☐ change |
 | SIC 6189 | Asset-Backed Securities | Issuers of interest-bearing asset-backed securities. | **no: new exclusion** | ☐ approve ☐ change |
-| Yahoo | Credit Services | Consumer lenders, card issuers and card networks (ruling 2026-12-17). | yes (since 2026-12-17) | ☐ approve ☐ change |
-| Yahoo | Banks - Diversified | Core business is interest-based (riba) lending or deposit-taking. | yes | ☐ approve ☐ change |
-| Yahoo | Banks - Regional | Core business is interest-based (riba) lending or deposit-taking. | yes | ☐ approve ☐ change |
-| Yahoo | Mortgage Finance | Mortgage lending is interest-based (riba). | yes | ☐ approve ☐ change |
-| Yahoo | REIT - Mortgage | Mortgage REITs earn interest on loans and mortgage securities. | yes | ☐ approve ☐ change |
 
 ### Mixed (no clause until ruled; flag `industry_needs_revenue_check`)
 
@@ -190,29 +170,6 @@ a keyword. The tables below are generated from the JSON file.
 | SIC 8888 | Foreign Governments | Foreign governments: issuers of sovereign debt, not an operating business. | no | ☐ mixed ☐ prohibited ☐ permitted |
 | SIC 9721 | International Affairs | International affairs: not an operating business. | no | ☐ mixed ☐ prohibited ☐ permitted |
 | SIC 9995 | Non-Operating Establishments | Non-operating establishments: no business to classify. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Airlines | Airlines sell alcohol on board. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Asset Management | Manages conventional (interest-bearing) funds. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Broadcasting | Broadcast content; the owner's question on media. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Capital Markets | Brokers and investment banks: fees, margin interest and debt underwriting. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Conglomerates | Business mix unknown. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Discount Stores | General merchandisers sell alcohol, tobacco and lottery tickets. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Entertainment | Film, music and TV content; the owner's question on media. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Farm Products | Meat producers may process pork. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Financial Conglomerates | Mix of lending, insurance and other businesses. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Financial Data & Stock Exchanges | Exchanges and data vendors: fees, but also derivatives and clearing interest. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Food Distribution | Food distributors sell pork and alcohol lines. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Grocery Stores | Grocers sell alcohol, pork, tobacco and lottery tickets. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Healthcare Plans | Health plans are insurance but often have large care-services businesses. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Insurance Brokers | Commissions on conventional insurance. | yes | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Lodging | Hotels serve alcohol; some casino operators are labelled here. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Packaged Foods | Some packaged-food makers have pork product lines. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Pharmaceutical Retailers | Drug stores sell alcohol and tobacco. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | REIT - Diversified | Includes casino landlords. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | REIT - Hotel & Motel | Hotel landlords; hotels serve alcohol. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | REIT - Specialty | Includes casino and other specialty landlords. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Restaurants | Restaurants serve alcohol and pork. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Shell Companies | Blank-check companies hold their trust in interest-bearing treasuries. | no | ☐ mixed ☐ prohibited ☐ permitted |
-| Yahoo | Travel Services | Cruise lines run bars and casinos on board. | no | ☐ mixed ☐ prohibited ☐ permitted |
 
 ### Review (flag `weapons_review`; screens on ratios; ruling 2026-12-17)
 
@@ -223,5 +180,9 @@ a keyword. The tables below are generated from the JSON file.
 | SIC 3483 | Ammunition, Except For Small Arms (SIC manual) | ☐ approve ☐ change |
 | SIC 3484 | Small Arms (SIC manual) | ☐ approve ☐ change |
 | SIC 3489 | Ordnance & Accessories, NEC (SIC manual) | ☐ approve ☐ change |
+| SIC 3720 | AIRCRAFT & PARTS | ☐ approve ☐ change |
+| SIC 3721 | AIRCRAFT | ☐ approve ☐ change |
+| SIC 3724 | AIRCRAFT ENGINES & ENGINE PARTS | ☐ approve ☐ change |
+| SIC 3728 | AIRCRAFT PARTS & AUXILIARY EQUIPMENT, NEC | ☐ approve ☐ change |
 | SIC 3760 | Guided Missiles & Space Vehicles & Parts | ☐ approve ☐ change |
-| Yahoo | Aerospace & Defense | ☐ approve ☐ change |
+| SIC 3812 | SEARCH, DETECTION, NAVAGATION, GUIDANCE, AERONAUTICAL SYS | ☐ approve ☐ change |
