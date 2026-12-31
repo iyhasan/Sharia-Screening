@@ -106,6 +106,36 @@ def test_lines_that_exceed_their_total_are_not_used():
     assert debt_range(known, [lines])["interest_bearing_debt"].high == 100
 
 
+WELLTOWER = figures(  # its 10-Q of 2026-09-30, in thousands
+    LiabilitiesAndStockholdersEquity=73711333, Liabilities=23847319, StockholdersEquity=48581993,
+    StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest=49626933,
+    RedeemableNoncontrollingInterestEquityOtherFairValue=237081, AccruedLiabilitiesAndOtherLiabilities=2684098,
+    UnsecuredDebt=14686972, LineOfCredit=1041054, LongTermDebt=18154098, SeniorNotes=745400, FinanceLeaseLiability=476934,
+    OperatingLeaseLiability=1491135, well_LeaseLiability=1968069, well_SecuredDebtExcludingPrivatePlacement=3467126)
+WELLTOWER_SHEET = sheet(
+    LiabilitiesAndStockholdersEquity="Liabilities RedeemableNoncontrollingInterestEquityOtherFairValue "
+                                     "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+    Liabilities="AccruedLiabilitiesAndOtherLiabilities UnsecuredDebt LineOfCredit well_LeaseLiability "
+                "well_SecuredDebtExcludingPrivatePlacement")
+
+
+def most_debt(known, lines):
+    return debt_range(known, [lines])["borrowings_and_finance_leases"].high
+
+
+def test_liabilities_stand_as_the_total_only_when_the_balance_sheet_shows_nothing_else_is_owed():
+    def total(known, lines=WELLTOWER_SHEET):
+        return next(w for w in ("at most Liabilities ", "at most LiabilitiesAndStockholdersEquity less equity ")
+                    if w in debt_range(known, [lines])["interest_bearing_debt"].why)
+    assert total(WELLTOWER) == "at most Liabilities "
+    one_off = {**WELLTOWER, "LiabilitiesAndStockholdersEquity": Decimal(73711334)}
+    assert "less equity" in total(one_off)
+    more = {**WELLTOWER_SHEET, "LiabilitiesAndStockholdersEquity": [
+        *WELLTOWER_SHEET["LiabilitiesAndStockholdersEquity"], ("LiabilitiesSubjectToCompromise", Decimal(1))]}
+    owed = {**WELLTOWER, "LiabilitiesSubjectToCompromise": Decimal(9), "LiabilitiesAndStockholdersEquity": Decimal(73711342)}
+    assert "less equity" in total(owed, more)
+
+
 VENTAS = figures(LiabilitiesAndStockholdersEquity=30625, Liabilities=14273, StockholdersEquity=15807, CommercialPaper=17,
                  DebtLongtermAndShorttermCombinedAmount=12437, OperatingLeaseLiability=231)
 VENTAS_SHEET = sheet(LiabilitiesAndStockholdersEquity="Liabilities StockholdersEquity",

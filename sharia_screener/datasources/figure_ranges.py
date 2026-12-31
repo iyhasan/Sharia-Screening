@@ -62,7 +62,18 @@ def _smallest(choices: list) -> dict:
     return min(choices, key=lambda lines: sum(lines.values(), ZERO), default={})
 
 
-def _total_liabilities(figures: dict) -> Optional[tuple]:
+def _is_all_liabilities(figures: dict, sheet: dict) -> bool:
+    """Whether the balance sheet shows Liabilities beside equity lines only, adding up to its total exactly."""
+    beside = {line: weight for line, weight in sheet.get(LIABILITIES_AND_EQUITY, []) if line in figures}
+    not_owed = {*tag_table()["ranges"]["equity"], *tag_table()["ranges"]["other_equity"]}
+    return ("Liabilities" in beside and set(beside) - {"Liabilities"} <= not_owed
+            and set(beside.values()) == {1}
+            and sum((figures[line] for line in beside), ZERO) == figures.get(LIABILITIES_AND_EQUITY))
+
+
+def _total_liabilities(figures: dict, sheets: list) -> Optional[tuple]:
+    if sheets and all(_is_all_liabilities(figures, sheet) for sheet in sheets):
+        return "Liabilities", figures["Liabilities"]
     choices = {}
     if "Liabilities" in figures:
         choices["Liabilities"] = figures["Liabilities"]
@@ -139,7 +150,7 @@ def debt_range(figures: dict, sheets: list, found: Optional[dict] = None) -> Opt
     `found` is debt read without overlap but not shown to be all of it, by range name.
     """
     spec, concepts = tag_table()["ranges"], tag_table()["debt"]["concepts"]
-    liabilities = _total_liabilities(figures)
+    liabilities = _total_liabilities(figures, sheets)
     if liabilities is None:
         return None
 
