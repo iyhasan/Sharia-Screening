@@ -145,3 +145,54 @@ def parse_report(body: bytes, url: str, filed: date) -> FundReport:
         unnamed_securities=_number(_text(fund, "assetsAttrMiscSec")), final=_text(general, "isFinalFiling") == "Y",
         holdings=tuple(_holding(item, net_assets) for item in root.iter(_NPORT + "invstOrSec")),
     )
+
+
+class FundHoldings:
+    def __init__(self, sec):
+        self.sec = sec
+        self._series: Optional[dict] = None
+        self._reports: dict = {}
+
+    def _series_of(self, ticker: str) -> str:
+        if self._series is None:
+            data = self.sec._fetch_json(FUND_TICKERS_URL)
+            at = {name: n for n, name in enumerate(data["fields"])}
+            self._series = {row[at["symbol"]].upper(): row[at["seriesId"]] for row in data["data"] if row[at["symbol"]]}
+        return self._series.get(ticker, "")
+
+    def latest(self, ticker: str) -> FundReport:
+        ticker = ticker.strip().upper()
+        if ticker not in self._reports:
+            self._reports[ticker] = self._load(ticker)
+        return self._reports[ticker]
+
+    def _load(self, ticker: str) -> FundReport:
+        series = self._series_of(ticker)
+        cik = "" if series else self.sec._get_cik(ticker)
+        if not series and not cik:
+            raise UpstreamDataError(f"{ticker} is in neither of the SEC's lists of fund and company tickers")
+        reports = []
+        for form, filed, base in self._filings(series or cik):
+            url = base + "primary_doc.xml"
+            reports.append(parse_report(self.sec._fetch_bytes(url), url, filed))
+            # An amendment may correct an older report than the latest one, so the original is read too.
+            if form == "NPORT-P":
+                break
+        if not reports:
+            raise UpstreamDataError(f"The SEC has no Form N-PORT for {ticker}; its holdings are unknown")
+        report = max(reports, key=lambda r: (r.report_date, r.filed))
+        # A registrant found by its own ticker must be a single fund, or the ticker does not say which.
+        if report.series_id != series or (cik and int(report.cik) != int(cik)):
+            raise UpstreamDataError(f"The SEC's Form N-PORT found for {ticker} is another fund's: {report.url}")
+        return report
+
+    def _filings(self, fund: str):
+        """(form, filing date, folder) of each public N-PORT, newest first."""
+        try:
+            feed = ET.fromstring(self.sec._fetch_bytes(FILINGS_URL.format(id=fund)))
+        except ET.ParseError as exc:
+            raise UpstreamDataError(f"The SEC's list of filings for {fund} could not be read") from exc
+        for entry in feed.iter(_ATOM + "content"):
+            form, filed, link = (entry.findtext(_ATOM + n) or "" for n in ("filing-type", "filing-date", "filing-href"))
+            if form in ("NPORT-P", "NPORT-P/A"):
+                yield form, date.fromisoformat(filed), link.rsplit("/", 1)[0] + "/"
