@@ -274,6 +274,18 @@ Code: `foreign_filings.py`, `ifrs_statements.py`, `statement_lines.py`, `currenc
 
 **Open (owner):** whether royalty and stream interests, exploration assets and concession assets are tangible; whether metal-stream obligations (BHP's other financial liabilities, 5,923m) are debt; whether `FinanceIncome` may stand as an upper bound; whether the 120-day limit suits half-yearly filers.
 
+## 8) Newly listed companies: the IPO prospectus
+
+Until a company files its first 10-K, 10-Q, 20-F or 40-F, SEC's data feed has no figures of it. Its newest prospectus (424B1, 424B3 or 424B4) that prints a balance sheet is read instead; one filed report ends this.
+
+- **Balance sheet:** the latest one printed. Each line is sorted by its label (`sharia_screener/data/printed_labels.json`). The lines must add up to the printed total assets and total liabilities, and the two sides must be equal; else every figure is unknown. A line that may or may not be debt, a security or a real asset gives a range (section 6).
+- **Income:** the latest full year, as for other companies, never the part-year columns. Interest income counts only when one line names interest income alone.
+- **Whose statements:** the first balance sheet, and those that repeat one of its totals for the same date. Statements of a business the company bought (Vimeo in Bending Spoons' prospectus) are not used.
+- Pro forma and "as adjusted" columns, and translations into US dollars for convenience, are never read. A currency the statement does not name is unknown.
+- **Market cap is unknown:** the shares did not trade on the balance-sheet date. Checks against market cap stay open, so such a company can fail but rarely pass.
+
+**Open (owner):** whether debt and deposits may be measured against the market cap at the first trading price; whether convertible notes that became shares at the listing still count as debt (they do now, as the balance sheet shows them).
+
 ---
 
 ### Output Transparency

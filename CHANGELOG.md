@@ -3,6 +3,14 @@
 Methodology changes are listed with the decision point (`sharia_screener/data/rulings.json`)
 or tracker record they implement. Results carry `methodology_version`.
 
+## 0.5.0 (not released)
+
+### Added
+
+- A company fresh from its IPO is screened on the statements in its prospectus until its first
+  report (docs/ESTIMATES.md section 8). Anthropic (ANT) is `non_compliant` instead of
+  `insufficient_data`: interest income was 9.4% of 2025 revenue.
+
 ## 0.4.0 (2026-12-31)
 
 ### Changed
