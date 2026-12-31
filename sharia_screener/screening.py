@@ -11,7 +11,8 @@ from typing import Optional
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
 from sharia_screener import market_cap_history
 from sharia_screener.industry import (
-    check_company_reviews, classify_industry, company_review, describe, excluded_company, industry_unknown, needs_revenue_check,
+    check_company_reviews, classify_industry, company_review, describe, employer_code, excluded_company,
+    industry_unknown, needs_revenue_check,
 )
 from sharia_screener.models import FigureRange, ScreeningResult
 from sharia_screener.providers.base import DataProvider
@@ -664,7 +665,8 @@ class ScreenEngine:
         # While the table's entries are only proposed it may make the screen stricter,
         # never looser: a prohibited entry excludes, but nothing in it lifts a keyword hit.
         industry_matches = (
-            classify_industry(profile) + excluded_company(profile) + company_review(profile, self.company_reviews)
+            classify_industry(profile) + employer_code(profile) + excluded_company(profile)
+            + company_review(profile, self.company_reviews)
         )
         table_hits = [m for m in industry_matches if m["classification"] == "prohibited"]
         # How mixed and unmapped industries affect the verdict awaits the owner's

@@ -105,6 +105,7 @@ class UnifiedProvider(DataProvider):
             prohibited_activities=[],
             sic_code=sic,
             cik=sec_profile.get("cik") or "",
+            ein=sec_profile.get("ein") or "",
             industry_sources=[{"from": "SEC submissions (sic, sicDescription)", "sic": sic, "label": industry}],
         )
 

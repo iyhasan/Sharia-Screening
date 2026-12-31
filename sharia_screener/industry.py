@@ -11,6 +11,7 @@ from sharia_screener.models import CompanyProfile
 
 TABLE_PATH = Path(__file__).parent / "data" / "industry_classification.json"
 EXCLUSIONS_PATH = Path(__file__).parent / "data" / "excluded_companies.json"
+EMPLOYERS_PATH = Path(__file__).parent / "data" / "employer_codes.json"
 _REVIEW_FIELDS = ("name", "tickers", "classification", "category", "reason", "sources", "status")
 _REVIEW_VALUES = {
     "classification": ("prohibited", "mixed", "permitted", "review"),
@@ -134,6 +135,36 @@ def excluded_company(profile: CompanyProfile, companies: dict | None = None) -> 
     return matches
 
 
+@lru_cache(maxsize=None)
+def load_employer_codes(path: Path = EMPLOYERS_PATH) -> dict:
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def employer_code(profile: CompanyProfile, table: dict | None = None) -> list[dict]:
+    """The industry code the company gave the Labor Department, when it is one that counts
+    against it (owner's decision 2026-12-31). Joined on the US tax number.
+
+    A prohibited code on only a smaller benefit plan is part of the business, not the
+    business, so it asks for a revenue check instead of excluding."""
+    ein = re.sub(r"[^0-9]", "", profile.ein or "")
+    if not ein.strip("0"):
+        return []
+    table = table or load_employer_codes()
+    found = table["employers"].get(ein.zfill(9))
+    if not found:
+        return []
+    code, share, name = found
+    match = {"source": "employer_code", "key": code, **table["codes"][code]}
+    if share == "part" and match["classification"] == "prohibited":
+        match["classification"] = "mixed"
+        match["reason"] = "Only a smaller benefit plan gives this code. " + match["reason"]
+        match.pop("clause", None)
+    match["sources"] = [{"title": table["source"]["title"], "url": table["source"]["url"]}]
+    match["from"] = f"Form 5500 of {name} (EIN {ein.zfill(9)})"
+    return [match]
+
+
 def check_company_reviews(reviews: dict | None) -> dict:
     """The caller's readings of single companies, keyed by SEC CIK (docs/COMPANY-REVIEWS.md).
 
@@ -201,8 +232,10 @@ def industry_unknown(matches: list[dict]) -> str:
     A mixed SIC code alone is not an industry either: SIC 7011 covers hotels and
     casino resorts alike, and only the company's own report can tell them apart. A
     reading of that report counts once the caller marks it approved."""
-    # A weapons entry is only a flag: it says nothing about the rest of the business.
-    matches = [m for m in matches if (m["source"], m["classification"]) != ("company_review", "review")]
+    # A weapons entry is only a flag: it says nothing about the rest of the business. An
+    # employer code can only count against a company, so it never identifies one either.
+    matches = [m for m in matches if m["source"] != "employer_code"
+               and (m["source"], m["classification"]) != ("company_review", "review")]
     review = [m for m in matches if m["source"] == "company_review"]
     if review:
         if review[0]["status"] == "approved":
@@ -222,6 +255,8 @@ def describe(match: dict) -> str:
     label = match.get("title") or match["key"]
     if match["source"] == "sic":
         label = f"SIC {match['key']} {label}".strip()
+    elif match["source"] == "employer_code":
+        label = f"Labor Department code {match['key']} {label}"
     elif match["source"] == "company_list":
         label = f"Excluded company {label} (CIK {match['key'].lstrip('0')}): {match['reason']}"
     elif match["source"] == "company_review":
