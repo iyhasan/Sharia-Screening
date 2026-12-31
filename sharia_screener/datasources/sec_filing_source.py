@@ -12,6 +12,7 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Optional
 
+from sharia_screener.datasources.cover_page import listings
 from sharia_screener.datasources.sec_xbrl_source import ANNUAL_FORMS, SecXbrlSource
 from sharia_screener.exceptions import UpstreamDataError
 
@@ -42,6 +43,7 @@ class Filing:
     report_date: str
     instance_url: str
     facts: tuple
+    listings: tuple = ()  # the cover page's registered securities (depositary_receipts.py)
 
 
 def parse_instance(xml_text: str) -> list[Fact]:
@@ -152,10 +154,11 @@ class SecFilingSource:
             return None
         url = base + name
         try:
-            facts = parse_instance(self.sec._fetch_text(url))
+            text = self.sec._fetch_text(url)
+            facts = parse_instance(text)
         except ET.ParseError as exc:
             raise UpstreamDataError(f"SEC XBRL instance could not be parsed: {url}") from exc
-        return Filing(cik, accession, form, report_date, url, tuple(facts))
+        return Filing(cik, accession, form, report_date, url, tuple(facts), listings(text))
 
     @staticmethod
     def _instance_name(index: dict) -> Optional[str]:
