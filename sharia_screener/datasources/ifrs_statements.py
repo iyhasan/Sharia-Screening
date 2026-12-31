@@ -70,7 +70,7 @@ class _Lines:
         return sum((line.value for line in self.of(*roles)), _ZERO)
 
 
-def _debt(sheet: BalanceSheet, roles: dict, amounts: dict) -> dict:
+def debt_of(sheet: BalanceSheet, roles: dict, amounts: dict) -> dict:
     if sheet.problem:
         return {"debt_problem": sheet.problem, "debt_notes": []}
     lines = _Lines(sheet.liabilities, roles)
@@ -107,7 +107,7 @@ def _debt(sheet: BalanceSheet, roles: dict, amounts: dict) -> dict:
                                                          f"{why}; plus all lease liabilities {leases}")}}
 
 
-def _deposits(sheet: BalanceSheet, roles: dict) -> dict:
+def deposits_of(sheet: BalanceSheet, roles: dict) -> dict:
     if sheet.problem:
         return {"securities_problem": sheet.problem, "securities_notes": []}
     lines = _Lines(sheet.assets, roles)
@@ -122,7 +122,7 @@ def _deposits(sheet: BalanceSheet, roles: dict) -> dict:
             "ranges": {"interest_bearing_securities": (held, high, why)}}
 
 
-def _tangible(sheet: BalanceSheet, roles: dict) -> dict:
+def tangible_of(sheet: BalanceSheet, roles: dict) -> dict:
     if sheet.problem:
         return {"tangible_assets_notes": [f"tangible_assets unknown: {sheet.problem}"]}
     lines = _Lines(sheet.assets, roles)
@@ -203,7 +203,7 @@ def figures(annual, latest, linkbases: list) -> dict:
                 key=lambda s: len(s.assets) + len(s.liabilities))
     concept, start, revenue = _fiscal_year(annual, unit)
     end = annual.report_date if start else None
-    parts = [_debt(sheet, roles, amounts), _deposits(sheet, roles), _tangible(sheet, roles)]
+    parts = [debt_of(sheet, roles, amounts), deposits_of(sheet, roles), tangible_of(sheet, roles)]
     ranges = {name: r for part in parts for name, r in part.pop("ranges", {}).items()}
     found = {name: value for part in parts for name, value in part.items()}
     where = f"IFRS figures read from SEC {latest.form} {latest.accession} (balance sheet)"

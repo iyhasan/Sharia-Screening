@@ -1,0 +1,24 @@
+{
+  "about": "What a printed balance-sheet line is, by its label in lower case (datasources/prospectus.py; docs/ESTIMATES.md section 8). The first pattern that matches decides. A label no pattern matches, and one with a may_ role, leaves the figure in a range that counts the line both ways.",
+  "assets": [
+    ["restricted cash|^cash\\b|cash and (cash equivalents|short-term deposits|bank)|bank balances", "cash"],
+    ["investments? in (associates|joint ventures|equity|affiliates|subsidiaries)|equity[- ]method", "other_asset"],
+    ["real estate|investment propert", "property"],
+    ["mineral|exploration|evaluation|biological assets", "may_be_tangible"],
+    ["right[- ]of[- ]use", "right_of_use"],
+    ["^propert|^plant\\b|^vessels|^equipment|^fixed assets", "property"],
+    ["^inventor", "inventory"],
+    ["(short-term|current|marketable|held-to-maturity|available-for-sale|debt) (investment|securities|financial instrument)|^marketable securities|(short-term|time|term) deposits|certificates of deposit|treasury", "securities"],
+    ["investment|securities|financial (asset|instrument)|deposits|loans?\\b|notes? receivable|trust account|crypto|digital asset|derivative", "may_hold_securities"],
+    ["receivable|prepaid|prepayment|goodwill|intangible|deferred|contract (asset|cost)|costs? to obtain|accrued interest|in-process research|software|tax|capitalized|^other (current |non-?current |long-term )?assets|^advances to suppliers|employee benefit|unbilled", "other_asset"]
+  ],
+  "liabilities": [
+    ["operating lease", "not_debt"],
+    ["lease", "lease_liabilities"],
+    ["(accounts|trade|bills?) and (notes|bills) payable|bills payable|notes payable,? trade", "may_hold_debt"],
+    ["borrowing|\\bdebt|\\bloans?\\b|notes? payable|convertible|promissory|credit facilit|line of credit|\\bbonds?\\b|debenture|mortgage|overdraft|\\bsafes?\\b|simple agreement|^notes\\b|sale and leaseback|financing", "borrowings"],
+    ["^(trade|accounts?) (and (other|notes) )?payables?(?!.*(related|affiliate|shareholder|director))|^(non-current |long-term )?other (non-trade )?payables", "not_debt"],
+    ["\\bother\\b|financial liabilit|related part|shareholder|stockholder|director|parent|affiliate|derivative|preferred|held for sale|discontinued|factoring|supplier financ|installment|consideration", "may_hold_debt"],
+    ["accounts payable|trade (and other )?payable|^payables?|accrued|accruals|deferred (revenue|tax|income|underwriting|offering|rent|grant)|contract liabilit|customer (deposit|advance)|advances? from customers|warrant|tax|provision|warrant(y|ies)|employee|compensation|payroll|salar|pension|defined benefit|retirement|dividends? payable|refund|unearned|over-?allotment", "not_debt"]
+  ]
+}

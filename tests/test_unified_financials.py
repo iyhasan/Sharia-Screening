@@ -42,6 +42,9 @@ MARKET_CAP = Decimal("50000")
 
 
 class FakeSec:
+    def _get_cik(self, ticker):
+        return None  # not registered, so there is no prospectus to read either
+
     def __init__(self, financials, segments=()):
         self.financials = financials
         self.segments = list(segments)
