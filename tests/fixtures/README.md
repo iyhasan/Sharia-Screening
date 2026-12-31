@@ -14,6 +14,7 @@ tests serve them through `tests/recorded.py`, which patches only `SecXbrlSource.
 | `sec_submissions_<t>.json` | `data.sec.gov/submissions/CIK<cik>.json` | name, SIC, and recent filings up to the latest 10-K/10-Q, plus the latest annual filing if it comes later in the list |
 | `sec_filing_index_<t>.json` | `www.sec.gov/Archives/edgar/data/<cik>/<accession>/index.json` of the latest annual filing (`FILING_TICKERS`: all but TAP and LVS) | the directory name and its `.xml` file names |
 | `sec_filing_<t>.xml` | that filing's extracted XBRL instance, `<primary>_htm.xml` | the facts of `READ_CONCEPTS` in `sec_filing_source.py` with their contexts and units; re-serialized, so namespaces used only in QName values (`srt:`, the filer's prefix) are no longer declared |
+| `sec_structure_<t>.xml`, `sec_structure_index_<t>.json` | the balance-sheet filing's calculation linkbase (`*_cal.xml`, or the `.xsd` that embeds it for MSFT) and its file name, for `STRUCTURE_TICKERS` | the balance sheets' links only |
 | `yahoo_<t>.json` | `yf.Ticker(t).info`, `.balance_sheet`, `.financials` | the info keys and statement rows `YFinanceSource` reads, all columns, NaN as `null` |
 
 The Yahoo files' `Operating Revenue` row and `impliedSharesOutstanding` were added later on
@@ -80,3 +81,6 @@ a moved figure can mean a parsing change, not just a new filing.
 `InvestmentIncomeNet` (MSFT) and `InterestIncomeOther` (GOOGL) from live companyfacts, keeping
 only facts filed on or before each file's latest earlier `filed` date, so every other figure
 stays as recorded. The segment reader uses the `sec_filing_*.xml` instances as recorded.
+
+**Added 2026-12-30 (ranges):** `sec_structure_*` for MSFT, GOOGL, BRK-B and AKAM, with
+`--structure-only`, for the latest filing in each recorded submissions file; nothing else was re-recorded.

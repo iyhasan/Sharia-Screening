@@ -34,6 +34,8 @@ FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
 TICKERS = ["AAPL", "MSFT", "NVDA", "GHC", "GOOGL", "BRK-B", "TAP", "LVS", "AKAM", "WMT", "ANET"]
 # Tickers whose latest annual filing is recorded for SecFilingSource.
 FILING_TICKERS = {"AAPL", "MSFT", "NVDA", "GHC", "GOOGL", "BRK-B", "AKAM", "WMT", "ANET"}
+# Tickers with an unclear balance-sheet figure, so the filing's own structure is read for its range.
+STRUCTURE_TICKERS = {"MSFT", "GOOGL", "BRK-B", "AKAM"}
 ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A"}
 
 # Every tag SecXbrlSource.get_financials reads, by taxonomy.
@@ -183,6 +185,34 @@ def record_filing(ticker: str, cik: str, submissions: dict, agent: str) -> None:
     (FIXTURES / f"sec_filing_{ticker.lower()}.xml").write_bytes(trim_instance(sec_get_bytes(base + instance, agent)))
 
 
+def trim_linkbase(xml: bytes) -> bytes:
+    link, xlink = "{http://www.xbrl.org/2003/linkbase}", "{http://www.w3.org/1999/xlink}"
+    ET.register_namespace("link", link[1:-1])
+    ET.register_namespace("xlink", xlink[1:-1])
+    trimmed = ET.Element(link + "linkbase")
+    for part in ET.fromstring(xml).iter(link + "calculationLink"):
+        named = {loc.get(xlink + "href").split("#")[-1] for loc in part.iter(link + "loc")}
+        if {"us-gaap_Assets", "us-gaap_LiabilitiesAndStockholdersEquity"} <= named:
+            trimmed.append(part)
+    ET.indent(trimmed)
+    return ET.tostring(trimmed, encoding="utf-8", xml_declaration=True)
+
+
+def record_structure(ticker: str, agent: str) -> None:
+    """The balance-sheet structure of the latest filing in the recorded submissions."""
+    name = ticker.lower()
+    submissions = json.loads((FIXTURES / f"sec_submissions_{name}.json").read_text())
+    recent = submissions["filings"]["recent"]
+    accession = next(a for a, f in zip(recent["accessionNumber"], recent["form"]) if f in {"10-K", "10-Q"})
+    base = f"https://www.sec.gov/Archives/edgar/data/{int(submissions['cik'])}/{accession.replace('-', '')}/"
+    index = sec_get(base + "index.json", agent)
+    names = [i["name"] for i in index["directory"]["item"]]
+    chosen = next(n for end in ("_cal.xml", ".xsd") for n in names if n.endswith(end))
+    write_json(FIXTURES / f"sec_structure_index_{name}.json",
+               {"directory": {"name": index["directory"]["name"], "item": [{"name": chosen}]}})
+    (FIXTURES / f"sec_structure_{name}.xml").write_bytes(trim_linkbase(sec_get_bytes(base + chosen, agent)))
+
+
 def frame_json(df, rows: list[str]) -> dict:
     def clean(v):
         return None if v is None or (isinstance(v, float) and math.isnan(v)) else float(v)
@@ -235,6 +265,8 @@ def record(tickers: list[str], agent: str, filings_only: bool = False) -> None:
         write_json(FIXTURES / f"sec_submissions_{name}.json", trim_submissions(subs))
         if ticker in FILING_TICKERS:
             record_filing(ticker, cik, subs, agent)
+        if ticker in STRUCTURE_TICKERS:
+            record_structure(ticker, agent)
         if filings_only:
             print(f"recorded {ticker} submissions and filing")
             continue
@@ -254,8 +286,14 @@ def main() -> None:
     parser.add_argument("--env", help=".env file holding SEC_USER_AGENT")
     parser.add_argument("--filings-only", action="store_true",
                         help="record only submissions and the latest annual filing")
+    parser.add_argument("--structure-only", action="store_true",
+                        help="record only the balance-sheet structure of the latest recorded filing")
     parser.add_argument("tickers", nargs="*", default=TICKERS)
     args = parser.parse_args()
+    if args.structure_only:
+        for ticker in sorted(STRUCTURE_TICKERS & {t.upper() for t in args.tickers}):
+            record_structure(ticker, user_agent(args.env))
+        return
     record([t.upper() for t in args.tickers], user_agent(args.env), args.filings_only)
 
 
