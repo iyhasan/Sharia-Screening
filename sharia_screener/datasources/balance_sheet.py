@@ -107,6 +107,11 @@ def interest_bearing_debt(instant: Callable, dated: Callable) -> Debt:
     combined = table["combined"]
     if combined in values and any(_totals_long_term(concepts[t]) for t in values if t != combined):
         notes.append(f"{combined} {values.pop(combined)} is not used beside the separate debt totals")
+    # One balance-sheet line can carry the short-term tag there and the current long-term tag in a note (LITE, DVN, DOV).
+    short = values.get("ShortTermBorrowings")
+    instruments = [t for t, c in concepts.items() if c["level"] == "detail" and c["cells"] == ["short_term"] and values.get(t)]
+    if short and short == values.get("LongTermDebtCurrent") and not instruments:
+        notes.append(f"ShortTermBorrowings {values.pop('ShortTermBorrowings')} is the same amount as LongTermDebtCurrent; counted once")
     for total, current, noncurrent in table["identities"]:
         present = [t for t in (total, current, noncurrent) if t in values]
         if len(present) == 3 and values[total] != values[current] + values[noncurrent]:

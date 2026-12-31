@@ -148,3 +148,13 @@ def test_liabilities_that_do_not_add_up_leave_debt_unknown(change):
 def test_total_liabilities_can_come_from_the_balance_sheet_total_less_equity():
     tags = {k: v for k, v in LIABILITIES.items() if k != "Liabilities"}
     assert no_debt(**tags, LiabilitiesAndStockholdersEquity=1500, StockholdersEquity=600)[0]
+
+
+def test_one_line_tagged_as_short_term_and_as_current_long_term_debt_counts_once():
+    # LITE at 2026-09-26, in $0.1m: current liabilities have no room for a second 13,603.
+    assert debt(ShortTermBorrowings=13603, LongTermDebtCurrent=13603, LongTermDebtNoncurrent=393).total == 13996
+    devon = {"LongTermDebtCurrent": 822, "LongTermDebt": 10636}
+    assert debt(**devon, ShortTermBorrowings=822, CommercialPaper=0).total == 10636
+    assert debt(**devon, ShortTermBorrowings=800).total == 11436
+    # Commercial paper of that amount shows that it is a line of its own.
+    assert debt(**devon, ShortTermBorrowings=822, CommercialPaper=822).total == 11458

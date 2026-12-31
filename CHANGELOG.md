@@ -53,6 +53,8 @@ or tracker record they implement. Results carry `methodology_version`.
   there is no other debt (docs/ESTIMATES.md section 4b, rule 8).
 - A us-gaap 20-F or 40-F filer's debt is unknown when no tag totals its long-term debt.
   Alibaba's convertible notes alone would have been read as all its debt.
+- Debt due within a year was counted twice when a filer tags it as both `ShortTermBorrowings` and
+  `LongTermDebtCurrent`. LITE read 37.9% of total assets and failed; it is 19.2%.
 - Homebuilders' land and houses were counted as no inventory, so DHI failed the tangible-assets
   minimum at 2.00%. `InventoryRealEstate` and `InventoryOperativeBuilders` are now read, and parts
   of such inventory without a total are unknown, not none.
