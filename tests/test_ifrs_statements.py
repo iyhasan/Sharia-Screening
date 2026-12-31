@@ -85,12 +85,31 @@ def test_liabilities_held_for_sale_are_never_cleared():
     assert read(owed=owed, notes={"Borrowings": 200})["interest_bearing_debt"] is None
 
 
-def test_leases_inside_the_borrowings_line_count_whole_unless_the_filer_splits_them():
+def test_leases_only_in_the_notes_bound_the_debt_unless_the_filer_splits_them():
     owed = {"LongtermBorrowings": 220, "TradeAndOtherCurrentPayables": 180}
     whole = read(owed=owed, notes={"LeaseLiabilities": 20})
-    assert (whole["interest_bearing_debt"], whole["finance_leases"]) == (220, 0)
+    assert (whole["interest_bearing_debt"], whole["finance_leases"]) == (220, None)
+    assert whole["ranges"]["borrowings_and_finance_leases"][:2] == (220, 240)
     split = read(owed=owed, notes={"LeaseLiabilities": 20, "Borrowings": 200})
     assert (split["interest_bearing_debt"], split["finance_leases"]) == (200, 20)
+
+
+def test_leases_a_line_leaves_out_are_added_at_the_high_end():
+    # 20 of current leases have a line; the notes give 50 in all, so 30 sit somewhere else.
+    found = read(notes={"LeaseLiabilities": 50})
+    assert found["finance_leases"] is None
+    assert found["ranges"]["borrowings_and_finance_leases"][:2] == (220, 250)
+    parts = read(owed={"LongtermBorrowings": 200, "TradeAndOtherCurrentPayables": 200},
+                 notes={"CurrentLeaseLiabilities": 10, "NoncurrentLeaseLiabilities": 30})
+    assert parts["ranges"]["borrowings_and_finance_leases"][:2] == (200, 240)
+
+
+def test_leased_assets_with_no_lease_liability_anywhere_leave_the_debt_without_a_high_end():
+    owed = {"LongtermBorrowings": 200, "TradeAndOtherCurrentPayables": 200}
+    found = read(owed=owed, notes={"RightofuseAssets": 45})
+    assert found["finance_leases"] is None
+    assert found["ranges"]["borrowings_and_finance_leases"][:2] == (200, None)
+    assert read(owed=owed)["finance_leases"] == 0
 
 
 def test_no_borrowings_line_on_a_sheet_that_adds_up_is_no_debt():

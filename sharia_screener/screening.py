@@ -361,8 +361,8 @@ class ScreenEngine:
             base, extra = getattr(financials, field), (components or {}).get(part)
             ranges = financials.ranges
             if field == "interest_bearing_debt":
-                combined = ranges.get("borrowings_and_finance_leases") if base is None else None
-                if base is not None and extra is None and base.is_finite() and base >= 0:
+                combined = ranges.get("borrowings_and_finance_leases") if base is None or extra is None else None
+                if combined is None and base is not None and extra is None and base.is_finite() and base >= 0:
                     # Unknown leases can only add to the borrowings, which may fail the limit alone.
                     combined = FigureRange(base, None, f"at least borrowings of {base}; finance leases unknown")
             else:
