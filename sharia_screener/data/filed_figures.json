@@ -1,0 +1,172 @@
+{
+  "about": "Figures a filer reports only under a tag of its own, or a standard tag with a dimension, so SEC companyfacts leaves them out. Each entry was read by hand in the cited filing; nothing is matched by the wording of a tag. A figure is add minus subtract, every fact with exactly the dimensions given, at the filing's own period. A check is an identity in the same filing that must hold, or the figure is unknown. Property and cash entries hold for later filings while their checks do; interest entries are used only for the cited filing, because what the line holds must be read again each year. Keyed by zero-padded CIK.",
+  "issuers": {
+    "0000040545": {
+      "name": "General Electric Company (GE Aerospace)",
+      "figures": {
+        "property": {
+          "add": [{"concept": "ge:PropertyPlantAndEquipmentAndOperatingLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization"}],
+          "subtract": [{"concept": "us-gaap:OperatingLeaseRightOfUseAsset"}],
+          "checks": [{
+            "total": {"concept": "ge:PropertyPlantAndEquipmentAndOperatingLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization"},
+            "add": [{"concept": "us-gaap:PropertyPlantAndEquipmentGross"}, {"concept": "us-gaap:OperatingLeaseRightOfUseAsset"}],
+            "subtract": [{"concept": "us-gaap:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipment"}]
+          }],
+          "accession": "0000040545-26-000064",
+          "source": "balance-sheet line 'Property, plant and equipment - net' less the operating-lease right-of-use assets it holds, which are counted on their own",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    "0001996810": {
+      "name": "GE Vernova Inc.",
+      "figures": {
+        "property": {
+          "add": [{"concept": "gev:PropertyPlantAndEquipmentAndOperatingLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization"}],
+          "subtract": [{"concept": "us-gaap:OperatingLeaseRightOfUseAsset"}],
+          "checks": [{
+            "total": {"concept": "gev:PropertyPlantAndEquipmentAndOperatingLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization"},
+            "add": [{"concept": "us-gaap:PropertyPlantAndEquipmentGross"}, {"concept": "us-gaap:OperatingLeaseRightOfUseAsset"}],
+            "subtract": [{"concept": "us-gaap:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipment"}]
+          }],
+          "accession": "0001996810-26-000163",
+          "source": "balance-sheet line 'Property, plant, and equipment - net' less the operating-lease right-of-use assets it holds, which are counted on their own",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    "0000004904": {
+      "name": "American Electric Power Company, Inc.",
+      "figures": {
+        "property": {
+          "add": [{"concept": "aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet"}],
+          "checks": [{
+            "total": {"concept": "aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet"},
+            "add": [{"concept": "us-gaap:PropertyPlantAndEquipmentGross"}],
+            "subtract": [{"concept": "aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities"}]
+          }],
+          "accession": "0000004904-26-000034",
+          "source": "balance-sheet line 'TOTAL PROPERTY, PLANT AND EQUIPMENT - NET' of the parent, not a subsidiary's",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    "0001067701": {
+      "name": "United Rentals, Inc.",
+      "figures": {
+        "property": {
+          "add": [
+            {"concept": "us-gaap:PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization", "dimensions": {"us-gaap:PropertyPlantAndEquipmentByTypeAxis": "uri:RentalEquipmentMember"}},
+            {"concept": "us-gaap:PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization", "dimensions": {"us-gaap:PropertyPlantAndEquipmentByTypeAxis": "uri:PropertyPlantandEquipmentEquipmentNotLeasedToOtherPartyMember"}}
+          ],
+          "accession": "0001067701-26-000034",
+          "source": "the two separate balance-sheet lines 'Rental equipment, net' (machines it owns and rents out) and 'Property and equipment, net'",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    "0000740260": {
+      "name": "Ventas, Inc.",
+      "figures": {
+        "property": {
+          "add": [{"concept": "vtr:NetRealEstateProperty"}],
+          "subtract": [{"concept": "us-gaap:FiniteLivedIntangibleAssetsGross"}, {"concept": "us-gaap:OperatingLeaseRightOfUseAsset"}],
+          "checks": [
+            {
+              "total": {"concept": "vtr:NetRealEstateProperty"},
+              "add": [{"concept": "vtr:RealEstateInvestmentsGross"}],
+              "subtract": [{"concept": "vtr:AccumulatedDepreciationAndAmortization"}]
+            },
+            {
+              "total": {"concept": "vtr:RealEstateInvestmentsGross"},
+              "add": [
+                {"concept": "us-gaap:LandAndLandImprovements"}, {"concept": "us-gaap:InvestmentBuildingAndBuildingImprovements"},
+                {"concept": "us-gaap:ConstructionInProgressGross"}, {"concept": "us-gaap:FiniteLivedIntangibleAssetsGross"},
+                {"concept": "us-gaap:OperatingLeaseRightOfUseAsset"}
+              ]
+            }
+          ],
+          "accession": "0000740260-26-000030",
+          "source": "balance-sheet line 'Net real estate property' less two parts it holds: acquired lease intangibles, which are not physical and are taken out before their amortization, so the figure is slightly low, and operating lease assets, which are counted on their own",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    "0000093410": {
+      "name": "Chevron Corporation",
+      "figures": {
+        "cash": {
+          "add": [{"concept": "cvx:CashAndCashEquivalentsExcludingTimeDeposits"}],
+          "checks": [{
+            "total": {"concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"},
+            "add": [{"concept": "cvx:CashAndCashEquivalentsExcludingTimeDeposits"}, {"concept": "us-gaap:RestrictedCashCurrent"}, {"concept": "us-gaap:RestrictedCashNoncurrent"}]
+          }],
+          "accession": "0000093410-26-000200",
+          "source": "balance-sheet line 'Cash and cash equivalents'; time deposits are the next line, with a standard tag",
+          "checked": "2026-12-30"
+        },
+        "interest_income": {
+          "add": [{"concept": "us-gaap:InvestmentIncomeInterest", "dimensions": {"us-gaap:StatementBusinessSegmentsAxis": "us-gaap:AllOtherSegmentsMember"}}],
+          "accession": "0000093410-26-000078",
+          "source": "10-K for 2025, segment note: 'Includes interest income of $257 in \"All Other\"', and segments are assessed 'without considering the effects of debt financing interest expense or investment interest income, both of which are managed by the company on a worldwide basis', so All Other holds all of it",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    "0000027419": {
+      "name": "Target Corporation",
+      "figures": {
+        "cash": {
+          "add": [{"concept": "us-gaap:CashCashEquivalentsAndShortTermInvestments"}],
+          "checks": [{
+            "total": {"concept": "us-gaap:CashCashEquivalentsAndShortTermInvestments"},
+            "add": [{"concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"}]
+          }],
+          "accession": "0000027419-26-000053",
+          "source": "balance-sheet line 'Cash and cash equivalents'; the 10-K's cash note defines it as investments with an original maturity of three months or less and card receivables, so its short-term investments are cash equivalents",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    "0000789019": {
+      "name": "Microsoft Corporation",
+      "figures": {
+        "interest_income_upper_bound": {
+          "add": [{"concept": "us-gaap:InvestmentIncomeNet"}],
+          "accession": "0001193125-26-323660",
+          "source": "10-K for the year to 2026-06-30, note on other income (expense), net: the gross line 'Interest and dividends income', above separate lines for interest expense and investment gains; dividends are not split out",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    "0000026172": {
+      "name": "Cummins Inc.",
+      "figures": {
+        "interest_income_upper_bound": {
+          "add": [
+            {"concept": "us-gaap:InterestIncomeOperatingAndNonoperating", "dimensions": {"us-gaap:StatementBusinessSegmentsAxis": "cmi:TotalSegmentMember"}},
+            {"concept": "us-gaap:RoyaltyIncomeNonoperating", "dimensions": {"us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeAxis": "us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeOrGroupOfInvesteesMember"}}
+          ],
+          "accession": "0000026172-26-000009",
+          "source": "10-K for 2025: interest income of $106 million in other income, the total over all segments, plus the note line 'Royalty and interest income' from investees, whose interest part is not given",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    "0001280452": {
+      "name": "Monolithic Power Systems, Inc.",
+      "figures": {
+        "interest_income_upper_bound": {
+          "add": [
+            {"concept": "us-gaap:InterestIncomeExpenseNonoperatingNet"},
+            {"concept": "us-gaap:AccretionAmortizationOfDiscountsAndPremiumsInvestments"},
+            {"concept": "us-gaap:OtherNonoperatingIncomeExpense"}
+          ],
+          "accession": "0001437749-26-006113",
+          "source": "10-K for 2025, Note 10 Other Income, Net: 'Interest income', 'Amortization of discount on available-for-sale securities, net' and 'Other'; whether the amortization is counted as interest is not settled",
+          "checked": "2026-12-30"
+        }
+      }
+    }
+  }
+}

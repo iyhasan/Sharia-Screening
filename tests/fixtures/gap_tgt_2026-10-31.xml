@@ -1,0 +1,53 @@
+<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:us-gaap="http://fasb.org/us-gaap/2026" xml:lang="en-US">
+  <context id="c-6">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000027419</identifier>
+    </entity>
+    <period>
+      <instant>2026-10-31</instant>
+    </period>
+  </context>
+  <context id="c-7">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000027419</identifier>
+    </entity>
+    <period>
+      <instant>2026-01-31</instant>
+    </period>
+  </context>
+  <context id="c-8">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000027419</identifier>
+    </entity>
+    <period>
+      <instant>2025-11-01</instant>
+    </period>
+  </context>
+  <context id="c-9">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000027419</identifier>
+    </entity>
+    <period>
+      <instant>2025-02-01</instant>
+    </period>
+  </context>
+  <unit id="usd">
+    <measure>iso4217:USD</measure>
+  </unit>
+  <us-gaap:CashCashEquivalentsAndShortTermInvestments contextRef="c-6" decimals="-6" id="f-110" unitRef="usd">4464000000</us-gaap:CashCashEquivalentsAndShortTermInvestments>
+  <us-gaap:CashCashEquivalentsAndShortTermInvestments contextRef="c-7" decimals="-6" id="f-111" unitRef="usd">5488000000</us-gaap:CashCashEquivalentsAndShortTermInvestments>
+  <us-gaap:CashCashEquivalentsAndShortTermInvestments contextRef="c-8" decimals="-6" id="f-112" unitRef="usd">3822000000</us-gaap:CashCashEquivalentsAndShortTermInvestments>
+  <us-gaap:InventoryNet contextRef="c-6" decimals="-6" id="f-113" unitRef="usd">16144000000</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="c-7" decimals="-6" id="f-114" unitRef="usd">12304000000</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="c-8" decimals="-6" id="f-115" unitRef="usd">14896000000</us-gaap:InventoryNet>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-6" decimals="-6" id="f-125" unitRef="usd">3557000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-7" decimals="-6" id="f-126" unitRef="usd">3703000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-8" decimals="-6" id="f-127" unitRef="usd">3739000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:Assets contextRef="c-6" decimals="-6" id="f-131" unitRef="usd">64049000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-7" decimals="-6" id="f-132" unitRef="usd">59490000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-8" decimals="-6" id="f-133" unitRef="usd">59991000000</us-gaap:Assets>
+  <us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents contextRef="c-7" decimals="-6" id="f-243" unitRef="usd">5488000000</us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents>
+  <us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents contextRef="c-9" decimals="-6" id="f-244" unitRef="usd">4762000000</us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents>
+  <us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents contextRef="c-6" decimals="-6" id="f-245" unitRef="usd">4464000000</us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents>
+  <us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents contextRef="c-8" decimals="-6" id="f-246" unitRef="usd">3822000000</us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents>
+</xbrl>

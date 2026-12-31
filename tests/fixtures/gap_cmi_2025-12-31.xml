@@ -1,0 +1,328 @@
+<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:us-gaap="http://fasb.org/us-gaap/2025" xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xml:lang="en-US">
+  <context id="c-4">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-8">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-106">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:EngineMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-125">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:ComponentsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-144">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:DistributionMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-181">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:PowerSystemsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-254">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeAxis">us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeOrGroupOfInvesteesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-255">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeAxis">us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeOrGroupOfInvesteesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-256">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeAxis">us-gaap:EquityMethodInvestmentNonconsolidatedInvesteeOrGroupOfInvesteesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-294">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:BalanceSheetLocationAxis">us-gaap:OtherAssetsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-295">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:BalanceSheetLocationAxis">us-gaap:OtherAssetsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-311">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:ComponentsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-312">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:AcceleraMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-313">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:DistributionMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-314">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:PowerSystemsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-315">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:EngineMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-321">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:AcceleraMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-728">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:TotalSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-738">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:TotalSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-748">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:EngineMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-749">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:ComponentsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-750">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:DistributionMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-751">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:PowerSystemsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-752">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:AcceleraMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-753">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000026172</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">cmi:TotalSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <unit id="usd">
+    <measure>iso4217:USD</measure>
+  </unit>
+  <us-gaap:InventoryNet contextRef="c-4" decimals="-6" id="f-141" unitRef="usd">5822000000</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="c-8" decimals="-6" id="f-142" unitRef="usd">5742000000</us-gaap:InventoryNet>
+  <us-gaap:Assets contextRef="c-4" decimals="-6" id="f-159" unitRef="usd">33992000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-8" decimals="-6" id="f-160" unitRef="usd">31540000000</us-gaap:Assets>
+  <us-gaap:RoyaltyIncomeNonoperating contextRef="c-254" decimals="-6" id="f-772" unitRef="usd">105000000</us-gaap:RoyaltyIncomeNonoperating>
+  <us-gaap:RoyaltyIncomeNonoperating contextRef="c-255" decimals="-6" id="f-773" unitRef="usd">99000000</us-gaap:RoyaltyIncomeNonoperating>
+  <us-gaap:RoyaltyIncomeNonoperating contextRef="c-256" decimals="-6" id="f-774" unitRef="usd">144000000</us-gaap:RoyaltyIncomeNonoperating>
+  <us-gaap:InventoryNet contextRef="c-4" decimals="-6" id="f-1070" unitRef="usd">5822000000</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="c-8" decimals="-6" id="f-1071" unitRef="usd">5742000000</us-gaap:InventoryNet>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-294" decimals="-6" id="f-1116" unitRef="usd">537000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-295" decimals="-6" id="f-1117" unitRef="usd">532000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-4" decimals="-6" id="f-1741" unitRef="usd">537000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-8" decimals="-6" id="f-1742" unitRef="usd">532000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-106" decimals="-6" id="f-2552" unitRef="usd">37000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-125" decimals="-6" id="f-2553" unitRef="usd">29000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-144" decimals="-6" id="f-2554" unitRef="usd">23000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-181" decimals="-6" id="f-2555" unitRef="usd">16000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-321" decimals="-6" id="f-2556" unitRef="usd">1000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-728" decimals="-6" id="f-2557" unitRef="usd">106000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-315" decimals="-6" id="f-2648" unitRef="usd">17000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-311" decimals="-6" id="f-2649" unitRef="usd">25000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-313" decimals="-6" id="f-2650" unitRef="usd">37000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-314" decimals="-6" id="f-2651" unitRef="usd">7000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-312" decimals="-6" id="f-2652" unitRef="usd">1000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-738" decimals="-6" id="f-2653" unitRef="usd">87000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-748" decimals="-6" id="f-2744" unitRef="usd">19000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-749" decimals="-6" id="f-2745" unitRef="usd">31000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-750" decimals="-6" id="f-2746" unitRef="usd">34000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-751" decimals="-6" id="f-2747" unitRef="usd">9000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-752" decimals="-6" id="f-2748" unitRef="usd">2000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:InterestIncomeOperatingAndNonoperating contextRef="c-753" decimals="-6" id="f-2749" unitRef="usd">95000000</us-gaap:InterestIncomeOperatingAndNonoperating>
+  <us-gaap:Assets contextRef="c-4" decimals="-6" id="f-2818" unitRef="usd">33992000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-8" decimals="-6" id="f-2819" unitRef="usd">31540000000</us-gaap:Assets>
+</xbrl>

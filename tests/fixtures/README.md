@@ -80,3 +80,9 @@ a moved figure can mean a parsing change, not just a new filing.
 `InvestmentIncomeNet` (MSFT) and `InterestIncomeOther` (GOOGL) from live companyfacts, keeping
 only facts filed on or before each file's latest earlier `filed` date, so every other figure
 stays as recorded. The segment reader uses the `sec_filing_*.xml` instances as recorded.
+
+**Added 2026-12-30 (figures companyfacts lacks):** `gap_<t>_<period>.xml`, trimmed XBRL instances of
+the filings cited in `sharia_screener/data/filed_figures.json` (plus IDXX and COST), with every fact of
+the concepts those entries read, whatever its dimensions or period, and `gap_labels_<t>.xml`, the
+`InterestAndOtherIncome` labels of IDXX, FAST and COST. Recorded with
+`scripts/record_filing_gap_fixtures.py`; used by `tests/test_filing_gaps.py`.

@@ -34,6 +34,8 @@ PROPERTY_TAGS = [
     "OilAndGasPropertyFullCostMethodNet",
     "OilAndGasPropertySuccessfulEffortMethodNet",
     "MineralPropertiesNet",
+    # GM's own property: the vehicles it leases out are another line.
+    "PropertyPlantAndEquipmentExcludingLessorAssetUnderOperatingLeaseAfterAccumulatedDepreciation",
 ]
 INVENTORY_TAGS = ["InventoryNet", "InventoryNetOfAllowancesCustomerAdvancesAndProgressBillings"]
 OPERATING_ROU_TAGS = ["OperatingLeaseRightOfUseAsset"]
@@ -193,12 +195,16 @@ class SecXbrlSource:
         if not reported:
             return None, ["tangible_assets unknown: no PP&E or other property tag at the balance-sheet date"]
         tag, prop = max(reported.items(), key=lambda kv: kv[1])
-        parts = [f"{tag} {prop}"]
         notes = []
         for other, value in reported.items():
             if other != tag:
                 notes.append(f"tangible_assets leaves out {other} {value}: it may already be inside {tag}")
-        total = prop
+        return self.with_inventory_and_leases(facts, on, prop, f"{tag} {prop}", notes)
+
+    def with_inventory_and_leases(self, facts: dict, on: str, prop: Decimal, label: str,
+                                  notes: list) -> tuple[Optional[Decimal], list[str]]:
+        """Tangible assets from a property figure: plus inventory and operating-lease ROU at the same date."""
+        total, parts = prop, [label]
         for label, tags in (("inventory", INVENTORY_TAGS), ("operating-lease ROU", OPERATING_ROU_TAGS)):
             value = self._instant(facts, tags, on)
             if value is None:
@@ -326,6 +332,8 @@ class SecXbrlSource:
             "interest_income_detail": interest,
             "as_of": as_of,
             "balance_sheet_date": balance_date,
+            "income_period_start": fy_start,
             "income_period_end": fy_end,
+            "cik": facts_payload.get("cik") and str(facts_payload["cik"]).zfill(10),
             "filer_notes": facts_payload.get("filer_notes", []),
         }

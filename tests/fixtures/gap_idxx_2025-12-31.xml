@@ -1,0 +1,62 @@
+<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:us-gaap="http://fasb.org/us-gaap/2025" xml:lang="en-US">
+  <context id="c-1">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000874716</identifier>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-5">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000874716</identifier>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-6">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000874716</identifier>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="c-13">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000874716</identifier>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="c-14">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000874716</identifier>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <unit id="usd">
+    <measure>iso4217:USD</measure>
+  </unit>
+  <us-gaap:InventoryNet contextRef="c-5" decimals="-3" id="f-65" unitRef="usd">377756000</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="c-6" decimals="-3" id="f-66" unitRef="usd">381877000</us-gaap:InventoryNet>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-5" decimals="-3" id="f-73" unitRef="usd">123228000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-6" decimals="-3" id="f-74" unitRef="usd">116129000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:Assets contextRef="c-5" decimals="-3" id="f-83" unitRef="usd">3350759000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-6" decimals="-3" id="f-84" unitRef="usd">3293443000</us-gaap:Assets>
+  <us-gaap:InterestAndOtherIncome contextRef="c-1" decimals="-3" id="f-180" unitRef="usd">3010000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-13" decimals="-3" id="f-181" unitRef="usd">12699000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-14" decimals="-3" id="f-182" unitRef="usd">5629000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InventoryNet contextRef="c-5" decimals="-3" id="f-824" unitRef="usd">377756000</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="c-6" decimals="-3" id="f-825" unitRef="usd">381877000</us-gaap:InventoryNet>
+  <us-gaap:InterestAndOtherIncome contextRef="c-1" decimals="-3" id="f-1364" unitRef="usd">3010000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-13" decimals="-3" id="f-1390" unitRef="usd">12699000</us-gaap:InterestAndOtherIncome>
+  <us-gaap:InterestAndOtherIncome contextRef="c-14" decimals="-3" id="f-1416" unitRef="usd">5629000</us-gaap:InterestAndOtherIncome>
+</xbrl>

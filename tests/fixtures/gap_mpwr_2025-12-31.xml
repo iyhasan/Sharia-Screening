@@ -1,0 +1,201 @@
+<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:us-gaap="http://fasb.org/us-gaap/2025" xmlns:xbrldi="http://xbrl.org/2006/xbrldi">
+  <context id="d_2025-01-01_2025-12-31">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001280452</identifier>
+    </entity>
+    <period>
+      <startDate>2025-01-01</startDate>
+      <endDate>2025-12-31</endDate>
+    </period>
+  </context>
+  <context id="i_2025-06-30">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001280452</identifier>
+    </entity>
+    <period>
+      <instant>2025-06-30</instant>
+    </period>
+  </context>
+  <context id="i_2025-12-31">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001280452</identifier>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="i_2024-12-31">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001280452</identifier>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="d_2024-01-01_2024-12-31">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001280452</identifier>
+    </entity>
+    <period>
+      <startDate>2024-01-01</startDate>
+      <endDate>2024-12-31</endDate>
+    </period>
+  </context>
+  <context id="d_2023-01-01_2023-12-31">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001280452</identifier>
+    </entity>
+    <period>
+      <startDate>2023-01-01</startDate>
+      <endDate>2023-12-31</endDate>
+    </period>
+  </context>
+  <context id="i_2024-12-31_RestatementAxis-RevisionOfPriorPeriodErrorCorrectionAdjustmentMember">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001280452</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:RestatementAxis">srt:RevisionOfPriorPeriodErrorCorrectionAdjustmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="i_2024-12-31_RestatementAxis-ScenarioPreviouslyReportedMember">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001280452</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:RestatementAxis">srt:ScenarioPreviouslyReportedMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2024-12-31</instant>
+    </period>
+  </context>
+  <context id="i_2025-03-31_RestatementAxis-ScenarioPreviouslyReportedMember">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001280452</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:RestatementAxis">srt:ScenarioPreviouslyReportedMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-03-31</instant>
+    </period>
+  </context>
+  <context id="i_2025-03-31_RestatementAxis-RevisionOfPriorPeriodErrorCorrectionAdjustmentMember">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001280452</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:RestatementAxis">srt:RevisionOfPriorPeriodErrorCorrectionAdjustmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-03-31</instant>
+    </period>
+  </context>
+  <context id="i_2025-03-31">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001280452</identifier>
+    </entity>
+    <period>
+      <instant>2025-03-31</instant>
+    </period>
+  </context>
+  <context id="i_2025-06-30_RestatementAxis-ScenarioPreviouslyReportedMember">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001280452</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:RestatementAxis">srt:ScenarioPreviouslyReportedMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-06-30</instant>
+    </period>
+  </context>
+  <context id="i_2025-06-30_RestatementAxis-RevisionOfPriorPeriodErrorCorrectionAdjustmentMember">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001280452</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:RestatementAxis">srt:RevisionOfPriorPeriodErrorCorrectionAdjustmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-06-30</instant>
+    </period>
+  </context>
+  <context id="i_2025-09-30_RestatementAxis-ScenarioPreviouslyReportedMember">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001280452</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:RestatementAxis">srt:ScenarioPreviouslyReportedMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-09-30</instant>
+    </period>
+  </context>
+  <context id="i_2025-09-30_RestatementAxis-RevisionOfPriorPeriodErrorCorrectionAdjustmentMember">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001280452</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:RestatementAxis">srt:RevisionOfPriorPeriodErrorCorrectionAdjustmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-09-30</instant>
+    </period>
+  </context>
+  <context id="i_2025-09-30">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0001280452</identifier>
+    </entity>
+    <period>
+      <instant>2025-09-30</instant>
+    </period>
+  </context>
+  <unit id="USD">
+    <measure>iso4217:USD</measure>
+  </unit>
+  <us-gaap:InventoryNet contextRef="i_2025-12-31" decimals="-3" id="c140668594" unitRef="USD">564649000</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="i_2024-12-31" decimals="-3" id="c140668596" unitRef="USD">419611000</us-gaap:InventoryNet>
+  <us-gaap:Assets contextRef="i_2025-12-31" decimals="-3" id="c140668626" unitRef="USD">4194199000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="i_2024-12-31" decimals="-3" id="c140668628" unitRef="USD">3515822000</us-gaap:Assets>
+  <us-gaap:AccretionAmortizationOfDiscountsAndPremiumsInvestments contextRef="d_2025-01-01_2025-12-31" decimals="-3" id="c140669069" unitRef="USD">4103000</us-gaap:AccretionAmortizationOfDiscountsAndPremiumsInvestments>
+  <us-gaap:AccretionAmortizationOfDiscountsAndPremiumsInvestments contextRef="d_2024-01-01_2024-12-31" decimals="-3" id="c140669071" unitRef="USD">20145000</us-gaap:AccretionAmortizationOfDiscountsAndPremiumsInvestments>
+  <us-gaap:AccretionAmortizationOfDiscountsAndPremiumsInvestments contextRef="d_2023-01-01_2023-12-31" decimals="-3" id="c140669073" unitRef="USD">5277000</us-gaap:AccretionAmortizationOfDiscountsAndPremiumsInvestments>
+  <us-gaap:Assets contextRef="i_2024-12-31_RestatementAxis-ScenarioPreviouslyReportedMember" decimals="-3" id="c140669341" unitRef="USD">3617097000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="i_2024-12-31_RestatementAxis-RevisionOfPriorPeriodErrorCorrectionAdjustmentMember" decimals="-3" id="c140669342" unitRef="USD">-101275000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="i_2024-12-31" decimals="-3" id="c140669343" unitRef="USD">3515822000</us-gaap:Assets>
+  <us-gaap:InventoryNet contextRef="i_2025-12-31" decimals="-3" id="c140669801" unitRef="USD">564649000</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="i_2024-12-31" decimals="-3" id="c140669803" unitRef="USD">419611000</us-gaap:InventoryNet>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="i_2025-12-31" decimals="-3" id="c140669956" unitRef="USD">24886000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="i_2024-12-31" decimals="-3" id="c140669958" unitRef="USD">16915000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:InterestIncomeExpenseNonoperatingNet contextRef="d_2025-01-01_2025-12-31" decimals="-3" id="c140670204" unitRef="USD">29151000</us-gaap:InterestIncomeExpenseNonoperatingNet>
+  <us-gaap:InterestIncomeExpenseNonoperatingNet contextRef="d_2024-01-01_2024-12-31" decimals="-3" id="c140670206" unitRef="USD">27093000</us-gaap:InterestIncomeExpenseNonoperatingNet>
+  <us-gaap:InterestIncomeExpenseNonoperatingNet contextRef="d_2023-01-01_2023-12-31" decimals="-3" id="c140670208" unitRef="USD">23363000</us-gaap:InterestIncomeExpenseNonoperatingNet>
+  <us-gaap:AccretionAmortizationOfDiscountsAndPremiumsInvestments contextRef="d_2025-01-01_2025-12-31" decimals="-3" id="c140670210" unitRef="USD">4103000</us-gaap:AccretionAmortizationOfDiscountsAndPremiumsInvestments>
+  <us-gaap:AccretionAmortizationOfDiscountsAndPremiumsInvestments contextRef="d_2024-01-01_2024-12-31" decimals="-3" id="c140670212" unitRef="USD">20145000</us-gaap:AccretionAmortizationOfDiscountsAndPremiumsInvestments>
+  <us-gaap:AccretionAmortizationOfDiscountsAndPremiumsInvestments contextRef="d_2023-01-01_2023-12-31" decimals="-3" id="c140670214" unitRef="USD">5277000</us-gaap:AccretionAmortizationOfDiscountsAndPremiumsInvestments>
+  <us-gaap:OtherNonoperatingIncomeExpense contextRef="d_2025-01-01_2025-12-31" decimals="-3" id="c140670228" unitRef="USD">587000</us-gaap:OtherNonoperatingIncomeExpense>
+  <us-gaap:OtherNonoperatingIncomeExpense contextRef="d_2024-01-01_2024-12-31" decimals="-3" id="c140670230" unitRef="USD">658000</us-gaap:OtherNonoperatingIncomeExpense>
+  <us-gaap:OtherNonoperatingIncomeExpense contextRef="d_2023-01-01_2023-12-31" decimals="-4" id="c140670232" unitRef="USD">1810000</us-gaap:OtherNonoperatingIncomeExpense>
+  <us-gaap:InventoryNet contextRef="i_2025-03-31_RestatementAxis-ScenarioPreviouslyReportedMember" decimals="-3" id="c140674269" unitRef="USD">454793000</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="i_2025-03-31_RestatementAxis-RevisionOfPriorPeriodErrorCorrectionAdjustmentMember" decimals="-3" id="c140674270" unitRef="USD">0</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="i_2025-03-31" decimals="-3" id="c140674271" unitRef="USD">454793000</us-gaap:InventoryNet>
+  <us-gaap:Assets contextRef="i_2025-03-31_RestatementAxis-ScenarioPreviouslyReportedMember" decimals="-4" id="c140674293" unitRef="USD">3805760000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="i_2025-03-31_RestatementAxis-RevisionOfPriorPeriodErrorCorrectionAdjustmentMember" decimals="-3" id="c140674294" unitRef="USD">-100617000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="i_2025-03-31" decimals="-3" id="c140674295" unitRef="USD">3705143000</us-gaap:Assets>
+  <us-gaap:InventoryNet contextRef="i_2025-06-30_RestatementAxis-ScenarioPreviouslyReportedMember" decimals="-3" id="c140674124" unitRef="USD">490642000</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="i_2025-06-30_RestatementAxis-RevisionOfPriorPeriodErrorCorrectionAdjustmentMember" decimals="-3" id="c140674125" unitRef="USD">0</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="i_2025-06-30" decimals="-3" id="c140674126" unitRef="USD">490642000</us-gaap:InventoryNet>
+  <us-gaap:Assets contextRef="i_2025-06-30_RestatementAxis-ScenarioPreviouslyReportedMember" decimals="-4" id="c140674148" unitRef="USD">3972210000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="i_2025-06-30_RestatementAxis-RevisionOfPriorPeriodErrorCorrectionAdjustmentMember" decimals="-3" id="c140674149" unitRef="USD">-99948000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="i_2025-06-30" decimals="-3" id="c140674150" unitRef="USD">3872262000</us-gaap:Assets>
+  <us-gaap:InventoryNet contextRef="i_2025-09-30_RestatementAxis-ScenarioPreviouslyReportedMember" decimals="-4" id="c140673919" unitRef="USD">505680000</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="i_2025-09-30_RestatementAxis-RevisionOfPriorPeriodErrorCorrectionAdjustmentMember" decimals="-3" id="c140673920" unitRef="USD">0</us-gaap:InventoryNet>
+  <us-gaap:InventoryNet contextRef="i_2025-09-30" decimals="-4" id="c140673921" unitRef="USD">505680000</us-gaap:InventoryNet>
+  <us-gaap:Assets contextRef="i_2025-09-30_RestatementAxis-ScenarioPreviouslyReportedMember" decimals="-3" id="c140673943" unitRef="USD">4206392000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="i_2025-09-30_RestatementAxis-RevisionOfPriorPeriodErrorCorrectionAdjustmentMember" decimals="-4" id="c140673944" unitRef="USD">-99170000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="i_2025-09-30" decimals="-3" id="c140673945" unitRef="USD">4107222000</us-gaap:Assets>
+</xbrl>

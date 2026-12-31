@@ -1,0 +1,814 @@
+<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:aep="http://www.aep.com/20260331" xmlns:us-gaap="http://fasb.org/us-gaap/2025" xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xml:lang="en-US">
+  <context id="c-47">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-58">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-81">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:AEPTexasInc.Member</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-86">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:AEPTexasInc.Member</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-115">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:AEPTransmissionCompanyLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-122">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:AEPTransmissionCompanyLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-149">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:AppalachianPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-156">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:AppalachianPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-193">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:IndianaMichiganPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-199">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:IndianaMichiganPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-229">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:OhioPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-235">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:OhioPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-263">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:PublicServiceCompanyOfOklahomaMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-269">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:PublicServiceCompanyOfOklahomaMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-300">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:SouthwesternElectricPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-309">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:SouthwesternElectricPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-312">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">aep:SabineMiningCoMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:SouthwesternElectricPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-313">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">aep:SabineMiningCoMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:SouthwesternElectricPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-570">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="us-gaap:AssetAcquisitionAxis">aep:OregonCleanEnergyCenterMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:IndianaMichiganPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-646">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">aep:VerticallyIntegratedUtilitiesSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-647">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">aep:TransmissionAndDistributionCompaniesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-648">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">aep:TransmissionOperationsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-649">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">aep:GenerationAndMarketingMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-650">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-651">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:CorporateNonSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-652">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:MaterialReconcilingItemsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-653">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">aep:VerticallyIntegratedUtilitiesSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-654">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">aep:TransmissionAndDistributionCompaniesMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-655">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">aep:TransmissionOperationsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-656">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">aep:GenerationAndMarketingMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-657">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-658">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:CorporateNonSegmentMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-659">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:MaterialReconcilingItemsMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-682">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">aep:StateTranscosMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:AEPTransmissionCompanyLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-683">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:CorporateNonSegmentMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:AEPTransmissionCompanyLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-684">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:MaterialReconcilingItemsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:AEPTransmissionCompanyLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-685">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:OperatingSegmentsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">aep:StateTranscosMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:AEPTransmissionCompanyLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-686">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:CorporateNonSegmentMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:AEPTransmissionCompanyLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-687">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">us-gaap:MaterialReconcilingItemsMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:AEPTransmissionCompanyLLCMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-1558">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:SabineMiningCoMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:SouthwesternElectricPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-1559">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:DccFuelMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:IndianaMichiganPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-1560">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:RestorationFundingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:AEPTexasInc.Member</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-1561">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:AppalachianConsumerRateReliefFundingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:AppalachianPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-1562">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:RecoveryFundingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:SouthwesternElectricPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-1563">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:RecoveryFundingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:KentuckyPowerCoMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-1564">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:AepCreditIncMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-1565">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:ProtectedCellOfEnergyInsuranceServicesIncMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-1566">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:TransourceEnergyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2026-03-31</instant>
+    </period>
+  </context>
+  <context id="c-1570">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:SabineMiningCoMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:SouthwesternElectricPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-1571">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:DccFuelMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:IndianaMichiganPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-1572">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:RestorationFundingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:AEPTexasInc.Member</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-1573">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:AppalachianConsumerRateReliefFundingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:AppalachianPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-1574">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:RecoveryFundingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:SouthwesternElectricPowerCompanyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-1575">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:RecoveryFundingMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">aep:KentuckyPowerCoMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-1576">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:AepCreditIncMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-1577">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:ProtectedCellOfEnergyInsuranceServicesIncMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <context id="c-1578">
+    <entity>
+      <identifier scheme="http://www.sec.gov/CIK">0000004904</identifier>
+      <segment>
+        <xbrldi:explicitMember dimension="srt:ConsolidatedEntitiesAxis">us-gaap:VariableInterestEntityPrimaryBeneficiaryMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:PublicUtilityAxis">aep:TransourceEnergyMember</xbrldi:explicitMember>
+      </segment>
+    </entity>
+    <period>
+      <instant>2025-12-31</instant>
+    </period>
+  </context>
+  <unit id="usd">
+    <measure>iso4217:USD</measure>
+  </unit>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-58" decimals="-6" id="f-273" unitRef="usd">123307000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-47" decimals="-6" id="f-274" unitRef="usd">120579000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-58" decimals="-6" id="f-275" unitRef="usd">28453000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-47" decimals="-6" id="f-276" unitRef="usd">28205000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-58" decimals="-6" id="f-277" unitRef="usd">94854000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-47" decimals="-6" id="f-278" unitRef="usd">92374000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-58" decimals="-6" id="f-289" unitRef="usd">650000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-47" decimals="-6" id="f-290" unitRef="usd">661000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:Assets contextRef="c-58" decimals="-6" id="f-295" unitRef="usd">117776000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-47" decimals="-6" id="f-296" unitRef="usd">114460000000</us-gaap:Assets>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-86" decimals="-6" id="f-546" unitRef="usd">18569000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-81" decimals="-6" id="f-547" unitRef="usd">18069000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-86" decimals="-6" id="f-548" unitRef="usd">2241000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-81" decimals="-6" id="f-549" unitRef="usd">2205000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-86" decimals="-6" id="f-550" unitRef="usd">16328000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-81" decimals="-6" id="f-551" unitRef="usd">15864000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-86" decimals="-6" id="f-558" unitRef="usd">50000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-81" decimals="-6" id="f-559" unitRef="usd">52000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:Assets contextRef="c-86" decimals="-6" id="f-564" unitRef="usd">17873000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-81" decimals="-6" id="f-565" unitRef="usd">17075000000</us-gaap:Assets>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-122" decimals="-6" id="f-773" unitRef="usd">19455000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-115" decimals="-6" id="f-774" unitRef="usd">19118000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-122" decimals="-6" id="f-775" unitRef="usd">2000000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-115" decimals="-6" id="f-776" unitRef="usd">1915000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-122" decimals="-6" id="f-777" unitRef="usd">17455000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-115" decimals="-6" id="f-778" unitRef="usd">17203000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <us-gaap:Assets contextRef="c-122" decimals="-6" id="f-787" unitRef="usd">18531000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-115" decimals="-6" id="f-788" unitRef="usd">17999000000</us-gaap:Assets>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-156" decimals="-6" id="f-1017" unitRef="usd">21229000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-149" decimals="-6" id="f-1018" unitRef="usd">21078000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-156" decimals="-6" id="f-1019" unitRef="usd">6424000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-149" decimals="-6" id="f-1020" unitRef="usd">6365000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-156" decimals="-6" id="f-1021" unitRef="usd">14805000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-149" decimals="-6" id="f-1022" unitRef="usd">14713000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-156" decimals="-6" id="f-1029" unitRef="usd">92000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-149" decimals="-6" id="f-1030" unitRef="usd">95000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:Assets contextRef="c-156" decimals="-6" id="f-1035" unitRef="usd">18141000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-149" decimals="-6" id="f-1036" unitRef="usd">17792000000</us-gaap:Assets>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-199" decimals="-6" id="f-1277" unitRef="usd">14038000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-193" decimals="-6" id="f-1278" unitRef="usd">12822000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-199" decimals="-6" id="f-1279" unitRef="usd">5123000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-193" decimals="-6" id="f-1280" unitRef="usd">4878000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-199" decimals="-6" id="f-1281" unitRef="usd">8915000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-193" decimals="-6" id="f-1282" unitRef="usd">7944000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-199" decimals="-6" id="f-1287" unitRef="usd">48000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-193" decimals="-6" id="f-1288" unitRef="usd">52000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:Assets contextRef="c-199" decimals="-6" id="f-1293" unitRef="usd">15405000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-193" decimals="-6" id="f-1294" unitRef="usd">14625000000</us-gaap:Assets>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-235" decimals="-6" id="f-1519" unitRef="usd">13874000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-229" decimals="-6" id="f-1520" unitRef="usd">13677000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-235" decimals="-6" id="f-1521" unitRef="usd">3010000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-229" decimals="-6" id="f-1522" unitRef="usd">2993000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-235" decimals="-6" id="f-1523" unitRef="usd">10864000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-229" decimals="-6" id="f-1524" unitRef="usd">10684000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-235" decimals="-6" id="f-1527" unitRef="usd">47000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-229" decimals="-6" id="f-1528" unitRef="usd">50000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:Assets contextRef="c-235" decimals="-6" id="f-1533" unitRef="usd">12390000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-229" decimals="-6" id="f-1534" unitRef="usd">12210000000</us-gaap:Assets>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-269" decimals="-6" id="f-1757" unitRef="usd">11614000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-263" decimals="-6" id="f-1758" unitRef="usd">11712000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-269" decimals="-6" id="f-1759" unitRef="usd">2455000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-263" decimals="-6" id="f-1760" unitRef="usd">2748000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-269" decimals="-6" id="f-1761" unitRef="usd">9159000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-263" decimals="-6" id="f-1762" unitRef="usd">8964000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-269" decimals="-6" id="f-1767" unitRef="usd">124000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:OperatingLeaseRightOfUseAsset contextRef="c-263" decimals="-6" id="f-1768" unitRef="usd">126000000</us-gaap:OperatingLeaseRightOfUseAsset>
+  <us-gaap:Assets contextRef="c-269" decimals="-6" id="f-1773" unitRef="usd">10635000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-263" decimals="-6" id="f-1774" unitRef="usd">10218000000</us-gaap:Assets>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-309" decimals="-6" id="f-2039" unitRef="usd">15084000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <us-gaap:PropertyPlantAndEquipmentGross contextRef="c-300" decimals="-6" id="f-2040" unitRef="usd">14819000000</us-gaap:PropertyPlantAndEquipmentGross>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-312" decimals="-6" id="f-2041" unitRef="usd">101000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-313" decimals="-6" id="f-2042" unitRef="usd">125000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-309" decimals="-6" id="f-2043" unitRef="usd">3534000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities contextRef="c-300" decimals="-6" id="f-2044" unitRef="usd">3478000000</aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-309" decimals="-6" id="f-2045" unitRef="usd">11550000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-300" decimals="-6" id="f-2046" unitRef="usd">11341000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <us-gaap:Assets contextRef="c-309" decimals="-6" id="f-2057" unitRef="usd">13940000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-300" decimals="-6" id="f-2058" unitRef="usd">13524000000</us-gaap:Assets>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-570" decimals="-6" id="f-2712" unitRef="usd">918000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <us-gaap:Assets contextRef="c-646" decimals="-6" id="f-3118" unitRef="usd">63757000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-647" decimals="-6" id="f-3119" unitRef="usd">30250000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-648" decimals="-6" id="f-3120" unitRef="usd">20277000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-649" decimals="-6" id="f-3121" unitRef="usd">2598000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-650" decimals="-6" id="f-3122" unitRef="usd">116882000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-651" decimals="-6" id="f-3123" unitRef="usd">6451000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-652" decimals="-6" id="f-3124" unitRef="usd">-5557000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-58" decimals="-6" id="f-3125" unitRef="usd">117776000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-653" decimals="-6" id="f-3134" unitRef="usd">61778000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-654" decimals="-6" id="f-3135" unitRef="usd">29272000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-655" decimals="-6" id="f-3136" unitRef="usd">19719000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-656" decimals="-6" id="f-3137" unitRef="usd">2003000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-657" decimals="-6" id="f-3138" unitRef="usd">112772000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-658" decimals="-6" id="f-3139" unitRef="usd">6733000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-659" decimals="-6" id="f-3140" unitRef="usd">-5045000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-47" decimals="-6" id="f-3141" unitRef="usd">114460000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-682" decimals="-6" id="f-3269" unitRef="usd">18456000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-683" decimals="-6" id="f-3270" unitRef="usd">6997000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-684" decimals="-6" id="f-3271" unitRef="usd">-6922000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-122" decimals="-6" id="f-3272" unitRef="usd">18531000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-685" decimals="-6" id="f-3273" unitRef="usd">17983000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-686" decimals="-6" id="f-3274" unitRef="usd">6766000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-687" decimals="-6" id="f-3275" unitRef="usd">-6750000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-115" decimals="-6" id="f-3276" unitRef="usd">17999000000</us-gaap:Assets>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1558" decimals="-6" id="f-5358" unitRef="usd">0</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1559" decimals="-6" id="f-5359" unitRef="usd">195000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1560" decimals="-6" id="f-5360" unitRef="usd">0</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1561" decimals="-6" id="f-5361" unitRef="usd">0</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1562" decimals="-6" id="f-5362" unitRef="usd">0</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1563" decimals="-6" id="f-5363" unitRef="usd">0</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1564" decimals="-6" id="f-5364" unitRef="usd">0</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1565" decimals="-6" id="f-5365" unitRef="usd">0</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1566" decimals="-6" id="f-5366" unitRef="usd">672000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <us-gaap:Assets contextRef="c-1558" decimals="-6" id="f-5376" unitRef="usd">79000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-1559" decimals="-6" id="f-5377" unitRef="usd">400000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-1560" decimals="-6" id="f-5378" unitRef="usd">103000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-1561" decimals="-6" id="f-5379" unitRef="usd">83000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-1562" decimals="-6" id="f-5380" unitRef="usd">321000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-1563" decimals="-6" id="f-5381" unitRef="usd">467000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-1564" decimals="-6" id="f-5382" unitRef="usd">1258000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-1565" decimals="-6" id="f-5383" unitRef="usd">236000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-1566" decimals="-6" id="f-5384" unitRef="usd">718000000</us-gaap:Assets>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1570" decimals="-6" id="f-5433" unitRef="usd">0</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1571" decimals="-6" id="f-5434" unitRef="usd">227000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1572" decimals="-6" id="f-5435" unitRef="usd">0</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1573" decimals="-6" id="f-5436" unitRef="usd">0</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1574" decimals="-6" id="f-5437" unitRef="usd">0</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1575" decimals="-6" id="f-5438" unitRef="usd">0</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1576" decimals="-6" id="f-5439" unitRef="usd">0</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1577" decimals="-6" id="f-5440" unitRef="usd">0</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet contextRef="c-1578" decimals="-6" id="f-5441" unitRef="usd">658000000</aep:RegulatedAndNonregulatedPropertyPlantAndEquipmentNet>
+  <us-gaap:Assets contextRef="c-1570" decimals="-6" id="f-5451" unitRef="usd">81000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-1571" decimals="-6" id="f-5452" unitRef="usd">463000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-1572" decimals="-6" id="f-5453" unitRef="usd">116000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-1573" decimals="-6" id="f-5454" unitRef="usd">97000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-1574" decimals="-6" id="f-5455" unitRef="usd">329000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-1575" decimals="-6" id="f-5456" unitRef="usd">486000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-1576" decimals="-6" id="f-5457" unitRef="usd">1242000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-1577" decimals="-6" id="f-5458" unitRef="usd">223000000</us-gaap:Assets>
+  <us-gaap:Assets contextRef="c-1578" decimals="-6" id="f-5459" unitRef="usd">707000000</us-gaap:Assets>
+</xbrl>

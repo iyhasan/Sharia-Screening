@@ -9,6 +9,7 @@ from sharia_screener.exceptions import UpstreamDataError, ValidationError
 from sharia_screener.models import CompanyProfile, Financials, ShareClass, ShareClasses
 from sharia_screener.providers.base import DataProvider
 from sharia_screener.screening import PROHIBITED_KEYWORDS, matches_keyword
+from sharia_screener.datasources import filing_gaps
 from sharia_screener.datasources.yfinance_source import YFinanceSource
 from sharia_screener.datasources.market_cap_source import MarketCapSource
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
@@ -236,9 +237,11 @@ class UnifiedProvider(DataProvider):
         except UpstreamDataError as exc:
             raise UpstreamDataError(f"SEC financials lookup failed for {ticker.upper()}: {exc}") from exc
 
+        filing_notes = filing_gaps.fill(ticker, sec_fin, self.filings)
+
         yf_market = self.yf.get_market_data(ticker)
 
-        estimation_notes = list(sec_fin.get("filer_notes", []))
+        estimation_notes = list(sec_fin.get("filer_notes", [])) + filing_notes
 
         market_cap = yf_market.get("market_cap")
         if sec_fin.get("debt_problem"):
