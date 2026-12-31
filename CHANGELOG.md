@@ -13,7 +13,12 @@ or tracker record they implement. Results carry `methodology_version`.
 - `prohibited_sales` in a `mixed` company review: the prohibited sales, or a wider line that holds
   them, as the company's own filing publishes them. They count toward the 5% income check as an
   exact figure or a range, for the cited period only. A proposed entry can only fail a stock.
-  Entries without the field behave as before (docs/COMPANY-REVIEWS.md).
+  An approved `mixed` entry without them no longer clears a stock (docs/COMPANY-REVIEWS.md).
+
+### Changed
+
+- A failed check decides even while the business is unknown: `non_compliant` instead of
+  `insufficient_data`, with the review flag `industry_unknown`.
 
 ### Fixed
 

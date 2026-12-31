@@ -26,11 +26,13 @@ is the same mapping, or that mapping under `companies`.
 | `classification` | `proposed` | `approved` |
 |---|---|---|
 | `prohibited` (needs `clause`) | Excluded | Excluded |
-| `mixed` | Industry unknown | Screened, with `industry_needs_revenue_check` |
+| `mixed` | Industry unknown | Screened only with `prohibited_sales` (below); else industry unknown |
 | `permitted` | Industry unknown | Screened |
 | `review` (needs `flag`) | The flag only | The flag only |
 
 - A review never lifts another exclusion.
+- While the industry is unknown the figures are still screened: a failed check gives `non_compliant`,
+  with the review flag `industry_unknown`. A pass is never reported.
 - A prohibited entry matches by CIK or ticker. Any other needs the CIK, because tickers are reused.
 - The result's `industry_matches` and report show the review with its sources.
 - Every entry is checked before the first screen. A missing or misspelt field raises
@@ -39,9 +41,9 @@ is the same mapping, or that mapping under `companies`.
 
 ## Citing a mixed company's prohibited sales
 
-An approved `mixed` entry without figures is screened on interest income and any prohibited segment
-the filing names. Sales of alcohol inside a grocery line are not counted. To count them, cite what
-the filing publishes:
+An approved `mixed` entry says part of the business is prohibited, so it clears nothing until that
+part is known. This is the project's precaution, not a scholar's ruling. Cite what the filing
+publishes:
 
 ```python
 "prohibited_sales": {

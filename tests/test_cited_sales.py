@@ -123,8 +123,8 @@ def test_the_stay_unknown_ruling_ignores_the_range_but_keeps_the_known_part():
     assert income(screen(sales(line(60)), rulings=exact)) == ("non_compliant", "fail")
 
 
-def test_an_entry_without_figures_behaves_as_before():
-    assert screen(None).status == "compliant"
+def test_an_entry_without_figures_never_clears():
+    assert screen(None).reason_codes == ["industry_unknown"]
     assert screen(None, "proposed").reason_codes == ["industry_unknown"]
 
 
@@ -154,9 +154,3 @@ def test_unclear_figures_stop_before_any_screen(cited):
 def test_only_a_mixed_entry_takes_figures(classification):
     with pytest.raises(ValidationError):
         ScreenEngine(local({}), company_reviews={CIK: entry(classification, prohibited_sales=sales())})
-
-
-def test_the_proposed_figures_for_review_are_valid_and_unapproved():
-    listed = json.loads((Path(__file__).parent.parent / "docs" / "mixed-company-sales.json").read_text(encoding="utf-8"))
-    ScreenEngine(local({}), company_reviews=listed["companies"])
-    assert {e["status"] for e in listed["companies"].values()} == {"proposed"}

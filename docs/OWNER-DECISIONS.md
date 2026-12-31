@@ -35,6 +35,12 @@ updated. Agents do not settle these.
   3/4/8 requires giving up the investment when they cannot be applied; MSCI §2 treats
   insufficient information as non-compliant. No missing figure could make it pass. Stale
   statements still give `insufficient_data`.
+- [ ] **To verify for 0.5.0, both on the safer side** (2026-12-31).
+  - One failed check decides while the business is unknown too, for the same reason: no finding
+    about the business could make the stock pass.
+  - An approved "partly prohibited" company needs cited sales figures before it can pass. Without
+    them Walmart and Amazon would pass with no alcohol, pork or film sales counted. A project
+    precaution, not a scholar's ruling.
 - [x] **Finance leases** (2026-12-31, rule: Interest-bearing debt ratio). They count as debt.
   The owner: "Then we count them", on the advice that KMI counts them, no other source read
   names them, and counting is stricter. An IFRS filer has one kind of lease, so all its lease

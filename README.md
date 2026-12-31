@@ -289,7 +289,7 @@ rather than the equal-weight amount.
 
 Edit `data/segment_rules.json` to tune the prohibited/allowed keywords used on revenue segment names.
 
-`review_flags` in the JSON (and "Review flags:" in the report) name things a person should check that do not change the verdict: `weapons_review` (weapons or defense maker), `industry_needs_revenue_check` (mixed industry; with no other industry match the stock is `insufficient_data`, `industry_unknown`) and `industry_unmapped`.
+`review_flags` in the JSON (and "Review flags:" in the report) name things a person should check that do not change the verdict: `weapons_review` (weapons or defense maker), `industry_needs_revenue_check` (mixed industry; with no other industry match the stock is `insufficient_data`, `industry_unknown`), `industry_unknown` (the business is unknown, but a failed check already decides) and `industry_unmapped`.
 
 ## Library usage
 ```python

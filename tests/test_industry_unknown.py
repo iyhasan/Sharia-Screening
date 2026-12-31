@@ -38,6 +38,19 @@ def test_casino_behind_a_mixed_sic_is_never_passed(provider):
     ]
 
 
+@pytest.mark.parametrize("strict", [True, False])
+def test_a_failed_check_decides_without_the_industry(strict):
+    owing = {**FINANCIALS, "interest_bearing_debt": FINANCIALS["total_assets"]}
+    result = ScreenEngine(local(MIXED, owing)).screen("TEST", fail_on_insufficient_data=strict)
+    assert (result.status, result.reason_codes) == ("non_compliant", ["debt_ratio_exceeded"])
+    assert result.review_flags == ["industry_needs_revenue_check", "industry_unknown"]
+    assert "the failed check decides without it" in result.report
+
+
+def test_unknown_figures_leave_the_industry_as_the_reason():
+    assert screen(MIXED, None).reason_codes == ["industry_unknown"]
+
+
 def test_unknown_industry_raises_when_failing_on_insufficient_data():
     with pytest.raises(UpstreamDataError, match="Industry of TEST is unknown") as exc:
         ScreenEngine(local(MIXED)).screen("TEST")

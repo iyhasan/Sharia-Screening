@@ -45,8 +45,12 @@ def test_a_proposed_review_keeps_the_industry_unknown(classification, sic):
 
 def test_an_approved_review_settles_a_mixed_code():
     assert outcome(screen("6798", {CIK: entry("permitted", "approved")})) == ("compliant", [], [])
-    assert outcome(screen("6798", {CIK: entry("mixed", "approved")})) == (
-        "compliant", [], ["industry_needs_revenue_check"])
+
+
+def test_an_approved_mixed_review_clears_nothing_without_sales_figures():
+    result = screen("3674", {CIK: entry("mixed", "approved")})
+    assert outcome(result) == ("insufficient_data", ["industry_unknown"], ["industry_needs_revenue_check"])
+    assert "cites no sales figures" in result.report
 
 
 def test_an_approved_review_never_lifts_another_exclusion():

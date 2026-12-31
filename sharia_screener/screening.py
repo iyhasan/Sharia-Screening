@@ -274,23 +274,6 @@ class ScreenEngine:
             missing_required=[*financials.missing_required, "total_income"],
             unknown_reasons={**(financials.unknown_reasons or {}), "total_income": why, "non_permissible_income": why})
 
-    def _failing_on_cited_sales(self, ticker: str, cited: dict):
-        """The company's financials if the cited sales alone put it over the income limit, else None."""
-        try:
-            given = self.provider.get_financials(ticker)
-        except (UpstreamDataError, ValidationError):
-            return None
-        limit = self.thresholds["non_perm_income_pct"]
-        if not given or limit is None:
-            return None
-        checked = self._income_denominator(self._annual_income_only(cited_sales.apply(given, cited)))
-        least = checked.non_permissible_income
-        least = checked.non_permissible_income_floor if least is None else least
-        if least is None or not checked.total_income:
-            return None
-        over = self._breaches(self._exact_ratio(least, checked.total_income), limit, False, "non_permissible_income")
-        return given if over else None
-
     def _describe_period(self, period: dict) -> str:
         dates = f"balance sheet {period['balance_sheet_date'] or 'unknown'}"
         if period["income_period_end"] is not None:
@@ -698,7 +681,7 @@ class ScreenEngine:
         for m in industry_matches:
             if m["classification"] == "review" and m["flag"] not in review_flags:
                 review_flags.append(m["flag"])
-        industry_note = " Industry table: " + "; ".join(describe(m) for m in industry_matches) + "."
+        industry_note = self._industry_note(industry_matches)
 
         if declared or table_hits or matches_keyword(profile_text, PROHIBITED_KEYWORDS):
             result = ScreeningResult(
@@ -726,28 +709,46 @@ class ScreenEngine:
             return result
 
         industry = {"industry_matches": industry_matches, "review_flags": review_flags}
+        cited = next((m["prohibited_sales"] for m in industry_matches if m.get("prohibited_sales")), None)
         # Owner ruling 2026-12-17: without an industry the sector screen cannot pass.
         unknown = industry_unknown(industry_matches)
-        cited = next((m["prohibited_sales"] for m in industry_matches if m.get("prohibited_sales")), None)
-        # Figures the caller has not approved cannot clear the industry, but they can fail it.
-        financials = self._failing_on_cited_sales(ticker, cited) if unknown and cited else None
-        if unknown and financials is None:
-            if fail_on_insufficient_data:
-                raise UpstreamDataError(
-                    f"Industry of {ticker} is unknown ({unknown}); the sector screen cannot pass",
-                    missing_inputs=["industry"],
-                )
-            return self._insufficient_data_result(
-                ticker,
-                "industry_unknown",
-                missing_inputs=["industry"],
-                detail=f"Industry unknown: {unknown}; the sector screen cannot pass.",
-                citation=AAOIFI_CITATIONS["sector_exclusion"],
-                **industry,
-            )
-
+        if not unknown:
+            return self._screen_figures(ticker, shares_held, cited, industry, fail_on_insufficient_data)
+        # Owner ruling 2026-12-31: one failed check decides. No finding about the business undoes it.
         try:
-            financials = financials or self.provider.get_financials(ticker)
+            result = self._screen_figures(ticker, shares_held, cited, industry, False)
+        except (UpstreamDataError, ValidationError):
+            result = None
+        if result is not None and result.status == "non_compliant":
+            result.review_flags = [*result.review_flags, "industry_unknown"]
+            result.report += f" Industry unknown: {unknown}; the failed check decides without it."
+            return result
+        if fail_on_insufficient_data:
+            raise UpstreamDataError(
+                f"Industry of {ticker} is unknown ({unknown}); the sector screen cannot pass",
+                missing_inputs=["industry"],
+            )
+        return self._insufficient_data_result(
+            ticker,
+            "industry_unknown",
+            missing_inputs=["industry"],
+            detail=f"Industry unknown: {unknown}; the sector screen cannot pass.",
+            citation=AAOIFI_CITATIONS["sector_exclusion"],
+            **industry,
+        )
+
+    @staticmethod
+    def _industry_note(industry_matches: list) -> str:
+        return " Industry table: " + "; ".join(describe(m) for m in industry_matches) + "."
+
+    def _screen_figures(
+        self, ticker: str, shares_held: Optional[Decimal], cited: Optional[dict], industry: dict,
+        fail_on_insufficient_data: bool,
+    ) -> ScreeningResult:
+        """The ratio screens, for a business the sector screen does not exclude."""
+        industry_matches, review_flags = industry["industry_matches"], industry["review_flags"]
+        try:
+            financials = self.provider.get_financials(ticker)
         except (UpstreamDataError, ValidationError) as exc:
             return self._fetch_failure(ticker, exc, fail_on_insufficient_data, **industry)
         if not financials:
@@ -1146,5 +1147,5 @@ class ScreenEngine:
             decided_from_range=decided_from_range,
         )
         market_note = " " + market_cap_history.describe(market_cap_basis)
-        result.report = self._report(result) + period_note + market_note + industry_note
+        result.report = self._report(result) + period_note + market_note + self._industry_note(industry_matches)
         return result

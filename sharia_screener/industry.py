@@ -241,6 +241,10 @@ def industry_unknown(matches: list[dict]) -> str:
     review = [m for m in matches if m["source"] == "company_review"]
     if review:
         if review[0]["status"] == "approved":
+            # This project's precaution, not a scholar's ruling: "part of it is prohibited" clears nothing
+            # until the part is known.
+            if review[0]["classification"] == "mixed" and not review[0].get("prohibited_sales"):
+                return "its review says part of the business is prohibited and cites no sales figures for it"
             return ""
         return "it has a company review that is not approved yet"
     known = [m for m in matches if m["classification"] != "unmapped"]
