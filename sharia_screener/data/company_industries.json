@@ -1,6 +1,24 @@
 {
-  "about": "What single companies do, read from their own annual reports, where an SEC industry code is too broad to say (SIC 6798 covers warehouses and casino landlords alike). Keyed by zero-padded SEC CIK. classification is prohibited, mixed or permitted, as in industry_classification.json; quote is copied from the filing named in sources. status: proposed until the owner signs the entry off, then approved. A proposed entry can only make the screen stricter: prohibited excludes, anything else keeps the industry unknown. Review sheet: docs/COMPANY-INDUSTRY-REVIEW.md.",
+  "about": "What single companies do, read from their own annual reports, where an SEC industry code is too broad to say (SIC 6798 covers warehouses and casino landlords alike). Keyed by zero-padded SEC CIK. classification is prohibited, mixed, permitted or review (weapons: a flag only), as in industry_classification.json; quote is copied from the filing named in sources. status: proposed until the owner signs the entry off, then approved. A proposed entry can only make the screen stricter: prohibited excludes, review adds its flag, mixed or permitted keeps the industry unknown. Review sheet: docs/COMPANY-INDUSTRY-REVIEW.md.",
   "companies": {
+    "0000004281": {
+      "name": "Howmet Aerospace Inc.",
+      "tickers": [
+        "HWM"
+      ],
+      "classification": "review",
+      "category": "weapons",
+      "flag": "weapons_review",
+      "reason": "Makes parts for jet engines and aircraft, including military ones",
+      "quote": "Howmet’s products are used in a variety of military applications, including military aircraft.",
+      "sources": [
+        {
+          "title": "Howmet Aerospace Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/4281/000000428126000012/hwm-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
     "0000016918": {
       "name": "CONSTELLATION BRANDS, INC.",
       "tickers": [
@@ -32,6 +50,24 @@
         {
           "title": "COCA COLA CO Form 10-K for the year ended 2025-12-31",
           "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/ko-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000026324": {
+      "name": "CURTISS WRIGHT CORP",
+      "tickers": [
+        "CW"
+      ],
+      "classification": "review",
+      "category": "weapons",
+      "flag": "weapons_review",
+      "reason": "Most of its sales are parts and electronics for defense",
+      "quote": "Curtiss-Wright maintains a strong presence across the naval, aerospace, and ground defense markets, which collectively represent approximately 58% of our annual net sales.",
+      "sources": [
+        {
+          "title": "CURTISS WRIGHT CORP Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/26324/000162828026007587/cw-20251231.htm"
         }
       ],
       "status": "proposed"
@@ -99,6 +135,42 @@
         {
           "title": "EQUIFAX INC Form 10-K for the year ended 2025-12-31",
           "url": "https://www.sec.gov/Archives/edgar/data/33185/000003318526000010/efx-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000040533": {
+      "name": "GENERAL DYNAMICS CORP",
+      "tickers": [
+        "GD"
+      ],
+      "classification": "review",
+      "category": "weapons",
+      "flag": "weapons_review",
+      "reason": "Makes submarines, tanks and munitions, and business jets",
+      "quote": "General Dynamics is a global aerospace and defense company that specializes in high-end design, engineering and manufacturing to deliver state-of-the-art solutions to our customers.",
+      "sources": [
+        {
+          "title": "GENERAL DYNAMICS CORP Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/40533/000004053326000006/gd-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000040545": {
+      "name": "GENERAL ELECTRIC CO",
+      "tickers": [
+        "GE"
+      ],
+      "classification": "review",
+      "category": "weapons",
+      "flag": "weapons_review",
+      "reason": "Makes jet engines, including engines for combat aircraft",
+      "quote": "Defense & Propulsion Technologies (DPT) is a leading provider of defense engines and critical aircraft systems, and it consists of our Defense & Systems and Propulsion & Additive Technologies businesses.",
+      "sources": [
+        {
+          "title": "GENERAL ELECTRIC CO Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/40545/000004054526000008/ge-20251231.htm"
         }
       ],
       "status": "proposed"
@@ -290,6 +362,24 @@
         {
           "title": "Walmart Inc. Form 10-K for the year ended 2026-01-31",
           "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/wmt-20260131.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000108312": {
+      "name": "Woodward, Inc.",
+      "tickers": [
+        "WWD"
+      ],
+      "classification": "review",
+      "category": "weapons",
+      "flag": "weapons_review",
+      "reason": "Makes control systems for aircraft, including military aircraft and missiles",
+      "quote": "Our aerospace systems and components optimize the performance of fixed wing and rotorcraft platforms in commercial, business and military aircraft, missiles, weapons, and other equipment.",
+      "sources": [
+        {
+          "title": "Woodward, Inc. Form 10-K for the year ended 2026-09-30",
+          "url": "https://www.sec.gov/Archives/edgar/data/108312/000119312526468267/wwd-20260930.htm"
         }
       ],
       "status": "proposed"
@@ -1084,6 +1174,24 @@
         {
           "title": "Ares Management Corp Form 10-K for the year ended 2025-12-31",
           "url": "https://www.sec.gov/Archives/edgar/data/1176948/000162828026011413/ares-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001181412": {
+      "name": "SPACE EXPLORATION TECHNOLOGIES CORP",
+      "tickers": [
+        "SPCX"
+      ],
+      "classification": "review",
+      "category": "weapons",
+      "flag": "weapons_review",
+      "reason": "Launches rockets and runs satellites, including for national security customers",
+      "quote": "“Starshield” refers to a secure satellite network designed specifically for government customers and national security applications.",
+      "sources": [
+        {
+          "title": "SPACE EXPLORATION TECHNOLOGIES CORP prospectus filed 2026-06-12",
+          "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm"
         }
       ],
       "status": "proposed"

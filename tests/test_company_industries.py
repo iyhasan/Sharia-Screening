@@ -23,7 +23,7 @@ def test_entries_are_well_formed_and_cite_a_filing():
     for key, entry in COMPANIES.items():
         assert len(key) == 10 and key.isdigit(), key
         assert entry["name"] and entry["tickers"] and entry["category"] and entry["reason"]
-        assert entry["classification"] in {"prohibited", "mixed", "permitted"}
+        assert entry["classification"] in {"prohibited", "mixed", "permitted", "review"}
         assert bool(entry.get("clause")) == (entry["classification"] == "prohibited"), key
         assert entry["status"] in {"proposed", "approved"}
         assert entry["sources"][0]["url"].startswith("https://www.sec.gov/Archives/edgar/data/")
@@ -64,3 +64,16 @@ def test_a_reused_ticker_excludes_but_never_clears():
 
     assert company_review(profile("VICI"))
     assert not company_review(profile("PLD"))
+
+
+def test_a_weapons_reading_flags_without_settling_the_industry():
+    general_dynamics = {"cik": "40533"}
+    result = screen({"sic_code": "3730", **general_dynamics})
+    assert result.status == "compliant" and result.review_flags == ["weapons_review"]
+    assert screen({"sic_code": "7011", **general_dynamics}).reason_codes == ["industry_unknown"]
+
+
+@pytest.mark.parametrize("sic", ["3721", "3724", "3728", "3812"])
+def test_aircraft_and_guidance_codes_carry_the_weapons_flag(sic):
+    result = screen({"sic_code": sic})
+    assert result.status == "compliant" and result.review_flags == ["weapons_review"]

@@ -149,8 +149,9 @@ def company_review(profile: CompanyProfile, companies: dict | None = None) -> li
 
 def needs_revenue_check(matches: list[dict]) -> bool:
     """A mixed industry, unless the company's own approved entry says it is not mixed."""
-    if any(m["source"] == "company_review" and m["status"] == "approved" for m in matches):
-        matches = [m for m in matches if m["source"] == "company_review"]
+    approved = [m for m in matches if m["source"] == "company_review"
+                and m["status"] == "approved" and m["classification"] != "review"]
+    matches = approved or matches
     return any(m["classification"] == "mixed" for m in matches)
 
 
@@ -161,6 +162,8 @@ def industry_unknown(matches: list[dict]) -> str:
     A mixed SIC code alone is not an industry either: SIC 7011 covers hotels and
     casino resorts alike, and only the company's own report can tell them apart. A
     reading of that report counts once the owner has approved it."""
+    # A weapons entry is only a flag: it says nothing about the rest of the business.
+    matches = [m for m in matches if (m["source"], m["classification"]) != ("company_review", "review")]
     review = [m for m in matches if m["source"] == "company_review"]
     if review:
         if review[0]["status"] == "approved":

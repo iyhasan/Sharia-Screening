@@ -77,9 +77,9 @@ a keyword. The tables below are generated from the JSON file.
 8. **Health plans** (SIC 6324, Yahoo "Healthcare Plans"): conventional
    insurance (prohibited) or mixed?
 9. **Defense** (ruled 2026-12-17). Weapons makers are review entries, not
-   excluded. Should SIC 3812 (search, detection and guidance systems; NOC,
-   LHX) also be a review entry? Today it is permitted, and those companies
-   get the flag from Yahoo "Aerospace & Defense".
+   excluded. Since 2026-12-31 the aircraft, engine and guidance codes
+   (3720, 3721, 3724, 3728, 3812) are review entries too: Yahoo's "Aerospace &
+   Defense" label used to give the flag. Confirm.
 10. **Racetracks** (SIC 7948): prohibited as betting, or mixed?
 11. **Media and entertainment** (film, broadcasting, music, cinemas): mixed or
     permitted?
