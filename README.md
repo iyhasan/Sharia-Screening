@@ -15,6 +15,8 @@ AAOIFI-based Sharia compliance screening tool. Provides a CLI and a Python libra
   not counted as non-permissible income, even when its coverage is `complete`. Such
   companies may carry the review flag `industry_needs_revenue_check`.
 - Interest-bearing financing reported inside accounts payable is not counted as debt.
+- The SEC's data feed can miss a company's latest reports, mostly for power and gas companies. The
+  screen then uses the newest figures in the feed; `data_period` gives their date.
 - The industry list and the non-permissible income rules are still under review.
 
 ## Features
