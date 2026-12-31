@@ -140,6 +140,11 @@
      "differs": [
       "KMI"
      ]
+    },
+    "borrowings_and_finance_leases": {
+     "rule": "Loans, bonds, notes and drawn credit lines count, and so do finance leases.",
+     "why": "A finance lease works much like buying the asset with borrowed money. Pakistan's KMI index counts them as debt. AAOIFI and the other sources read don't mention leases, so counting them is this project's precaution.",
+     "choice": true
     }
    }
   },

@@ -35,6 +35,11 @@ updated. Agents do not settle these.
   3/4/8 requires giving up the investment when they cannot be applied; MSCI §2 treats
   insufficient information as non-compliant. No missing figure could make it pass. Stale
   statements still give `insufficient_data`.
+- [x] **Finance leases** (2026-12-31, rule: Interest-bearing debt ratio). They count as debt.
+  The owner: "Then we count them", on the advice that KMI counts them, no other source read
+  names them, and counting is stricter. An IFRS filer has one kind of lease, so all its lease
+  liabilities count. `borrowings` stays selectable, and the profiles that follow a source which
+  does not name leases keep it. It replaces the 2026-12-23 ruling below.
 - [x] **Companies without an annual report** (2026-12-31, rule: Data reference period). Read
   income from the latest 10-Q for the year so far, at least six months, and never scale it up
   to a year. Purification is then for those months only. The annual report is used once filed.
@@ -50,7 +55,7 @@ updated. Agents do not settle these.
   line holds all interest income; MSFT's still does not qualify.
 - [x] **Tangible assets minimum** (2026-12-23, rule: Tangible assets composition).
   30% of total assets, SS 21 cl. 3/19. It was 0.3333.
-- [x] **Finance leases** (2026-12-23, rule: Interest-bearing debt ratio). Not debt:
+- [x] **Finance leases** (2026-12-23, replaced 2026-12-31, rule: Interest-bearing debt ratio). Not debt:
   paying to use an asset is not a loan. A total that cannot be split from its leases
   is still counted whole. KMI's reading stays selectable (`debt_scope`).
 - [x] **Zero-coupon convertibles** (2026-12-23, rule: Interest-bearing debt ratio). A
@@ -120,9 +125,3 @@ updated. Agents do not settle these.
   and defense companies screen on their ratios with a `weapons_review` flag.
   Coded 2026-12-17; the proposed list to sign off is in
   `docs/EXCLUDED-COMPANIES-REVIEW.md`, table changes in `docs/INDUSTRY-TABLE-REVIEW.md`.
-
-## Open since the 2026-12-31 instruction
-
-- [ ] **Finance leases** (rule: Interest-bearing debt ratio). The 2026-12-23 ruling leaves them
-  out of debt. KMI counts them and no other source names them, so the stricter reading would
-  count them. It is an explicit ruling, so it stands until the owner changes it.

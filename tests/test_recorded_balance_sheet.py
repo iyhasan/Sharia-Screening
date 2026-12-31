@@ -78,8 +78,8 @@ def test_msft_deposits_pass_even_if_every_long_term_investment_counts(unified):
         ("deposits", "total_assets_method"), ("deposits", "market_cap_method")}
 
 
-def test_kmi_adds_walmart_finance_leases_to_its_debt(unified):
-    result = ScreenEngine(unified, profile="kmi", rulings=TODAYS_CAP).screen("WMT")
-    default = ScreenEngine(unified, rulings=TODAYS_CAP).screen("WMT")
-    assert result.ratios["debt_to_total_assets"] > default.ratios["debt_to_total_assets"]
+def test_walmart_finance_leases_are_added_to_its_debt(unified):
+    result = ScreenEngine(unified, rulings=TODAYS_CAP).screen("WMT")
+    without = ScreenEngine(unified, rulings={**TODAYS_CAP, "debt_scope": "borrowings"}).screen("WMT")
+    assert result.ratios["debt_to_total_assets"] > without.ratios["debt_to_total_assets"]
     assert any(n.startswith("interest_bearing_debt adds finance leases of 6832000000") for n in result.estimation_notes)

@@ -370,8 +370,8 @@ Notes:
 | `debt.ojk_45_total_assets` | ≤ 45% of total assets | OJK | No |
 | `debt.rajhi_33_enterprise_value` | ≤ 33% of EV (total assets if EV is lower). Not implementable until EV is defined | RAJHI | No |
 | `debt.zero` | Any interest-bearing debt fails | OSAIMI; forbidders in §1 | No |
-| `debt_scope.borrowings` | Loans, notes, bonds, convertibles, commercial paper and drawn credit lines; finance leases left out where the filing separates them | AAOIFI-21 3/4/2 ("loan on interest"); DJIM; FR-IR; SC-MY; OJK (none names leases) | **Yes** (owner ruling 2026-12-23) |
-| `debt_scope.borrowings_and_finance_leases` | Borrowings plus finance-lease liabilities | KMI brochure §1.1.1 | No (KMI profile) |
+| `debt_scope.borrowings` | Loans, notes, bonds, convertibles, commercial paper and drawn credit lines; finance leases left out where the filing separates them | AAOIFI-21 3/4/2 ("loan on interest"); DJIM; FR-IR; SC-MY; OJK (none names leases) | No (the default until 2026-12-31; the profiles of these sources) |
+| `debt_scope.borrowings_and_finance_leases` | Borrowings plus finance-lease liabilities | KMI brochure §1.1.1 | **Yes** (owner ruling 2026-12-31, as the stricter choice) |
 | `market_cap_date.screen_date` | Market cap at the screening date | none found | No (the default until 2026-12-23) |
 | `market_cap_date.statement_date` | Market cap at the balance-sheet date | AAOIFI-21 3/4/5 read with 3/4/2 (inference, not stated) | **Yes** (owner ruling 2026-12-23) |
 | `market_cap_date.average_36m_month_end` | Mean of the 36 month-end market caps before the rebalancing | MSCI §2.2 (M-Series) | No (supported) |

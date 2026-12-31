@@ -3,20 +3,29 @@ from decimal import Decimal
 
 import pytest
 
+from sharia_screener.rulings import load_rulebook, resolve
 from test_ruling_variants import Stub, screen
 
 LEASES = {"debt_scope": "borrowings_and_finance_leases"}
+BORROWINGS = {"debt_scope": "borrowings"}
 SECURITIES = {"deposits_scope": "cash_plus_interest_bearing_securities"}
 
 
-def test_the_default_leaves_leases_out_and_adds_securities_to_cash():
-    stub = Stub(debt_components={"finance_leases": Decimal("500")},
+def test_the_default_adds_leases_to_debt_and_securities_to_cash():
+    stub = Stub(debt_components={"finance_leases": Decimal("50")},
                 deposit_components={"interest_bearing_securities": Decimal("150")})
     result = screen(stub)
     assert result.status == "compliant"
-    assert result.ratios["debt_to_total_assets"] == Decimal("0.1000")
+    assert result.ratios["debt_to_total_assets"] == Decimal("0.1500")
     assert result.ratios["interest_deposits_to_total_assets"] == Decimal("0.2500")
-    assert result.rulings["debt_scope"]["variant"] == "borrowings"
+    assert result.rulings["debt_scope"]["variant"] == "borrowings_and_finance_leases"
+    assert any(c.startswith("debt_scope=borrowings_and_finance_leases: ") and "Owner ruling 2026-12-31" in c
+               for c in result.citations)
+
+
+def test_borrowings_leaves_leases_out():
+    result = screen(Stub(debt_components={"finance_leases": Decimal("500")}), rulings=BORROWINGS)
+    assert (result.status, result.ratios["debt_to_total_assets"]) == ("compliant", Decimal("0.1000"))
     assert any(c.startswith("debt_scope=borrowings: AAOIFI SS 21 §3/4/2") for c in result.citations)
 
 
@@ -45,11 +54,21 @@ def test_an_unknown_part_leaves_the_screen_unknown_never_the_narrower_figure(rul
     assert "unknown" in reason and "long-term investments may hold debt securities" in reason
 
 
+def test_borrowings_over_the_limit_fail_even_when_the_leases_are_unknown():
+    result = screen(Stub(interest_bearing_debt=Decimal("301"), debt_components={}))
+    assert (result.status, result.reason_codes) == ("non_compliant", ["debt_ratio_exceeded"])
+
+
 def test_a_provider_with_no_parts_cannot_be_screened_under_a_wider_scope():
     assert screen(Stub(debt_components={}), rulings=LEASES).status == "insufficient_data"
 
 
-def test_kmi_counts_finance_leases_and_the_index_profiles_count_securities():
-    assert screen(profile="kmi").rulings["debt_scope"]["variant"] == "borrowings_and_finance_leases"
+def test_only_the_profiles_that_count_finance_leases_follow_the_default():
+    counting = {name for name in load_rulebook()["profiles"]
+                if resolve(name).value("debt_scope") == "borrowings_and_finance_leases"}
+    assert counting == {"owner_default", "kmi", "pure_no_riba"}
+
+
+def test_the_index_profiles_count_securities():
     for profile in ("sp_djim", "msci", "ftse_yasaar", "fr_idealratings"):
         assert screen(profile=profile).rulings["deposits_scope"]["variant"] == "cash_plus_interest_bearing_securities"

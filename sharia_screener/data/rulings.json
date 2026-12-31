@@ -263,9 +263,10 @@
         },
         "borrowings_and_finance_leases": {
           "value": "borrowings_and_finance_leases",
-          "description": "Borrowings plus finance-lease liabilities, current and non-current.",
+          "description": "Borrowings plus finance-lease liabilities, current and non-current. An IFRS filer has one kind of lease, so all its lease liabilities count.",
           "citations": [
-            {"key": "KMI", "clause": "brochure §1.1.1 (finance leases and hire purchase count as debt)"}
+            {"key": "KMI", "clause": "brochure §1.1.1 (finance leases and hire purchase count as debt)"},
+            {"key": "OWNER-20261231", "clause": "Finance leases"}
           ]
         }
       }
@@ -964,7 +965,7 @@
         "mixed_companies": "permit_with_screens",
         "sector_list": "owner",
         "debt_threshold": "aaoifi_30pct",
-        "debt_scope": "borrowings",
+        "debt_scope": "borrowings_and_finance_leases",
         "deposits_threshold": "aaoifi_30pct",
         "deposits_scope": "cash_plus_interest_bearing_securities",
         "non_permissible_income_threshold": "aaoifi_5pct",
@@ -991,6 +992,7 @@
       "description": "AAOIFI Shari'ah Standard 21 as written: limits against market capitalisation, 30% tangible minimum of cl. 3/19 (exact_one_third gives the footnote's one third).",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "headline_basis": "market_cap_only",
         "tangible_assets_minimum": "thirty_percent"
       },
@@ -1008,6 +1010,7 @@
       "description": "S&P Shariah and Dow Jones Islamic Market indices: under 30% of market cap for debt and cash, under 5% income, no tangible test.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "index_30pct",
         "deposits_threshold": "index_30pct",
         "deposits_scope": "cash_plus_interest_bearing_securities",
@@ -1030,6 +1033,7 @@
       "description": "MSCI Islamic Index Series: 33.33% of total assets for debt and cash, 5% income, at the limit passes.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "msci_one_third",
         "deposits_threshold": "msci_one_third",
         "deposits_scope": "cash_plus_interest_bearing_securities",
@@ -1053,6 +1057,7 @@
       "description": "MSCI Islamic M-Series: 33.33% of the 36-month month-end average market cap for debt and cash, 5% income, at the limit passes.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "msci_one_third",
         "deposits_threshold": "msci_one_third",
         "non_permissible_income_threshold": "five_pct",
@@ -1078,6 +1083,7 @@
       "description": "FTSE Yasaar: under 33.333% of total assets for debt and cash, 5% income.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "yasaar_one_third",
         "deposits_threshold": "yasaar_one_third",
         "deposits_scope": "cash_plus_interest_bearing_securities",
@@ -1099,6 +1105,7 @@
       "description": "Securities Commission Malaysia: under 33% of total assets for debt and conventional cash, under 5% income.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "thirty_three_pct",
         "deposits_threshold": "thirty_three_pct",
         "non_permissible_income_threshold": "five_pct",
@@ -1143,6 +1150,7 @@
       "description": "Al Rajhi Bank Shari'ah Board: debt at most 33%, income at most 5% of revenue, no deposits test.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "thirty_three_pct",
         "deposits_threshold": "none",
         "non_permissible_income_threshold": "five_pct",
@@ -1159,6 +1167,7 @@
       "description": "Bank Albilad Shari'ah Board rule 505: debt and prohibited investments at most 30% of total assets, prohibited revenue at most 5% of revenues.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "albilad_30pct",
         "deposits_threshold": "albilad_30pct",
         "non_permissible_income_threshold": "five_pct",
@@ -1176,6 +1185,7 @@
       "description": "Indonesia OJK POJK 8/2025: interest-based debt at most 45% of total assets, non-halal income at most 5%, no deposits test.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "ojk_45pct",
         "deposits_threshold": "none",
         "non_permissible_income_threshold": "five_pct",
@@ -1192,6 +1202,7 @@
       "description": "FR IdealRatings (AAOIFI basis): 30% of market cap for debt and cash, 5% income.",
       "extends": "owner_default",
       "rulings": {
+        "debt_scope": "borrowings",
         "debt_threshold": "index_30pct",
         "deposits_threshold": "index_30pct",
         "deposits_scope": "cash_plus_interest_bearing_securities",

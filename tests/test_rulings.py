@@ -25,6 +25,7 @@ CLEAN = {
     "tangible_assets": Decimal("500"),
     "outstanding_shares": Decimal("100"),
     "deposit_components": {"interest_bearing_securities": Decimal("0")},
+    "debt_components": {"finance_leases": Decimal("0")},
 }
 
 
@@ -78,8 +79,9 @@ def test_owner_default_follows_the_owner_s_rulings():
     # Owner rulings 2026-12-23.
     assert rulings.value("market_cap_date") == "statement_date"
     assert rulings.value("deposits_scope") == "cash_plus_interest_bearing_securities"
-    assert rulings.value("debt_scope") == "borrowings"
     assert rulings.value("purification_share_basis") == "equal_weight"
+    # Owner ruling 2026-12-31.
+    assert rulings.value("debt_scope") == "borrowings_and_finance_leases"
 
 
 # The stamp
@@ -172,8 +174,8 @@ def test_a_threshold_equal_to_the_profile_value_stays_cited():
 
 PAYLOAD = {"companies": {"T": {
     "profile": {"name": "Clean Co", "sector": "Technology", "industry": "Software - Infrastructure"},
-    "financials": {**{k: str(v) for k, v in CLEAN.items() if k != "deposit_components"},
-                   "interest_bearing_debt": "300", "interest_bearing_securities": "0",
+    "financials": {**{k: str(v) for k, v in CLEAN.items() if k not in ("deposit_components", "debt_components")},
+                   "interest_bearing_debt": "300", "interest_bearing_securities": "0", "finance_leases": "0",
                    "as_of": "2026-09-30", "balance_sheet_date": "2026-09-30", "market_cap_date": "2026-09-30"},
 }}}
 

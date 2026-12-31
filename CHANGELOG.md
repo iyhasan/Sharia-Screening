@@ -7,6 +7,12 @@ or tracker record they implement. Results carry `methodology_version`.
 
 ### Added
 
+- **Finance leases count as debt** (owner ruling 2026-12-31, decision point `debt_scope`, default
+  now `borrowings_and_finance_leases`; it was `borrowings`, which stays selectable). Verdicts
+  change. `owner_default` and `pure_no_riba` follow it; the profiles of sources that do not name
+  leases keep `borrowings`. Local JSON files need `finance_leases` (0 if none) for a verdict
+  under the default rulings. Borrowings that fail the limit alone fail it even when the leases
+  are unknown.
 - **One failed check decides** (owner ruling 2026-12-31). A stock that fails a check is
   `non_compliant` even when a required figure is missing; it was `insufficient_data`.
 - **Companies without an annual report** (owner ruling 2026-12-31, decision point

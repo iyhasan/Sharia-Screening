@@ -379,7 +379,7 @@ class SecXbrlSource:
             "total_assets": total_assets,
             "tangible_assets": tangible_assets,
             "tangible_assets_notes": tangible_notes,
-            # Borrowings: the figure under the default debt_scope; finance leases apart.
+            # Borrowings alone; the debt_scope ruling says whether the finance leases are added.
             "interest_bearing_debt": debt.borrowings,
             "finance_leases": debt.finance_leases,
             "debt_notes": debt.notes,

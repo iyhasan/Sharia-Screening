@@ -11,7 +11,7 @@ from typing import Optional
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
 from sharia_screener import market_cap_history
 from sharia_screener.industry import classify_industry, describe, excluded_company, industry_unknown
-from sharia_screener.models import ScreeningResult
+from sharia_screener.models import FigureRange, ScreeningResult
 from sharia_screener.providers.base import DataProvider
 from sharia_screener.rulings import load_rulebook, resolve
 from sharia_screener.share_methods import describe as describe_share_methods, share_count_methods, wash_amounts
@@ -354,6 +354,9 @@ class ScreenEngine:
             ranges = financials.ranges
             if field == "interest_bearing_debt":
                 combined = ranges.get("borrowings_and_finance_leases") if base is None else None
+                if base is not None and extra is None and base.is_finite() and base >= 0:
+                    # Unknown leases can only add to the borrowings, which may fail the limit alone.
+                    combined = FigureRange(base, None, f"at least borrowings of {base}; finance leases unknown")
             else:
                 combined = ranges.get(part) if base is not None and extra is None else None
                 combined = combined and combined.plus(base, f"plus cash {base}")

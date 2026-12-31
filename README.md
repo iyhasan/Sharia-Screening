@@ -169,14 +169,14 @@ clause and page, marked "(mirror copy)" when the text was read only in a copy; a
 position that is the owner's own cites only the owner's ruling, with any related clause
 in its description), and
 named **profiles** that choose one variant per decision point. `owner_default` (the
-default) is the owner's rulings of 2026-12-17, 2026-12-23 and 2026-12-30 and gives the behaviour described above.
+default) is the owner's rulings of 2026-12-17, 2026-12-23, 2026-12-30 and 2026-12-31 and gives the behaviour described above.
 
 | Decision point | Variants (`owner_default` first) |
 |---|---|
 | `mixed_companies` | `permit_with_screens`, `forbid_any_riba` (sets the three riba limits to `zero`) |
 | `sector_list` | `owner`; `aaoifi_named`†, `msci`†, `revenue_5pct`† |
 | `debt_threshold` | `aaoifi_30pct`, `albilad_30pct`, `index_30pct`, `thirty_three_pct`, `msci_one_third`, `yasaar_one_third`, `ojk_45pct`, `zero` |
-| `debt_scope` | `borrowings`, `borrowings_and_finance_leases` (KMI) |
+| `debt_scope` | `borrowings_and_finance_leases` (KMI), `borrowings` |
 | `deposits_threshold` | the same, plus `none` (no deposits test) |
 | `deposits_scope` | `cash_plus_interest_bearing_securities` (as the index providers), `cash_and_equivalents`; `interest_bearing_only`† |
 | `non_permissible_income_threshold` | `aaoifi_5pct`, `five_pct`, `zero` |
@@ -206,7 +206,7 @@ cited as "no source cited".
 
 | Profile | What it follows | Main departures from its source (all are stated in each result) |
 |---|---|---|
-| `owner_default` | The owner's rulings of 2026-12-17, 2026-12-23 and 2026-12-30 | — |
+| `owner_default` | The owner's rulings of 2026-12-17, 2026-12-23, 2026-12-30 and 2026-12-31 | — |
 | `aaoifi_ss21` | SS 21 as written: market cap decides, 30% tangible minimum (cl. 3/19) | deposits are all cash (either way); revenue as total income (stricter); physical assets at book value |
 | `sp_djim` | S&P Shariah / DJIM: under 30% of market cap, 5% income, no tangible test; cash plus securities | **looser**: sector list (cannabis, gold trading); statement-date market cap, not 36/24-month averages; deposits either way |
 | `msci` | MSCI Islamic: 33.33% of total assets; cash plus securities | **looser**: no 70% liquid-assets cap; sector list (defense, cannabis); deposits either way |
@@ -228,8 +228,8 @@ profile ... on:" listing the points that may pass a stock the source would fail.
 
 **Market-cap date.** `provider_current` divides by the data provider's market cap on
 the screening day. A local JSON file gives `statement_date` its `market_cap` only when its
-`market_cap_date` is the balance-sheet date, and must state `interest_bearing_securities` (0 if
-none) or deposits are unknown. The others need `UnifiedProvider` and build it from Yahoo's daily close, which Yahoo restates for later splits
+`market_cap_date` is the balance-sheet date, and must state `interest_bearing_securities` and `finance_leases` (0 if
+none) or deposits and debt are unknown. The others need `UnifiedProvider` and build it from Yahoo's daily close, which Yahoo restates for later splits
 but not for dividends, times the SEC shares-outstanding count:
 
 - `statement_date`: the last close on or before the balance-sheet date (at most 7 days
