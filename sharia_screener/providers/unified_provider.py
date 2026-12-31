@@ -21,6 +21,8 @@ from sharia_screener.datasources.sec_filing_source import (
     revenue_by_axis,
 )
 from sharia_screener.datasources.share_classes import issuer_classes
+from sharia_screener.datasources import currency
+from sharia_screener.datasources.foreign_filings import ForeignFilings
 
 
 def _decimal_or_none(value) -> Optional[Decimal]:
@@ -71,6 +73,10 @@ class UnifiedProvider(DataProvider):
         self.linkbases = FilingLinkbases(self.sec)
         self.yf = YFinanceSource()
         self.segment_rules = segment_rules or {}
+
+    @property
+    def foreign(self) -> ForeignFilings:
+        return ForeignFilings(self.sec, self.filings, self.yf)
 
     def get_company_profile(self, ticker: str) -> CompanyProfile:
         try:
@@ -136,7 +142,8 @@ class UnifiedProvider(DataProvider):
     def _estimate_non_permissible_from_segments(self, segments: list[dict]) -> Decimal:
         return sum((Decimal(str(seg["revenue"])) for seg in self._prohibited_segments(segments)), Decimal("0"))
 
-    def _segment_revenue(self, ticker: str, period_end: Optional[str], notes: list[str]) -> tuple[Optional[Decimal], bool]:
+    def _segment_revenue(self, ticker: str, period_end: Optional[str], notes: list[str],
+                         unit: Optional[str] = None) -> tuple[Optional[Decimal], bool]:
         """Prohibited revenue in the latest 10-K's segment and product axes (None when none were
         read), and whether some of it may be left out.
 
@@ -152,6 +159,8 @@ class UnifiedProvider(DataProvider):
         if filing is None or filing.report_date != period_end:
             notes.append("segment revenue: no SEC annual filing for the income period, so none was read")
             return None, True
+        if unit:
+            filing = currency.filing_in_one_currency(filing, unit)
         source = f"SEC {filing.form} {filing.accession}"
         totals, axes = revenue_by_axis(filing)
         if not axes:
@@ -194,6 +203,8 @@ class UnifiedProvider(DataProvider):
         if filing is None:
             notes.append("shares_outstanding: no SEC annual filing with an XBRL instance")
             return None, unknown("no SEC annual filing with an XBRL instance")
+        if self.foreign.annual(ticker):
+            return self.foreign.share_counts(ticker, filing, notes)
         issuer = issuer_classes(filing.cik)
         not_classes = issuer.not_classes if issuer else frozenset()
         count = cover_share_count(filing, not_classes)
@@ -321,8 +332,14 @@ class UnifiedProvider(DataProvider):
         yf_market = self.yf.get_market_data(ticker)
 
         estimation_notes = []
+        unknown_reasons = {}
 
         market_cap = yf_market.get("market_cap")
+        as_filed = self.foreign.statements(ticker, sec_fin)
+        sec_fin, rate = self.foreign.in_usd(as_filed)
+        no_rate = rate is not None and rate.problem is not None
+        if rate is not None:
+            estimation_notes.append(rate.note())
         if sec_fin.get("debt_problem"):
             estimation_notes.append(f"SEC interest_bearing_debt unknown: {sec_fin['debt_problem']}")
         # Owner ruling 2026-12-23: no estimate decides a screen, so a statement figure SEC
@@ -342,6 +359,10 @@ class UnifiedProvider(DataProvider):
                     "shares_outstanding taken from Yahoo Finance (no SEC figure); its period may differ from as_of"
                 )
         as_of = sec_fin.get("as_of")
+        if no_rate:
+            # A US dollar price against amounts in another currency would be a wrong ratio, not an unknown one.
+            market_cap = outstanding_shares = None
+            unknown_reasons.update(dict.fromkeys(("market_cap", "outstanding_shares"), rate.note()))
 
         estimation_notes.extend(sec_fin.get("tangible_assets_notes", []))
 
@@ -351,7 +372,6 @@ class UnifiedProvider(DataProvider):
         # Estimate interest-bearing deposits using cash equivalents
         cash_equivalents = sec_fin.get("cash_equivalents")
         interest_bearing_deposits = cash_equivalents
-        unknown_reasons = {}
         debt_components, deposit_components = self._scope_parts(sec_fin, estimation_notes, unknown_reasons)
         if cash_equivalents is not None:
             estimation_notes.append("interest_bearing_deposits estimated from cash and cash equivalents")
@@ -369,10 +389,16 @@ class UnifiedProvider(DataProvider):
         estimation_notes.extend(f"interest_income: {n}" for n in interest["notes"])
 
         segment_estimate, segments_partial = self._segment_revenue(
-            ticker, sec_fin.get("income_period_end"), estimation_notes
+            ticker, sec_fin.get("income_period_end"), estimation_notes, sec_fin.get("statement_currency")
         )
+        if rate is not None and not no_rate:
+            segment_estimate = currency.to_usd(segment_estimate, rate)
 
-        ranges, debt_complete = self._balance_ranges(ticker, sec_fin, estimation_notes)
+        ranges, debt_complete = self._balance_ranges(ticker, as_filed, estimation_notes)
+        ranges.update({name: FigureRange(*r) for name, r in (as_filed.get("ranges") or {}).items()})
+        if rate is not None and not no_rate:
+            ranges = {name: FigureRange(currency.to_usd(r.low, rate), currency.to_usd(r.high, rate), r.why)
+                      for name, r in ranges.items()}
         if not debt_complete:
             interest_bearing_debt = None
             unknown_reasons["interest_bearing_debt"] = sec_fin["debt_unproven"]
@@ -446,7 +472,8 @@ class UnifiedProvider(DataProvider):
         # Debt that may be only part of it was found: its check is unknown, and a check that
         # fails on another figure still decides the ruling.
         missing = [k for k, v in required.items()
-                   if v is None and (k != "interest_bearing_debt" or debt_complete)]
+                   if v is None and (k != "interest_bearing_debt" or debt_complete)
+                   and not (no_rate and k in ("market_cap", "outstanding_shares"))]
         why = {
             **_missing_reasons(sec_fin),
             "market_cap": "Yahoo Finance gives no market cap",
@@ -475,6 +502,7 @@ class UnifiedProvider(DataProvider):
                 deposit_components=deposit_components,
                 non_permissible_income_coverage=coverage,
                 interest_income_outside_revenue=interest_outside_revenue,
+                statement_currency=rate.describe() if rate else {},
                 missing_required=missing,
                 ranges=ranges,
             )
@@ -483,4 +511,9 @@ class UnifiedProvider(DataProvider):
 
     def market_cap_for(self, ticker: str, method: str, financials: Financials, today: date) -> dict:
         """The market cap a market_cap_date ruling other than provider_current asks for, with its inputs."""
-        return MarketCapSource(self.sec, self.filings, self.yf).market_cap(ticker, method, financials, today)
+        converted = financials.statement_currency
+        if converted.get("unknown_reason"):
+            return {"method": method, "value": None, "unknown_reason": financials.unknown_reasons["market_cap"]}
+        basis = self.foreign.market_cap(ticker, method, financials, today) or MarketCapSource(
+            self.sec, self.filings, self.yf).market_cap(ticker, method, financials, today)
+        return {**basis, "statement_currency": converted} if converted else basis

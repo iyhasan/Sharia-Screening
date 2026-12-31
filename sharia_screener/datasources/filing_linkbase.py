@@ -11,7 +11,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Optional
 
 from sharia_screener.datasources.sec_filing_source import PERIOD_FORMS, SecFilingSource
-from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
+from sharia_screener.datasources.sec_xbrl_source import FOREIGN_ANNUAL_FORMS, SecXbrlSource
 from sharia_screener.exceptions import UpstreamDataError
 
 _XLINK = "{http://www.w3.org/1999/xlink}"
@@ -104,7 +104,7 @@ class FilingLinkbases:
         )
         rows = zip(recent.get("form", []), recent.get("accessionNumber", []), recent.get("reportDate", []))
         for form, accession, period in rows:
-            if form in PERIOD_FORMS and period == day:
+            if (form in PERIOD_FORMS or form in FOREIGN_ANNUAL_FORMS) and period == day:
                 text = self._read(cik, accession, "_cal.xml")
                 return balance_sheets(text) if text else []
         return []

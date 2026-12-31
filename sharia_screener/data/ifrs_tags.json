@@ -1,0 +1,407 @@
+{
+  "about": "IFRS balance-sheet lines, by what they hold (docs/ESTIMATES.md section 7). Each tag is [role, meaning]; meanings follow the ifrs-full taxonomy's own definitions. Roles of liabilities: borrowings (counted as debt), lease_liabilities (IFRS 16; apart, as finance leases are), not_debt, may_hold_debt (cannot tell). Roles of assets: cash, securities (interest-bearing, held apart from cash), property, right_of_use, inventory (real assets), other_asset (none of these), may_hold_securities, may_be_tangible (cannot tell). A tag in neither list, the filer's own included, cannot be told either: it is named in the reason and the figure is unknown. filer_tags are filers' own tags, read from the label the filing cited gives each one, keyed by zero-padded CIK.",
+  "tags": {
+    "ifrs-full:LongtermBorrowings": ["borrowings", "non-current portion of non-current borrowings"],
+    "ifrs-full:ShorttermBorrowings": ["borrowings", "current borrowings"],
+    "ifrs-full:CurrentPortionOfLongtermBorrowings": ["borrowings", "current portion of non-current borrowings"],
+    "ifrs-full:CurrentBorrowingsAndCurrentPortionOfNoncurrentBorrowings": ["borrowings", "current borrowings and the current portion of non-current borrowings"],
+    "ifrs-full:Borrowings": ["borrowings", "outstanding funds the entity must repay"],
+    "ifrs-full:CurrentBondsIssuedAndCurrentPortionOfNoncurrentBondsIssued": ["borrowings", "current bonds issued and the current portion of non-current bonds"],
+    "ifrs-full:NoncurrentPortionOfNoncurrentBondsIssued": ["borrowings", "non-current portion of non-current bonds issued"],
+    "ifrs-full:BondsIssued": ["borrowings", "bonds issued"],
+    "ifrs-full:NotesAndDebenturesIssued": ["borrowings", "notes and debentures issued"],
+    "ifrs-full:LoansReceived": ["borrowings", "loans received"],
+    "ifrs-full:CurrentLoansReceivedAndCurrentPortionOfNoncurrentLoansReceived": ["borrowings", "current loans received and the current portion of non-current loans"],
+    "ifrs-full:NoncurrentPortionOfNoncurrentLoansReceived": ["borrowings", "non-current portion of non-current loans received"],
+    "ifrs-full:CurrentNotesAndDebenturesIssuedAndCurrentPortionOfNoncurrentNotesAndDebenturesIssued": ["borrowings", "current notes and debentures and the current portion of non-current ones"],
+    "ifrs-full:NoncurrentPortionOfNoncurrentNotesAndDebenturesIssued": ["borrowings", "non-current portion of non-current notes and debentures"],
+    "ifrs-full:CurrentCommercialPapersIssuedAndCurrentPortionOfNoncurrentCommercialPapersIssued": ["borrowings", "current commercial paper and the current portion of non-current paper"],
+    "ifrs-full:BankOverdraftsClassifiedAsCashEquivalents": ["borrowings", "bank overdrafts"],
+    "ifrs-full:CurrentLeaseLiabilities": ["lease_liabilities", "current IFRS 16 lease liabilities"],
+    "ifrs-full:NoncurrentLeaseLiabilities": ["lease_liabilities", "non-current IFRS 16 lease liabilities"],
+    "ifrs-full:LeaseLiabilities": ["lease_liabilities", "IFRS 16 lease liabilities"],
+    "ifrs-full:TradeAndOtherCurrentPayables": ["not_debt", "trade and other payables"],
+    "ifrs-full:TradeAndOtherPayables": ["not_debt", "trade and other payables"],
+    "ifrs-full:TradeAndOtherCurrentPayablesToTradeSuppliers": ["not_debt", "payables to trade suppliers"],
+    "ifrs-full:TradeAndOtherPayablesToTradeSuppliers": ["not_debt", "payables to trade suppliers"],
+    "ifrs-full:TradeAndOtherCurrentPayablesToRelatedParties": ["not_debt", "trade and other payables to related parties"],
+    "ifrs-full:OtherCurrentPayables": ["not_debt", "other current payables"],
+    "ifrs-full:NoncurrentPayables": ["not_debt", "non-current trade and other payables"],
+    "ifrs-full:OtherNoncurrentPayables": ["not_debt", "other non-current payables"],
+    "ifrs-full:PayablesForPurchaseOfNoncurrentAssets": ["not_debt", "payables for buying non-current assets"],
+    "ifrs-full:CurrentPayablesForPurchaseOfNoncurrentAssets": ["not_debt", "payables for buying non-current assets"],
+    "ifrs-full:CurrentPayablesOnSocialSecurityAndTaxesOtherThanIncomeTax": ["not_debt", "social security and other taxes payable"],
+    "ifrs-full:AccrualsClassifiedAsCurrent": ["not_debt", "accruals"],
+    "ifrs-full:AccrualsClassifiedAsNoncurrent": ["not_debt", "accruals"],
+    "ifrs-full:CurrentAccruedExpensesAndOtherCurrentLiabilities": ["not_debt", "accrued expenses and other current liabilities"],
+    "ifrs-full:CurrentTaxLiabilities": ["not_debt", "income tax payable"],
+    "ifrs-full:CurrentTaxLiabilitiesCurrent": ["not_debt", "income tax payable, current"],
+    "ifrs-full:CurrentTaxLiabilitiesNoncurrent": ["not_debt", "income tax payable, non-current"],
+    "ifrs-full:DeferredTaxLiabilities": ["not_debt", "deferred tax"],
+    "ifrs-full:NetDeferredTaxLiabilities": ["not_debt", "deferred tax, net"],
+    "ifrs-full:DeferredTaxLiabilityAsset": ["not_debt", "deferred tax, net"],
+    "ifrs-full:CurrentProvisions": ["not_debt", "provisions"],
+    "ifrs-full:NoncurrentProvisions": ["not_debt", "provisions"],
+    "ifrs-full:Provisions": ["not_debt", "provisions"],
+    "ifrs-full:OtherShorttermProvisions": ["not_debt", "other provisions"],
+    "ifrs-full:OtherLongtermProvisions": ["not_debt", "other provisions"],
+    "ifrs-full:LongtermLegalProceedingsProvision": ["not_debt", "legal provision"],
+    "ifrs-full:ProvisionForDecommissioningRestorationAndRehabilitationCosts": ["not_debt", "decommissioning provision"],
+    "ifrs-full:LongtermProvisionForDecommissioningRestorationAndRehabilitationCosts": ["not_debt", "decommissioning provision"],
+    "ifrs-full:ShorttermProvisionForDecommissioningRestorationAndRehabilitationCosts": ["not_debt", "decommissioning provision"],
+    "ifrs-full:CurrentProvisionsForEmployeeBenefits": ["not_debt", "employee benefits"],
+    "ifrs-full:NoncurrentProvisionsForEmployeeBenefits": ["not_debt", "employee benefits"],
+    "ifrs-full:ProvisionsForEmployeeBenefits": ["not_debt", "employee benefits"],
+    "ifrs-full:NoncurrentRecognisedLiabilitiesDefinedBenefitPlan": ["not_debt", "pension liability"],
+    "ifrs-full:RecognisedLiabilitiesDefinedBenefitPlan": ["not_debt", "pension liability"],
+    "ifrs-full:ShorttermEmployeeBenefitsAccruals": ["not_debt", "employee benefits accrued"],
+    "ifrs-full:CurrentContractLiabilities": ["not_debt", "contract liabilities"],
+    "ifrs-full:NoncurrentContractLiabilities": ["not_debt", "contract liabilities"],
+    "ifrs-full:ContractLiabilities": ["not_debt", "contract liabilities"],
+    "ifrs-full:CurrentDeferredIncomeIncludingCurrentContractLiabilities": ["not_debt", "deferred income"],
+    "ifrs-full:NoncurrentDeferredIncomeIncludingNoncurrentContractLiabilities": ["not_debt", "deferred income"],
+    "ifrs-full:DeferredIncomeIncludingContractLiabilities": ["not_debt", "deferred income"],
+    "ifrs-full:CurrentDerivativeFinancialLiabilities": ["not_debt", "derivatives"],
+    "ifrs-full:NoncurrentDerivativeFinancialLiabilities": ["not_debt", "derivatives"],
+    "ifrs-full:NoncurrentWarrantLiability": ["not_debt", "warrants"],
+    "ifrs-full:CurrentDividendPayables": ["not_debt", "dividends payable"],
+    "ifrs-full:DividendsPayable": ["not_debt", "dividends payable"],
+    "ifrs-full:DividendPayables": ["not_debt", "dividends payable"],
+    "ifrs-full:OtherCurrentNonfinancialLiabilities": ["not_debt", "other liabilities that are not financial"],
+    "ifrs-full:OtherNoncurrentNonfinancialLiabilities": ["not_debt", "other liabilities that are not financial"],
+    "ifrs-full:OtherCurrentLiabilities": ["not_debt", "current liabilities not shown separately; IAS 1.54(m) requires financial liabilities on a line of their own"],
+    "ifrs-full:OtherNoncurrentLiabilities": ["not_debt", "non-current liabilities not shown separately; IAS 1.54(m) requires financial liabilities on a line of their own"],
+    "ifrs-full:OtherLiabilities": ["not_debt", "liabilities not shown separately; IAS 1.54(m) requires financial liabilities on a line of their own"],
+    "ifrs-full:OtherCurrentFinancialLiabilities": ["may_hold_debt", "financial liabilities not shown separately: borrowings, derivatives or others"],
+    "ifrs-full:OtherNoncurrentFinancialLiabilities": ["may_hold_debt", "financial liabilities not shown separately: borrowings, derivatives or others"],
+    "ifrs-full:OtherFinancialLiabilities": ["may_hold_debt", "financial liabilities not shown separately: borrowings, derivatives or others"],
+    "ifrs-full:CurrentFinancialLiabilities": ["may_hold_debt", "all current financial liabilities"],
+    "ifrs-full:NoncurrentFinancialLiabilities": ["may_hold_debt", "all non-current financial liabilities"],
+    "ifrs-full:CurrentFinancialLiabilitiesAtFairValueThroughProfitOrLoss": ["may_hold_debt", "financial liabilities at fair value: derivatives, or debt measured so"],
+    "ifrs-full:NoncurrentFinancialLiabilitiesAtFairValueThroughProfitOrLoss": ["may_hold_debt", "financial liabilities at fair value: derivatives, or debt measured so"],
+    "ifrs-full:LiabilitiesIncludedInDisposalGroupsClassifiedAsHeldForSale": ["may_hold_debt", "liabilities of businesses held for sale, borrowings included"],
+    "ifrs-full:CashAndCashEquivalents": ["cash", "cash on hand, demand deposits and cash equivalents"],
+    "ifrs-full:BalancesWithBanks": ["cash", "balances with banks"],
+    "ifrs-full:RestrictedCashAndCashEquivalents": ["cash", "restricted cash"],
+    "ifrs-full:NoncurrentRestrictedCashAndCashEquivalents": ["cash", "restricted cash, non-current"],
+    "ifrs-full:CurrentRestrictedCashAndCashEquivalents": ["cash", "restricted cash, current"],
+    "ifrs-full:CurrentInvestments": ["securities", "current investments (as us-gaap short-term investments, equity included)"],
+    "ifrs-full:CurrentFinancialAssetsAtAmortisedCost": ["securities", "debt instruments held to collect"],
+    "ifrs-full:NoncurrentFinancialAssetsAtAmortisedCost": ["securities", "debt instruments held to collect"],
+    "ifrs-full:DebtInstrumentsHeldMeasuredAtFairValueThroughOtherComprehensiveIncome": ["securities", "debt instruments at fair value"],
+    "ifrs-full:ShorttermDepositsNotClassifiedAsCashEquivalents": ["securities", "short-term deposits"],
+    "ifrs-full:PropertyPlantAndEquipment": ["property", "property, plant and equipment, net"],
+    "ifrs-full:PropertyPlantAndEquipmentIncludingRightofuseAssets": ["property", "property, plant and equipment with right-of-use assets"],
+    "ifrs-full:InvestmentProperty": ["property", "investment property"],
+    "ifrs-full:RightofuseAssets": ["right_of_use", "right-of-use assets on their own line"],
+    "ifrs-full:Inventories": ["inventory", "inventories, current"],
+    "ifrs-full:NoncurrentInventories": ["inventory", "inventories, non-current"],
+    "ifrs-full:Goodwill": ["other_asset", "goodwill"],
+    "ifrs-full:IntangibleAssetsAndGoodwill": ["other_asset", "intangible assets and goodwill"],
+    "ifrs-full:IntangibleAssetsOtherThanGoodwill": ["other_asset", "intangible assets"],
+    "ifrs-full:OtherIntangibleAssets": ["other_asset", "intangible assets"],
+    "ifrs-full:ComputerSoftware": ["other_asset", "software"],
+    "ifrs-full:IntangibleExplorationAndEvaluationAssets": ["other_asset", "exploration assets the filer calls intangible (IFRS 6.15)"],
+    "ifrs-full:DeferredTaxAssets": ["other_asset", "deferred tax"],
+    "ifrs-full:NetDeferredTaxAssets": ["other_asset", "deferred tax, net"],
+    "ifrs-full:CurrentTaxAssets": ["other_asset", "income tax receivable"],
+    "ifrs-full:CurrentTaxAssetsCurrent": ["other_asset", "income tax receivable"],
+    "ifrs-full:CurrentTaxAssetsNoncurrent": ["other_asset", "income tax receivable"],
+    "ifrs-full:TradeAndOtherCurrentReceivables": ["other_asset", "receivables"],
+    "ifrs-full:TradeAndOtherReceivables": ["other_asset", "receivables"],
+    "ifrs-full:CurrentTradeReceivables": ["other_asset", "receivables"],
+    "ifrs-full:TradeReceivables": ["other_asset", "receivables"],
+    "ifrs-full:OtherCurrentReceivables": ["other_asset", "receivables"],
+    "ifrs-full:NoncurrentReceivables": ["other_asset", "receivables"],
+    "ifrs-full:OtherNoncurrentReceivables": ["other_asset", "receivables"],
+    "ifrs-full:NoncurrentTradeReceivables": ["other_asset", "receivables"],
+    "ifrs-full:TradeAndOtherCurrentReceivablesDueFromRelatedParties": ["other_asset", "receivables from related parties"],
+    "ifrs-full:NoncurrentReceivablesDueFromRelatedParties": ["other_asset", "receivables from related parties"],
+    "ifrs-full:NoncurrentFinanceLeaseReceivables": ["other_asset", "finance lease receivables"],
+    "ifrs-full:CurrentContractAssets": ["other_asset", "contract assets"],
+    "ifrs-full:CurrentAccruedIncomeIncludingCurrentContractAssets": ["other_asset", "accrued income"],
+    "ifrs-full:NoncurrentAccruedIncomeIncludingNoncurrentContractAssets": ["other_asset", "accrued income"],
+    "ifrs-full:CurrentDerivativeFinancialAssets": ["other_asset", "derivatives"],
+    "ifrs-full:NoncurrentDerivativeFinancialAssets": ["other_asset", "derivatives"],
+    "ifrs-full:CurrentPrepayments": ["other_asset", "prepayments"],
+    "ifrs-full:NoncurrentPrepayments": ["other_asset", "prepayments"],
+    "ifrs-full:CurrentPrepaidExpenses": ["other_asset", "prepayments"],
+    "ifrs-full:CurrentPrepaymentsAndOtherCurrentAssets": ["other_asset", "prepayments and other current assets"],
+    "ifrs-full:InvestmentAccountedForUsingEquityMethod": ["other_asset", "associates and joint ventures"],
+    "ifrs-full:InvestmentsInAssociates": ["other_asset", "associates"],
+    "ifrs-full:InvestmentsInAssociatesAccountedForUsingEquityMethod": ["other_asset", "associates"],
+    "ifrs-full:InvestmentsInJointVentures": ["other_asset", "joint ventures"],
+    "ifrs-full:InvestmentsInJointVenturesAccountedForUsingEquityMethod": ["other_asset", "joint ventures"],
+    "ifrs-full:NoncurrentRecognisedAssetsDefinedBenefitPlan": ["other_asset", "pension surplus"],
+    "ifrs-full:RecognisedAssetsDefinedBenefitPlan": ["other_asset", "pension surplus"],
+    "ifrs-full:OtherCurrentNonfinancialAssets": ["other_asset", "other assets that are not financial"],
+    "ifrs-full:OtherNoncurrentNonfinancialAssets": ["other_asset", "other assets that are not financial"],
+    "ifrs-full:OtherCurrentAssets": ["other_asset", "current assets not shown separately; IAS 1.54(d) requires financial assets on a line of their own"],
+    "ifrs-full:OtherNoncurrentAssets": ["other_asset", "non-current assets not shown separately; IAS 1.54(d) requires financial assets on a line of their own"],
+    "ifrs-full:NoncurrentAssetsOrDisposalGroupsClassifiedAsHeldForSale": ["other_asset", "assets held for sale, not split"],
+    "ifrs-full:NoncurrentAssetsOrDisposalGroupsClassifiedAsHeldForSaleOrAsHeldForDistributionToOwners": ["other_asset", "assets held for sale, not split"],
+    "ifrs-full:OtherCurrentFinancialAssets": ["may_hold_securities", "financial assets not shown separately: deposits, debt securities, derivatives or others"],
+    "ifrs-full:OtherNoncurrentFinancialAssets": ["may_hold_securities", "financial assets not shown separately: deposits, debt securities, equity stakes or others"],
+    "ifrs-full:CurrentFinancialAssets": ["may_hold_securities", "all current financial assets on the line"],
+    "ifrs-full:NoncurrentFinancialAssets": ["may_hold_securities", "all non-current financial assets on the line"],
+    "ifrs-full:CurrentFinancialAssetsAtFairValueThroughProfitOrLoss": ["may_hold_securities", "debt or equity at fair value"],
+    "ifrs-full:NoncurrentFinancialAssetsAtFairValueThroughProfitOrLoss": ["may_hold_securities", "debt or equity at fair value"],
+    "ifrs-full:CurrentFinancialAssetsAtFairValueThroughOtherComprehensiveIncome": ["may_hold_securities", "debt or equity at fair value"],
+    "ifrs-full:NoncurrentFinancialAssetsAtFairValueThroughOtherComprehensiveIncome": ["may_hold_securities", "debt or equity at fair value"],
+    "ifrs-full:NoncurrentInvestmentsOtherThanInvestmentsAccountedForUsingEquityMethod": ["may_hold_securities", "long-term investments: equity stakes or debt securities"],
+    "ifrs-full:InvestmentsOtherThanInvestmentsAccountedForUsingEquityMethod": ["may_hold_securities", "long-term investments: equity stakes or debt securities"],
+    "ifrs-full:LongtermDeposits": ["may_hold_securities", "long-term deposits: at banks, or paid to suppliers"],
+    "ifrs-full:NoncurrentPayablesToRelatedParties": ["may_hold_debt", "owed to related parties: trade, or loans from them"],
+    "ifrs-full:LiabilitiesArisingFromFinancingActivities": ["may_hold_debt", "financing liabilities"],
+    "ifrs-full:NoncurrentDeferredIncomeOtherThanNoncurrentContractLiabilities": ["not_debt", "deferred income"],
+    "ifrs-full:NoncurrentReceivablesDueFromAssociates": ["may_hold_securities", "owed by associates: trade, or loans to them"],
+    "ifrs-full:InventoriesTotal": ["inventory", "inventories"],
+    "ifrs-full:AssetsArisingFromExplorationForAndEvaluationOfMineralResources": ["may_be_tangible", "exploration assets, tangible or intangible (IFRS 6.15)"],
+    "ifrs-full:CurrentBiologicalAssets": ["may_be_tangible", "living animals and plants"],
+    "ifrs-full:NoncurrentBiologicalAssets": ["may_be_tangible", "living animals and plants"]
+  },
+  "filer_tags": {
+    "0000811809": {
+      "name": "BHP Group Limited", "accession": "0001193125-26-354647", "checked": "2026-12-30",
+      "tags": {
+        "bhp:CurrentInterestBearingLiabilities": ["borrowings", "balance-sheet line 'Interest bearing liabilities', current; the net debt note splits it into borrowings and lease liabilities"],
+        "bhp:NonCurrentInterestBearingLiabilities": ["borrowings", "balance-sheet line 'Interest bearing liabilities', non-current; as above"]
+      }
+    },
+    "0000929869": {
+      "name": "RELX PLC", "accession": "0001104659-26-017277", "checked": "2026-12-30",
+      "tags": {
+        "relx:CurrentBorrowing": ["borrowings", "balance-sheet line 'Borrowings', current"],
+        "relx:NonCurrentBorrowings": ["borrowings", "balance-sheet line 'Borrowings', non-current"],
+        "relx:InventoriesAndPrepublicationCosts": ["may_be_tangible", "inventories with pre-publication costs, which are intangible"],
+        "relx:TradeAndOtherReceivablesCurrent": ["other_asset", "trade and other receivables"]
+      }
+    },
+    "0001122411": {
+      "name": "ASE Technology Holding Co., Ltd.", "accession": "0001193125-26-135585", "checked": "2026-12-30",
+      "tags": {
+        "asx:ShortTermBillsPayableCurrent": ["borrowings", "short-term bills payable: commercial paper issued"],
+        "asx:CurrentFinancialLiabilitiesForHedging": ["may_hold_debt", "hedging liabilities: the filer designates foreign-currency borrowings as hedging instruments"],
+        "asx:InventoriesRelatedToRealEstateBusiness": ["inventory", "land and buildings held for sale or under construction"]
+      }
+    },
+    "0000353278": {
+      "name": "Novo Nordisk A/S", "accession": "0000353278-26-000012", "checked": "2026-12-30",
+      "tags": {
+        "nvo:SalesDeductionsAndProductReturnsCurrent": ["not_debt", "sales rebates and returns"],
+        "nvo:SalesDeductionsAndProductReturnsNoncurrent": ["not_debt", "sales rebates and returns"],
+        "nvo:OtherReceivablesAndPrepaymentsNoncurrent": ["other_asset", "receivables and prepayments"]
+      }
+    },
+    "0000002809": {
+      "name": "Agnico Eagle Mines Limited", "accession": "0001104659-26-032153", "checked": "2026-12-30",
+      "tags": {
+        "aem:ShareBasedLiabilitiesCurrent": ["not_debt", "share-based pay"],
+        "aem:ShareBasedLiabilitiesNonCurrent": ["not_debt", "share-based pay"]
+      }
+    },
+    "0001475260": {
+      "name": "Cenovus Energy Inc.", "accession": "0001475260-26-000008", "checked": "2026-12-30",
+      "tags": {
+        "cve:InvestmentsInJointVenturesAccountedForUsingEquityMethodNoncurrent": ["other_asset", "joint ventures"]
+      }
+    },
+    "0000863064": {
+      "name": "Rio Tinto plc", "accession": "0001628280-26-009531", "checked": "2026-12-30",
+      "tags": {
+        "rio:CurrentProvisionsForEmployeeBenefitsAndOtherEmploymentCosts": ["not_debt", "employee benefits"],
+        "rio:NonCurrentProvisionsForEmployeeBenefitsAndOtherEmploymentCosts": ["not_debt", "employee benefits"]
+      }
+    },
+    "0001046179": {
+      "name": "Taiwan Semiconductor Manufacturing Company Limited", "accession": "0001628280-26-025362", "checked": "2026-12-30",
+      "tags": {
+        "tsm:AccruedProfitSharingBonusToEmployeesAndCompensationToDirectors": ["not_debt", "employee and director pay"],
+        "tsm:CurrentDerivativeFinancialLiabilitiesHeldForHedging": ["may_hold_debt", "hedging liabilities: derivatives, or borrowings designated as hedges"],
+        "tsm:CurrentDerivativeFinancialAssetsHeldForHedging": ["other_asset", "derivatives"],
+        "tsm:CurrentOtherReceivablesDueFromRelatedParties": ["other_asset", "receivables from related parties"]
+      }
+    },
+    "0000311337": {
+      "name": "Suncor Energy Inc.", "accession": "0001104659-26-020411", "checked": "2026-12-30",
+      "tags": {
+        "su:CurrentAccountsPayableAndAccruedLiabilities": ["not_debt", "payables and accruals"],
+        "su:TotalIntangibleAssetsAndGoodwillExcludingExplorationAndEvaluationAssets": ["other_asset", "goodwill and intangibles"]
+      }
+    },
+    "0000313807": {
+      "name": "BP p.l.c.", "accession": "0000313807-26-000006", "checked": "2026-12-30",
+      "tags": {
+        "bp:IfrsFull_CurrentLoansAndReceivables": ["may_hold_securities", "balance-sheet line 'Loans'"],
+        "bp:NonCurrentLoansAndReceivables": ["may_hold_securities", "balance-sheet line 'Loans'"]
+      }
+    },
+    "0001140625": {
+      "name": "Equinor ASA", "accession": "0001140625-26-000013", "checked": "2026-12-30",
+      "tags": {
+        "eqnr:CurrentProvisionsAndOtherLiabilities": ["not_debt", "provisions and other liabilities"],
+        "eqnr:CurrentPrepaymentsAndCurrentFinancialReceivables": ["may_hold_securities", "prepayments and financial receivables"]
+      }
+    },
+    "0001121404": {
+      "name": "Sanofi", "accession": "0001628280-26-008403", "checked": "2026-12-30",
+      "tags": {
+        "sny:CurrentProvisionsAndOtherCurrentLiabilities": ["not_debt", "provisions and other liabilities"],
+        "sny:NonCurrentProvisionsAndOtherNonCurrentLiabilities": ["not_debt", "provisions and other liabilities"],
+        "sny:CurrentLiabilitiesRelatedToBusinessCombinationsAndToNonControllingInterests": ["not_debt", "contingent consideration and put options"],
+        "sny:NonCurrentLiabilitiesRelatedToBusinessCombinationsAndToNonControllingInterests": ["not_debt", "contingent consideration and put options"]
+      }
+    },
+    "0001131399": {
+      "name": "GSK plc", "accession": "0001131399-26-000004", "checked": "2026-12-30",
+      "tags": {
+        "gsk:ContingentConsiderationLiabilities": ["not_debt", "contingent consideration"],
+        "gsk:LiquidInvestments": ["securities", "liquid investments: government bonds and deposits"]
+      }
+    },
+    "0000879764": {
+      "name": "TotalEnergies SE", "accession": "0001104659-26-035876", "checked": "2026-12-30",
+      "tags": {
+        "tot:OtherCurrentPayablesAccruedExpensesAndOtherCurrentLiabilities": ["not_debt", "payables, accruals and other liabilities"],
+        "tot:OtherProvisionsAndNoncurrentLiabilities": ["not_debt", "provisions and other liabilities"],
+        "tot:OtherNonCurrentFinancialAssetsExcludingLoansAdvancesAndOtherOperationalFinancialAssets": ["may_hold_securities", "non-current financial assets"],
+        "tot:InvestmentsAccountedForUsingEquityMethodAndLoansToEquityAffiliates": ["may_hold_securities", "associates, with loans to them"]
+      }
+    },
+    "0000313838": {
+      "name": "Sony Group Corporation", "accession": "0001193125-26-274893", "checked": "2026-12-30",
+      "tags": {
+        "sony:ParticipationAndResidualLiabilitiesInThePicturesSegmentCurrent": ["not_debt", "film participations and residuals"],
+        "sony:ParticipationAndResidualLiabilitiesInThePicturesSegmentNonCurrent": ["not_debt", "film participations and residuals"],
+        "sony:TradeAndOtherReceivablesAndContractAssetsCurrent": ["other_asset", "receivables and contract assets"],
+        "sony:ContentAssetsNonCurrent": ["other_asset", "film, music and game content rights"]
+      }
+    },
+    "0001094517": {
+      "name": "Toyota Motor Corporation", "accession": "0001193125-26-264811", "checked": "2026-12-30",
+      "tags": {
+        "tm:LiabilitiesForQualityAssurance": ["not_debt", "warranty and recall provision"],
+        "tm:CurrentReceivablesRelatedToFinancialServices": ["other_asset", "customer finance receivables"],
+        "tm:NoncurrentReceivablesRelatedToFinancialServices": ["other_asset", "customer finance receivables"],
+        "tm:VehiclesAndEquipmentOnOperatingLeases": ["property", "vehicles leased out"]
+      }
+    },
+    "0000715153": {
+      "name": "Honda Motor Co., Ltd.", "accession": "0001193125-26-274991", "checked": "2026-12-30",
+      "tags": {
+        "hmc:CurrentLoansReceivables": ["other_asset", "customer finance receivables"],
+        "hmc:NoncurrentLoansReceivables": ["other_asset", "customer finance receivables"]
+      }
+    },
+    "0000217410": {
+      "name": "Unilever PLC", "accession": "0000217410-26-000007", "checked": "2026-12-30",
+      "tags": {
+        "ul:FundedBenefitObligation": ["not_debt", "pension liability"],
+        "ul:UnfundedBenefitObligation": ["not_debt", "pension liability"]
+      }
+    },
+    "0001306965": {
+      "name": "Shell plc", "accession": "0001628280-26-017024", "checked": "2026-12-30",
+      "tags": {
+        "shel:InvestmentsInSecurities": ["may_hold_securities", "investments in securities, equity or debt"]
+      }
+    },
+    "0001323404": {
+      "name": "Wheaton Precious Metals Corp.", "accession": "0001193125-26-134908", "checked": "2026-12-30",
+      "tags": {
+        "wpm:CurrentPortionOfPerformanceShareUnits": ["not_debt", "share-based pay"],
+        "wpm:NonCurrentPortionOfPerformanceShareUnits": ["not_debt", "share-based pay"],
+        "wpm:NonCurrentrecognisedliabilitiesdefinedContributionPensionplan": ["not_debt", "pension liability"],
+        "wpm:MineralStreamInterest": ["may_be_tangible", "contracts to buy a mine's metal at a set price; whether a real asset is an owner question"],
+        "wpm:EarlyDepositMineralStreamInterest": ["may_be_tangible", "as above"],
+        "wpm:MineralRoyaltyInterest": ["may_be_tangible", "as above"],
+        "wpm:InvestmentInSecuritiesOfPubliclyListedMiningCompanies": ["other_asset", "listed shares: equity"]
+      }
+    },
+    "0001456346": {
+      "name": "Franco-Nevada Corporation", "accession": "0001104659-26-032133", "checked": "2026-12-30",
+      "tags": {
+        "fnv:TradeAndCurrentPayablesAndAccruedLiabilities": ["not_debt", "payables and accruals"],
+        "fnv:RoyaltyStreamAndWorkingInterestNet": ["may_be_tangible", "royalties, metal streams and working interests; whether a real asset is an owner question"],
+        "fnv:LoansAndReceivablesNonCurrent": ["may_hold_securities", "loans receivable"]
+      }
+    },
+    "0001697862": {
+      "name": "argenx SE", "accession": "0001697862-26-000032", "checked": "2026-12-30",
+      "tags": {
+        "argx:PrepaidExpensesNoncurrent": ["other_asset", "prepayments"],
+        "argx:ResearchAndDevelopmentIncentiveReceivablesCurrent": ["other_asset", "tax credit receivable"],
+        "argx:ResearchAndDevelopmentIncentiveReceivablesNonCurrent": ["other_asset", "tax credit receivable"]
+      }
+    },
+    "0001119639": {
+      "name": "Petrobras", "accession": "0001292814-26-002168", "checked": "2026-12-30",
+      "tags": {
+        "pbr:ProductionTaxesAndOtherTaxesPayableCurrent": ["not_debt", "taxes payable"],
+        "pbr:CurrentFinancialInvestments": ["securities", "financial investments: time deposits and government bonds"],
+        "pbr:NoncurrentFinancialInvestments": ["securities", "as above"],
+        "pbr:JudicialDeposits": ["may_hold_securities", "deposits with courts, which earn interest"],
+        "pbr:DeferredIncomeTaxes": ["other_asset", "deferred tax"],
+        "pbr:IncomeTaxes": ["other_asset", "income tax receivable"],
+        "pbr:NoncurrentIncomeTaxes": ["other_asset", "income tax receivable"],
+        "pbr:OtherRecoverableTaxesCurrent": ["other_asset", "tax receivable"],
+        "pbr:OtherRecoverableTaxesNonCurrent": ["other_asset", "tax receivable"]
+      }
+    },
+    "0001648416": {
+      "name": "Ferrari N.V.", "accession": "0001648416-26-000024", "checked": "2026-12-30",
+      "tags": {
+        "race:ReceivablesFromFinancingActivities": ["other_asset", "customer finance receivables"],
+        "race:InvestmentsAccountedforUsingEquityMethodandOtherAssets": ["may_hold_securities", "associates with other financial assets"]
+      }
+    },
+    "0001639920": {
+      "name": "Spotify Technology S.A.", "accession": "0001628280-26-006874", "checked": "2026-12-30",
+      "tags": {
+        "ck0001639920:LongTermInvestments1": ["may_hold_securities", "long-term investments"],
+        "ck0001639920:NonCurrentRestrictedCashAndOtherNonCurrentAssets": ["may_hold_securities", "restricted cash with other assets"],
+        "ck0001639920:AccruedExpensesAndOtherNonCurrentLiabilities": ["not_debt", "accruals and other liabilities"]
+      }
+    },
+    "0001791942": {
+      "name": "JBS N.V.", "accession": "0001213900-26-034213", "checked": "2026-12-30",
+      "tags": {
+        "jbs:CurrentSupplyChainFinance": ["may_hold_debt", "supplier invoices financed by banks"],
+        "jbs:DueFromRelatedPartyPayable": ["may_hold_debt", "owed to related parties"],
+        "jbs:CurrentMarginCash": ["may_hold_securities", "cash held as margin by exchanges and brokers"],
+        "jbs:NonCurrentInvestment": ["may_hold_securities", "investment funds"],
+        "jbs:CurrentRecoverableTaxes": ["other_asset", "tax receivable"],
+        "jbs:NonCurrentRecoverableTaxes": ["other_asset", "tax receivable"],
+        "jbs:DeferredIncomeTaxesValue": ["other_asset", "deferred tax"],
+        "jbs:DeferredIncomeTaxesLiabilities": ["not_debt", "deferred tax"],
+        "jbs:DueFromRelatedPartyReceivables": ["other_asset", "receivables from related parties"],
+        "jbs:DividendReceivables": ["other_asset", "dividends receivable"],
+        "jbsay:CurrentSupplyChainFinance": ["may_hold_debt", "supplier invoices financed by banks"],
+        "jbsay:DueFromRelatedPartyPayable": ["may_hold_debt", "owed to related parties"],
+        "jbsay:CurrentMarginCash": ["may_hold_securities", "cash held as margin by exchanges and brokers"],
+        "jbsay:NonCurrentInvestment": ["may_hold_securities", "investment funds"],
+        "jbsay:CurrentRecoverableTaxes": ["other_asset", "tax receivable"],
+        "jbsay:NonCurrentRecoverableTaxes": ["other_asset", "tax receivable"],
+        "jbsay:DeferredIncomeTaxesValue": ["other_asset", "deferred tax"],
+        "jbsay:DeferredIncomeTaxesLiabilities": ["not_debt", "deferred tax"],
+        "jbsay:DueFromRelatedPartyReceivables": ["other_asset", "receivables from related parties"],
+        "jbsay:DividendReceivables": ["other_asset", "dividends receivable"]
+      }
+    },
+    "0001468522": {
+      "name": "Ferrovial N.V.", "accession": "0001628280-26-011789", "checked": "2026-12-30",
+      "tags": {
+        "fer:NonCurrentDebtSecuritiesAndBankBorrowingsOfInfrastructureProjects": ["borrowings", "bonds and bank borrowings of infrastructure projects, non-current"],
+        "fer:NonCurrentDebtSecuritiesAndBankBorrowingsExcludingInfrastructureProjects": ["borrowings", "other bonds and bank borrowings, non-current"],
+        "fer:InvestmentsInInfrastructureProjectsFinancialAssetModel": ["may_hold_securities", "concessions held as a right to payments (IFRIC 12)"],
+        "fer:InvestmentsInInfrastructureProjectsIntangibleAssetModel": ["may_be_tangible", "toll road concessions held as a right to charge users (IFRIC 12); whether a real asset is an owner question"]
+      }
+    },
+    "0001129137": {
+      "name": "America Movil", "accession": "0001140361-26-017486", "checked": "2026-12-30",
+      "tags": {
+        "amx:CurrentInvestmentsInEquityInstrumentsDesignatedAtFairValueThroughOtherComprehensiveIncomeAndOtherShortTermInvestments": ["securities", "equity investments at fair value and other short-term investments (as us-gaap short-term investments, equity included)"]
+      }
+    }
+  }
+}

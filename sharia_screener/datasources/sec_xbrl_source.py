@@ -9,10 +9,15 @@ from datetime import date
 from decimal import Decimal
 from typing import Optional
 
-from sharia_screener.datasources import balance_sheet
+from sharia_screener.datasources import balance_sheet, currency
 from sharia_screener.exceptions import ConfigurationError, UpstreamDataError
 
-ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A"}
+# Annual reports of foreign companies: 20-F, and 40-F for some Canadian ones.
+FOREIGN_ANNUAL_FORMS = {"20-F", "20-F/A", "20-FT", "20-FT/A", "40-F", "40-F/A", "40-FT", "40-FT/A"}
+# A foreign company may furnish its full-year statements on a 6-K before the annual report
+# (Canadian National); companyfacts then keeps them under that form.
+FULL_YEAR_FORMS = {"6-K", "6-K/A"}
+ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A"} | FOREIGN_ANNUAL_FORMS
 
 # Real (physical) assets for the tangible-asset screen; see docs/ESTIMATES.md section 3.
 PROPERTY_TAGS = [
@@ -129,7 +134,7 @@ class SecXbrlSource:
 
     @staticmethod
     def _is_annual(entry: dict) -> bool:
-        if entry.get("form") not in ANNUAL_FORMS or entry.get("fp") != "FY" or not entry.get("start"):
+        if entry.get("form") not in ANNUAL_FORMS | FULL_YEAR_FORMS or entry.get("fp") != "FY" or not entry.get("start"):
             return False
         try:
             days = (date.fromisoformat(entry["end"]) - date.fromisoformat(entry["start"])).days
@@ -237,6 +242,8 @@ class SecXbrlSource:
             return {}
 
         facts = facts_payload.get("facts", {}).get("us-gaap", {})
+        statement_currency = currency.statement_currency(facts)
+        facts = currency.in_one_currency(facts, statement_currency)
 
         revenue = self._select(
             facts,
@@ -290,6 +297,7 @@ class SecXbrlSource:
         as_of = "; ".join(periods) or None
 
         return {
+            "statement_currency": statement_currency,
             "total_income": total_income,
             "total_assets": total_assets,
             "tangible_assets": tangible_assets,

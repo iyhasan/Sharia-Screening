@@ -9,8 +9,8 @@ AAOIFI-based Sharia compliance screening tool. Provides a CLI and a Python libra
 > result with a qualified scholar before you rely on it.
 
 ## Known limitations
-- Meant for US companies that file 10-Ks. Many tickers end in `insufficient_data`,
-  including Alphabet and Exxon.
+- Meant for companies that file 10-Ks, 20-Fs or 40-Fs with the SEC. Many tickers end in
+  `insufficient_data`, including Alphabet and Exxon, and most foreign companies.
 - Sales inside a wider segment are not seen: a supermarket's alcohol and tobacco sales are
   not counted as non-permissible income, even when its coverage is `complete`. Such
   companies may carry the review flag `industry_needs_revenue_check`.

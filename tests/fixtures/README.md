@@ -61,6 +61,13 @@ and `us-gaap:CommonStockSharesOutstanding`, entries ending 2023-01-01 to 2026-12
 `scripts/record_market_cap_fixtures.py`. `tests/test_market_cap_date.py` merges the share
 tags into the companyfacts it serves and adds `history()` to the recorded Yahoo ticker.
 
+**Added 2026-12-30 (foreign filers):** `foreign/<t>/` for BABA (20-F, us-gaap, yuan), BHP (20-F, IFRS,
+US dollars), CVE (40-F and 6-K, IFRS, Canadian dollars) and HMC (20-F, IFRS, yen), recorded with
+`scripts/record_foreign_fixtures.py`. `manifest.json` maps each SEC address the provider asked for to its
+file; `yahoo.json` holds the info keys, daily closes, splits and currency closes. Instances keep the balance
+sheet, revenue, interest, share-count and cover-page facts; linkbases keep the balance-sheet roles.
+`tests/recorded_foreign.py` serves them; price histories were recorded for a screen on 2026-12-17.
+
 ## Re-recording
 
 Needs network and an SEC User-Agent (`Name email@example.com`). The script reads only the
