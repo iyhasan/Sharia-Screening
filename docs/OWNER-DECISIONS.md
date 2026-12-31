@@ -46,13 +46,13 @@ updated. Agents do not settle these.
   3/4/8 requires giving up the investment when they cannot be applied; MSCI §2 treats
   insufficient information as non-compliant. No missing figure could make it pass. Stale
   statements still give `insufficient_data`.
-- [ ] **To verify for 0.5.0, both on the safer side** (2026-12-31).
+- [x] **Verified for 0.5.0, both on the safer side** (2026-12-31).
   - One failed check decides while the business is unknown too, for the same reason: no finding
     about the business could make the stock pass.
   - An approved "partly prohibited" company needs cited sales figures before it can pass. Without
     them Walmart and Amazon would pass with no alcohol, pork or film sales counted. A project
     precaution, not a scholar's ruling.
-- [ ] **Lenient rules, to verify for 0.5.0** (2026-12-31, `owner_lenient`, docs/ESTIMATES.md
+- [x] **Lenient rules, verified for 0.5.0** (2026-12-31, `owner_lenient`, docs/ESTIMATES.md
   section 9). The owner: "estimate out of strict, used in lenient", and "I agree with leaving
   goodwill out but check with scholars first". No source was found that says outright whether
   patents, software or goodwill count toward the 30% minimum. The default does not change.

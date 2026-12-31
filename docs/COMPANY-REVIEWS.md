@@ -34,6 +34,10 @@ is the same mapping, or that mapping under `companies`.
 - Card networks need one: SEC files Visa and Mastercard under 7389, business services, which is
   permitted. Without your `prohibited` entry only the figures can stop them. On 2026-12-31 they did not stop
   Mastercard under `ojk`.
+- Weapons makers need one too: their SEC codes only add the flag
+  `weapons_review`, which stops nothing. On 2026-12-31, without an
+  entry, Elbit passed most profiles, `aaoifi` included, and Lockheed Martin passed `sc_malaysia`,
+  `ftse_yasaar`, `al_rajhi` and `ojk`.
 - While the industry is unknown the figures are still screened: a failed check gives `non_compliant`,
   with the review flag `industry_unknown`. A pass is never reported.
 - A prohibited entry matches by CIK or ticker. Any other needs the CIK, because tickers are reused.

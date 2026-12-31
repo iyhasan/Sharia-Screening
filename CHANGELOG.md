@@ -3,7 +3,9 @@
 Methodology changes are listed with the decision point (`sharia_screener/data/rulings.json`)
 or tracker record they implement. Results carry `methodology_version`.
 
-## 0.5.0 (not released)
+## 0.5.0 (2026-12-31)
+
+`methodology_version` is `aaoifi-ss21+owner-2026-12-31.2`; 0.4.0, released the same day, had no `.2`.
 
 ### Added
 

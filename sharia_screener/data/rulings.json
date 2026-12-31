@@ -1,5 +1,5 @@
 {
-  "methodology_version": "aaoifi-ss21+owner-2026-12-31",
+  "methodology_version": "aaoifi-ss21+owner-2026-12-31.2",
   "notes": "Each decision point lists its variants. A variant cites its sources (keys in 'sources', from the register in docs/RULINGS.md, with clause and page) or, while none is cited, says so (pending_source) and may only be chosen by an explicit override. A variant the engine cannot compute from the data it has is 'unsupported': choosing it raises. Profiles pick a variant for every decision point ('extends' takes the rest from another profile); 'deviations' says where the profile's source does it another way the engine cannot follow.",
   "sources": {
     "AAOIFI-21": {
