@@ -23,6 +23,9 @@ or tracker record they implement. Results carry `methodology_version`.
   `Financials.statement_currency` give the rate, date and source; with no rate they are unknown.
 - Market cap of depositary shares uses the filed ratio of ordinary shares to one depositary
   share, and is unknown when there is none or when the result is over 10% from Yahoo's count.
+- `sharia_screener.guide.rules_guide()` and `sharia-screener --guide` explain each rule in
+  plain words, say which are this project's own choices rather than a scholar's ruling, and
+  link the sources, including those that rule otherwise. No verdict changes.
 
 ### Changed
 
