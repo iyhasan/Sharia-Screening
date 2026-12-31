@@ -29,6 +29,7 @@ _ORDINARY = "ifrs-full:OrdinarySharesMember"
 _RECEIPTS = re.compile(r"^(Adr|ADS|AmericanDepositar?o?ry.*)Member$")
 _PREFERENCE = re.compile(r"Prefer(ence|red)")
 _OUTSTANDING = "ifrs-full:NumberOfSharesOutstanding"
+TREASURY_LIMIT = Decimal("0.10")
 
 
 @dataclass(frozen=True)
@@ -99,7 +100,9 @@ def ordinary_shares(filing: Filing, on: str) -> Shares:
     """Ordinary shares outstanding on one date: the cover page's count, or the statements' own if lower.
 
     A foreign filer's cover count is dated at the balance sheet and may include treasury
-    shares (BP, Novo Nordisk), which would overstate the market cap.
+    shares (BP, Novo Nordisk), which would overstate the market cap. A figure far below the
+    cover's is not the same shares less treasury shares: TSMC's notes also give, with no
+    class named, the shares its depositary receipts stand for.
     """
     facts = [f for f in filing.facts if f.unit == "shares" and f.start is None and f.end == on]
     # A second registrant's own count: a subsidiary's (TransCanada PipeLines) or a twin company's (Rio Tinto Limited).
@@ -124,6 +127,8 @@ def ordinary_shares(filing: Filing, on: str) -> Shares:
         single = {_ORDINARY, "ifrs-full:IssuedCapitalMember"}
         statement = {f.value for f in facts if f.concept == _OUTSTANDING and len(f.dimensions) == 1
                      and f.dimensions[0][1] in single}
+    if "cover page" in found:
+        statement = {n for n in statement if n >= found["cover page"] * (1 - TREASURY_LIMIT)}
     if statement:
         found["notes, shares outstanding"] = min(statement)
     if not found:

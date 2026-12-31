@@ -91,6 +91,11 @@ def test_the_lower_filed_count_stands_since_a_cover_count_may_hold_treasury_shar
     assert ordinary_shares(filing(facts=facts), DAY).count == Decimal("930")
 
 
+def test_a_statements_figure_for_the_shares_held_as_receipts_does_not_replace_the_cover_count():
+    facts = [count(25932), count(5313, concept="ifrs-full:NumberOfSharesOutstanding")]
+    assert ordinary_shares(filing(facts=facts), DAY).count == Decimal("25932")
+
+
 def test_another_registrants_count_is_not_this_companys():
     facts = [count(1000), count(990, ("dei:LegalEntityAxis", "trp:PipeLinesMember"))]
     assert ordinary_shares(filing(facts=facts), DAY).count == Decimal("1000")
