@@ -8,7 +8,7 @@ from datetime import date, timedelta
 from sharia_screener import market_cap_history as history
 from sharia_screener.datasources.sec_filing_source import SecFilingSource, balance_sheet_classes
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
-from sharia_screener.datasources.share_classes import issuer_classes
+from sharia_screener.datasources.share_classes import issuer_classes, with_listed_classes
 from sharia_screener.datasources.yfinance_source import YFinanceSource
 from sharia_screener.exceptions import UpstreamDataError
 from sharia_screener.models import Financials
@@ -75,6 +75,7 @@ class MarketCapSource:
         issuer = issuer_classes(filing.cik)
         if issuer is None or ticker.upper() not in issuer.tickers:
             raise history.Unknown("the class weights are not on file (sharia_screener/data/share_classes.json)")
+        filing = with_listed_classes(filing, issuer)
         at_day = replace(filing, facts=tuple(f for f in filing.facts if f.end == day.isoformat()))
         counts, problem = balance_sheet_classes(at_day, issuer.not_classes)
         if problem or not counts:

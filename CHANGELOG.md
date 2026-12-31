@@ -13,6 +13,8 @@ or tracker record they implement. Results carry `methodology_version`.
 - XOM had no annual income or annual filing after its 2026-07-01 reorganisation: a cited
   table now links a successor registrant to its predecessor's 10-Ks, used only when both
   report the same year-end total assets.
+- GOOG and GOOGL had no statement-date market cap: their 10-Qs name class C differently from
+  the 10-K. The name is now a cited alias in `share_classes.json`.
 
 ## 0.2.0 (2026-12-24)
 

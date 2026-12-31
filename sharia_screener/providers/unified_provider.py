@@ -18,7 +18,7 @@ from sharia_screener.datasources.sec_filing_source import (
     cover_share_count,
     revenue_by_axis,
 )
-from sharia_screener.datasources.share_classes import issuer_classes
+from sharia_screener.datasources.share_classes import issuer_classes, with_listed_classes
 
 
 def _decimal_or_none(value) -> Optional[Decimal]:
@@ -173,6 +173,7 @@ class UnifiedProvider(DataProvider):
             return None, unknown("no SEC annual filing with an XBRL instance")
         issuer = issuer_classes(filing.cik)
         not_classes = issuer.not_classes if issuer else frozenset()
+        filing = with_listed_classes(filing, issuer)
         count = cover_share_count(filing, not_classes)
         source = f"SEC {filing.form} {filing.accession}"
         if count.total is None:

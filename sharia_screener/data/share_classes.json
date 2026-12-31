@@ -1,5 +1,5 @@
 {
-  "about": "Economic weight per share of each class of a multi-class issuer, for the 'normalized' share count (owner ruling 2026-12-17). A weight is the class's dividend and liquidation rights per share, in units of the class with the smallest rights. Keyed by zero-padded CIK; members are the filing's us-gaap:StatementClassOfStockAxis members; tickers name the class each listing trades. not_classes are members a filing uses for a total, not a class. Re-check each issuer against every new 10-K: the provider notes when the latest 10-K is not the one cited.",
+  "about": "Economic weight per share of each class of a multi-class issuer, for the 'normalized' share count (owner ruling 2026-12-17). A weight is the class's dividend and liquidation rights per share, in units of the class with the smallest rights. Keyed by zero-padded CIK; members are the filing's us-gaap:StatementClassOfStockAxis members; tickers name the class each listing trades. not_classes are members a filing uses for a total, not a class. aliases are other member names the issuer's filings use for a listed class, each with the filing that shows they are the same. Re-check each issuer against every new 10-K: the provider notes when the latest 10-K is not the one cited.",
   "issuers": {
     "0001067983": {
       "name": "Berkshire Hathaway Inc.",
@@ -22,6 +22,12 @@
         "goog:CapitalClassCMember": {"weight": "1", "tickers": ["GOOG"]}
       },
       "not_classes": {},
+      "aliases": {
+        "us-gaap:CommonClassCMember": {
+          "class": "goog:CapitalClassCMember",
+          "source": "10-Q 0001652044-26-000084, balance sheet: its 2025-12-31 column gives us-gaap:CommonClassCMember 5,429 million shares, the count the 10-K gives goog:CapitalClassCMember for that date, and with Class A and B it adds up to the same 12,088 million total; the cover page still uses goog:CapitalClassCMember"
+        }
+      },
       "accession": "0001652044-26-000018",
       "source": "10-K for 2025, net income per share note: the certificate of incorporation makes the liquidation and dividend rights of Class A, B and C identical; only voting differs",
       "checked": "2026-12-17"

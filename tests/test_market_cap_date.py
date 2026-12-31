@@ -166,7 +166,8 @@ def _googl_period_filing(class_c_member):
 
 @pytest.mark.parametrize("class_c, expected", [
     ("goog:CapitalClassCMember", Decimal("12294000000")),
-    ("us-gaap:CommonClassCMember", None),  # the 10-Q's name for class C has no weight on file
+    ("us-gaap:CommonClassCMember", Decimal("12294000000")),  # the 10-Q's name for class C, a cited alias
+    ("goog:ClassCMember", None),  # looks like class C, but no filing on file says so
 ])
 def test_multi_class_statement_date_count_comes_from_that_period_s_filing(class_c, expected):
     from sharia_screener.datasources.market_cap_source import MarketCapSource
@@ -178,7 +179,7 @@ def test_multi_class_statement_date_count_comes_from_that_period_s_filing(class_
 
     source = MarketCapSource(None, Filings(), None)
     if expected is None:
-        with pytest.raises(history.Unknown, match="us-gaap:CommonClassCMember"):
+        with pytest.raises(history.Unknown, match="goog:ClassCMember"):
             source._class_equivalent_count("GOOGL", date(2026, 9, 30))
         return
     count = source._class_equivalent_count("GOOGL", date(2026, 9, 30))
