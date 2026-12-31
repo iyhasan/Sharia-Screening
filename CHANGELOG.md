@@ -32,6 +32,8 @@ or tracker record they implement. Results carry `methodology_version`.
 - A 10-K that covers a company and its subsidiaries (Duke, Southern) gives the company's own share
   count, once the average shares behind its earnings per share confirm it. Sixteen utilities are
   `non_compliant` under AAOIFI instead of `insufficient_data`: debt is 74% or more of market cap.
+- Minority interests no longer raise the upper bound of unclear debt where the balance sheet proves
+  total liabilities.
 
 ## 0.4.0 (2026-12-31)
 
