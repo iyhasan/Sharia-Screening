@@ -27,6 +27,9 @@ or tracker record they implement. Results carry `methodology_version`.
 
 - A failed check decides even while the business is unknown: `non_compliant` instead of
   `insufficient_data`, with the review flag `industry_unknown`.
+- A foreign filer's leases that no balance-sheet line shows are no longer counted as none: debt with
+  leases is a range up to the lease liabilities in the notes, or has no high end when the data gives
+  none (docs/ESTIMATES.md section 7). No ruling changed in the 661 stocks compared.
 
 ### Fixed
 

@@ -38,6 +38,7 @@ INTEREST_RECEIVED = (
 # Cash received follows the income by some months, so it may be above it, but not by more than this.
 RECEIVED_ABOVE_INCOME = Decimal("1.25")
 _BORROWINGS_TOTAL = "ifrs-full:Borrowings"
+_LEASES_NOT_GIVEN = "it leases assets, and the filing data gives no figure for its lease liabilities"
 # A total of borrowings that leaves these lines out shows they hold none; a disposal group's may still.
 _CLEARED_BY_TOTAL = "LiabilitiesIncludedInDisposalGroups"
 
@@ -70,6 +71,27 @@ class _Lines:
         return sum((line.value for line in self.of(*roles)), _ZERO)
 
 
+def _noted_leases(amounts: dict) -> Decimal:
+    """All lease liabilities as the filing's notes give them; 0 when they give none."""
+    parts = [amounts.get(f"ifrs-full:{part}LeaseLiabilities") for part in ("Current", "Noncurrent")]
+    return max(amounts.get("ifrs-full:LeaseLiabilities") or _ZERO, sum((v for v in parts if v), _ZERO))
+
+
+def _unlisted_leases(noted: Decimal, leases: Decimal, lines, amounts: dict, sheet: BalanceSheet) -> Optional[tuple]:
+    """(the most that leases can add to the lines read, why). None: there are leases, and no figure for them.
+
+    A filer may put its lease liabilities inside borrowings or inside "other liabilities"; without
+    a line of their own nothing shows which, so they are never taken as counted.
+    """
+    if noted > leases and not adds_up([noted], leases, sheet.unit):
+        return noted - leases, (f"at most with {noted - leases} of the lease liabilities in the notes ({noted}), "
+                                "which no line of the balance sheet shows and may sit in other liabilities")
+    leased = amounts.get("ifrs-full:RightofuseAssets") or lines.of("right_of_use")
+    if not noted and not leases and leased:
+        return None
+    return _ZERO, ""
+
+
 def debt_of(sheet: BalanceSheet, roles: dict, amounts: dict) -> dict:
     if sheet.problem:
         return {"debt_problem": sheet.problem, "debt_notes": []}
@@ -81,30 +103,40 @@ def debt_of(sheet: BalanceSheet, roles: dict, amounts: dict) -> dict:
              "every liability line was read and they add up to total liabilities"]
     whole = own_total is not None and own_total > 0 and (
         adds_up([own_total], borrowed, sheet.unit) or bool(leases) and adds_up([own_total], borrowed + leases, sheet.unit))
+    noted = _noted_leases(amounts)
     if not lines.of("lease_liabilities"):
-        noted = amounts.get("ifrs-full:LeaseLiabilities") or _ZERO
         if noted and own_total and adds_up([own_total, noted], borrowed, sheet.unit):
             borrowed, leases, whole = own_total, noted, True
             notes.append(f"the borrowings lines hold lease liabilities of {noted}, which the filer's own total of "
                          f"borrowings ({_BORROWINGS_TOTAL} {own_total}) leaves out; they are counted apart")
-        elif borrowed and not whole:
-            notes.append("no lease line on the balance sheet: any lease liability inside the borrowings lines is "
-                         "counted as debt, which is stricter")
     if whole:
         cleared = [line for line in unclear if roles.get(line.concept) and _CLEARED_BY_TOTAL not in line.concept]
         if cleared:
             notes.append(f"{_listed(cleared)} hold no borrowings: the filer's own total ({_BORROWINGS_TOTAL} "
                          f"{own_total}) equals the borrowings lines")
         unclear = [line for line in unclear if line not in cleared]
+    unlisted = _unlisted_leases(noted, leases, lines, amounts, sheet)
     if not unclear:
-        return {"interest_bearing_debt": borrowed, "finance_leases": leases, "debt_notes": notes}
+        found = {"interest_bearing_debt": borrowed, "finance_leases": leases, "debt_notes": notes}
+        if unlisted is None or unlisted[0]:
+            most, why = unlisted or (None, _LEASES_NOT_GIVEN)
+            low = borrowed + leases
+            found["finance_leases"] = None
+            found["ranges"] = {"borrowings_and_finance_leases": (
+                low, None if most is None else low + most, f"at least the balance sheet's lines {low}; {why}")}
+            notes.append(f"finance_leases unknown: {why}")
+        elif not leases:
+            notes.append("no lease liability anywhere in the filing data, counted as none")
+        return found
     high = borrowed + sum((max(line.value, _ZERO) for line in unclear), _ZERO)
+    most, lease_why = unlisted or (None, _LEASES_NOT_GIVEN)
     why = (f"at least the borrowings lines {borrowed}; at most those with every liability line that could hold "
            f"borrowings ({_listed(unclear)})")
     return {"debt_problem": f"cannot tell whether {_listed(unclear)} holds interest-bearing debt", "debt_notes": notes,
             "ranges": {"interest_bearing_debt": (borrowed, high, why),
-                       "borrowings_and_finance_leases": (borrowed + leases, high + leases,
-                                                         f"{why}; plus all lease liabilities {leases}")}}
+                       "borrowings_and_finance_leases": (
+                           borrowed + leases, None if most is None else high + leases + most,
+                           f"{why}; plus all lease liabilities {leases}" + (f"; {lease_why}" if lease_why else ""))}}
 
 
 def deposits_of(sheet: BalanceSheet, roles: dict) -> dict:
