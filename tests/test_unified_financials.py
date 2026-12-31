@@ -25,6 +25,7 @@ def sec_financials(interest_income=Decimal("5"), **overrides):
         "tangible_assets": Decimal("1500"),
         "cash_equivalents": Decimal("50"),
         "interest_bearing_securities": Decimal("0"),
+        "finance_leases": Decimal("0"),
         "shares_outstanding": Decimal("10"),
         "interest_income_detail": interest_detail(interest_income),
         "as_of": "balance sheet 2026-09-30; income FY 2025-10-01 to 2026-09-30",

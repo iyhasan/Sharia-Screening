@@ -23,6 +23,7 @@ CLEAN = {
     "tangible_assets": Decimal("500"),
     "outstanding_shares": Decimal("100"),
     "deposit_components": {"interest_bearing_securities": Decimal("0")},
+    "debt_components": {"finance_leases": Decimal("0")},
 }
 NO_INTEREST = "the SEC filing reports no interest income, so it is unknown, not 0"
 

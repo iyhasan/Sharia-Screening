@@ -21,12 +21,14 @@ class Stub(StatementDatedCap, DataProvider):
     def __init__(self, ranges, **changes):
         figures = {k: None if v is None else Decimal(str(v)) for k, v in {**KNOWN, **changes}.items()}
         figures.update(dict.fromkeys(ranges))
+        both = {"borrowings_and_finance_leases": r for k, r in ranges.items() if k == "interest_bearing_debt"}
         securities = {"interest_bearing_securities": None if "interest_bearing_securities" in ranges else Decimal("0")}
         self.financials = Financials(
             **{k: v for k, v in figures.items() if k in KNOWN}, as_of="2026-09-30",
             balance_sheet_date=date(2026, 9, 30), income_period_end=date(2026, 9, 30),
+            # The debt range stands for both readings of debt_scope: there are no leases here.
             ranges={k: FigureRange(Decimal(str(low)), None if high is None else Decimal(str(high)), "test")
-                    for k, (low, high) in ranges.items()},
+                    for k, (low, high) in {**ranges, **both}.items()},
             debt_components={"finance_leases": Decimal("0")}, deposit_components=securities,
             missing_required=[k for k in ranges if k in ("interest_bearing_debt", "tangible_assets")])
 

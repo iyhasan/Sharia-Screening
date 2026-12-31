@@ -108,14 +108,13 @@ class LocalJsonProvider(DataProvider):
             income_period_start=self._date(fin.get("income_period_start"), "income_period_start"),
             income_period_end=self._date(fin.get("income_period_end"), "income_period_end"),
             estimation_notes=[],
-            deposit_components=self._securities(fin),
+            debt_components=self._part(fin, "finance_leases"),
+            deposit_components=self._part(fin, "interest_bearing_securities"),
         )
 
-    def _securities(self, fin: dict) -> dict:
-        value = fin.get("interest_bearing_securities")
-        if value is None:
-            return {}
-        return {"interest_bearing_securities": self._decimal(value, "interest_bearing_securities")}
+    def _part(self, fin: dict, name: str) -> dict:
+        value = fin.get(name)
+        return {} if value is None else {name: self._decimal(value, name)}
 
     def market_cap_for(self, ticker: str, method: str, financials: Financials, today: date) -> dict:
         """The file's market cap, only when the file dates it to the balance sheet."""

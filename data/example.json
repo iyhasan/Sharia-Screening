@@ -10,6 +10,7 @@
       "financials": {
         "market_cap": 2500000000000,
         "interest_bearing_debt": 110000000000,
+        "finance_leases": 0,
         "interest_bearing_deposits": 40000000000,
         "total_income": 383000000000,
         "non_permissible_income": 1000000000,
@@ -31,6 +32,7 @@
       "financials": {
         "market_cap": 100000000000,
         "interest_bearing_debt": 70000000000,
+        "finance_leases": 0,
         "interest_bearing_deposits": 60000000000,
         "total_income": 10000000000,
         "non_permissible_income": 8000000000,
