@@ -9,7 +9,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Optional
 
-from sharia_screener.datasources import balance_sheet, currency
+from sharia_screener.datasources import balance_sheet, currency, interest_estimate
 from sharia_screener.datasources.predecessors import predecessor_of, with_predecessor
 from sharia_screener.exceptions import ConfigurationError, UpstreamDataError
 
@@ -406,6 +406,8 @@ class SecXbrlSource:
             "balance_figures": {t: v for t in facts if (v := self._instant(facts, [t], balance_date)) is not None},
             "shares_outstanding": shares_outstanding,
             "interest_income_detail": interest,
+            "most_held": interest_estimate.most_held(
+                facts, fy_start, balance_date, lambda tag, on: self._instant(facts, [tag], on)),
             "as_of": as_of,
             "balance_sheet_date": balance_date,
             "income_period_start": fy_start,

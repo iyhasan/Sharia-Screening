@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from typing import Optional
@@ -9,7 +10,7 @@ from sharia_screener.exceptions import UpstreamDataError, ValidationError
 from sharia_screener.models import CompanyProfile, FigureRange, Financials, ShareClass, ShareClasses
 from sharia_screener.providers.base import DataProvider
 from sharia_screener.screening import PROHIBITED_KEYWORDS, matches_keyword
-from sharia_screener.datasources import currency, figure_ranges, filing_gaps, prospectus
+from sharia_screener.datasources import currency, figure_ranges, filing_gaps, interest_estimate, named_rights, prospectus
 from sharia_screener.datasources.filing_linkbase import FilingLinkbases
 from sharia_screener.datasources.foreign_filings import ForeignFilings
 from sharia_screener.datasources.fed_rates import FedRates
@@ -308,6 +309,39 @@ class UnifiedProvider(DataProvider):
             f"which the filer calls {' / '.join(repr(n) for n in dict.fromkeys(names))}: "
             "no other line of the income statement may hold interest income"))
 
+    @staticmethod
+    def _interest_estimate(sec_fin: dict, segments: Optional[Decimal], partial: bool, securities,
+                           notes: list) -> Optional[FigureRange]:
+        """Non-permissible income at most, were every dollar held to earn a high rate all year."""
+        held, problem = sec_fin.get("most_held") or (None, "")
+        if sec_fin.get("statement_currency") not in (None, "USD"):
+            problem = "the statements are not in US dollars"
+        elif segments is None or partial:
+            problem = "the prohibited segment revenue is not fully measured"
+        elif sec_fin.get("cash_equivalents") is None or securities is None:
+            problem = "what the company holds is not fully known"
+        if problem or held is None:
+            if problem:
+                notes.append(f"interest income could not be estimated: {problem}")
+            return None
+        held = max(held, sec_fin["cash_equivalents"] + securities)
+        most = (held * interest_estimate.RATE).quantize(Decimal("1"))
+        return FigureRange(segments, segments + most, (
+            f"ESTIMATE, not a filed figure: interest income of at most {most}, which is "
+            f"{interest_estimate.RATE:.0%} of {held}, the most cash and investments held in the period"
+            + (f", plus prohibited segment revenue {segments}" if segments else "")))
+
+    def named_rights(self, ticker: str, financials: Financials) -> FigureRange:
+        """Patents, brands, licenses and software at the balance-sheet date, for the tangible_scope that counts them."""
+        nothing = FigureRange(Decimal("0"), None, "intangible assets are read from US 10-K and 10-Q filings only")
+        if financials.statement_currency or financials.balance_sheet_date is None:
+            return nothing
+        try:
+            filing, _ = self.filings.filing_for_period(ticker, financials.balance_sheet_date.isoformat())
+        except UpstreamDataError as exc:
+            return replace(nothing, why=f"the filing's intangible assets could not be read ({exc})")
+        return named_rights.named_rights(filing) if filing else nothing
+
     def get_financials(self, ticker: str) -> Financials:
         try:
             sec_fin = self.sec.get_financials(ticker)
@@ -383,6 +417,7 @@ class UnifiedProvider(DataProvider):
             estimation_notes.append(f"SEC interest_bearing_debt unknown: {sec_fin['debt_unproven']}")
         non_permissible_income = None
         non_permissible_income_floor = None
+        estimates = {}
         if interest_income is None:
             non_permissible_income_floor = segment_estimate or None
             reason = "the SEC filing reports no interest income, so it is unknown, not 0"
@@ -402,6 +437,13 @@ class UnifiedProvider(DataProvider):
             if segment_estimate:
                 reason += f"; prohibited segment revenue of {segment_estimate} is only part of the total"
             unknown_reasons["non_permissible_income"] = reason
+            securities = sec_fin.get("interest_bearing_securities")
+            if securities is None and "interest_bearing_securities" in ranges:
+                securities = ranges["interest_bearing_securities"].high
+            if interest["status"] == "not_reported" and total_income is not None:
+                estimate = self._interest_estimate(sec_fin, segment_estimate, segments_partial, securities, estimation_notes)
+                if estimate:
+                    estimates["non_permissible_income"] = estimate
             coverage = "unknown"
         else:
             non_permissible_income = interest_income
@@ -483,6 +525,7 @@ class UnifiedProvider(DataProvider):
                 statement_currency=rate.describe() if rate else {},
                 missing_required=missing,
                 ranges=ranges,
+                estimates=estimates,
             )
         except Exception as exc:
             raise ValidationError(f"Invalid numeric data from unified provider for {ticker.upper()}") from exc

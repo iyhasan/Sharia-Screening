@@ -1,0 +1,6 @@
+{
+  "notes": "Words in the XBRL member of a kind of intangible asset, compared in lower case without its prefix. A kind with a word of both lists, or of neither, is in doubt, and so is a right with a word of the third: it raises only the highest possible figure. Goodwill is never read. 'Contract', 'other', 'marketing' and research in progress are left in doubt on purpose.",
+  "rights": ["patent", "trademark", "tradename", "brand", "license", "licensing", "copyright", "software", "developedtechnology", "technologybased", "purchasedtechnology", "developedproduct"],
+  "not_rights": ["customer", "relationship", "noncompete", "backlog", "workforce", "goodwill"],
+  "in_doubt": ["other", "research", "process", "contract", "marketing"]
+}

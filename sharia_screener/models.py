@@ -54,6 +54,10 @@ class FigureRange:
         if self.low < 0 or (self.high is not None and self.high < self.low):
             raise ValueError(f"not a range: {self.low} to {self.high}")
 
+    def __add__(self, other: "FigureRange") -> "FigureRange":
+        high = None if None in (self.high, other.high) else self.high + other.high
+        return FigureRange(self.low + other.low, high, f"{self.why}; {other.why}")
+
     def plus(self, amount: Decimal, why: str = "") -> "FigureRange":
         high = None if self.high is None else self.high + amount
         return FigureRange(self.low + amount, high, self.why + (f"; {why}" if why else ""))
@@ -109,6 +113,9 @@ class Financials:
     # "borrowings_and_finance_leases" for the debt_scope that counts leases. A None input
     # without one has no provable range.
     ranges: Dict[str, FigureRange] = field(default_factory=dict)
+    # The most a None input can be on an assumption the provider states, by input name. Used only
+    # by a ruling that allows it (undisclosed_interest=high_estimate).
+    estimates: Dict[str, FigureRange] = field(default_factory=dict)
 
 
 @dataclass
