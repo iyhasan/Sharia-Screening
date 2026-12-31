@@ -261,6 +261,9 @@ def _has_statements(filing: Filing) -> bool:
 
 CLASS_AXIS = "us-gaap:StatementClassOfStockAxis"
 COVER_SHARES = "dei:EntityCommonStockSharesOutstanding"
+AVERAGE_SHARES = "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic"
+AVERAGE_TOLERANCE = Decimal("0.10")
+ENTITY_AXIS = "dei:LegalEntityAxis"
 BALANCE_SHEET_SHARES = "us-gaap:CommonStockSharesOutstanding"
 
 
@@ -307,6 +310,22 @@ def balance_sheet_classes(filing: Filing, not_classes=frozenset()) -> tuple[dict
     return counts, None
 
 
+def _without_subsidiaries(filing: Filing, cover: list) -> list:
+    """The cover-page counts less those of subsidiaries that file in the same report (Duke Energy Ohio).
+
+    They are left out only when the average shares behind the company's own earnings per share
+    confirm the count that names no company: it must not be a part of a group listed twice.
+    """
+    own = [f for f in cover if not any(axis == ENTITY_AXIS for axis, _ in f.dimensions)]
+    counts = {f.value for f in own if not f.dimensions}
+    average = [f.value for f in filing.facts
+               if f.concept == AVERAGE_SHARES and not f.dimensions and _is_fiscal_year(f, filing.report_date)]
+    if len(counts) != 1 or not average:
+        return cover
+    count = next(iter(counts))
+    return own if all(abs(count - a) <= a * AVERAGE_TOLERANCE for a in average) else cover
+
+
 def cover_share_count(filing: Filing, not_classes=frozenset()) -> ShareCount:
     """All classes' cover-page shares outstanding, or no total with the reason.
 
@@ -321,6 +340,7 @@ def cover_share_count(filing: Filing, not_classes=frozenset()) -> ShareCount:
     cover = [f for f in filing.facts if f.concept == COVER_SHARES and f.unit == "shares" and f.start is None]
     if not cover:
         return fail("no cover-page share count")
+    cover = _without_subsidiaries(filing, cover)
     dates = {f.end for f in cover}
     if len(dates) > 1:
         return fail(f"cover-page counts are dated differently: {sorted(dates)}")
