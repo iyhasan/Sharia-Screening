@@ -1,0 +1,1915 @@
+{
+  "about": "What single companies do, read from their own annual reports, where an SEC industry code is too broad to say (SIC 6798 covers warehouses and casino landlords alike). Keyed by zero-padded SEC CIK. classification is prohibited, mixed or permitted, as in industry_classification.json; quote is copied from the filing named in sources. status: proposed until the owner signs the entry off, then approved. A proposed entry can only make the screen stricter: prohibited excludes, anything else keeps the industry unknown. Review sheet: docs/COMPANY-INDUSTRY-REVIEW.md.",
+  "companies": {
+    "0000016918": {
+      "name": "CONSTELLATION BRANDS, INC.",
+      "tickers": [
+        "STZ"
+      ],
+      "classification": "prohibited",
+      "category": "alcohol",
+      "clause": "§2/1",
+      "reason": "Makes alcoholic drinks",
+      "quote": "BUSINESS INTRODUCTION We are an international producer and marketer of beer, wine, and spirits with operations in the U.S., Mexico, New Zealand, and Italy with powerful, consumer-connected, high-quality brands like Modelo Especial, Corona Extra, Pacifico, Victoria, Kim Crawford, Ruffino, The Prisoner Wine Company, Robert Mondavi Winery, Mi CAMPO, and High West.",
+      "sources": [
+        {
+          "title": "CONSTELLATION BRANDS, INC. Form 10-K for the year ended 2026-02-28",
+          "url": "https://www.sec.gov/Archives/edgar/data/16918/000001691826000011/stz-20260228.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000021344": {
+      "name": "COCA COLA CO",
+      "tickers": [
+        "KO"
+      ],
+      "classification": "mixed",
+      "category": "soft_drinks",
+      "reason": "Soft drinks; also sells some alcoholic drinks",
+      "quote": "The Company has also directly entered the alcohol beverage category in numerous markets outside the United States.",
+      "sources": [
+        {
+          "title": "COCA COLA CO Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/ko-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000027419": {
+      "name": "TARGET CORP",
+      "tickers": [
+        "TGT"
+      ],
+      "classification": "mixed",
+      "category": "retail",
+      "reason": "General or food retailer; sells some of alcohol, pork or tobacco",
+      "sources": [
+        {
+          "title": "TARGET CORP Form 10-K for the year ended 2026-01-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/27419/000002741926000016/tgt-20260131.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000027904": {
+      "name": "DELTA AIR LINES, INC.",
+      "tickers": [
+        "DAL"
+      ],
+      "classification": "mixed",
+      "category": "airline",
+      "reason": "Passenger airline; sells alcohol on board",
+      "quote": "Airline Segment Our airline segment is managed as a single business unit that provides scheduled air transportation for passengers and cargo throughout the U.S. and around the world and includes our loyalty program, as well as other ancillary businesses.",
+      "sources": [
+        {
+          "title": "DELTA AIR LINES, INC. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790426000013/dal-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000029534": {
+      "name": "DOLLAR GENERAL CORP",
+      "tickers": [
+        "DG"
+      ],
+      "classification": "mixed",
+      "category": "retail",
+      "reason": "General or food retailer; sells some of alcohol, pork or tobacco",
+      "quote": "perishables (such as milk, eggs, bread, refrigerated and frozen food, beer, wine and produce);",
+      "sources": [
+        {
+          "title": "DOLLAR GENERAL CORP Form 10-K for the year ended 2026-01-30",
+          "url": "https://www.sec.gov/Archives/edgar/data/29534/000110465926032325/dg-20260130x10k.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000033185": {
+      "name": "EQUIFAX INC",
+      "tickers": [
+        "EFX"
+      ],
+      "classification": "mixed",
+      "category": "credit_data",
+      "reason": "Sells data on consumers and businesses, much of it to lenders",
+      "quote": "We have a large and diversified group of clients, including financial institutions, corporations, government agencies and individuals.",
+      "sources": [
+        {
+          "title": "EQUIFAX INC Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/33185/000003318526000010/efx-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000049071": {
+      "name": "HUMANA INC",
+      "tickers": [
+        "HUM"
+      ],
+      "classification": "prohibited",
+      "category": "health_insurance",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Most of its revenue is health-insurance premiums",
+      "quote": "These 7 Florida contracts accounted for premiums revenue of approximately $17.8 billion, which represented approximately 20% of our individual Medicare Advantage premiums revenue, or 14% of our consolidated premiums and services revenue for the year ended December 31, 2025.",
+      "sources": [
+        {
+          "title": "HUMANA INC Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000009/hum-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000056873": {
+      "name": "KROGER CO",
+      "tickers": [
+        "KR"
+      ],
+      "classification": "mixed",
+      "category": "retail",
+      "reason": "General or food retailer; sells some of alcohol, pork or tobacco",
+      "quote": "The Company is a food and drug retailer that operates 2,697 supermarkets, 2,250 pharmacies and 1,731 fuel centers in 35 states and the District of Columbia while also operating online through a digital ecosystem to offer customers an omnichannel shopping experience.",
+      "sources": [
+        {
+          "title": "KROGER CO Form 10-K for the year ended 2026-01-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/56873/000110465926037723/kr-20260131x10k.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000062709": {
+      "name": "MARSH & MCLENNAN COMPANIES, INC.",
+      "tickers": [
+        "MRSH"
+      ],
+      "classification": "prohibited",
+      "category": "insurance_broker",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Earns commissions on conventional insurance",
+      "quote": "A significant portion of the Company's Risk and Insurance Services revenue is commission revenue for brokerage arrangements recognized at a point in time on the effective date of the underlying policy.",
+      "sources": [
+        {
+          "title": "MARSH & MCLENNAN COMPANIES, INC. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/62709/000006270926000022/mrsh-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000063908": {
+      "name": "MCDONALDS CORP",
+      "tickers": [
+        "MCD"
+      ],
+      "classification": "mixed",
+      "category": "restaurant",
+      "reason": "Restaurants; may serve alcohol or pork",
+      "quote": "The Company franchises and owns and operates McDonald’s restaurants, which serve a locally relevant menu of quality food and beverages in communities across more than 100 countries.",
+      "sources": [
+        {
+          "title": "MCDONALDS CORP Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/63908/000006390826000035/mcd-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000064040": {
+      "name": "S&P Global Inc.",
+      "tickers": [
+        "SPGI"
+      ],
+      "classification": "prohibited",
+      "category": "exchange_or_data",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Exchange, clearing or credit-rating business serving conventional finance",
+      "quote": "Non-subscription / Transaction revenue Transaction revenue at our Ratings segment primarily includes fees associated with: • ratings related to new issuance of corporate and government debt instruments; as well as structured finance instruments; and • bank loan ratings.",
+      "sources": [
+        {
+          "title": "S&P Global Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/64040/000006404026000013/spgi-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000064803": {
+      "name": "CVS HEALTH Corp",
+      "tickers": [
+        "CVS"
+      ],
+      "classification": "mixed",
+      "category": "health_insurance_part",
+      "reason": "Health services and pharmacy business that also sells health insurance",
+      "quote": "The Company refers to insurance products (where it assumes all or a majority of the risk for medical and dental care costs) as “Insured” and administrative services contract products (where the plan sponsor assumes all or a majority of the risk of medical and dental care costs) as “ASC.” Health …",
+      "sources": [
+        {
+          "title": "CVS HEALTH Corp Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000077476": {
+      "name": "PEPSICO INC",
+      "tickers": [
+        "PEP"
+      ],
+      "classification": "mixed",
+      "category": "soft_drinks",
+      "reason": "Soft drinks and snacks; licenses its brands for alcoholic drinks",
+      "quote": "In 2024, we shifted our alcoholic beverage business away from distribution to a trademark licensing model and flavor sales model and have licensed certain of our brands in certain markets in the United States and internationally.",
+      "sources": [
+        {
+          "title": "PEPSICO INC Form 10-K for the year ended 2025-12-27",
+          "url": "https://www.sec.gov/Archives/edgar/data/77476/000007747626000007/pep-20251227.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000079282": {
+      "name": "BROWN & BROWN, INC.",
+      "tickers": [
+        "BRO"
+      ],
+      "classification": "prohibited",
+      "category": "insurance_broker",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Earns commissions on conventional insurance",
+      "quote": "Revenue Recognition The Company earns commissions paid by insurance carriers for the binding of insurance coverage.",
+      "sources": [
+        {
+          "title": "BROWN & BROWN, INC. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/79282/000119312526046984/bro-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000092380": {
+      "name": "SOUTHWEST AIRLINES CO",
+      "tickers": [
+        "LUV"
+      ],
+      "classification": "mixed",
+      "category": "airline",
+      "reason": "Passenger airline; sells alcohol on board",
+      "quote": "(the “Company” or “Southwest”) operates Southwest Airlines, a major passenger airline that provides scheduled air transportation in the United States and near-international markets.",
+      "sources": [
+        {
+          "title": "SOUTHWEST AIRLINES CO Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/92380/000009238026000004/luv-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000100517": {
+      "name": "United Airlines Holdings, Inc.",
+      "tickers": [
+        "UAL"
+      ],
+      "classification": "mixed",
+      "category": "airline",
+      "reason": "Passenger airline; sells alcohol on board",
+      "quote": "The Company sells airline tickets and ancillary products through a wide range of distribution channels, including direct channels such as the Company's website at www.united.com and the Company's mobile app, as well as traditional travel agencies, online travel agencies (\"OTAs\") and other intermediaries.",
+      "sources": [
+        {
+          "title": "United Airlines Holdings, Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/100517/000010051726000023/ual-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000104169": {
+      "name": "Walmart Inc.",
+      "tickers": [
+        "WMT"
+      ],
+      "classification": "mixed",
+      "category": "retail",
+      "reason": "General or food retailer; sells some of alcohol, pork or tobacco",
+      "quote": "Walmart U.S. does business primarily in three strategic merchandise units, listed below: • Grocery consists of a full line of grocery items, including dry grocery, snacks, dairy, meat, produce, deli and bakery, frozen foods, alcoholic and nonalcoholic beverages, as well as consumables such as health and beauty aids, pet supplies, household chemicals, paper goods and baby products;",
+      "sources": [
+        {
+          "title": "Walmart Inc. Form 10-K for the year ended 2026-01-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/wmt-20260131.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000315293": {
+      "name": "Aon plc",
+      "tickers": [
+        "AON"
+      ],
+      "classification": "prohibited",
+      "category": "insurance_broker",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Earns commissions on conventional insurance",
+      "quote": "Revenue and Compensation Our business generates revenues primarily through commissions, compensation from insurance and reinsurance companies for services we provide to them, and fees from customers.",
+      "sources": [
+        {
+          "title": "Aon plc Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/315293/000162828026008116/aon-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000316709": {
+      "name": "SCHWAB CHARLES CORP",
+      "tickers": [
+        "SCHW",
+        "SCHW-PD",
+        "SCHW-PJ"
+      ],
+      "classification": "prohibited",
+      "category": "brokerage_banking",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Broker or investment bank earning interest on margin loans and deposits",
+      "quote": "The bank deposit account fee revenue that we earn related to the 2023 IDA agreement may be less - 11 - THE CHARLES SCHWAB CORPORATION than the net interest revenue that we could have earned if the deposit balances were used to extend margin loans or swept to our banking subsidiaries rather than the TD Depository Institutions.",
+      "sources": [
+        {
+          "title": "SCHWAB CHARLES CORP Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/316709/000031670926000009/schw-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000354190": {
+      "name": "Arthur J. Gallagher & Co.",
+      "tickers": [
+        "AJG"
+      ],
+      "classification": "prohibited",
+      "category": "insurance_broker",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Earns commissions on conventional insurance",
+      "quote": "Domestic Retail Insurance Brokerage Operations Our retail insurance brokerage operations accounted for 75% of our brokerage segment revenues in 2025.",
+      "sources": [
+        {
+          "title": "Arthur J. Gallagher & Co. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/354190/000162828026008662/ajg-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000720005": {
+      "name": "RAYMOND JAMES FINANCIAL INC",
+      "tickers": [
+        "RJF"
+      ],
+      "classification": "prohibited",
+      "category": "brokerage_banking",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Broker or investment bank earning interest on margin loans and deposits",
+      "quote": "The Bank segment generates net interest income principally through the interest income earned on loans and an investment portfolio of available-for-sale securities, which is offset by the interest expense it pays on client deposits and on its borrowings.",
+      "sources": [
+        {
+          "title": "RAYMOND JAMES FINANCIAL INC Form 10-K for the year ended 2026-09-30",
+          "url": "https://www.sec.gov/Archives/edgar/data/720005/000072000526000086/rjf-20260930.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000726728": {
+      "name": "REALTY INCOME CORP",
+      "tickers": [
+        "O"
+      ],
+      "classification": "mixed",
+      "category": "property_with_gambling",
+      "reason": "Rents out shops and other property, some of it to a casino",
+      "quote": "In recent years, this has included greater investment activity in property types such as data centers, gaming, and industrial real estate.",
+      "sources": [
+        {
+          "title": "REALTY INCOME CORP Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/726728/000072672826000011/o-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000731766": {
+      "name": "UNITEDHEALTH GROUP INC",
+      "tickers": [
+        "UNH"
+      ],
+      "classification": "prohibited",
+      "category": "health_insurance",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Most of its revenue is health-insurance premiums",
+      "quote": "As a percentage of the Company’s total consolidated revenues, premium revenues from CMS were 44 %, 40 % and 40 % for the years ended December 31, 2025, 2024 and 2023, respectively, most of which were generated by UnitedHealthcare Medicare & Retirement and included in the UnitedHealthcare segment.",
+      "sources": [
+        {
+          "title": "UNITEDHEALTH GROUP INC Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000733099": {
+      "name": "ROGERS COMMUNICATIONS INC",
+      "tickers": [
+        "RCI",
+        "RCIAF"
+      ],
+      "classification": "mixed",
+      "category": "media",
+      "reason": "Internet, phone and cable television",
+      "sources": [
+        {
+          "title": "ROGERS COMMUNICATIONS INC Form 40-F for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/733099/000073309926000009/rci-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000740260": {
+      "name": "Ventas, Inc.",
+      "tickers": [
+        "VTR"
+      ],
+      "classification": "permitted",
+      "category": "property",
+      "reason": "Owns and rents out property: towers, data centres, warehouses, homes, shops or medical buildings",
+      "quote": "We hold a portfolio that includes senior housing communities, outpatient medical buildings, research centers, hospitals and healthcare facilities located in North America and the United Kingdom.",
+      "sources": [
+        {
+          "title": "Ventas, Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/740260/000074026026000006/vtr-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000766704": {
+      "name": "WELLTOWER INC.",
+      "tickers": [
+        "WELL"
+      ],
+      "classification": "permitted",
+      "category": "property",
+      "reason": "Owns and rents out property: towers, data centres, warehouses, homes, shops or medical buildings",
+      "quote": "Although we have no direct healthcare operations, we invest in seniors housing and healthcare real estate, and our results of operations may be affected by the amount of negative publicity to which the healthcare industry has been subject as a result of our relationships with our operators, managers and tenants.",
+      "sources": [
+        {
+          "title": "WELLTOWER INC. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/766704/000076670426000010/well-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000789570": {
+      "name": "MGM Resorts International",
+      "tickers": [
+        "MGM"
+      ],
+      "classification": "prohibited",
+      "category": "gambling",
+      "clause": "§2/1",
+      "reason": "Runs casinos",
+      "quote": "As of December 31, 2025, the Company’s domestic casino resorts include the following integrated casino, hotel and entertainment resorts in Las Vegas, Nevada: Aria (including Vdara), Bellagio, The Cosmopolitan of Las Vegas (“The Cosmopolitan”), MGM Grand Las Vegas (including The Signature), Mandalay Bay (including W Las Vegas and Four Seasons), Luxor, New York-New York, Park MGM (including The Reserve at Park MGM), an",
+      "sources": [
+        {
+          "title": "MGM Resorts International Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/789570/000078957026000018/mgm-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000820027": {
+      "name": "AMERIPRISE FINANCIAL INC",
+      "tickers": [
+        "AMP"
+      ],
+      "classification": "prohibited",
+      "category": "asset_management",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Manages conventional funds, including credit",
+      "quote": "We also earn revenue and income through other sources, including the following: • We earn net investment income on owned assets from Ameriprise Certificate Company (“ACC”) and Ameriprise Bank, both wholly owned subsidiaries of Ameriprise.",
+      "sources": [
+        {
+          "title": "AMERIPRISE FINANCIAL INC Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/820027/000082002726000011/amp-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000829224": {
+      "name": "STARBUCKS CORP",
+      "tickers": [
+        "SBUX"
+      ],
+      "classification": "mixed",
+      "category": "restaurant",
+      "reason": "Restaurants; may serve alcohol or pork",
+      "quote": "Starbucks is the premier roaster, marketer, and retailer of specialty coffee in the world, operating in 91 markets.",
+      "sources": [
+        {
+          "title": "STARBUCKS CORP Form 10-K for the year ended 2026-09-27",
+          "url": "https://www.sec.gov/Archives/edgar/data/829224/000082922426000162/sbux-20260927.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000835403": {
+      "name": "DIAGEO PLC",
+      "tickers": [
+        "DEO",
+        "DGEAF"
+      ],
+      "classification": "prohibited",
+      "category": "alcohol",
+      "clause": "§2/1",
+      "reason": "Makes alcoholic drinks",
+      "quote": "We have adequate capacity to meet our current needs, and, in the beer and spirit categories, we have undertaken activities to increase our production capacity to address our anticipated future demand.",
+      "sources": [
+        {
+          "title": "DIAGEO PLC Form 20-F for the year ended 2026-06-30",
+          "url": "https://www.sec.gov/Archives/edgar/data/835403/000162828026057529/deo-20260630.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000858446": {
+      "name": "INTERCONTINENTAL HOTELS GROUP PLC /NEW/",
+      "tickers": [
+        "ICHGF",
+        "IHG"
+      ],
+      "classification": "mixed",
+      "category": "hotel",
+      "reason": "Hotels; serve alcohol, and some have casinos",
+      "quote": "Total gross revenue comprises: – Total rooms revenue from franchised hotels; – Total hotel revenue from managed and exclusive partner hotels including food and beverage, meetings and other revenues, reflecting the value driven by IHG and the base upon which fees are typically earned; and – Total hotel revenue from owned & leased hotels.",
+      "sources": [
+        {
+          "title": "INTERCONTINENTAL HOTELS GROUP PLC /NEW/ Form 20-F for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/858446/000085844626000010/ihg-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000886982": {
+      "name": "GOLDMAN SACHS GROUP INC",
+      "tickers": [
+        "GS",
+        "GS-PA",
+        "GS-PC",
+        "GS-PD",
+        "GSCE"
+      ],
+      "classification": "prohibited",
+      "category": "brokerage_banking",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Broker or investment bank earning interest on margin loans and deposits",
+      "quote": "Our private banking and lending activities include issuing loans to our wealth management clients.",
+      "sources": [
+        {
+          "title": "GOLDMAN SACHS GROUP INC Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000091/gs-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000895421": {
+      "name": "MORGAN STANLEY",
+      "tickers": [
+        "MS",
+        "MS-PA",
+        "MS-PE",
+        "MS-PF",
+        "MS-PI",
+        "MS-PK",
+        "MS-PL",
+        "MS-PO",
+        "MS-PP",
+        "MS-PQ"
+      ],
+      "classification": "prohibited",
+      "category": "brokerage_banking",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Broker or investment bank earning interest on margin loans and deposits",
+      "quote": "Wealth Management business segment, Interest income is driven by assets held including Investment securities, Loans and margin loans. Interest expense is driven by Deposits and other funding.",
+      "sources": [
+        {
+          "title": "MORGAN STANLEY Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/895421/000089542126000086/ms-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000906107": {
+      "name": "VIVMARK RESIDENTIAL",
+      "tickers": [
+        "VMRK"
+      ],
+      "classification": "permitted",
+      "category": "property",
+      "reason": "Owns and rents out property: towers, data centres, warehouses, homes, shops or medical buildings",
+      "quote": "The Company, a member of the S&P 500, owns and manages rental properties in dynamic metro areas across the U.S.",
+      "sources": [
+        {
+          "title": "VIVMARK RESIDENTIAL Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/906107/000119312526051433/eqr-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000909832": {
+      "name": "COSTCO WHOLESALE CORP /NEW",
+      "tickers": [
+        "COST"
+      ],
+      "classification": "mixed",
+      "category": "retail",
+      "reason": "General or food retailer; sells some of alcohol, pork or tobacco",
+      "quote": "Foods and Sundries (including sundries, dry grocery, candy, cooler, freezer, liquor, and tobacco) • Non-Foods (including consumer electronics, appliances, small electrics, health and beauty aids, hardware, lawn and garden, sporting goods, tires, toys and seasonal, automotive, stamps, tickets, …",
+      "sources": [
+        {
+          "title": "COSTCO WHOLESALE CORP /NEW Form 10-K for the year ended 2026-08-30",
+          "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000093/cost-20260830.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000920522": {
+      "name": "ESSEX PROPERTY TRUST, INC.",
+      "tickers": [
+        "ESS"
+      ],
+      "classification": "permitted",
+      "category": "property",
+      "reason": "Owns and rents out property: towers, data centres, warehouses, homes, shops or medical buildings",
+      "quote": "primarily in the ownership, operation, management, acquisition, development and redevelopment of predominantly apartment communities, located along the West Coast of the United States.",
+      "sources": [
+        {
+          "title": "ESSEX PROPERTY TRUST, INC. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/920522/000092052226000003/ess-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000935703": {
+      "name": "DOLLAR TREE, INC.",
+      "tickers": [
+        "DLTR"
+      ],
+      "classification": "mixed",
+      "category": "retail",
+      "reason": "General or food retailer; sells some of alcohol, pork or tobacco",
+      "quote": "Consumable merchandise, which includes everyday consumables such as household paper and chemicals, food, candy, health and personal care products, and in most stores, frozen and refrigerated food; • Discretionary merchandise includes the following: ◦ Variety merchandise, which includes toys, …",
+      "sources": [
+        {
+          "title": "DOLLAR TREE, INC. Form 10-K for the year ended 2026-01-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/935703/000093570326000025/dltr-20260131.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0000940944": {
+      "name": "DARDEN RESTAURANTS INC",
+      "tickers": [
+        "DRI"
+      ],
+      "classification": "mixed",
+      "category": "restaurant",
+      "reason": "Restaurants; may serve alcohol or pork",
+      "quote": "During fiscal 2026, 10.0 percent of our sales were attributable to the sale of alcoholic beverages.",
+      "sources": [
+        {
+          "title": "DARDEN RESTAURANTS INC Form 10-K for the year ended 2026-05-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/940944/000094094426000025/dri-20260531.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001020569": {
+      "name": "IRON MOUNTAIN INC",
+      "tickers": [
+        "IRM"
+      ],
+      "classification": "permitted",
+      "category": "property",
+      "reason": "Owns and rents out property: towers, data centres, warehouses, homes, shops or medical buildings",
+      "quote": "• Our organic service revenue growth is primarily driven by new and existing digital offerings, traditional records management services and services in our asset lifecycle management (\"ALM\") business, all of which we expect to grow in the near term and benefit our organic service revenue growth in 2026.",
+      "sources": [
+        {
+          "title": "IRON MOUNTAIN INC Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1020569/000102056926000013/irm-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001034054": {
+      "name": "SBA COMMUNICATIONS CORP",
+      "tickers": [
+        "SBAC"
+      ],
+      "classification": "permitted",
+      "category": "property",
+      "reason": "Owns and rents out property: towers, data centres, warehouses, homes, shops or medical buildings",
+      "quote": "The site leasing revenues generated by our international operations were approximately 25.0% of our total revenues during the year ended December 31, 2025, and we anticipate that our revenues from our international operations will continue to grow in the future.",
+      "sources": [
+        {
+          "title": "SBA COMMUNICATIONS CORP Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1034054/000103405426000002/sbac-20251231x10k.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001038683": {
+      "name": "RYANAIR HOLDINGS PLC",
+      "tickers": [
+        "RYAAY",
+        "RYAOF"
+      ],
+      "classification": "mixed",
+      "category": "airline",
+      "reason": "Passenger airline; sells alcohol on board",
+      "quote": "the in-flight sale of beverages, food, duty-free and merchandise. Ryanair primarily markets car hire, travel insurance and accommodation services through its website and mobile app.",
+      "sources": [
+        {
+          "title": "RYANAIR HOLDINGS PLC Form 20-F for the year ended 2026-03-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1038683/000110465926076131/tmb-20260331x20f.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001041061": {
+      "name": "YUM BRANDS INC",
+      "tickers": [
+        "YUM"
+      ],
+      "classification": "mixed",
+      "category": "restaurant",
+      "reason": "Restaurants; may serve alcohol or pork",
+      "quote": "The principal items purchased include chicken, cheese, beef and pork products, paper and packaging materials.",
+      "sources": [
+        {
+          "title": "YUM BRANDS INC Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1041061/000104106126000084/yum-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001045609": {
+      "name": "Prologis, Inc.",
+      "tickers": [
+        "PLD"
+      ],
+      "classification": "permitted",
+      "category": "property",
+      "reason": "Owns and rents out property: towers, data centres, warehouses, homes, shops or medical buildings",
+      "quote": "We own, manage and develop high-quality logistics facilities and deliver integrated infrastructure solutions that optimize how our customers operate within our buildings.",
+      "sources": [
+        {
+          "title": "Prologis, Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045609/000119312526051453/pld-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001048286": {
+      "name": "MARRIOTT INTERNATIONAL INC /MD/",
+      "tickers": [
+        "MAR"
+      ],
+      "classification": "mixed",
+      "category": "hotel",
+      "reason": "Hotels; serve alcohol, and some have casinos",
+      "quote": "Overview We are a worldwide franchisor, operator, and licensor of hotel, residential, timeshare, and other lodging properties under a portfolio of compelling brands at different price and service points.",
+      "sources": [
+        {
+          "title": "MARRIOTT INTERNATIONAL INC /MD/ Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1048286/000104828626000007/mar-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001050446": {
+      "name": "Strategy Inc",
+      "tickers": [
+        "MSTR",
+        "STRC",
+        "STRD",
+        "STRF",
+        "STRK"
+      ],
+      "classification": "mixed",
+      "category": "bitcoin_holding",
+      "reason": "Holds bitcoin, partly bought with debt; also sells software",
+      "quote": "Business Our Company Strategy is the world's first and largest Bitcoin Treasury Company.",
+      "sources": [
+        {
+          "title": "Strategy Inc Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000020/mstr-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001051470": {
+      "name": "CROWN CASTLE INC.",
+      "tickers": [
+        "CCI"
+      ],
+      "classification": "permitted",
+      "category": "property",
+      "reason": "Owns and rents out property: towers, data centres, warehouses, homes, shops or medical buildings",
+      "quote": "We believe our towers provide an efficient and cost-effective solution to our wireless tenants' growing infrastructure needs.",
+      "sources": [
+        {
+          "title": "CROWN CASTLE INC. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1051470/000105147026000016/cci-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001053507": {
+      "name": "AMERICAN TOWER CORP /MA/",
+      "tickers": [
+        "AMT"
+      ],
+      "classification": "permitted",
+      "category": "property",
+      "reason": "Owns and rents out property: towers, data centres, warehouses, homes, shops or medical buildings",
+      "quote": "Our primary business is the leasing of space on communications sites to wireless service providers, radio and television broadcast companies, wireless data providers, government agencies and municipalities and tenants in a number of other industries.",
+      "sources": [
+        {
+          "title": "AMERICAN TOWER CORP /MA/ Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1053507/000105350726000035/amt-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001059556": {
+      "name": "MOODYS CORP /DE/",
+      "tickers": [
+        "MCO"
+      ],
+      "classification": "prohibited",
+      "category": "exchange_or_data",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Exchange, clearing or credit-rating business serving conventional finance",
+      "quote": "There is price competition in the credit rating, research, and credit risk management segments, as well as in the segment for research, business intelligence and analytical services offered by MA.",
+      "sources": [
+        {
+          "title": "MOODYS CORP /DE/ Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1059556/000162828026009136/mco-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001061736": {
+      "name": "MEXICAN ECONOMIC DEVELOPMENT INC",
+      "tickers": [
+        "FMX"
+      ],
+      "classification": "mixed",
+      "category": "soft_drinks_and_shops",
+      "reason": "Bottles soft drinks and runs convenience stores that sell beer",
+      "quote": "Proximity Americas Division Products sales Operates the largest chain of small-format stores in Mexico and Latin America including as some of its principal products as beers, cigarettes, sodas, other beverages and snacks.",
+      "sources": [
+        {
+          "title": "MEXICAN ECONOMIC DEVELOPMENT INC Form 20-F for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1061736/000162828026027231/fmx-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001063761": {
+      "name": "SIMON PROPERTY GROUP INC.",
+      "tickers": [
+        "SPG",
+        "SPG-PJ"
+      ],
+      "classification": "permitted",
+      "category": "property",
+      "reason": "Owns and rents out property: towers, data centres, warehouses, homes, shops or medical buildings",
+      "quote": "We own, develop and manage premier shopping, dining, entertainment and mixed-use destinations, which consist primarily of malls, Premium Outlets ® , and The Mills ® .",
+      "sources": [
+        {
+          "title": "SIMON PROPERTY GROUP INC. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1063761/000110465926019419/spg-20251231x10k.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001071739": {
+      "name": "CENTENE CORP",
+      "tickers": [
+        "CNC"
+      ],
+      "classification": "prohibited",
+      "category": "health_insurance",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Most of its revenue is health-insurance premiums",
+      "quote": "As the nation's largest managed care company focused on underserved populations, Centene is committed to helping people live healthier lives.",
+      "sources": [
+        {
+          "title": "CENTENE CORP Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173926000049/cnc-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001091667": {
+      "name": "CHARTER COMMUNICATIONS, INC. /MO/",
+      "tickers": [
+        "CHTR",
+        "CHTRP"
+      ],
+      "classification": "mixed",
+      "category": "media",
+      "reason": "Internet, phone and cable television",
+      "quote": "We are a leading broadband connectivity company with services available to 58 million homes and small to large businesses across 41 states through our Spectrum ® brand.",
+      "sources": [
+        {
+          "title": "CHARTER COMMUNICATIONS, INC. /MO/ Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1091667/000109166726000017/chtr-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001101239": {
+      "name": "EQUINIX INC",
+      "tickers": [
+        "EQIX"
+      ],
+      "classification": "permitted",
+      "category": "property",
+      "reason": "Owns and rents out property: towers, data centres, warehouses, homes, shops or medical buildings",
+      "quote": "We provide each company with access to a choice of business partners and solutions based on their colocation, interconnection and managed IT service needs, and we delivered 99.9999%+ operational uptime across our global data centers during the year ended December 31, 2025.",
+      "sources": [
+        {
+          "title": "EQUINIX INC Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1101239/000110123926000032/eqix-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001113169": {
+      "name": "PRICE T ROWE GROUP INC",
+      "tickers": [
+        "TROW"
+      ],
+      "classification": "prohibited",
+      "category": "asset_management",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Manages conventional funds, including credit",
+      "quote": "we provide investment solutions and a broad range of equity, fixed income, multi-asset, and alternatives capabilities to individuals, advisors, institutions, and retirement plan sponsors.",
+      "sources": [
+        {
+          "title": "PRICE T ROWE GROUP INC Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1113169/000162828026008002/trow-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001120193": {
+      "name": "NASDAQ, INC.",
+      "tickers": [
+        "NDAQ"
+      ],
+      "classification": "prohibited",
+      "category": "exchange_or_data",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Exchange, clearing or credit-rating business serving conventional finance",
+      "quote": "5 Market Services Our Market Services segment includes our equity derivative trading and clearing, cash equity trading, fixed income, currency and commodities trading.",
+      "sources": [
+        {
+          "title": "NASDAQ, INC. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1120193/000162828026007703/ndaq-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001140536": {
+      "name": "WILLIS TOWERS WATSON PLC",
+      "tickers": [
+        "WTW"
+      ],
+      "classification": "prohibited",
+      "category": "insurance_broker",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Earns commissions on conventional insurance",
+      "quote": "Our aerospace business provides insurance broking, risk management services, contractual and technical advisory expertise to aerospace clients globally, including the world’s leading airlines, aircraft manufacturers, air cargo handlers and other airport and general aviation companies.",
+      "sources": [
+        {
+          "title": "WILLIS TOWERS WATSON PLC Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1140536/000119312526069307/wtw-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001156039": {
+      "name": "Elevance Health, Inc.",
+      "tickers": [
+        "ELV"
+      ],
+      "classification": "prohibited",
+      "category": "health_insurance",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Most of its revenue is health-insurance premiums",
+      "quote": "Seasonality Within our Health Benefits segment, premium revenues for our commercial business are generally not seasonal, and our benefit costs rise as members satisfy their deductibles and out-of-pocket maximums over the course of the year.",
+      "sources": [
+        {
+          "title": "Elevance Health, Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000013/elv-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001156375": {
+      "name": "CME GROUP INC.",
+      "tickers": [
+        "CME"
+      ],
+      "classification": "prohibited",
+      "category": "exchange_or_data",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Exchange, clearing or credit-rating business serving conventional finance",
+      "quote": "We offer exchange-traded futures and options contracts as well as cleared-only interest rate swap contracts and event contracts.",
+      "sources": [
+        {
+          "title": "CME GROUP INC. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1156375/000115637526000009/cme-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001163653": {
+      "name": "NOMURA HOLDINGS INC",
+      "tickers": [
+        "NMR",
+        "NRSCF"
+      ],
+      "classification": "prohibited",
+      "category": "brokerage_banking",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Broker or investment bank earning interest on margin loans and deposits",
+      "quote": "Short-term secured margin loans include margin loans provided to clients in connection with securities brokerage activities provided by Nomura’s Wealth Management Division.",
+      "sources": [
+        {
+          "title": "NOMURA HOLDINGS INC Form 20-F for the year ended 2026-03-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1163653/000119312526277134/d116282d20f.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001166691": {
+      "name": "COMCAST CORP",
+      "tickers": [
+        "CCZ",
+        "CMCSA"
+      ],
+      "classification": "mixed",
+      "category": "media",
+      "reason": "Film, television, music or live events",
+      "quote": "Note 2: Segment Information We are a global media and technology company with five segments: Residential Connectivity & Platforms, Business Services Connectivity, Media, Studios and Theme Parks.",
+      "sources": [
+        {
+          "title": "COMCAST CORP Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1166691/000162828026004994/cmcsa-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001176948": {
+      "name": "Ares Management Corp",
+      "tickers": [
+        "ARES",
+        "ARES-PB"
+      ],
+      "classification": "prohibited",
+      "category": "asset_management",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Manages conventional funds, including credit",
+      "quote": "The Credit Group provides solutions for investors seeking to access a wide range of credit assets, including liquid credit, alternative credit and direct lending products.",
+      "sources": [
+        {
+          "title": "Ares Management Corp Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1176948/000162828026011413/ares-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001289490": {
+      "name": "Extra Space Storage Inc.",
+      "tickers": [
+        "EXR"
+      ],
+      "classification": "permitted",
+      "category": "property",
+      "reason": "Owns and rents out property: towers, data centres, warehouses, homes, shops or medical buildings",
+      "quote": "OVERVIEW 22 We are a fully integrated, self-administered and self-managed REIT that owns, operates, manages, acquires, develops and redevelops self-storage properties (“stores”) and provides lending to owners of stores located throughout the United States.",
+      "sources": [
+        {
+          "title": "Extra Space Storage Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1289490/000128949026000011/exr-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001297996": {
+      "name": "DIGITAL REALTY TRUST, INC.",
+      "tickers": [
+        "DLR",
+        "DLR-PJ",
+        "DLR-PK",
+        "DLR-PL"
+      ],
+      "classification": "permitted",
+      "category": "property",
+      "reason": "Owns and rents out property: towers, data centres, warehouses, homes, shops or medical buildings",
+      "quote": "is a leading global provider of data center, colocation and interconnection solutions for customers across a variety of industry verticals.",
+      "sources": [
+        {
+          "title": "DIGITAL REALTY TRUST, INC. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1297996/000110465926015365/dlr-20251231x10k.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001300514": {
+      "name": "LAS VEGAS SANDS CORP",
+      "tickers": [
+        "LVS"
+      ],
+      "classification": "prohibited",
+      "category": "gambling",
+      "clause": "§2/1",
+      "reason": "Runs casinos",
+      "quote": "After allocation to the other revenue types for products and services provided to patrons as part of a wagering contract, the residual amount is recorded to casino revenue as soon as the wager is settled.",
+      "sources": [
+        {
+          "title": "LAS VEGAS SANDS CORP Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1300514/000130051426000013/lvs-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001319161": {
+      "name": "Warner Music Group Corp.",
+      "tickers": [
+        "WMG"
+      ],
+      "classification": "mixed",
+      "category": "media",
+      "reason": "Film, television, music or live events",
+      "quote": "We adapted to streaming faster than other major music entertainment companies and, in 2016, were the first such company to report that streaming was the largest source of our recorded music revenue.",
+      "sources": [
+        {
+          "title": "Warner Music Group Corp. Form 10-K for the year ended 2026-09-30",
+          "url": "https://www.sec.gov/Archives/edgar/data/1319161/000131916126000042/wmg-20260930.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001335258": {
+      "name": "Live Nation Entertainment, Inc.",
+      "tickers": [
+        "LYV"
+      ],
+      "classification": "mixed",
+      "category": "media",
+      "reason": "Film, television, music or live events",
+      "quote": "Our Company We believe that we are the largest live entertainment company in the world, connecting over 805 million fans across all of our concerts and ticketing platforms in 55 countries during 2025.",
+      "sources": [
+        {
+          "title": "Live Nation Entertainment, Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1335258/000133525826000009/lyv-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001374310": {
+      "name": "Cboe Global Markets, Inc.",
+      "tickers": [
+        "CBOE"
+      ],
+      "classification": "prohibited",
+      "category": "exchange_or_data",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Exchange, clearing or credit-rating business serving conventional finance",
+      "quote": "The key sources of these revenues are proprietary products, including our flagship products SPX options and VIX options and futures, our derivatives markets, and U.S.",
+      "sources": [
+        {
+          "title": "Cboe Global Markets, Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1374310/000162828026010013/cboe-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001381197": {
+      "name": "Interactive Brokers Group, Inc.",
+      "tickers": [
+        "IBKR"
+      ],
+      "classification": "prohibited",
+      "category": "brokerage_banking",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Broker or investment bank earning interest on margin loans and deposits",
+      "quote": "We continue to offer among the lowest rates in the industry on margin lending, and we believe our low rates are an important feature that attracts customers to our platform.",
+      "sources": [
+        {
+          "title": "Interactive Brokers Group, Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1381197/000138119726000062/ibkr-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001393311": {
+      "name": "Public Storage",
+      "tickers": [
+        "PSA",
+        "PSA-PF",
+        "PSA-PG",
+        "PSA-PH",
+        "PSA-PI",
+        "PSA-PJ",
+        "PSA-PK",
+        "PSA-PL",
+        "PSA-PM",
+        "PSA-PN",
+        "PSA-PO",
+        "PSA-PP",
+        "PSA-PQ",
+        "PSA-PR",
+        "PSA-PS",
+        "PSA-PT",
+        "PSA-PU"
+      ],
+      "classification": "permitted",
+      "category": "property",
+      "reason": "Owns and rents out property: towers, data centres, warehouses, homes, shops or medical buildings",
+      "quote": "Overview Our self-storage operations generate most of our net income, and our earnings growth is impacted by the levels of organic growth within our Same Store Facilities (as defined below) as well as within our Acquired Facilities and Newly Developed and Expanded Facilities (both as defined below).",
+      "sources": [
+        {
+          "title": "Public Storage Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1393311/000162828026007696/psa-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001393818": {
+      "name": "Blackstone Inc.",
+      "tickers": [
+        "BX"
+      ],
+      "classification": "prohibited",
+      "category": "asset_management",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Manages conventional funds, including credit",
+      "quote": "Blackstone is the world’s largest alternative asset manager. We seek to deliver compelling returns for institutional and individual investors by strengthening the companies and assets in which we invest.",
+      "sources": [
+        {
+          "title": "Blackstone Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1393818/000119312526082531/d48618d10k.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001397911": {
+      "name": "LPL Financial Holdings Inc.",
+      "tickers": [
+        "LPLA"
+      ],
+      "classification": "prohibited",
+      "category": "brokerage_banking",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Broker or investment bank earning interest on margin loans and deposits",
+      "quote": "Our Financial Model Our overall financial performance is a function of the following: • Our revenue stems from diverse sources, including advisor-generated advisory fees and commission revenue, as well as other asset-based fees from product sponsors, recordkeeping, networking services, client cash balances, service and fee revenue, transaction revenue and revenue for other ancillary services that we provide.",
+      "sources": [
+        {
+          "title": "LPL Financial Holdings Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1397911/000162828026010705/lpla-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001404912": {
+      "name": "KKR & Co. Inc.",
+      "tickers": [
+        "KKR",
+        "KKR-PD",
+        "KKRS",
+        "KKRT"
+      ],
+      "classification": "prohibited",
+      "category": "asset_management",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Manages conventional funds, including credit",
+      "quote": "BUSINESS Overview KKR is a leading global investment firm that offers alternative asset management as well as capital markets and insurance solutions.",
+      "sources": [
+        {
+          "title": "KKR & Co. Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1404912/000140491226000007/kkr-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001408198": {
+      "name": "MSCI Inc.",
+      "tickers": [
+        "MSCI"
+      ],
+      "classification": "prohibited",
+      "category": "exchange_or_data",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Exchange, clearing or credit-rating business serving conventional finance",
+      "quote": "design and manage indexed financial products such as exchange-traded funds (“ETFs”); and prepare regulatory and client reports.",
+      "sources": [
+        {
+          "title": "MSCI Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1408198/000140819826000011/msci-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001418135": {
+      "name": "Keurig Dr Pepper Inc.",
+      "tickers": [
+        "KDP"
+      ],
+      "classification": "mixed",
+      "category": "soft_drinks",
+      "reason": "Soft drinks and coffee; the filing names alcohol as an ingredient of some products",
+      "quote": "OUR COMPANY Keurig Dr Pepper Inc. is a leading beverage company in North America that manufactures, markets, distributes, and sells hot and cold beverages and single serve brewing systems.",
+      "sources": [
+        {
+          "title": "Keurig Dr Pepper Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1418135/000141813526000016/kdp-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001423689": {
+      "name": "AGNC Investment Corp.",
+      "tickers": [
+        "AGNC",
+        "AGNCL",
+        "AGNCM",
+        "AGNCN",
+        "AGNCO",
+        "AGNCP",
+        "AGNCZ"
+      ],
+      "classification": "prohibited",
+      "category": "mortgage_lending",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Its income is interest on mortgage securities",
+      "quote": "We invest primarily in Agency residential mortgage-backed securities (\"Agency RMBS\") on a leveraged basis.",
+      "sources": [
+        {
+          "title": "AGNC Investment Corp. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1423689/000142368926000043/agnc-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001483994": {
+      "name": "H World Group Ltd",
+      "tickers": [
+        "HTHT",
+        "HWLDF"
+      ],
+      "classification": "mixed",
+      "category": "hotel",
+      "reason": "Hotels; serve alcohol, and some have casinos",
+      "quote": "We are a leading, fast-growing multi-brand hotel group with international operations.",
+      "sources": [
+        {
+          "title": "H World Group Ltd Form 20-F for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1483994/000110465926048058/htht-20251231x20f.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001560385": {
+      "name": "Liberty Media Corp",
+      "tickers": [
+        "FWONA",
+        "FWONB",
+        "FWONK"
+      ],
+      "classification": "mixed",
+      "category": "media",
+      "reason": "Film, television, music or live events",
+      "quote": "General Development of Business Liberty Media Corporation (“Liberty”, the “Company”, “we”, “us” and “our”), through its subsidiaries, is primarily engaged in the motorsport and live entertainment industries with events held worldwide and operations primarily headquartered in the United Kingdom (“U.K.”) and Spain.",
+      "sources": [
+        {
+          "title": "Liberty Media Corp Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1560385/000110465926020653/lmca-20251231x10k.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001565025": {
+      "name": "AMBEV S.A.",
+      "tickers": [
+        "ABEV"
+      ],
+      "classification": "prohibited",
+      "category": "alcohol",
+      "clause": "§2/1",
+      "reason": "Makes alcoholic drinks",
+      "quote": "According to our estimates, in 2025 we were the market leader of the Brazilian market in terms of beer sales volumes, mainly through our three major families of brands: Skol , Brahma and Antarctica .",
+      "sources": [
+        {
+          "title": "AMBEV S.A. Form 20-F for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1565025/000129281426000640/abevform20f_2025.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001571949": {
+      "name": "Intercontinental Exchange, Inc.",
+      "tickers": [
+        "ICE"
+      ],
+      "classification": "prohibited",
+      "category": "exchange_or_data",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Exchange, clearing or credit-rating business serving conventional finance",
+      "quote": "Our Mortgage Technology segment generated revenues of $2.1 billion in 2025 and accounted for 21% of our consolidated revenues, less transaction-based expenses.",
+      "sources": [
+        {
+          "title": "Intercontinental Exchange, Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1571949/000157194926000004/ice-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001585689": {
+      "name": "Hilton Worldwide Holdings Inc.",
+      "tickers": [
+        "HLT"
+      ],
+      "classification": "mixed",
+      "category": "hotel",
+      "reason": "Hotels; serve alcohol, and some have casinos",
+      "quote": "We also manage hotels with casino gaming operations as part of or adjacent to the hotels, which are typically managed and operated by third parties.",
+      "sources": [
+        {
+          "title": "Hilton Worldwide Holdings Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1585689/000158568926000007/hlt-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001591588": {
+      "name": "Gold.com, Inc.",
+      "tickers": [
+        "GOLD"
+      ],
+      "classification": "mixed",
+      "category": "metals_and_lending",
+      "reason": "Trades precious metals and also lends against them at interest",
+      "quote": "Secured Lending The Company operates its Secured Lending segment through its wholly-owned subsidiary, Collateral Finance Corporation, LLC, including its wholly-owned subsidiary, CFC Alternative Investments (“CAI”) (collectively “CFC”).",
+      "sources": [
+        {
+          "title": "Gold.com, Inc. Form 10-K for the year ended 2026-06-30",
+          "url": "https://www.sec.gov/Archives/edgar/data/1591588/000119312526386799/gold-20260630.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001601712": {
+      "name": "Synchrony Financial",
+      "tickers": [
+        "SYF",
+        "SYF-PA",
+        "SYF-PB"
+      ],
+      "classification": "prohibited",
+      "category": "consumer_lending",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Lends to consumers at interest",
+      "quote": "Substantially all of our revenue is generated from the credit products we provide to customers of our partners pursuant to program agreements we enter into with our partners.",
+      "sources": [
+        {
+          "title": "Synchrony Financial Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1601712/000160171226000006/syf-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001618673": {
+      "name": "Performance Food Group Co",
+      "tickers": [
+        "PFGC"
+      ],
+      "classification": "mixed",
+      "category": "food_distribution",
+      "reason": "Delivers food to restaurants; sells pork, and some alcohol or tobacco",
+      "quote": "We also sell disposables, cleaning and kitchen supplies, and related products used by our customers, as well as cigarettes and alternative nicotine products.",
+      "sources": [
+        {
+          "title": "Performance Food Group Co Form 10-K for the year ended 2026-06-27",
+          "url": "https://www.sec.gov/Archives/edgar/data/1618673/000119312526346886/pfgc-20260627.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001618756": {
+      "name": "Restaurant Brands International Inc.",
+      "tickers": [
+        "QSR"
+      ],
+      "classification": "mixed",
+      "category": "restaurant",
+      "reason": "Restaurants; may serve alcohol or pork",
+      "sources": [
+        {
+          "title": "Restaurant Brands International Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1618756/000161875626000017/qsr-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001633917": {
+      "name": "PayPal Holdings, Inc.",
+      "tickers": [
+        "PYPL"
+      ],
+      "classification": "prohibited",
+      "category": "payments_and_lending",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Card and online payments, and loans to consumers and merchants at interest",
+      "quote": "consumer loans originated under our revolving credit products (PayPal Credit) and our installment credit products (which we also refer to as our buy now, pay later (“BNPL”) products), and merchant receivables originated under our PayPal Working Capital (“PPWC”) product and PayPal Business Loan (“PPBL”) product.",
+      "sources": [
+        {
+          "title": "PayPal Holdings, Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1633917/000163391726000024/pypl-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001639920": {
+      "name": "Spotify Technology S.A.",
+      "tickers": [
+        "SPOT"
+      ],
+      "classification": "mixed",
+      "category": "media",
+      "reason": "Film, television, music or live events",
+      "quote": "The principal activity of the Company and its subsidiaries (collectively, the “Group,” “we,” “us,” or “our”) is audio streaming.",
+      "sources": [
+        {
+          "title": "Spotify Technology S.A. Form 20-F for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001665918": {
+      "name": "US Foods Holding Corp.",
+      "tickers": [
+        "USFD"
+      ],
+      "classification": "mixed",
+      "category": "food_distribution",
+      "reason": "Delivers food to restaurants; sells pork, and some alcohol or tobacco",
+      "quote": "Fiscal Years 2025 2024 2023 (in millions) Meats and seafood $ 13,974 $ 12,930 $ 11,953 Dry grocery products 6,685 6,624 6,407 Refrigerated and frozen grocery products 6,635 6,423 6,053 Dairy 4,214 4,036 3,727 Equipment, disposables and supplies 3,631 3,567 3,571 Beverage products 2,338 2,161 1,971 Produce 1,947 2,136 1,915 Total Net sales $ 39,424 $ 37,877 $ 35,597 We have registered the trademarks US Foods ® , Food ",
+      "sources": [
+        {
+          "title": "US Foods Holding Corp. Form 10-K for the year ended 2025-12-27",
+          "url": "https://www.sec.gov/Archives/edgar/data/1665918/000166591826000008/usfd-20251227.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001673358": {
+      "name": "Yum China Holdings, Inc.",
+      "tickers": [
+        "YUMC"
+      ],
+      "classification": "mixed",
+      "category": "restaurant",
+      "reason": "Restaurants; may serve alcohol or pork",
+      "quote": "Our growing restaurant network consists of our flagship KFC and Pizza Hut brands, as well as emerging brands such as Lavazza, Huang Ji Huang, Little Sheep and Taco Bell.",
+      "sources": [
+        {
+          "title": "Yum China Holdings, Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1673358/000119312526082824/yumc-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001679788": {
+      "name": "Coinbase Global, Inc.",
+      "tickers": [
+        "COIN"
+      ],
+      "classification": "prohibited",
+      "category": "exchange_or_data",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Exchange, clearing or credit-rating business serving conventional finance",
+      "quote": "We originate secured commercial loans in certain states in the United States.",
+      "sources": [
+        {
+          "title": "Coinbase Global, Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001691493": {
+      "name": "Nu Holdings Ltd.",
+      "tickers": [
+        "NU"
+      ],
+      "classification": "prohibited",
+      "category": "consumer_lending",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Lends to consumers at interest",
+      "quote": "Part of our total revenue consists of interest income on credit card receivables (revolving and refinanced credit card balances) and loans, which is calculated using the effective interest method, which allocates basic interest rate and direct and incremental fees and costs over the expected lives of the assets.",
+      "sources": [
+        {
+          "title": "Nu Holdings Ltd. Form 20-F for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1691493/000129281426002166/nuform20f_2025.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001705696": {
+      "name": "VICI PROPERTIES INC.",
+      "tickers": [
+        "VICI"
+      ],
+      "classification": "prohibited",
+      "category": "gambling_landlord",
+      "clause": "§2/1",
+      "reason": "Most of its properties are casinos let to gambling operators",
+      "quote": "As of December 31, 2025, we own 93 experiential assets across a geographically diverse portfolio consisting of 54 gaming properties and 39 other experiential properties across the United States and Canada, including Caesars Palace Las Vegas, MGM Grand and the Venetian Resort Las Vegas (the “Venetian Resort”).",
+      "sources": [
+        {
+          "title": "VICI PROPERTIES INC. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1705696/000170569626000034/vici-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001739940": {
+      "name": "Cigna Group",
+      "tickers": [
+        "CI"
+      ],
+      "classification": "mixed",
+      "category": "health_insurance_part",
+      "reason": "Health services and pharmacy business that also sells health insurance",
+      "quote": "U.S. Healthcare provides medical plans and other benefits and solutions for insured and self-insured clients as well as for individual and family plan customers.",
+      "sources": [
+        {
+          "title": "Cigna Group Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1739940/000173994026000006/ci-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001744489": {
+      "name": "Walt Disney Co",
+      "tickers": [
+        "DIS"
+      ],
+      "classification": "mixed",
+      "category": "media",
+      "reason": "Film, television, music or live events",
+      "quote": "The Walt Disney Company, together with the subsidiaries through which businesses are conducted (the Company), is a diversified worldwide entertainment company with operations in three segments: Entertainment, Sports and Experiences.",
+      "sources": [
+        {
+          "title": "Walt Disney Co Form 10-K for the year ended 2026-10-03",
+          "url": "https://www.sec.gov/Archives/edgar/data/1744489/000174448926000066/dis-20261003.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001754301": {
+      "name": "Fox Corp",
+      "tickers": [
+        "FOX",
+        "FOXA"
+      ],
+      "classification": "mixed",
+      "category": "media",
+      "reason": "Film, television, music or live events",
+      "quote": "We have long been a leader in news, sports and entertainment programming, and we believe that building on our leading market positions is essential to our success.",
+      "sources": [
+        {
+          "title": "Fox Corp Form 10-K for the year ended 2026-06-30",
+          "url": "https://www.sec.gov/Archives/edgar/data/1754301/000162828026053960/fox-20260630.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001758730": {
+      "name": "Tradeweb Markets Inc.",
+      "tickers": [
+        "TW"
+      ],
+      "classification": "prohibited",
+      "category": "exchange_or_data",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Exchange, clearing or credit-rating business serving conventional finance",
+      "quote": "credit remains one of our biggest areas of focus and we believe we are well positioned across our client channels, with a long runway for growth and ample opportunity to innovate alongside our clients.",
+      "sources": [
+        {
+          "title": "Tradeweb Markets Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1758730/000175873026000015/tw-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001783879": {
+      "name": "Robinhood Markets, Inc.",
+      "tickers": [
+        "HOOD"
+      ],
+      "classification": "prohibited",
+      "category": "brokerage_banking",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Broker or investment bank earning interest on margin loans and deposits",
+      "quote": "Net Interest Revenues Net interest revenues consist of interest revenues less interest expenses.",
+      "sources": [
+        {
+          "title": "Robinhood Markets, Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1783879/000178387926000023/hood-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001791942": {
+      "name": "JBS N.V.",
+      "tickers": [
+        "JBS"
+      ],
+      "classification": "mixed",
+      "category": "meat",
+      "reason": "Meat producer with a pork business",
+      "quote": "Our North American beef and pork businesses are indirectly influenced by fluctuations in the prices of feed ingredients since we do not keep or raise our own cattle and we raise only about 25% of our hogs.",
+      "sources": [
+        {
+          "title": "JBS N.V. Form 20-F for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1791942/000121390026034213/ea0282342-20f_jbsnv.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001823945": {
+      "name": "BLUE OWL CAPITAL INC.",
+      "tickers": [
+        "OWL"
+      ],
+      "classification": "prohibited",
+      "category": "asset_management",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Manages conventional funds, including credit",
+      "quote": "Our investment capabilities also span the alternative credit and asset-based finance markets, allowing us to harness the power of our collective insights and provide innovative capital structure solutions for our borrowers and partners.",
+      "sources": [
+        {
+          "title": "BLUE OWL CAPITAL INC. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1823945/000182394526000009/owl-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001858681": {
+      "name": "Apollo Global Management, Inc.",
+      "tickers": [
+        "APO",
+        "APOS"
+      ],
+      "classification": "prohibited",
+      "category": "asset_management",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Manages conventional funds, including credit",
+      "quote": "Our Businesses Asset Management Our Asset Management segment focuses on credit and equity investing strategies.",
+      "sources": [
+        {
+          "title": "Apollo Global Management, Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1858681/000185868126000013/apo-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001880661": {
+      "name": "TPG Inc.",
+      "tickers": [
+        "TPG",
+        "TPGXL"
+      ],
+      "classification": "prohibited",
+      "category": "asset_management",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Manages conventional funds, including credit",
+      "quote": "Organization TPG Inc., along with its consolidated subsidiaries (collectively “TPG,” or the “Company”) is a leading global alternative asset manager on behalf of third-party investors under the “TPG” brand name.",
+      "sources": [
+        {
+          "title": "TPG Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1880661/000188066126000011/tpg-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001937926": {
+      "name": "Brookfield Asset Management Ltd.",
+      "tickers": [
+        "BAM"
+      ],
+      "classification": "prohibited",
+      "category": "asset_management",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Manages conventional funds, including credit",
+      "quote": "• We seek to provide flexible, specialized capital solutions to borrowers and deliver attractive risk-adjusted returns to our clients across a range of debt strategies, focusing on private credit and direct lending in areas in which we possess differentiated investment and operational capabilities.",
+      "sources": [
+        {
+          "title": "Brookfield Asset Management Ltd. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1937926/000162828026013098/bam-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0001973266": {
+      "name": "TKO Group Holdings, Inc.",
+      "tickers": [
+        "TKO"
+      ],
+      "classification": "mixed",
+      "category": "media",
+      "reason": "Film, television, music or live events",
+      "quote": "We combine premier intellectual property ownership (UFC, WWE, PBR) with extensive capabilities in media rights distribution (IMG) and premium hospitality experiences (On Location), allowing us to maximize value across our assets and provide premier services to global rights holders and strategic partners.",
+      "sources": [
+        {
+          "title": "TKO Group Holdings, Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1973266/000119312526071651/tko-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0002012383": {
+      "name": "BlackRock, Inc.",
+      "tickers": [
+        "BLK"
+      ],
+      "classification": "prohibited",
+      "category": "asset_management",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Manages conventional funds, including credit",
+      "quote": "Fixed income represented 25% of long-term AUM and 22% of long-term base fees and securities lending revenue for 2025. 6 Multi-Asset BlackRock manages a variety of multi-asset funds and bespoke mandates for a diversified client base that leverages the Company's broad investment expertise in global equities, bonds, and private markets, and the Company's extensive risk management capabilities.",
+      "sources": [
+        {
+          "title": "BlackRock, Inc. Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/2012383/000119312526071966/blk-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0002041610": {
+      "name": "Skydance Corp",
+      "tickers": [
+        "SKYD",
+        "SKYD-WT"
+      ],
+      "classification": "mixed",
+      "category": "media",
+      "reason": "Film, television, music or live events",
+      "quote": "Overview We are a global media and entertainment company with a portfolio that includes Paramount Pictures, Paramount Television, CBS, CBS News, CBS Sports, Nickelodeon, MTV, BET, Comedy Central, Showtime, Paramount+, Pluto TV and Skydance Media, LLC’s (“Skydance”) animation, interactive/games and sports divisions.",
+      "sources": [
+        {
+          "title": "Skydance Corp Form 10-K for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/2041610/000204161026000011/psky-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0002134688": {
+      "name": "SYSCO CORP",
+      "tickers": [
+        "SYY"
+      ],
+      "classification": "mixed",
+      "category": "food_distribution",
+      "reason": "Delivers food to restaurants; sells pork, and some alcohol or tobacco",
+      "quote": "A comparison of the sales mix in the principal product categories during the last three years is presented below: Principal product categories 2026 2025 2024 Fresh and frozen meats 20 % 19 % 18 % Canned and dry products 18 18 19 Frozen fruits, vegetables, bakery and other 15 15 15 Dairy products 10 11 10 Poultry 9 10 10 Fresh produce 8 8 9 Paper and disposables 7 7 7 Beverage products 4 4 4 Seafood 4 3 4 Equipment an",
+      "sources": [
+        {
+          "title": "SYSCO CORP Form 10-K for the year ended 2026-06-27",
+          "url": "https://www.sec.gov/Archives/edgar/data/96021/000009602126000033/syy-20260627.htm"
+        }
+      ],
+      "status": "proposed"
+    },
+    "0002161815": {
+      "name": "Brookfield Corp Ltd.",
+      "tickers": [
+        "BN"
+      ],
+      "classification": "prohibited",
+      "category": "asset_management",
+      "clause": "§2/1, §3/4/1",
+      "reason": "Manages conventional funds and owns a conventional insurance business",
+      "sources": [
+        {
+          "title": "Brookfield Corp Ltd. Form 40-F for the year ended 2025-12-31",
+          "url": "https://www.sec.gov/Archives/edgar/data/1001085/000100108526000006/bn-20251231.htm"
+        }
+      ],
+      "status": "proposed"
+    }
+  }
+}

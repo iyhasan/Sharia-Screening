@@ -19,21 +19,28 @@ def screen(profile, financials=FINANCIALS):
 
 # Bug 6b231320: no industry never passes the sector screen.
 
-def test_casino_with_only_its_mixed_sec_sic_is_insufficient_data(provider):
-    unified = provider()
-    result = ScreenEngine(unified).screen("LVS", fail_on_insufficient_data=False)
+MIXED = {"industry": "Hotels & Motels", "sic_code": "7011"}
+
+
+def test_a_mixed_sic_alone_is_insufficient_data():
+    result = screen(MIXED)
     assert result.status == "insufficient_data"
     assert result.reason_codes == ["industry_unknown"]
     assert result.missing_inputs == ["industry"]
     assert result.citations == ["AAOIFI §2/1, §3/4/1"]
-    assert [(m["key"], m["classification"], m["from"]) for m in result.industry_matches] == [
-        ("7011", "mixed", "SEC submissions (sic, sicDescription)")
+
+
+def test_casino_behind_a_mixed_sic_is_excluded_by_its_annual_report(provider):
+    result = ScreenEngine(provider()).screen("LVS", fail_on_insufficient_data=False)
+    assert result.status == "non_compliant"
+    assert [(m["source"], m["key"], m["classification"]) for m in result.industry_matches] == [
+        ("sic", "7011", "mixed"), ("company_review", "0001300514", "prohibited"),
     ]
 
 
-def test_unknown_industry_raises_when_failing_on_insufficient_data(provider):
-    with pytest.raises(UpstreamDataError, match="Industry of LVS is unknown") as exc:
-        ScreenEngine(provider()).screen("LVS")
+def test_unknown_industry_raises_when_failing_on_insufficient_data():
+    with pytest.raises(UpstreamDataError, match="Industry of TEST is unknown") as exc:
+        ScreenEngine(local(MIXED)).screen("TEST")
     assert exc.value.missing_inputs == ["industry"]
 
 

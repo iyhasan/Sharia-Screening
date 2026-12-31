@@ -10,6 +10,7 @@ from sharia_screener.models import CompanyProfile
 
 TABLE_PATH = Path(__file__).parent / "data" / "industry_classification.json"
 EXCLUSIONS_PATH = Path(__file__).parent / "data" / "excluded_companies.json"
+COMPANIES_PATH = Path(__file__).parent / "data" / "company_industries.json"
 
 
 def _normalize(label: str) -> str:
@@ -128,12 +129,43 @@ def excluded_company(profile: CompanyProfile, companies: dict | None = None) -> 
     return matches
 
 
+def company_review(profile: CompanyProfile, companies: dict | None = None) -> list[dict]:
+    """What the company's own annual report says it does, where someone has read it.
+
+    A prohibited entry matches by CIK or ticker, like the exclusion list. Any other
+    entry needs the CIK: a reused ticker must not hand one company another's clearance."""
+    companies = load_exclusions(COMPANIES_PATH) if companies is None else companies
+    cik = (profile.cik or "").strip().lstrip("0")
+    for key, entry in companies.items():
+        by_cik = bool(cik) and cik == key.lstrip("0")
+        by_ticker = entry["classification"] == "prohibited" and profile.ticker.upper() in entry["tickers"]
+        if by_cik or by_ticker:
+            match = {"source": "company_review", "key": key, "title": entry["name"]}
+            match.update({k: v for k, v in entry.items() if k not in ("name", "tickers")})
+            match["from"] = "company_industries.json by " + ("CIK" if by_cik else "ticker")
+            return [match]
+    return []
+
+
+def needs_revenue_check(matches: list[dict]) -> bool:
+    """A mixed industry, unless the company's own approved entry says it is not mixed."""
+    if any(m["source"] == "company_review" and m["status"] == "approved" for m in matches):
+        matches = [m for m in matches if m["source"] == "company_review"]
+    return any(m["classification"] == "mixed" for m in matches)
+
+
 def industry_unknown(matches: list[dict]) -> str:
     """Why the matches do not identify the company's industry, or "" if they do.
 
     Owner ruling 2026-12-17: a stock with no industry never passes the sector screen.
     A mixed SIC code alone is not an industry either: SIC 7011 covers hotels and
-    casino resorts alike, and only a finer label (Yahoo) can tell them apart."""
+    casino resorts alike, and only the company's own report can tell them apart. A
+    reading of that report counts once the owner has approved it."""
+    review = [m for m in matches if m["source"] == "company_review"]
+    if review:
+        if review[0]["status"] == "approved":
+            return ""
+        return "its annual report has been read, but the owner has not approved the reading"
     known = [m for m in matches if m["classification"] != "unmapped"]
     if not known:
         if matches and matches[0]["source"] == "none":
@@ -150,6 +182,8 @@ def describe(match: dict) -> str:
         label = f"SIC {match['key']} {label}".strip()
     elif match["source"] == "company_list":
         label = f"Excluded company {label} (CIK {match['key'].lstrip('0')}): {match['reason']}"
+    elif match["source"] == "company_review":
+        label = f"Annual report of {label} (CIK {match['key'].lstrip('0')}): {match['reason']}"
     text = f"{label} -> {match['classification']}"
     if match.get("clause"):
         text += f" ({match['clause']})"
