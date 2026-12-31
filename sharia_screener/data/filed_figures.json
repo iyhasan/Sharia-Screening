@@ -65,6 +65,33 @@
         }
       }
     },
+    "0000740260": {
+      "name": "Ventas, Inc.",
+      "figures": {
+        "property": {
+          "add": [{"concept": "vtr:NetRealEstateProperty"}],
+          "subtract": [{"concept": "us-gaap:FiniteLivedIntangibleAssetsGross"}, {"concept": "us-gaap:OperatingLeaseRightOfUseAsset"}],
+          "checks": [
+            {
+              "total": {"concept": "vtr:NetRealEstateProperty"},
+              "add": [{"concept": "vtr:RealEstateInvestmentsGross"}],
+              "subtract": [{"concept": "vtr:AccumulatedDepreciationAndAmortization"}]
+            },
+            {
+              "total": {"concept": "vtr:RealEstateInvestmentsGross"},
+              "add": [
+                {"concept": "us-gaap:LandAndLandImprovements"}, {"concept": "us-gaap:InvestmentBuildingAndBuildingImprovements"},
+                {"concept": "us-gaap:ConstructionInProgressGross"}, {"concept": "us-gaap:FiniteLivedIntangibleAssetsGross"},
+                {"concept": "us-gaap:OperatingLeaseRightOfUseAsset"}
+              ]
+            }
+          ],
+          "accession": "0000740260-26-000030",
+          "source": "balance-sheet line 'Net real estate property' less two parts it holds: acquired lease intangibles, which are not physical and are taken out before their amortization, so the figure is slightly low, and operating lease assets, which are counted on their own",
+          "checked": "2026-12-30"
+        }
+      }
+    },
     "0000093410": {
       "name": "Chevron Corporation",
       "figures": {

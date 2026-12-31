@@ -39,8 +39,8 @@ or tracker record they implement. Results carry `methodology_version`.
 ### Methodology
 
 - Figures companyfacts leaves out are read from the filing of the same date or period
-  (`sharia_screener/data/filed_figures.json`, cited by hand): property for GE, GEV, AEP and
-  URI, cash for CVX and TGT, interest income for CVX, and interest upper bounds for CMI,
+  (`sharia_screener/data/filed_figures.json`, cited by hand): property for GE, GEV, AEP, URI
+  and VTR, cash for CVX and TGT, interest income for CVX, and interest upper bounds for CMI,
   MPWR and MSFT. `InterestAndOtherIncome` is interest income when the filer shows it as
   "Interest income" alone (IDXX, FAST).
 

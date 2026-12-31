@@ -115,8 +115,9 @@ Whether a `lower_bound` (or `complete` in the sense above) may support a complia
 | GE, GEV | the property line less the operating‑lease ROU it holds (= `PropertyPlantAndEquipmentGross` less accumulated depreciation) |
 | AEP | the parent's total property, plant and equipment, net |
 | URI | rental equipment, net + property and equipment, net (two lines, one tag, split by asset type) |
+| VTR | net real estate property less acquired lease intangibles (not physical) and less the operating leases it holds |
 
-Gross PP&E less accumulated depreciation is not used as a general rule: of 3,087 filers at 2025‑12‑31 that also tag net PP&E, 87 would come out too high. ABNB's 10‑Q gives no property figure at all, so it stays unknown. VTR's property is on its own line `vtr:NetRealEstateProperty` (which also holds lease intangibles and operating leases) and is left unread on purpose: its debt is $12,437m under `DebtLongtermAndShorttermCombinedAmount`, which section 4b does not read, so the debt screen sees only its $17m of commercial paper and would pass. Add VTR once that debt is read.
+Gross PP&E less accumulated depreciation is not used as a general rule: of 3,087 filers at 2025‑12‑31 that also tag net PP&E, 87 would come out too high. ABNB's 10‑Q gives no property figure at all, so it stays unknown.
 
 **Rules:**
 - **Property counts the largest reported property tag once, never their sum.** The tags can overlap: Apple's `PropertyPlantAndEquipmentNet` already includes its finance‑lease ROU (also tagged `FinanceLeaseRightOfUseAsset`), while Walmart reports it as a separate line, and companyfacts cannot say which. Taking the largest never double‑counts. When the parts are separate it understates, which can only fail a company, never pass it. Every tag left out is named in `estimation_notes`.
