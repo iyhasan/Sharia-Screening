@@ -9,6 +9,7 @@ from sharia_screener.exceptions import (
     UpstreamDataError,
     ValidationError,
 )
+from sharia_screener.funds import FundResult, screen_fund
 from sharia_screener.models import CompanyProfile, Financials, ScreeningResult
 from sharia_screener.providers.local_json import LocalJsonProvider
 from sharia_screener.providers.unified_provider import UnifiedProvider
@@ -23,6 +24,7 @@ __all__ = [
     "CompanyProfile",
     "ConfigurationError",
     "Financials",
+    "FundResult",
     "LocalJsonProvider",
     "ScreenEngine",
     "ScreeningError",
@@ -30,6 +32,7 @@ __all__ = [
     "UnifiedProvider",
     "UpstreamDataError",
     "ValidationError",
+    "screen_fund",
     "screen_many",
     "screen_ticker",
     "__version__",

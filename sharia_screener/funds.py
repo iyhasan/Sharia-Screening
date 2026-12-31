@@ -158,3 +158,63 @@ def _rule(holdings: list, engine: ScreenEngine, known: Optional[KnownRulings], l
         if row.status == "unknown":
             row.reason = "its screening lacks data"
     return screened
+
+
+def _result(ticker: str, report: FundReport, holdings: list, screened: dict) -> FundResult:
+    def weight(rows) -> Decimal:
+        return sum((r.value for r in rows if r.value is not None), Decimal(0)) / report.net_assets * 100
+
+    def share(amounts) -> Optional[Decimal]:
+        amounts = list(amounts)
+        return None if None in amounts else sum(amounts, Decimal(0)) / report.net_assets * 100
+
+    stocks = [r for r in holdings if r.kind == "stock"]
+    others = [r for r in holdings if r.kind != "stock"]
+    total = weight(holdings)
+    skipped = sum(r.reason.startswith("not screened") for r in stocks)
+    against = _against(report, stocks, others)
+    failed = any(r.status == "non_compliant" for r in stocks)
+    derivatives = [r.notional for r in others if r.kind == "derivative"]
+    notes = [f"Holdings as of {report.report_date}, filed {report.filed}; the fund may have changed since."]
+    if report.final:
+        notes.append("The fund marked this as its final filing.")
+    missing = sum(r.value is None for r in holdings)
+    if missing:
+        notes.append(f"{missing} holdings have no value in the filing, so their weight is in not_in_holdings.")
+    odd = [r.name for r in holdings if r.value is not None and not weights_agree(r)]
+    if odd:
+        notes.append("The filing's percentage disagrees with its value for: " + ", ".join(odd)
+                     + ". Weights here come from the values.")
+    if derivatives:
+        notes.append("A derivative's weight is its gain or loss so far; derivative_notional is what it stands for.")
+    return FundResult(
+        ticker=ticker, name=report.name, cik=report.cik, series_id=report.series_id, report_date=report.report_date,
+        filed=report.filed, filing_url=report.url, net_assets=report.net_assets, holdings_count=len(holdings),
+        stocks={s: weight(r for r in stocks if r.status == s) for s in STATUSES},
+        other_holdings={k: weight(r for r in others if r.kind == k) for k in sorted({r.kind for r in others})},
+        holdings_weight=total, not_in_holdings=100 - total,
+        cash=None if report.cash is None else report.cash / report.net_assets * 100,
+        stocks_not_screened=skipped, fully_compliant=False if failed else (None if against else True),
+        not_shown_compliant=against, on_loan=share(r.on_loan for r in holdings),
+        cash_collateral=weight(r for r in holdings if r.cash_collateral),
+        derivative_notional=share(derivatives),
+        notes=notes, holdings=holdings, rulings=screened,
+    )
+
+
+def _against(report: FundReport, stocks: list, others: list) -> List[str]:
+    against = []
+    unknown = sum(r.status == "unknown" for r in stocks)
+    if unknown:
+        against.append(f"{unknown} stocks are unknown")
+    if others:
+        against.append("it holds things that are not screened: " + ", ".join(sorted({r.kind for r in others})))
+    if any(r.on_loan != 0 for r in stocks + others):
+        against.append("it lends out securities")
+    if report.borrowed != 0:
+        against.append("it borrows" if report.borrowed else "the filing leaves out what it borrows")
+    if report.unnamed_securities != 0:
+        against.append("it does not name all its securities")
+    if not stocks:
+        against.append("it lists no stocks")
+    return against
