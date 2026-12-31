@@ -290,6 +290,24 @@ Until a company files its first 10-K, 10-Q, 20-F or 40-F, SEC's data feed has no
 
 **Open (owner):** whether debt and deposits may be measured against the market cap at the first trading price; whether convertible notes that became shares at the listing still count as debt (they do now, as the balance sheet shows them).
 
+## 9) The lenient rules (`owner_lenient`)
+
+A second set beside the default, for the owner to compare. It is the project's own, not a scholar's, and never the default. Everything else follows `owner_default`.
+
+**Named rights (`tangible_scope=physical_and_named_rights`).** Patents, trademarks, brands, licenses, copyrights and software count as real assets, at book value. The filing's note splits intangible assets by kind (`FiniteLivedIntangibleAssetsByMajorClassAxis` and its indefinite twin), and the words that decide are in `sharia_screener/data/named_rights.json`.
+- Goodwill and customer relationships never count.
+- A kind in doubt ("other", "marketing-related", research in progress, a contract), or no split at all, raises only the highest possible figure (section 6).
+- Kinds that add up to more than their total are not used. Only US 10-K and 10-Q filings are read.
+
+**Either base (`headline_basis=either_may_pass`).** Debt and deposits each pass within 30% of market cap or of total assets. An unknown base never fails a stock, and one known pass is enough.
+
+**Interest income not reported (`undisclosed_interest=high_estimate`).** The estimate is 10% a year on the most cash and investments held at any balance sheet of the period, with every investment line added even where one may hold another. Cash has not paid that much in US dollars this century. It can pass the income check, never fail it. The amount to give away is then the most that can be owed. There is no estimate when:
+- the company also lends (a notes, loans or financing receivable is reported), as loans can earn more;
+- the statements are not in US dollars;
+- what it holds, or its prohibited segment revenue, is not fully known.
+
+**Open (owner):** whether 10% is the right rate; whether kinds in doubt should count.
+
 ---
 
 ### Output Transparency

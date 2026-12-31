@@ -14,6 +14,11 @@ or tracker record they implement. Results carry `methodology_version`.
   them, as the company's own filing publishes them. They count toward the 5% income check as an
   exact figure or a range, for the cited period only. A proposed entry can only fail a stock.
   An approved `mixed` entry without them no longer clears a stock (docs/COMPANY-REVIEWS.md).
+- Profile `owner_lenient`, the project's own looser set beside the default: patents, brands,
+  licenses and software count as real assets (`tangible_scope=physical_and_named_rights`), debt and
+  deposits may pass against market cap or total assets (`headline_basis=either_may_pass`), and
+  interest income a filing does not give is estimated high (`undisclosed_interest=high_estimate`).
+  Defaults do not change (docs/ESTIMATES.md section 9).
 
 ### Changed
 

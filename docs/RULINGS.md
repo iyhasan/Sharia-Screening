@@ -794,6 +794,8 @@ comparators, as above, rather than one global setting.
 | `estimates.stricter_only` | An estimate may be used only where it can only make the verdict stricter | ALBILAD p. 156 (presumption against bank facilities etc.) and ALBILAD 538 lean this way; not stated as such | No (owner ruling 2026-12-23: stay unknown) |
 | `unclear_figures.decide_from_range` | A figure that provably lies within a range is checked at both ends: the worst passing passes, the best failing fails, anything between is unknown | Owner ruling 2026-12-30; no external source | **Yes** |
 | `unclear_figures.stay_unknown` | An unclear figure leaves its check unknown, whatever its range | Owner ruling 2026-12-23 (the default until 2026-12-30) | No |
+| `undisclosed_interest.stay_unknown` | Interest income a filing does not give is unknown, not 0 | Owner ruling 2026-12-17; no external source | **Yes** |
+| `undisclosed_interest.high_estimate` | At most 10% a year on the most cash and investments held; can pass, never fail | Project assumption in the lenient set; no source for the rate | No |
 | `income_period.year_to_date` | With no annual report yet, income is the actual year to date of the latest 10-Q, at least six months, never scaled up | Owner ruling 2026-12-31; RAJHI, SPSH and MSCI read the latest statements of any period | **Yes** |
 | `income_period.annual_only` | Income is unknown until the first annual report | The behaviour until 2026-12-31; SC-MY, ALBILAD and OSAIMI read annual statements only | No |
 | `statements.latest_any_period` | Latest statements of any period, audited or not | RAJHI; SPSH; MSCI | No |

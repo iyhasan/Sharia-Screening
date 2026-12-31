@@ -41,6 +41,10 @@ updated. Agents do not settle these.
   - An approved "partly prohibited" company needs cited sales figures before it can pass. Without
     them Walmart and Amazon would pass with no alcohol, pork or film sales counted. A project
     precaution, not a scholar's ruling.
+- [ ] **Lenient rules, to verify for 0.5.0** (2026-12-31, `owner_lenient`, docs/ESTIMATES.md
+  section 9). The owner: "estimate out of strict, used in lenient", and "I agree with leaving
+  goodwill out but check with scholars first". No source was found that says outright whether
+  patents, software or goodwill count toward the 30% minimum. The default does not change.
 - [x] **Finance leases** (2026-12-31, rule: Interest-bearing debt ratio). They count as debt.
   The owner: "Then we count them", on the advice that KMI counts them, no other source read
   names them, and counting is stricter. An IFRS filer has one kind of lease, so all its lease

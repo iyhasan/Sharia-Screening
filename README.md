@@ -196,7 +196,7 @@ default) is the owner's rulings of 2026-12-17, 2026-12-23, 2026-12-30 and 2026-1
 | `tangible_scope`, `tangible_value` | `physical_only`, `book`; `assets_benefits_rights`†, `market`† |
 | `liquid_assets_maximum` | `no_test`; `msci_70pct`†, `yasaar_50pct`†, `fr_ir_67pct`† |
 | `price_vs_liquid_assets` | `no_test`; `kmi`†, `usmani_hanafi`† |
-| `headline_basis` | `both_must_pass`, `market_cap_only`, `total_assets_only`; `enterprise_value`†, `larger_of_mcap24_total_assets`† |
+| `headline_basis` | `both_must_pass`, `market_cap_only`, `total_assets_only`, `either_may_pass`; `enterprise_value`†, `larger_of_mcap24_total_assets`† |
 | `market_cap_date` | `statement_date`, `provider_current`, `average_24m_daily` (FTSE IdealRatings), `average_36m_month_end` (MSCI M-Series); `average_12m`†, `average_24m`†, `average_36m`† |
 | `limit_comparison` | `inclusive`, `exclusive`, `exclusive_maximums` (KMI), `exclusive_debt_deposits` (FTSE Yasaar). A zero limit always fails any amount. |
 | `statement_age` | `max_18_months` |
@@ -205,6 +205,7 @@ default) is the owner's rulings of 2026-12-17, 2026-12-23, 2026-12-30 and 2026-1
 | `purification_gains` | `none`; `average_interest_pct`† |
 | `purification_share_basis` | `equal_weight`, `normalized` (the other is always reported beside it) |
 | `unclear_figures` | `decide_from_range`, `stay_unknown` |
+| `undisclosed_interest` | `stay_unknown`, `high_estimate` |
 | `unknown_data` | `unknown_is_not_zero` |
 
 † **Unsupported**: the position needs data the providers do not give, or a definition
@@ -217,6 +218,7 @@ cited as "no source cited".
 | Profile | What it follows | Main departures from its source (all are stated in each result) |
 |---|---|---|
 | `owner_default` | The owner's rulings of 2026-12-17, 2026-12-23, 2026-12-30 and 2026-12-31 | — |
+| `owner_lenient` | The project's own looser set, not a scholar's: named rights count, either base may pass, unreported interest is estimated (docs/ESTIMATES.md §9) | — |
 | `aaoifi_ss21` | SS 21 as written: market cap decides, 30% tangible minimum (cl. 3/19) | deposits are all cash (either way); revenue as total income (stricter); physical assets at book value |
 | `sp_djim` | S&P Shariah / DJIM: under 30% of market cap, 5% income, no tangible test; cash plus securities | **looser**: sector list (cannabis, gold trading); statement-date market cap, not 36/24-month averages; deposits either way |
 | `msci` | MSCI Islamic: 33.33% of total assets; cash plus securities | **looser**: no 70% liquid-assets cap; sector list (defense, cannabis); deposits either way |
