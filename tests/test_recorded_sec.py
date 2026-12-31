@@ -92,5 +92,5 @@ def test_ghc_dual_class_shares_are_not_in_companyfacts(sec):
     ("GHC", "Graham Holdings Co", "Services-Educational Services", "8200", "104889"),
 ])
 def test_recorded_profile(sec, ticker, name, industry, sic, cik):
-    profile = {"name": name, "industry": industry, "sector": "", "sic": sic, "cik": cik}
+    profile = {"name": name, "industry": industry, "sector": "", "sic": sic, "cik": cik, "ein": ""}
     assert sec.get_profile(ticker) == profile

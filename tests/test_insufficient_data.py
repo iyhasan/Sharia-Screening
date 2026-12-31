@@ -18,7 +18,7 @@ FINANCIALS = {
     "as_of": "2025-12-31",
     "balance_sheet_date": "2025-12-31", "market_cap_date": "2025-12-31",
 }
-PROFILE = {"name": "Clean Co", "sector": "Technology", "industry": "Software - Infrastructure"}
+PROFILE = {"name": "Clean Co", "sector": "Technology", "industry": "Services-Prepackaged Software"}
 
 
 def company(**financial_overrides):

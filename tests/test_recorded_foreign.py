@@ -48,7 +48,7 @@ def test_cenovus_total_assets_ratios_are_those_of_the_canadian_dollar_figures(se
     ratios = result.methodologies["total_assets_method"]["ratios"]
     assert result.status == "compliant"
     assert ratios["debt_to_total_assets"] == Decimal("0.1697")  # 0.1256 before its lease liabilities
-    assert result.market_cap_basis["statement_currency"]["per_usd"] == Decimal("1.4191299676895142")
+    assert result.market_cap_basis["statement_currency"]["per_usd"] == Decimal("1.4210")
 
 
 def test_no_exchange_rate_leaves_the_market_cap_method_unknown(served):

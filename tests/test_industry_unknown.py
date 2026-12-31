@@ -65,7 +65,7 @@ def test_permitted_sic_code_alone_is_enough():
     assert result.status == "compliant"
 
 
-def test_mixed_sic_with_a_finer_label_keeps_todays_flagged_pass():
-    result = screen({"sic_code": "5411", "industry": "Grocery Stores"})
+def test_a_mixed_code_beside_a_known_industry_only_flags():
+    result = screen({"sic_code": "5411", "industry": "Services-Prepackaged Software"})
     assert result.status == "compliant"
     assert result.review_flags == ["industry_needs_revenue_check"]

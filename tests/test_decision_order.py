@@ -34,8 +34,8 @@ def test_financials_are_not_fetched_for_an_excluded_sector():
 
 
 def test_insufficient_data_keeps_the_industry_matches():
-    result = screen({"industry": "Grocery Stores", "sic_code": "5411"}, {**FINANCIALS, "market_cap": -5})
+    result = screen({"industry": "Services-Prepackaged Software", "sic_code": "5411"}, {**FINANCIALS, "market_cap": -5})
     assert result.reason_codes == ["invalid_financial_data"]
-    assert [m["key"] for m in result.industry_matches] == ["5411", "Grocery Stores"]
+    assert [m["key"] for m in result.industry_matches] == ["5411", "7372"]
     assert result.review_flags == ["industry_needs_revenue_check"]
     assert "Industry table:" in result.report

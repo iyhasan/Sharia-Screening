@@ -34,10 +34,10 @@ def screen_profile(name, sector="", industry=""):
 @pytest.mark.parametrize(
     "name, industry",
     [
-        ("Graham Holdings", "Education & Training Services"),
-        ("GRAHAM HOLDINGS", "Education & Training Services"),
-        ("Hamilton Beach Brands", "Furnishings, Fixtures & Appliances"),
-        ("Cal-Maine Foods", "Farm Products"),
+        ("Graham Holdings", "Services-Educational Services"),
+        ("GRAHAM HOLDINGS", "Services-Educational Services"),
+        ("Hamilton Beach Brands", "Electric Housewares & Fans"),
+        ("Cal-Maine Foods", "Agricultural Production-Crops"),
     ],
 )
 def test_keyword_inside_unrelated_word_is_not_excluded(name, industry):

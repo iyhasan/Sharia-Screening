@@ -20,15 +20,12 @@ def screen(profile, financials=FINANCIALS):
 @pytest.mark.parametrize(
     "label",
     [
-        "Beverages-Brewers",
-        "Beverages – Brewers",
-        "Beverages‑Brewers",
-        "Beverages − Brewers",
-        "Beverages - Wineries and Distilleries",
-        "Beverages - Wineries &amp; Distilleries",
-        "Resorts &amp; Casinos",
-        "resorts-casinos",
-        "  RESORTS  &  CASINOS ",
+        "Wholesale-Beer, Wine & Distilled Alcoholic Beverages",
+        "Wholesale – Beer, Wine & Distilled Alcoholic Beverages",
+        "Wholesale‑Beer, Wine and Distilled Alcoholic Beverages",
+        "Wholesale − Beer, Wine &amp; Distilled Alcoholic Beverages",
+        "wholesale-beer-wine-distilled-alcoholic-beverages",
+        "  DISTILLED  &  BLENDED LIQUORS ",
     ],
 )
 def test_label_variants_match_their_entry(label):
@@ -51,5 +48,5 @@ def test_sic_title_with_a_semicolon_is_one_label():
 
 
 def test_joined_labels_are_still_split():
-    result = screen({"industry": "Hotels & Motels; Resorts & Casinos"})
-    assert [m["key"] for m in result.industry_matches] == ["7011", "Resorts & Casinos"]
+    result = screen({"industry": "Hotels & Motels; Cigarettes"})
+    assert [m["key"] for m in result.industry_matches] == ["7011", "2111"]

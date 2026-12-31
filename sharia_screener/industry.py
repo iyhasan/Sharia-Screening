@@ -21,8 +21,7 @@ _REVIEW_VALUES = {
 
 def _normalize(label: str) -> str:
     # Sources write one label many ways: "Beverages - Brewers", "Beverages-Brewers",
-    # "Banks—Regional", "Wineries and Distilleries", "Resorts &amp; Casinos" and the
-    # Yahoo key "resorts-casinos". Compare words only, ignoring "&" / "and".
+    # "Banks—Regional", "Wineries and Distilleries", "Resorts &amp; Casinos". Compare words only, ignoring "&" / "and".
     label = html.unescape(label).lower()
     words = re.sub(r"[^a-z0-9]+", " ", label.replace("&", " ")).split()
     return " ".join(w for w in words if w != "and")
@@ -45,8 +44,6 @@ def load_table(path: Path = TABLE_PATH) -> dict:
     labels = {}
     for code, entry in table["sic"].items():
         labels.setdefault(_normalize(entry["title"]), ("sic", code, entry))
-    for label, entry in table["yahoo_industry"].items():
-        labels[_normalize(label)] = ("yahoo_industry", label, entry)
     return {"sic": table["sic"], "labels": labels}
 
 

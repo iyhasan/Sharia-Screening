@@ -36,7 +36,7 @@ class Stub(StatementDatedCap, DataProvider):
         self.share_classes = share_classes
 
     def get_company_profile(self, ticker):
-        return CompanyProfile(ticker=ticker, name="Clean Co", sector="Technology", industry="Software - Infrastructure")
+        return CompanyProfile(ticker=ticker, name="Clean Co", sector="Technology", industry="Services-Prepackaged Software")
 
     def get_financials(self, ticker):
         return Financials(**self.figures, as_of=str(self.balance_sheet_date),
@@ -173,7 +173,7 @@ def test_a_threshold_equal_to_the_profile_value_stays_cited():
 # CLI
 
 PAYLOAD = {"companies": {"T": {
-    "profile": {"name": "Clean Co", "sector": "Technology", "industry": "Software - Infrastructure"},
+    "profile": {"name": "Clean Co", "sector": "Technology", "industry": "Services-Prepackaged Software"},
     "financials": {**{k: str(v) for k, v in CLEAN.items() if k not in ("deposit_components", "debt_components")},
                    "interest_bearing_debt": "300", "interest_bearing_securities": "0", "finance_leases": "0",
                    "as_of": "2026-09-30", "balance_sheet_date": "2026-09-30", "market_cap_date": "2026-09-30"},

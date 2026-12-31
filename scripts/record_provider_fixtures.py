@@ -1,4 +1,4 @@
-"""Re-record the SEC and Yahoo fixtures under tests/fixtures/ (needs network).
+"""Re-record the SEC fixtures under tests/fixtures/ (needs network).
 
     python scripts/record_provider_fixtures.py [--env PATH_TO_.env] [TICKER ...]
 
@@ -10,15 +10,12 @@ from __future__ import annotations
 import argparse
 import io
 import json
-import math
 import os
 import sys
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
-
-import yfinance as yf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from sharia_screener.datasources.balance_sheet import tag_table  # noqa: E402
@@ -72,16 +69,6 @@ SEC_TAGS["us-gaap"] += [t for t in _balance_sheet_tags() if t not in SEC_TAGS["u
 # so stale-tag handling stays testable.
 KEEP_FROM = "2025-01-01"
 SUBMISSION_FILINGS = 5
-
-YAHOO_BALANCE_ROWS = [
-    "Total Assets", "Net PPE", "Inventory", "Cash And Cash Equivalents",
-    "Cash And Cash Equivalents At Carrying Value", "Current Debt", "Short Long Term Debt",
-    "Short Term Debt", "Long Term Debt", "Long Term Debt And Capital Lease Obligation",
-]
-YAHOO_INCOME_ROWS = ["Total Revenue", "TotalRevenue", "Operating Revenue"]
-YAHOO_INFO_KEYS = ["shortName", "longName", "sector", "industry", "longBusinessSummary",
-                   "marketCap", "sharesOutstanding", "impliedSharesOutstanding"]
-
 
 def user_agent(env_path: str | None) -> str:
     value = os.getenv("SEC_USER_AGENT")
@@ -138,6 +125,7 @@ def trim_submissions(payload: dict) -> dict:
         kept.append(annual)
     return {
         "cik": payload["cik"], "name": payload["name"], "sic": payload["sic"],
+        "ein": payload.get("ein", ""),
         "sicDescription": payload["sicDescription"],
         "filings": {"recent": {k: [recent[k][i] for i in kept] for k in keys}},
     }
@@ -213,17 +201,6 @@ def record_structure(ticker: str, agent: str) -> None:
     (FIXTURES / f"sec_structure_{name}.xml").write_bytes(trim_linkbase(sec_get_bytes(base + chosen, agent)))
 
 
-def frame_json(df, rows: list[str]) -> dict:
-    def clean(v):
-        return None if v is None or (isinstance(v, float) and math.isnan(v)) else float(v)
-
-    present = [r for r in rows if r in df.index]
-    return {
-        "columns": [str(c.date()) for c in df.columns],
-        "rows": {r: [clean(v) for v in df.loc[r]] for r in present},
-    }
-
-
 def write_facts_json(path: Path, data: dict) -> None:
     # One fact per line keeps the files reviewable in a diff.
     out = [f'{{"cik": {data["cik"]}, "entityName": {json.dumps(data["entityName"])}, "facts": {{']
@@ -267,17 +244,6 @@ def record(tickers: list[str], agent: str, filings_only: bool = False) -> None:
             record_filing(ticker, cik, subs, agent)
         if ticker in STRUCTURE_TICKERS:
             record_structure(ticker, agent)
-        if filings_only:
-            print(f"recorded {ticker} submissions and filing")
-            continue
-
-        t = yf.Ticker(ticker)
-        info = t.info
-        write_json(FIXTURES / f"yahoo_{name}.json", {
-            "info": {k: info.get(k) for k in YAHOO_INFO_KEYS},
-            "balance_sheet": frame_json(t.balance_sheet, YAHOO_BALANCE_ROWS),
-            "financials": frame_json(t.financials, YAHOO_INCOME_ROWS),
-        })
         print(f"recorded {ticker}")
 
 

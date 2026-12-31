@@ -102,7 +102,7 @@ def test_nvda_fails_tangible_assets_once_receivables_no_longer_count(unified):
     assert result.status == "non_compliant"
     assert result.reason_codes == ["tangible_assets_below_threshold"]
     assert result.ratios["tangible_assets_pct"] == Decimal("17.55")
-    assert result.ratios["debt_to_market_cap"] == Decimal("0.0064")
+    assert result.ratios["debt_to_market_cap"] == Decimal("0.0089")  # at the invented price of the fixture
     assert result.ratios["non_permissible_income_pct"] == Decimal("1.07")
 
 

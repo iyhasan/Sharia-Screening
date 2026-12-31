@@ -29,6 +29,8 @@ def test_other_keyword_hits_stand(text):
 
 
 def test_soft_drink_maker_is_not_excluded():
-    result = screen({"name": "Coca-Cola Co", "industry": "Beverages - Non-Alcoholic", "sic_code": "2080"})
+    result = screen({"name": "Non-Alcoholic Drinks Co", "sic_code": "2086"})
     assert result.status == "compliant"
-    assert result.review_flags == ["industry_needs_revenue_check"]
+    # Coca-Cola's own code covers brewers too, so it stays unknown, but no word in it excludes.
+    result = screen({"name": "Coca-Cola Co", "industry": "Beverages - Non-Alcoholic", "sic_code": "2080"})
+    assert result.reason_codes == ["industry_unknown"]

@@ -79,7 +79,7 @@ def test_msft_deposits_pass_even_if_every_long_term_investment_counts(unified):
 
 def test_walmart_finance_leases_are_added_to_its_debt(unified, monkeypatch):
     # SIC 5331 is mixed, so the industry is given: this test is about the leases.
-    monkeypatch.setattr(unified, "get_company_profile", lambda t: CompanyProfile(t, "Walmart Inc.", "", "Grocery Stores"))
+    monkeypatch.setattr(unified, "get_company_profile", lambda t: CompanyProfile(t, "Walmart Inc.", "", "Services-Prepackaged Software"))
     with_market_cap(unified, 800000 * M)
     result = ScreenEngine(unified).screen("WMT")
     without = ScreenEngine(unified, rulings={"debt_scope": "borrowings"}).screen("WMT")

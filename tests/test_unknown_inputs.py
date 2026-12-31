@@ -34,7 +34,7 @@ class Stub(StatementDatedCap, DataProvider):
         self.reasons = reasons or {}
 
     def get_company_profile(self, ticker):
-        return CompanyProfile(ticker=ticker, name="Clean Co", sector="Technology", industry="Software - Infrastructure")
+        return CompanyProfile(ticker=ticker, name="Clean Co", sector="Technology", industry="Services-Prepackaged Software")
 
     def get_financials(self, ticker):
         return Financials(**self.figures, as_of="2026-09-30", balance_sheet_date=date(2026, 9, 30), unknown_reasons=self.reasons)
