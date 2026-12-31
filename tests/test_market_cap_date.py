@@ -1,12 +1,11 @@
-"""market_cap_date: market cap on the balance-sheet date or averaged, from recorded Yahoo and SEC data."""
+"""market_cap_date: market cap on the balance-sheet date or averaged, from recorded prices and SEC data."""
 from datetime import date
 from decimal import Decimal
 
-import pandas as pd
 import pytest
 
 from conftest import SCREENING_DATE
-from recorded import RecordedTicker, load, patch_network
+from recorded import RecordedPrices, load, patch_network
 from sharia_screener import ScreenEngine, UnifiedProvider
 from sharia_screener import market_cap_history as history
 from sharia_screener.exceptions import UpstreamDataError
@@ -24,7 +23,7 @@ def screen(provider, ticker, variant, profile=None, **kwargs):
 
 
 def nvda_close(day):
-    return Decimal(load("yahoo_history_nvda.json")["closes"][day])
+    return Decimal(load("price_history_nvda.json")["closes"][day])
 
 
 def test_statement_date_is_the_close_times_the_count_on_or_before_the_balance_sheet_date(unified):
@@ -44,12 +43,12 @@ def test_statement_date_is_the_close_times_the_count_on_or_before_the_balance_sh
 
 def test_a_pre_split_count_meets_a_split_adjusted_close_on_one_basis():
     # NVDA 10-for-1, ex-date 2024-06-10. The 10-K cover count of 2024-02-16 is on the old
-    # basis; Yahoo's close of 2024-04-26 is restated to the new one, so the count is moved too.
-    recorded = load("yahoo_history_nvda.json")
+    # basis; the source's close of 2024-04-26 is restated to the new one, so the count is moved too.
+    recorded = load("price_history_nvda.json")
     closes = {date.fromisoformat(d): Decimal(c) for d, c in recorded["closes"].items()}
     splits = [history.Split(date.fromisoformat(d), Decimal(r)) for d, r in recorded["splits"]]
     counts = history.unambiguous_counts(history.sec_share_counts(load("sec_share_history_nvda.json")), splits)
-    cap = history.on_date(date(2024, 4, 28), closes, counts, splits)
+    cap = history.on_date(date(2024, 4, 28), closes, counts, splits, "x")
     assert (cap["shares"]["as_of"], cap["shares"]["shares"]) == (date(2024, 2, 16), Decimal("2500000000"))
     assert cap["shares"]["split_factor_to_today"] == 10
     actual_close = nvda_close("2024-04-26") * 10
@@ -76,17 +75,17 @@ def test_msci_m_averages_36_month_ends_across_the_split(unified):
     assert basis["method"] == "average_36m_month_end"
     assert basis["window"]["points"] == 36
     assert (basis["window"]["first"], basis["window"]["last"]) == (date(2023, 12, 29), date(2026, 11, 30))
-    assert basis["splits"] == [{"ex_date": date(2024, 6, 10), "ratio": Decimal("10.0")}]
+    assert basis["splits"] == [{"ex_date": date(2024, 6, 10), "ratio": Decimal("10")}]
     assert Decimal("1.5E12") < basis["value"] < Decimal("6E12")
     assert result.rulings["market_cap_date"]["citations"][0].startswith("MSCI")
 
 
 def test_pre_split_month_ends_use_ten_times_the_close_with_the_old_basis_count():
-    recorded = load("yahoo_history_nvda.json")
+    recorded = load("price_history_nvda.json")
     closes = {date.fromisoformat(d): Decimal(c) for d, c in recorded["closes"].items()}
     splits = [history.Split(date.fromisoformat(d), Decimal(r)) for d, r in recorded["splits"]]
     counts = history.unambiguous_counts(history.sec_share_counts(load("sec_share_history_nvda.json")), splits)
-    basis = history.month_end_average(date(2024, 3, 15), 2, closes, counts, splits)
+    basis = history.month_end_average(date(2024, 3, 15), 2, closes, counts, splits, "x")
     # January's count is the 2024-01-28 balance sheet, February's the 2024-02-16 cover page.
     expected = (nvda_close("2024-01-31") * 10 * 2464000000 + nvda_close("2024-02-29") * 10 * 2500000000) / 2
     assert basis["value"] == expected.quantize(Decimal("1"))
@@ -98,12 +97,12 @@ def test_ftse_ir_daily_average_over_the_prior_24_months(unified):
     assert window["frequency"] == "daily"
     assert window["start"] == date(2024, 12, 17)
     assert window["last"] == date(2026, 12, 16)  # the screening day's close is not in the window
-    closes = load("yahoo_history_aapl.json")["closes"]
+    closes = load("price_history_aapl.json")["closes"]
     assert window["points"] == sum(1 for d in closes if "2024-12-17" <= d < SCREENING_DATE.isoformat())
 
 
 def test_a_missing_price_history_leaves_market_cap_unknown_not_today_s(unified, monkeypatch):
-    monkeypatch.setattr(RecordedTicker, "history", lambda self, start, end, **kw: pd.DataFrame())
+    monkeypatch.setattr(RecordedPrices, "get_price_history", lambda *args: ({}, []))
     # sp_djim: the market-cap method alone decides.
     result = screen(unified, "NVDA", "statement_date", "sp_djim", fail_on_insufficient_data=False)
     assert result.market_cap_basis["value"] is None
@@ -111,7 +110,7 @@ def test_a_missing_price_history_leaves_market_cap_unknown_not_today_s(unified, 
     assert result.methodologies["market_cap_method"]["status"] == "insufficient_data"
     assert result.methodologies["total_assets_method"]["status"] != "insufficient_data"
     assert "market_cap" in result.missing_inputs
-    assert "no Yahoo close on 2026-10-25" in result.unknown_inputs[0]["reason"]
+    assert "no close on 2026-10-25" in result.unknown_inputs[0]["reason"]
     with pytest.raises(UpstreamDataError, match="market_cap"):
         screen(unified, "NVDA", "statement_date", "sp_djim")
 
@@ -141,10 +140,45 @@ def test_a_provider_without_history_gives_an_unknown_market_cap():
     assert result.methodologies["market_cap_method"]["status"] == "insufficient_data"
 
 
-def test_provider_current_keeps_the_provider_s_figure(unified):
-    result = screen(unified, "NVDA", "provider_current")
-    assert result.market_cap_basis == {"method": "provider_current", "value": unified.get_financials("NVDA").market_cap,
-                                       "unknown_reason": None}
+def test_todays_market_cap_has_no_official_source(unified):
+    result = screen(unified, "NVDA", "provider_current", fail_on_insufficient_data=False)
+    assert result.market_cap_basis["value"] is None
+    assert "no official source publishes a price" in result.report
+
+
+D, FILED = date(2026, 9, 30), date(2026, 10, 25)
+OLD = history.ShareCount(date(2026, 6, 30), Decimal("100"), date(2026, 7, 25), "x")
+
+
+def _count(shares):
+    return history.ShareCount(D, Decimal(shares), FILED, "x")
+
+
+def _closes(*pairs):
+    return {date(2026, month, day): Decimal(price) for month, day, price in pairs}
+
+
+@pytest.mark.parametrize("shares, closes", [
+    (1000, _closes((9, 30, 50), (10, 28, 52))),  # no move like a split up to the filing
+    (102, _closes((9, 30, 50), (10, 15, 5), (10, 28, 5))),  # a split, but the count was not restated for it
+    (102, _closes((9, 30, 50))),  # nothing seen after, and a steady count
+])
+def test_a_price_and_count_on_one_basis_are_used(shares, closes):
+    history.check_same_basis(_count(shares), [OLD, _count(shares)], D, closes)
+
+
+@pytest.mark.parametrize("shares, closes", [
+    (1000, _closes((9, 30, 50), (10, 15, 5), (10, 28, 5))),  # restated ten for one, price is not
+    (1000, _closes((9, 30, 50))),  # cannot be ruled out
+])
+def test_a_count_that_a_split_may_have_restated_is_refused(shares, closes):
+    with pytest.raises(history.Unknown, match="cannot be ruled out"):
+        history.check_same_basis(_count(shares), [OLD, _count(shares)], D, closes)
+
+
+def test_a_split_between_the_count_and_the_price_is_refused():
+    with pytest.raises(history.Unknown, match="as a share split would"):
+        history.check_same_basis(OLD, [OLD], D, _closes((6, 30, 50), (8, 1, 25), (9, 30, 26)))
 
 
 def test_the_owner_default_takes_the_statement_date():

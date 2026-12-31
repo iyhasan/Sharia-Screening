@@ -12,13 +12,14 @@ from sharia_screener.exceptions import UpstreamDataError
 DAY = "2025-12-31"
 
 
-class Prices:
-    def __init__(self, closes):
-        self.closes, self.asked = closes, []
+class Rates:
+    name = "test rates"
 
-    def get_price_history(self, ticker, start, end):
-        self.asked.append(ticker)
-        return {d: c for d, c in self.closes.items() if start <= d <= end}, []
+    def __init__(self, rates):
+        self.rates = rates
+
+    def per_usd(self, currency):
+        return self.rates
 
 
 def entry(value, end=DAY, form="20-F", start=None):
@@ -76,10 +77,9 @@ def test_a_us_filer_stays_in_dollars_beside_a_stray_unit():
     assert currency.statement_currency(facts) == "USD"
 
 
-def test_the_rate_is_the_last_close_on_or_before_the_statement_date():
-    yf = Prices({date(2025, 12, 30): Decimal("1.25"), date(2026, 1, 2): Decimal("9")})
-    rate = currency.usd_rate(yf, "CAD", date(2025, 12, 31))
-    assert yf.asked == ["CAD=X"]
+def test_the_rate_is_the_last_one_on_or_before_the_statement_date():
+    rates = Rates({date(2025, 12, 30): Decimal("1.25"), date(2026, 1, 2): Decimal("9")})
+    rate = currency.usd_rate(rates, "CAD", date(2025, 12, 31))
     assert (rate.per_usd, rate.day, rate.problem) == (Decimal("1.25"), date(2025, 12, 30), None)
     figures = {"total_assets": Decimal("500"), "shares_outstanding": Decimal("10"),
                "interest_income_detail": {"value": Decimal("5"), "tag": "T"}, "balance_sheet_date": DAY}
@@ -88,15 +88,15 @@ def test_the_rate_is_the_last_close_on_or_before_the_statement_date():
         "interest_income_detail": {"value": Decimal("4"), "tag": "T"}, "balance_sheet_date": DAY}
 
 
-def test_without_a_close_near_the_date_there_is_no_rate():
-    rate = currency.usd_rate(Prices({date(2025, 12, 1): Decimal("1.25")}), "CAD", date(2025, 12, 31))
-    assert rate.per_usd is None and "no CAD=X close on 2025-12-31" in rate.problem
+def test_without_one_near_the_date_there_is_no_rate():
+    rate = currency.usd_rate(Rates({date(2025, 12, 1): Decimal("1.25")}), "CAD", date(2025, 12, 31))
+    assert rate.per_usd is None and "no CAD rate on 2025-12-31" in rate.problem
 
     class Down:
-        def get_price_history(self, *args):
-            raise UpstreamDataError("yfinance is down")
+        def per_usd(self, currency):
+            raise UpstreamDataError("the Fed is down")
 
-    assert currency.usd_rate(Down(), "CAD", date(2025, 12, 31)).problem == "yfinance is down"
+    assert currency.usd_rate(Down(), "CAD", date(2025, 12, 31)).problem == "the Fed is down"
 
 
 def test_a_filing_keeps_only_the_statements_currency_and_non_money_units():

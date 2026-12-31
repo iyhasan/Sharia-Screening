@@ -27,7 +27,7 @@ def screen(**overrides):
     payload = {
         "companies": {
             "TEST": {
-                "profile": {"name": "Test Co", "sector": "Technology", "industry": "Software - Infrastructure"},
+                "profile": {"name": "Test Co", "sector": "Technology", "industry": "Services-Prepackaged Software"},
                 "financials": {**BASE_FINANCIALS, **overrides},
             }
         }
@@ -133,7 +133,7 @@ def test_every_ratio_at_its_limit_at_once_is_compliant():
 @pytest.mark.parametrize("value,should_fail", [("0.25", False), ("0.2500001", True)])
 def test_a_custom_threshold_also_passes_at_the_limit(value, should_fail):
     payload = {"companies": {"TEST": {
-        "profile": {"name": "Test Co", "sector": "Technology", "industry": "Software - Infrastructure"},
+        "profile": {"name": "Test Co", "sector": "Technology", "industry": "Services-Prepackaged Software"},
         "financials": {**BASE_FINANCIALS, "interest_bearing_debt": str(Decimal(value) * 1000)},
     }}}
     engine = ScreenEngine(LocalJsonProvider(payload), thresholds={"debt_to_market_cap": Decimal("0.25")})
@@ -148,7 +148,7 @@ def test_a_custom_threshold_also_passes_at_the_limit(value, should_fail):
 def test_known_part_of_non_permissible_income_at_the_limit(floor, status, screen_status):
     class Stub(StatementDatedCap, DataProvider):
         def get_company_profile(self, ticker):
-            return CompanyProfile(ticker=ticker, name="Test Co", sector="Technology", industry="Software - Infrastructure")
+            return CompanyProfile(ticker=ticker, name="Test Co", sector="Technology", industry="Services-Prepackaged Software")
 
         def get_financials(self, ticker):
             figures = {k: Decimal(v) for k, v in BASE_FINANCIALS.items() if k in Financials.__dataclass_fields__ and "date" not in k and k != "as_of"}

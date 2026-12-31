@@ -33,7 +33,7 @@ class Stub(StatementDatedCap, DataProvider):
         self.fin = fin
 
     def get_company_profile(self, ticker):
-        return CompanyProfile(ticker=ticker, name="Holding Co", sector="Industrials", industry="Conglomerates")
+        return CompanyProfile(ticker=ticker, name="Holding Co", sector="Industrials", industry="Services-Prepackaged Software")
 
     def get_financials(self, ticker):
         return self.fin

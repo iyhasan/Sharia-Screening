@@ -1,18 +1,16 @@
-"""UnifiedProvider and ScreenEngine on the recorded SEC and Yahoo payloads (see tests/fixtures/README.md)."""
+"""UnifiedProvider and ScreenEngine on the recorded SEC payloads (see tests/fixtures/README.md)."""
 from dataclasses import replace
 from decimal import Decimal
 
 import pytest
 
-from recorded import patch_network
+from recorded import patch_network, with_market_cap
 from sharia_screener import ScreenEngine, UnifiedProvider
 from sharia_screener.datasources.sec_filing_source import COVER_SHARES, SecFilingSource
 from sharia_screener.providers import unified_provider
 from sharia_screener.exceptions import UpstreamDataError
 
 M = Decimal("1000000")
-# No price history is recorded for these tickers.
-TODAYS_CAP = {"market_cap_date": "provider_current"}
 
 
 @pytest.fixture
@@ -37,7 +35,7 @@ def test_inline_xbrl_segments_are_read_and_none_is_prohibited(unified, ticker, a
         "(srt:ProductOrServiceAxis, us-gaap:StatementBusinessSegmentsAxis); prohibited: none" in notes
 
 
-def test_brk_b_without_sec_debt_is_unknown_not_filled_from_yahoo(unified):
+def test_brk_b_without_sec_debt_is_unknown(unified):
     fin = unified.get_financials("BRK-B")
     assert fin.interest_bearing_debt is None and fin.tangible_assets is None
     assert fin.missing_required == ["interest_bearing_debt", "tangible_assets"]
@@ -64,7 +62,8 @@ def test_nvda_non_permissible_income_is_interest_with_no_prohibited_segment(unif
 
 
 def test_msft_unknown_interest_income_is_insufficient_data_not_compliant(unified):
-    result = ScreenEngine(unified, rulings={**TODAYS_CAP, "unclear_figures": "stay_unknown"}).screen(
+    with_market_cap(unified, 3000000 * M)
+    result = ScreenEngine(unified, rulings={"unclear_figures": "stay_unknown"}).screen(
         "MSFT", fail_on_insufficient_data=False)
     assert result.status == "insufficient_data"
     assert {k: s["status"] for k, s in result.screens.items()} == {
@@ -74,7 +73,7 @@ def test_msft_unknown_interest_income_is_insufficient_data_not_compliant(unified
     assert set(result.missing_inputs) == {"non_permissible_income", "interest_bearing_deposits"}
 
     # Its deposits pass by range, but InvestmentIncomeNet bounds no interest income.
-    default = ScreenEngine(unified, rulings=TODAYS_CAP).screen("MSFT", fail_on_insufficient_data=False)
+    default = ScreenEngine(unified).screen("MSFT", fail_on_insufficient_data=False)
     assert default.status == "insufficient_data"
     assert {k for k, s in default.screens.items() if s["status"] == "unknown"} == {"non_permissible_income"}
 
@@ -88,7 +87,6 @@ def test_aapl_fails_deposits_and_tangible_assets_whatever_its_interest_income(un
 
 def test_nvda_financials(unified):
     fin = unified.get_financials("NVDA")
-    assert fin.market_cap == Decimal("2966879993856")
     assert fin.interest_bearing_debt == 32371 * M
     assert fin.interest_bearing_deposits == 29089 * M
     assert fin.total_income == 215938 * M
@@ -96,7 +94,6 @@ def test_nvda_financials(unified):
     assert fin.total_assets == 372188 * M
     assert fin.tangible_assets == (19227 + 39724 + 6383) * M
     assert fin.outstanding_shares == Decimal("24000000000")
-    assert not [n for n in fin.estimation_notes if "Yahoo" in n]
 
 
 def test_nvda_fails_tangible_assets_once_receivables_no_longer_count(unified):
@@ -105,7 +102,7 @@ def test_nvda_fails_tangible_assets_once_receivables_no_longer_count(unified):
     assert result.status == "non_compliant"
     assert result.reason_codes == ["tangible_assets_below_threshold"]
     assert result.ratios["tangible_assets_pct"] == Decimal("17.55")
-    assert result.ratios["debt_to_market_cap"] == Decimal("0.0064")
+    assert result.ratios["debt_to_market_cap"] == Decimal("0.0089")  # at the invented price of the fixture
     assert result.ratios["non_permissible_income_pct"] == Decimal("1.07")
 
 
@@ -117,7 +114,6 @@ def test_ghc_shares_are_the_filed_per_class_sum(unified):
         "(dei:EntityCommonStockSharesOutstanding as of 2026-02-20), summed over 2 classes: "
         "us-gaap:CommonClassAMember 964001 + us-gaap:CommonClassBMember 3397834"
     ) in fin.estimation_notes
-    assert not [n for n in fin.estimation_notes if "Yahoo" in n]
     assert fin.non_permissible_income == Decimal("8257000")
 
 
@@ -182,7 +178,7 @@ def test_a_companyfacts_count_beside_per_class_cover_counts_is_not_used(unified,
                      "undimensioned cover-page count 964001 is not the sum of the per-class counts 3397834)"]
 
 
-def test_ghc_shares_fall_back_to_yahoo_when_a_class_is_missing(unified, monkeypatch):
+def test_ghc_shares_are_unknown_when_a_class_is_missing(unified, monkeypatch):
     load = SecFilingSource.latest_annual_filing
 
     def without_class_b(self, ticker):
@@ -193,35 +189,30 @@ def test_ghc_shares_fall_back_to_yahoo_when_a_class_is_missing(unified, monkeypa
 
     monkeypatch.setattr(SecFilingSource, "latest_annual_filing", without_class_b)
     fin = unified.get_financials("GHC")
-    assert fin.outstanding_shares == Decimal("4168786")
-    assert fin.estimation_notes[:2] == [
+    assert fin.outstanding_shares is None
+    assert fin.estimation_notes[:1] == [
         "shares_outstanding: no complete share count in SEC 10-K 0001628280-26-011405 "
         "(no cover-page count for us-gaap:CommonClassBMember)",
-        "shares_outstanding taken from Yahoo Finance (no SEC figure); its period may differ from as_of",
     ]
 
 
-def test_an_unreadable_filing_falls_back_to_yahoo_with_a_note(unified, monkeypatch):
+def test_an_unreadable_filing_leaves_the_share_count_unknown(unified, monkeypatch):
     def unreadable(self, ticker):
         raise UpstreamDataError("SEC request failed: x")
 
     monkeypatch.setattr(SecFilingSource, "latest_annual_filing", unreadable)
     fin = unified.get_financials("GHC")
-    assert fin.outstanding_shares == Decimal("4168786")
+    assert fin.outstanding_shares is None
     assert "shares_outstanding: SEC annual filing could not be read (SEC request failed: x)" in fin.estimation_notes
 
 
 def test_ghc_fails_the_tangible_asset_screen(unified):
     # Real assets only (docs/ESTIMATES.md): PP&E + inventory + operating-lease ROU.
-    result = ScreenEngine(unified, rulings=TODAYS_CAP).screen("GHC")
+    result = ScreenEngine(with_market_cap(unified, 4500 * M)).screen("GHC")
     assert result.status == "non_compliant"
     assert result.reason_codes == ["tangible_assets_below_threshold"]
     assert result.ratios["tangible_assets_pct"] == Decimal("16.08")
 
 
-@pytest.mark.parametrize("ticker, industry", [
-    ("AAPL", "Electronic Computers; Consumer Electronics"),
-    ("GHC", "Services-Educational Services; Conglomerates"),
-])
-def test_profile_joins_sec_and_yahoo_industries(unified, ticker, industry):
-    assert unified.get_company_profile(ticker).industry == industry
+def test_the_industry_is_the_secs(unified):
+    assert unified.get_company_profile("AAPL").industry == "Electronic Computers"

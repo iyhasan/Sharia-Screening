@@ -57,8 +57,6 @@ def test_alcohol_labels_hit_the_keywords(label):
         ("", "2082"),
         ("", "2084"),
         ("", "2085"),
-        ("Beverages; Beverages - Brewers", "2080"),  # Constellation Brands
-        ("Beverages; Beverages - Wineries & Distilleries", "2080"),  # Diageo, Brown-Forman
     ],
 )
 def test_alcohol_producers_are_excluded_by_the_table(industry, sic_code):
@@ -73,7 +71,7 @@ def test_beverages_code_alone_is_not_a_pass():
 
 
 def test_soft_drinks_still_pass():
-    result = screen("Beverages; Beverages - Non-Alcoholic", "2080", name="Coca Cola Co")
+    result = screen("Bottled & Canned Soft Drinks & Carbonated Waters", "2086")
     assert result.status == "compliant"
     assert not matches_keyword("Beverages - Non-Alcoholic", PROHIBITED_KEYWORDS)
 
@@ -151,8 +149,8 @@ def test_excluded_companies_are_well_formed_and_cited():
 @pytest.mark.parametrize(
     "industry, sic_code",
     [
-        ("Guided Missiles & Space Vehicles & Parts; Aerospace & Defense", "3760"),  # LMT
-        ("Ordnance & Accessories, (No Vehicles/Guided Missiles); Aerospace & Defense", "3480"),  # SWBI, RGR
+        ("Guided Missiles & Space Vehicles & Parts", "3760"),  # LMT
+        ("Ordnance & Accessories, (No Vehicles/Guided Missiles)", "3480"),  # SWBI, RGR
         ("Ordnance & Accessories, (No Vehicles/Guided Missiles)", "3480"),
         ("Aircraft Engines & Engine Parts; Aerospace & Defense", "3724"),  # RTX
         ("", "3484"),
@@ -167,7 +165,7 @@ def test_weapons_makers_screen_on_ratios_with_a_review_flag(industry, sic_code):
 
 
 def test_weapons_flag_survives_a_ratio_failure():
-    profile = {"name": "Acme", "sector": "", "industry": "Aerospace & Defense", "sic_code": "3760"}
+    profile = {"name": "Acme", "sector": "", "industry": "", "sic_code": "3760"}
     financials = dict(FINANCIALS, interest_bearing_debt=900000)
     payload = {"companies": {"TEST": {"profile": profile, "financials": financials}}}
     result = ScreenEngine(LocalJsonProvider(payload)).screen("TEST")
@@ -192,7 +190,7 @@ def test_defense_segment_is_not_non_permissible_revenue():
 
 
 def test_listed_weapons_maker_is_excluded_with_its_citation():
-    result = screen("Guided Missiles & Space Vehicles & Parts; Aerospace & Defense", "3760", ticker="LMT", cik="936468")
+    result = screen("Guided Missiles & Space Vehicles & Parts", "3760", ticker="LMT", cik="936468")
     assert result.status == "non_compliant" and result.reason_codes == ["prohibited_activity"]
     listed = [m for m in result.industry_matches if m["source"] == "company_list"]
     assert listed[0]["category"] == "atrocity_complicity" and listed[0]["status"] == "approved"

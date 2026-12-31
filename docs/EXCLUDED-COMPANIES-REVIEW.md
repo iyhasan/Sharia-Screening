@@ -18,8 +18,6 @@ exclude (the list can only make the screen stricter). To sign one off, change
 | Mastercard Inc | MA | 1141391 | SEC SIC 7389 |
 | American Express Co | AXP | 4962 | SEC SIC 6199 (Finance Services) is mixed |
 
-Yahoo files all three under "Credit Services", which is now prohibited too.
-
 ## Weapons contributing to genocide (approved by the owner 2026-12-23)
 
 The agent's research. Every source was read; CIKs were checked against SEC's

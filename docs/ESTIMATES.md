@@ -1,6 +1,6 @@
 # Estimation Notes (Unified Provider)
 
-The **unified provider** uses SEC filings + yfinance market data. Some required fields are not explicitly reported in public filings, so we apply transparent, documented heuristics. These estimates are always flagged in the output under `estimation_notes`.
+The **unified provider** uses SEC filings, SEC-published prices and Federal Reserve exchange rates (`docs/PRICE-SOURCES.md`). Some required fields are not explicitly reported in public filings, so we apply transparent, documented heuristics. These estimates are always flagged in the output under `estimation_notes`.
 
 ## 1) Interest‑bearing deposits
 **Goal:** The deposits figure for the deposits screen, in the scope the `deposits_scope` ruling chooses (`docs/RULINGS.md` §4).
@@ -26,7 +26,7 @@ Chevron and Target give cash only under another tag (`cvx:CashAndCashEquivalents
 - `LongTermInvestments`, `OtherLongTermInvestments`, `Investments` or the undivided `MarketableSecurities`, with no non‑current securities line beside them: the securities are **unknown**, within the range of section 6. These lines mix equity stakes with debt securities and the filing does not separate them (MSFT's `LongTermInvestments` 37,808m). With a securities line beside them, they are named as not counted.
 - No investment tag at the date: securities **counted as none**, with a note (most companies hold none).
 - Marketable securities and short‑term investments can hold equity securities, which earn no interest. They are counted, which can only make the screen stricter; a note says so.
-- Securities are added only to an SEC cash figure of the same date. When cash comes from Yahoo, the securities are unknown for the wider scope, never added across sources.
+- Securities are added only to an SEC cash figure of the same date.
 - Unknown securities make the deposits screen `unknown` under the wider scope, never a cash‑only pass.
 - If no cash figure is available, deposits are **unknown** under every scope: the screen is `unknown` and named in `unknown_inputs`. They are never assumed to be 0.
 
@@ -83,7 +83,7 @@ Whether a `lower_bound` (or `complete` in the sense above) may support a complia
 ### Income denominator (`npi_denominator`)
 
 - `revenue` (owner default): revenue, as `total_income`.
-- `revenue_plus_interest` (S&P/DJIM, MSCI, FR IdealRatings profiles): revenue plus the interest income above, when it is outside revenue. It is unknown, and so is the screen, when interest income is not reported, when it is operating interest (`InterestIncomeOperating`, which revenue may already hold), or when revenue came from Yahoo Finance (another period). Revenue alone is never used in its place: it would be a smaller denominator than the source's. The result notes `total_income = revenue <r> + interest income <i>`.
+- `revenue_plus_interest` (S&P/DJIM, MSCI, FR IdealRatings profiles): revenue plus the interest income above, when it is outside revenue. It is unknown, and so is the screen, when interest income is not reported, when it is operating interest (`InterestIncomeOperating`, which revenue may already hold). Revenue alone is never used in its place: it would be a smaller denominator than the source's. The result notes `total_income = revenue <r> + interest income <i>`.
 - `total_income` (revenue plus other income) stays unsupported: other income is tagged only net of other expenses and losses.
 
 **Rationale:** Interest income and segment revenue are what a 10‑K reports; anything else would be a guess. A keyword guess from the business summary (formerly 5% on a match, else 0%) put an unmeasured figure exactly on, or far under, the 5% threshold, so it decided the screen and the wash amount without data.
@@ -91,7 +91,7 @@ Whether a `lower_bound` (or `complete` in the sense above) may support a complia
 ## 3) Tangible assets
 **Goal:** Determine tangible assets for the asset‑composition screen (minimum 30% of total assets; see AAOIFI SS 21 clause 3/19 below).
 
-**Owner ruling (2026‑12‑17):** tangible assets are **real assets only**: PP&E, inventory, right‑of‑use and other physical assets. Cash, receivables, securities, goodwill, intangibles and deferred tax never count. "Net tangible assets" (equity minus intangibles, net of liabilities) is never used: SEC `NetTangibleAssets` and Yahoo's "Net Tangible Assets" rows are not read.
+**Owner ruling (2026‑12‑17):** tangible assets are **real assets only**: PP&E, inventory, right‑of‑use and other physical assets. Cash, receivables, securities, goodwill, intangibles and deferred tax never count. "Net tangible assets" (equity minus intangibles, net of liabilities) is never used: SEC `NetTangibleAssets` is not read.
 
 **SEC (us‑gaap tags, read at the one balance‑sheet date of section 4):**
 
@@ -130,7 +130,7 @@ Gross PP&E less accumulated depreciation is not used as a general rule: of 3,087
   - A component reported at that date with conflicting values is **unknown**, not none.
 - Biological assets and timber have no general us‑gaap tag here; filers under IFRS (20‑F) are not covered by this tag set.
 
-No tangible assets figure from SEC means unknown; Yahoo's is not used (section 5).
+No tangible assets figure from SEC means unknown (section 5).
 
 **AAOIFI text:** SS 21 clause 3/19 (trading in shares of a company whose assets mix tangible assets, benefits, cash and debts) requires the market value of tangible assets, benefits and rights to be "not be less than 30% of the total assets value". The footnote to clause 3/1 and the Shari'ah basis (Appendix (b), item 18) say one third. The screener keeps 0.3333 of total assets at book value until the owner decides (open question on the rule). SS 59 (Sale of Debt, 2018) clause 8/1, read in an SBP-annotated copy, appears to lift the minimum for operating companies; this is not applied.
 
@@ -146,7 +146,7 @@ No tangible assets figure from SEC means unknown; Yahoo's is not used (section 5
 - **Shares outstanding** come from the `dei` cover-page fact `EntityCommonStockSharesOutstanding`. The provider always reads the **latest annual filing's own XBRL instance** (`SecFilingSource`), because companyfacts drops every dimensioned fact and so cannot tell a one-class count from an all-class one.
   - **Which filing:** the newest 10-K, 10-KT or a full amendment. A 10-K/A without a cover count and balance-sheet figures at its report date (typically Part III only) is skipped for the original.
   - **One undimensioned cover count, nothing per class:** that is the count. The companyfacts value (the same fact, dated on or after the balance-sheet date, possibly from a later 10-Q) is used if present, else the filing's.
-  - **Per-class cover counts** (GHC, GOOGL, META, BRK): summed over every class, e.g. GHC `CommonClassA 964001 + CommonClassB 3397834 = 4361835`. The note names the form, accession, date and each class. The sum is used only when it is complete: every class with a per-class `CommonStockSharesOutstanding` on the latest balance sheet has a cover count (balance-sheet facts on another axis, such as Meta's equity-statement `StatementEquityComponentsAxis`, are not classes; where the balance sheet also gives an undimensioned total, the classes must add up to it); all counts share one date, carry no other dimension and agree when repeated; an undimensioned cover count beside them must equal their sum (a filer may tag one class without a dimension). Otherwise there is no SEC figure (never a partial sum), the companyfacts value is not used either, a note gives the reason, and the Yahoo fallback (section 5) applies.
+  - **Per-class cover counts** (GHC, GOOGL, META, BRK): summed over every class, e.g. GHC `CommonClassA 964001 + CommonClassB 3397834 = 4361835`. The note names the form, accession, date and each class. The sum is used only when it is complete: every class with a per-class `CommonStockSharesOutstanding` on the latest balance sheet has a cover count (balance-sheet facts on another axis, such as Meta's equity-statement `StatementEquityComponentsAxis`, are not classes; where the balance sheet also gives an undimensioned total, the classes must add up to it); all counts share one date, carry no other dimension and agree when repeated; an undimensioned cover count beside them must equal their sum (a filer may tag one class without a dimension). Otherwise there is no SEC figure (never a partial sum), the companyfacts value is not used either, and the count is unknown with the reason.
   - Members a filing uses for a total rather than a class (Berkshire's `brka:EquivalentClassAMember`) are listed per issuer in `sharia_screener/data/share_classes.json` and left out of the class check.
   - An issuer can name one class differently in another filing: Alphabet's 10-Qs give class C on the balance sheet as `us-gaap:CommonClassCMember`, its 10-K as `goog:CapitalClassCMember`. Such a name is read as the listed class only when it is on file as an alias for that issuer, with the filing that shows they are the same (here the same count for the same date).
   - Units are matched by measure (`shares`), not by the filer's unit id (Berkshire's is `U_shares`).
@@ -167,12 +167,12 @@ No tangible assets figure from SEC means unknown; Yahoo's is not used (section 5
 - **Equal weight** counts every share once, all classes summed (section 4). It is `outstanding_shares`, and the headline `wash_amount_per_share` divides by it.
 - **Normalized** weights each class by its economic rights per share (dividends and liquidation), in units of the class with the smallest rights: `normalized = sum(shares × weight)`, and the screened ticker's class gets `wash per share = non-permissible income × its weight / normalized`. Berkshire: Class A weight 1,500, Class B 1, so a BRK-A share carries 1,500 times a BRK-B share's purification. Alphabet, Meta and Graham Holdings: all classes weight 1, so normalized equals equal weight.
 - **Source of the weights:** no SEC data set gives a class's economic rights as a number (XBRL has no standard conversion-ratio fact), so `sharia_screener/data/share_classes.json` lists them per issuer (CIK), with the class each ticker trades, the 10-K accession they were read from, and where in it. When the latest 10-K is newer than the one cited, a note asks for a re-check.
-- **Unknown, never guessed:** normalized is unknown (`null`, with `unknown_reason`) when a filed class has no weight on file, the screened ticker's class is not on file, the filing gives one count for several classes, or the count came from Yahoo. It never falls back to equal weight.
+- **Unknown, never guessed:** normalized is unknown (`null`, with `unknown_reason`) when a filed class has no weight on file, the screened ticker's class is not on file, or the filing gives one count for several classes. It never falls back to equal weight.
 - A single-class issuer (one undimensioned cover count, no per-class balance-sheet counts) has normalized = equal weight, weight 1.
-- **Market cap** is the provider's company-wide figure (Yahoo `marketCap`, all classes) under both methods; the ratios do not depend on the method. Multiplying the screened class's price by either count would value every class at that class's price (for Berkshire, by B's price times A+B shares, about 1,500 times too low for the A shares).
+- **Market cap** is one company-wide figure under both methods; the ratios do not depend on the method. Multiplying the screened class's price by either count would value every class at that class's price (for Berkshire, by B's price times A+B shares, about 1,500 times too low for the A shares).
 - Output: `share_count_methods` in each computed result (JSON) holds `equal_weight` and `normalized` (shares, wash per share, investor wash amount, and for normalized the class and its weight), the per-class counts and weights, and `market_cap_basis`; the report has one line with both.
 
-**Open (owner):** which method is the headline `wash_amount_per_share`; whether liquidation rights must be stated (GHC's 10-K states equal dividends only); whether Yahoo's implied count (market cap / price of the screened class, itself a market-weighted normalized count in that class's units) may stand in as either count.
+**Open (owner):** which method is the headline `wash_amount_per_share`; whether liquidation rights must be stated (GHC's 10-K states equal dividends only).
 
 ## 4b) Interest-bearing debt: the tag table
 **Goal:** Count every interest-bearing debt line once, and say so when the tags cannot show that.
@@ -205,13 +205,13 @@ When SEC debt is unknown and no range settles it (section 6), the result is `ins
 - A filer that puts finance leases inside a `LongTermDebt` line breaks the taxonomy's definition, and its leases are counted twice under the leases scope. This is stricter.
 - Convertible notes are counted as debt whatever their coupon. Owner ruling 2026-12-23: a 0% note shown to be issued at full value will be left out; not coded yet.
 
-## 5) No Yahoo figures in the screens
-**Owner ruling (2026-12-23):** no estimate decides a screen. A Yahoo Finance statement figure may cover another period than the SEC filing, so it is never used for debt, total income, total assets, tangible assets or cash.
+## 5) Official sources only
+**Owner rulings:** no estimate decides a screen (2026-12-23). Every figure comes from the body that publishes it, never from a service that does not say where its data is from (2026-12-31).
 
 - A figure SEC reports is always used, **including 0** (e.g. a company with no debt).
 - A figure SEC does not give, or that cannot be read from its tags, is unknown, and the result is `insufficient_data` naming it. Only an excluded activity still gives `non_compliant` without it.
-- **Exception, shares outstanding** (owner ruling 2026-12-17): when the latest annual filing gives no complete count (section 4), Yahoo's `impliedSharesOutstanding` (market cap / price, every share class), else `sharesOutstanding`, is used and flagged in `estimation_notes`. It sets the purification amount per share, not a screen, and leaves the normalized count unknown.
-- Yahoo still supplies prices, the current market cap and the industry label.
+- **Shares outstanding** follow the same rule: when the latest annual filing gives no complete count (section 4), it is unknown.
+- Prices, exchange rates and what they leave unknown: `docs/PRICE-SOURCES.md`. The industry is the SEC's SIC code, and a Labor Department code can only exclude or flag (`docs/INDUSTRY-SOURCES.md`); where it is too broad the industry is unknown unless the caller passes a company review (`docs/COMPANY-REVIEWS.md`).
 - If a figure used has no statement date, the screen is `insufficient_data` (`statement_date_unknown`).
 
 ## 6) Ranges for unclear figures
@@ -263,12 +263,12 @@ Code: `foreign_filings.py`, `ifrs_statements.py`, `statement_lines.py`, `currenc
 
 **us-gaap foreign filers.** Debt is unknown unless a tag totals the long-term debt. Alibaba's companyfacts show 55,861m yuan of convertible notes; the 193,159m of bank borrowings and senior notes are under its own tags.
 
-**Currency.** All figures are taken in the currency of total assets. Convenience translations into US dollars are ignored, since they cover only some figures. Amounts are converted at one rate, Yahoo's daily close for `<currency>=X` on the balance-sheet date or up to 7 days before. `market_cap_basis.statement_currency` gives the rate, date and source. Ratios to total assets do not depend on it. With no rate the market-cap method and the purification amount are unknown.
+**Currency.** All figures are taken in the currency of total assets. Convenience translations into US dollars are ignored, since they cover only some figures. Amounts are converted at one rate, the Federal Reserve's H.10 noon rate on the balance-sheet date or up to 7 days before. `market_cap_basis.statement_currency` gives the rate, date and source. Ratios to total assets do not depend on it. With no rate the market-cap method and the purification amount are unknown.
 
 **Depositary shares.** Market cap is ordinary shares / ordinary shares per listed share × the listed share's price at the statement date.
 - The ratio comes from the annual filing's cover page (its wording or `dei:EntityListingDepositoryReceiptRatio`), else from `sharia_screener/data/depositary_receipts.json`, which cites the filing each was read in. Two sources that differ, or a depositary share with no filed ratio, leave the market cap unknown.
 - The count is the cover page's, or the statements' own when that is up to 10% lower, since a cover count may hold treasury shares (BP, Novo Nordisk). Shares held as receipts are part of the ordinary count and not added. A class with no rights on file leaves the count unknown.
-- **Check:** the filed count over the ratio must be within 10% of Yahoo's current count, after splits. If not, the market cap is unknown. Ratios in use (0.5, 1, 2, 3, 5, 8, 10) differ by far more than that.
+- **Check:** the filed count over the ratio must be within 10% of the weighted average shares behind the filing's earnings per share. If not, the market cap is unknown. A price jump that looks like a split or a ratio change since the count also makes it unknown. Ratios in use (0.5, 1, 2, 3, 5, 8, 10) differ by far more than that.
 - The count must be dated within 120 days before the statement date, as for US filers. Companies that give a count only once a year have no market cap at their half-year date (AstraZeneca, National Grid, Rio Tinto, Shell).
 - Only `market_cap_date=statement_date` is computed; the averaged methods are unknown for these companies.
 

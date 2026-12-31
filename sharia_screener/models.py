@@ -18,6 +18,7 @@ class CompanyProfile:
     # Where the industry came from, one entry per source: {"from": ..., "sic": ...}
     # and/or {"from": ..., "label": ...}. Empty means sic_code and industry, "from" profile.
     industry_sources: List[dict] = field(default_factory=list)
+    ein: str = ""  # US tax number; "" when the source has none
 
 
 @dataclass

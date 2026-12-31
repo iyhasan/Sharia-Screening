@@ -16,7 +16,7 @@ FINANCIALS = {
 }
 
 
-def screen(activities, name="Acme Corp", industry="Beverages - Non-Alcoholic"):
+def screen(activities, name="Acme Corp", industry="Bottled & Canned Soft Drinks & Carbonated Waters"):
     profile = {"name": name, "sector": "Consumer", "industry": industry,
                "prohibited_activities": activities}
     payload = {"companies": {"TEST": {"profile": profile, "financials": FINANCIALS}}}

@@ -63,6 +63,7 @@ class LocalJsonProvider(DataProvider):
             industry=str(profile.get("industry", "")),
             prohibited_activities=profile.get("prohibited_activities", []) or [],
             sic_code=str(profile.get("sic_code") or ""),
+            ein=str(profile.get("ein") or ""),
             cik=str(profile.get("cik") or ""),
         )
 

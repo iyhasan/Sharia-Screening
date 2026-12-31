@@ -34,7 +34,7 @@ class Stub(StatementDatedCap, DataProvider):
         self.share_classes = share_classes
 
     def get_company_profile(self, ticker):
-        return CompanyProfile(ticker=ticker, name="Clean Co", sector="Technology", industry="Software - Infrastructure")
+        return CompanyProfile(ticker=ticker, name="Clean Co", sector="Technology", industry="Services-Prepackaged Software")
 
     def get_financials(self, ticker):
         return Financials(**self.figures, as_of=str(self.balance_sheet_date),

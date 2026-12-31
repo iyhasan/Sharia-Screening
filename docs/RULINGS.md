@@ -32,11 +32,13 @@ choose; `docs/OWNER-DECISIONS.md` records what the owner has chosen so far.
 |---|---|---|---|---|
 | AAOIFI-21 | AAOIFI Shari'ah Standard No. 21, *Financial Paper (Shares and Bonds)*, English edition; book pages 557–581 of the collected standards | adopted 15–20 May 2004 (Shari'ah Board meeting 12, Madinah) | https://aaoifi.com/wp-content/uploads/2020/08/SS-21-Financial-Paper-Shares-and-Bonds.pdf | P (English; the Arabic original was not read) |
 | AAOIFI-59 | AAOIFI Shari'ah Standard No. 59, *Sale of Debt*, section 8 | issued 29 Dec 2018 | State Bank of Pakistan annotated copy: https://pkic.com/wp-content/uploads/2025/07/SS-59-Sale-of-Debt.pdf | PM |
+| IIFA-9 | IIFA Resolution 9 (9/2), *Insurance and Reinsurance* | 2nd session, Jeddah, 22–28 Dec 1985 | https://iifa-aifi.org/en/32229.html | P (official English) |
 | IIFA-60 | IIFA Resolution 60 (11/6), *Bonds* | 6th session, Jeddah, 14–20 Mar 1990 | https://iifa-aifi.org/en/32428.html | P (official English) |
 | IIFA-63 | International Islamic Fiqh Academy (OIC), Resolution 63 (1/7), *Financial Markets* | 7th session, Jeddah, 9–14 May 1992 | https://iifa-aifi.org/en/32438.html | P (official English) |
 | IIFA-77 | IIFA Resolution 77 (8/8), *Shareholding in Joint-Stock Companies Dealing with Riba* | 8th session, Brunei, 21–27 Jun 1993 | https://iifa-aifi.org/en/32481.html | P |
 | IIFA-87 | IIFA Resolution 87 (4/9), *Investment in Shares and Investment Units* | 9th session, Abu Dhabi, 1–6 Apr 1995 | https://iifa-aifi.org/en/32514.html | P |
 | IIFA-130 | IIFA Resolution 130 (4/14), *Modern Companies: Holding and Other Companies* | 14th session, Doha, Jan 2003 | https://iifa-aifi.org/en/32864.html | P |
+| IIFA-149 | IIFA Resolution 149 (7/16), *Medical Insurance* | 16th session, Dubai, 9–14 Apr 2005 | https://iifa-aifi.org/en/32909.html | P (official English) |
 | IIFA-188 | IIFA Resolution 188 (3/20), *Pursuit of Research on Islamic Sukuk*, section Fifth (trading of securities) | 20th session, Oran, 13–18 Sep 2012 | https://iifa-aifi.org/en/33034.html | P (web text, some sentences garbled) |
 | IIFA-226 | IIFA Resolution 226 (10/23), *Majority and Subordination in Financial Transactions* | 23rd session, Madinah, 28 Oct – 1 Nov 2018 | https://iifa-aifi.org/en/33122.html | P (web text, some sentences garbled) |
 | MWL-14 | Islamic Fiqh Council of the Muslim World League, 14th session, Resolution 4 | Makkah, Jan 1995 | reproduced at https://erej.org/الأسهم-المختلطة/ and Islamweb fatwa 66665 | S |
@@ -44,7 +46,9 @@ choose; `docs/OWNER-DECISIONS.md` records what the owner has chosen so far.
 | IBNBAZ | *Majmu' Fatawa wa Maqalat Ibn Baz* 19/143 and 19/327 | 19/327 answered 5/10/1419 AH | https://binbaz.org.sa/fatwas/18074, https://binbaz.org.sa/fatwas/18813 | P |
 | IBN-UTH | Ibn Uthaymeen, *Liqa' al-Bab al-Maftuh* tape 2 (transcription); *Majmu' Fatawa* 18 Q.119 as quoted by IslamQA 45929 | — | https://al-fatawa.com/fatwa/36236 | S |
 | USMANI | Muhammad Taqi Usmani, *An Introduction to Islamic Finance*, chapter "Islamic Investment Funds" (equity fund; conditions for investment in shares), book pp. 142–146 of the scanned edition; publisher of the scan not confirmed | foreword dated Karachi, 29 Jun 1998 | https://archive.org/download/EnglishislamicBooks_MAE/219IntroductionToIslamicFinance.pdf | PM |
-| ISLAMQA | IslamQA (Shaykh M. S. al-Munajjid), fatwas 349427 (8 Jan 2022), 112445 (28 May 2013), 383342 (22 Sep 2022) | — | https://islamqa.info/ar/answers/349427 etc. | P (as that site's position) |
+| ISLAMQA | IslamQA (Shaykh M. S. al-Munajjid), fatwas 349427 (8 Jan 2022), 112445 (28 May 2013), 383342 (22 Sep 2022), 286248 (24 Mar 2018, quoting Permanent Committee fatwa 15/246), 221522 (12 Apr 2016) | — | https://islamqa.info/ar/answers/349427 etc. | P (as that site's position) |
+| MUFTIONLINE | Mufti Zakaria Makada, approved by Mufti Ebrahim Salejee, question 104207 | no date shown | https://islamqa.org/hanafi/muftionline/104207/is-rental-income-from-certain-tenants-halal-or-haram/ | P (as that site's position) |
+| ASKIMAM | Darul Iftaa Blackburn, approved by Mufti Ebrahim Desai, question 102592 | no date shown | https://islamqa.org/hanafi/askimam/102592/what-are-the-constituents-of-an-impermissible-tenant/ | P (as that site's position) |
 | ISLAMWEB | Islamweb fatwa centre, fatwa 66665 | 4 Sep 2005 | islamweb.net | P (as that site's position) |
 | DARIFTA | Dar al-Ifta al-Misriyya, fatwa 5111 (bank interest, 25 Aug 2020) and fatwa 4059 (disposing of haram money, 24 Jul 2017) | — | https://www.dar-alifta.org/ar/fatwa/details/15661/, https://www.dar-alifta.org/ar/fatwa/details/13909 | P |
 | SPSH | S&P Shariah Indices Methodology | Nov 2026 | spglobal.com (403 to automated clients); Wayback copy http://web.archive.org/web/20261204034409/https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-shariah-indices.pdf | PM |
@@ -258,6 +262,26 @@ Y = excluded as a business; 5% = counted in a 5% revenue tolerance; Y or 5% = ei
    companies on the cited list in `docs/EXCLUDED-COMPANIES-REVIEW.md` are
    excluded, others carry `weapons_review`. No fiqh source or methodology read
    uses this criterion; its sources are UN and human-rights reports.
+
+### Insurers, middlemen, landlords and shops
+
+These are rulings on a person's own work or property. Applying them to a company's shares is this
+project's reading.
+
+- **Conventional insurance** is prohibited (IIFA-9), and so is medical insurance through a
+  commercial insurer (IIFA-149). That covers health insurers.
+- **Insurance brokers:** not allowed. One may not profit from arranging a prohibited contract
+  (ISLAMQA 286248).
+- **Landlords:** rent is unlawful when the unlawful use is the purpose of the lease, and lawful when
+  the tenant sins on the side or without the landlord's knowledge (ISLAMQA 221522). ASKIMAM allows
+  a bottle store or a bank as tenant on Abu Hanifa's view, but not a casino. MUFTIONLINE says to
+  avoid both a casino and an interest lender. All three are against letting to a casino.
+- **Shops selling some alcohol:** MUFTIONLINE allows letting to a supermarket because most of what
+  it sells is lawful, and gives no percentage. For shares, AAOIFI-21 3/4/4 sets the limit at 5% of
+  income.
+- **What the package does:** it excludes insurers and insurance brokers. An SEC code that mixes
+  lawful and unlawful business, such as health plans (6324), hotels or property, is unknown until a figure or a company review settles it, which is
+  the safer side.
 
 ### Islamic banks and insurers
 

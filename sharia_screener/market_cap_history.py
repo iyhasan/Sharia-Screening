@@ -1,11 +1,11 @@
 """Market cap at a past date, or averaged over a window (rulings: market_cap_date).
 
-Price: Yahoo's daily close, restated by Yahoo for every later split but not for
-dividends, so every close is on today's share basis. Shares: an SEC count is on the
-basis of its own date, so it is multiplied by every split whose ex-date falls after
-that date. Price times the moved count is then the actual price times the actual count,
-whichever side of a split each was taken on: a pre-split price never meets a
-post-split count.
+A pre-split price must never meet a post-split count. A price source is one of two kinds:
+
+- As traded (the SEC's data): the close and the count are each on their own date's basis,
+  and nothing says when a split was. `check_same_basis` refuses a pair a split may part.
+- A history restated for every later split, not for dividends (a licensed vendor's): every
+  close is on today's basis, so a count is multiplied by every split after its own date.
 """
 from __future__ import annotations
 
@@ -19,7 +19,11 @@ from decimal import Decimal, ROUND_HALF_UP
 PRICE_LOOKBACK_DAYS = 7
 # The latest share count on or before a date, at most this old: filers report one each quarter.
 SHARE_COUNT_MAX_AGE_DAYS = 120
-PRICE_SOURCE = "Yahoo Finance daily close (split-adjusted to today's shares, not dividend-adjusted)"
+# Between two closes in a row, a move this large may be a split (5-for-4 and more, or reverse).
+SPLIT_LIKE_MOVE = (Decimal("0.81"), Decimal("1.24"))
+# A count this close to the one before it was not restated for a split.
+STEADY_COUNT = Decimal("0.15")
+_PREVIOUS_COUNT_DAYS = 200
 
 
 @dataclass(frozen=True)
@@ -62,7 +66,7 @@ def close_on_or_before(closes: dict, day: date) -> tuple:
         on = day - timedelta(days=back)
         if on in closes:
             return on, closes[on]
-    raise Unknown(f"no Yahoo close on {day} or in the {PRICE_LOOKBACK_DAYS} days before")
+    raise Unknown(f"no close on {day} or in the {PRICE_LOOKBACK_DAYS} days before")
 
 
 def count_on_or_before(counts: list, day: date) -> ShareCount:
@@ -74,6 +78,32 @@ def count_on_or_before(counts: list, day: date) -> ShareCount:
         raise Unknown(f"the latest SEC share count before {day} is dated {latest.day}, "
                       f"over {SHARE_COUNT_MAX_AGE_DAYS} days earlier")
     return latest
+
+
+def split_like_moves(closes: dict) -> list:
+    """The pairs of consecutive days between which the price moved as a split would move it."""
+    days, (down, up) = sorted(closes), SPLIT_LIKE_MOVE
+    return [(a, b) for a, b in zip(days, days[1:]) if not down < closes[b] / closes[a] < up]
+
+
+def check_same_basis(count: ShareCount, counts: list, price_day: date, closes: dict) -> None:
+    """Unknown unless the as-traded price and the count are on one split basis.
+
+    `closes` are as traded, from the count's date to its filing, the price's own included.
+    A filing may restate its count for a split made after the balance sheet and before the
+    filing, so a split-like move there is harmless only if the count did not move with it.
+    """
+    moves = split_like_moves(closes)
+    crossed = next(((a, b) for a, b in moves if b > count.day and a < price_day), None)
+    if crossed:
+        raise Unknown(f"the price moved between {crossed[0]} and {crossed[1]} as a share split would move it, so the "
+                      f"share count of {count.day} may not fit the price of {price_day}")
+    if not moves and max(closes) >= count.filed:
+        return
+    before = [c for c in counts if 0 < (count.day - c.day).days <= _PREVIOUS_COUNT_DAYS]
+    previous = max(before, key=lambda c: c.day, default=None)
+    if previous is None or abs(count.shares / previous.shares - 1) > STEADY_COUNT:
+        raise Unknown(f"a share split between {count.day} and the filing of its share count cannot be ruled out")
 
 
 def _cap(close: Decimal, count: ShareCount, splits: list) -> Decimal:
@@ -89,18 +119,18 @@ def _count_detail(count: ShareCount, splits: list) -> dict:
             "split_factor_to_today": split_factor_after(splits, count.day)}
 
 
-def on_date(day: date, closes: dict, counts: list, splits: list) -> dict:
+def on_date(day: date, closes: dict, counts: list, splits: list, source: str) -> dict:
     price_day, close = close_on_or_before(closes, day)
     count = count_on_or_before(counts, day)
     return {
         "value": _whole_dollars(_cap(close, count, splits)),
         "date": day,
-        "price": {"date": price_day, "close": close, "source": PRICE_SOURCE},
+        "price": {"date": price_day, "close": close, "source": source},
         "shares": _count_detail(count, splits),
     }
 
 
-def _average(points: list, counts: list, splits: list, window: dict) -> dict:
+def _average(points: list, counts: list, splits: list, window: dict, source: str) -> dict:
     caps, used = [], {}
     for day, close in points:
         count = count_on_or_before(counts, day)
@@ -109,7 +139,7 @@ def _average(points: list, counts: list, splits: list, window: dict) -> dict:
     return {
         "value": _whole_dollars(sum(caps, Decimal("0")) / len(caps)),
         "window": {**window, "points": len(caps), "first": points[0][0], "last": points[-1][0]},
-        "price": {"source": PRICE_SOURCE},
+        "price": {"source": source},
         "shares": [_count_detail(c, splits) for _, c in sorted(used.items())],
         "splits": [{"ex_date": s.day, "ratio": s.ratio} for s in splits
                    if s.day > min(used) and s.day <= points[-1][0]],
@@ -121,7 +151,7 @@ def month_start(day: date, months_back: int) -> date:
     return date(index // 12, index % 12 + 1, 1)
 
 
-def month_end_average(today: date, months: int, closes: dict, counts: list, splits: list) -> dict:
+def month_end_average(today: date, months: int, closes: dict, counts: list, splits: list, source: str) -> dict:
     """Average of the last close of each of the `months` whole months before today's month.
 
     MSCI §2.2: months before the price history starts are left out; a month with no
@@ -136,21 +166,21 @@ def month_end_average(today: date, months: int, closes: dict, counts: list, spli
             last = max(in_month)
             points.append((last, closes[last]))
         elif points:
-            raise Unknown(f"no Yahoo close in {start:%Y-%m}")
+            raise Unknown(f"no close in {start:%Y-%m}")
     if not points:
-        raise Unknown(f"no Yahoo close in the {months} months before {today:%Y-%m}")
+        raise Unknown(f"no close in the {months} months before {today:%Y-%m}")
     window = {"frequency": "month-end", "months": months,
               "start": month_start(today, months), "end": month_start(today, 0) - timedelta(days=1)}
-    return _average(points, counts, splits, window)
+    return _average(points, counts, splits, window, source)
 
 
-def daily_average(today: date, start: date, closes: dict, counts: list, splits: list) -> dict:
+def daily_average(today: date, start: date, closes: dict, counts: list, splits: list, source: str) -> dict:
     """Average over every close from `start` to the day before `today`; the history must reach back to `start`."""
     days = sorted(d for d in closes if start <= d < today)
     if not days or (days[0] - start).days > PRICE_LOOKBACK_DAYS:
-        raise Unknown(f"the Yahoo price history does not reach back to {start}")
+        raise Unknown(f"the price history does not reach back to {start}")
     window = {"frequency": "daily", "start": start, "end": today - timedelta(days=1)}
-    return _average([(d, closes[d]) for d in days], counts, splits, window)
+    return _average([(d, closes[d]) for d in days], counts, splits, window, source)
 
 
 def sec_share_counts(company_facts: dict) -> list:

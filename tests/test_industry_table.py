@@ -34,19 +34,14 @@ def matched(result, classification):
 @pytest.mark.parametrize(
     "industry, sic_code, key",
     [
-        ("Beverages - Brewers", "", "Beverages - Brewers"),
         ("Malt Beverages", "2082", "2082"),
-        ("Beverages - Wineries & Distilleries", "", "Beverages - Wineries & Distilleries"),
-        ("Resorts & Casinos", "", "Resorts & Casinos"),
-        ("Gambling", "", "Gambling"),
         ("Racing, Including Track Operation", "7948", "7948"),
         ("National Commercial Banks", "6021", "6021"),
-        ("Banks - Regional", "", "Banks - Regional"),
-        ("Banks—Regional", "", "Banks - Regional"),
+        ("National Commercial Banks", "", "6021"),
         ("Fire, Marine & Casualty Insurance", "6331", "6331"),
-        ("Insurance - Life", "", "Insurance - Life"),
+        ("Life Insurance", "", "6311"),
         ("Cigarettes", "2111", "2111"),
-        ("Tobacco", "", "Tobacco"),
+        ("Tobacco Products", "", "2100"),
     ],
 )
 def test_prohibited_industry_excludes_and_names_its_entry(industry, sic_code, key):
@@ -65,11 +60,11 @@ def test_brewer_found_by_sic_code_alone():
 
 
 def test_mixed_industry_is_flagged_but_verdict_unchanged():
-    result = screen("Grocery Stores", "5411")
+    result = screen("Services-Prepackaged Software", "5411")
     assert result.status == "compliant"
     assert result.review_flags == ["industry_needs_revenue_check"]
-    assert {m["key"] for m in matched(result, "mixed")} == {"Grocery Stores", "5411"}
-    assert "Grocery Stores -> mixed [proposed]" in result.report
+    assert {m["key"] for m in matched(result, "mixed")} == {"5411"}
+    assert "SIC 5411 RETAIL-GROCERY STORES -> mixed [proposed]" in result.report
 
 
 def test_unmapped_label_and_code_are_insufficient_data():
@@ -83,10 +78,10 @@ def test_unmapped_label_and_code_are_insufficient_data():
 
 
 def test_permitted_industry_has_no_flags():
-    result = screen("Semiconductors & Related Devices; Semiconductors", "3674")
+    result = screen("Semiconductors & Related Devices", "3674")
     assert result.status == "compliant"
     assert result.review_flags == []
-    assert [m["key"] for m in result.industry_matches] == ["3674", "Semiconductors"]
+    assert [m["key"] for m in result.industry_matches] == ["3674"]
 
 
 def _all_permitted_table():
@@ -103,7 +98,6 @@ def test_table_never_lets_through_a_keyword_exclusion(monkeypatch):
     monkeypatch.setattr(screening, "classify_industry", lambda p: classify_industry(p, permissive))
     raw = json.loads(TABLE_PATH.read_text(encoding="utf-8"))
     cases = [(e["title"], code) for code, e in raw["sic"].items()]
-    cases += [(label, "") for label in raw["yahoo_industry"]]
     excluded_by_keywords = [
         (label, code) for label, code in cases
         if screening.matches_keyword(label, screening.PROHIBITED_KEYWORDS)
@@ -116,8 +110,8 @@ def test_table_never_lets_through_a_keyword_exclusion(monkeypatch):
 def test_table_entries_are_well_formed():
     raw = json.loads(TABLE_PATH.read_text(encoding="utf-8"))
     sec_codes = [c for c, e in raw["sic"].items() if "origin" not in e]
-    assert len(sec_codes) == 444 and len(raw["yahoo_industry"]) == 145
-    for entry in list(raw["sic"].values()) + list(raw["yahoo_industry"].values()):
+    assert len(sec_codes) == 444
+    for entry in raw["sic"].values():
         assert entry["status"] in {"proposed", "approved"}
         assert entry["classification"] in {"prohibited", "mixed", "permitted", "review"}
         if entry["classification"] == "prohibited":

@@ -30,12 +30,14 @@ def screen_ticker(
     fail_on_insufficient_data: bool = True,
     profile: Optional[str] = None,
     rulings: Optional[Mapping[str, str]] = None,
+    company_reviews: Optional[Mapping[str, dict]] = None,
 ) -> ScreeningResult:
     """Screen a single ticker using the provided data provider.
 
     profile names a rulings profile (default owner_default); rulings maps decision
-    points to variant names that replace the profile's choice."""
-    engine = ScreenEngine(provider=provider, profile=profile, rulings=rulings)
+    points to variant names that replace the profile's choice. company_reviews maps SEC
+    CIKs to your own readings of single companies (docs/COMPANY-REVIEWS.md)."""
+    engine = ScreenEngine(provider=provider, profile=profile, rulings=rulings, company_reviews=company_reviews)
     return engine.screen(
         ticker,
         shares_held=shares_held,
@@ -51,9 +53,10 @@ def screen_many(
     fail_on_insufficient_data: bool = True,
     profile: Optional[str] = None,
     rulings: Optional[Mapping[str, str]] = None,
+    company_reviews: Optional[Mapping[str, dict]] = None,
 ) -> list[ScreeningResult]:
     """Screen multiple tickers using a shared provider, under one profile and overrides."""
-    engine = ScreenEngine(provider=provider, profile=profile, rulings=rulings)
+    engine = ScreenEngine(provider=provider, profile=profile, rulings=rulings, company_reviews=company_reviews)
     results: list[ScreeningResult] = []
     # Checked before any ticker is screened, so bad input stops the batch at once.
     holdings = normalize_holdings(holdings or {})

@@ -2,8 +2,8 @@
 
     python scripts/record_foreign_fixtures.py [--env PATH_TO_.env] [TICKER ...]
 
-Runs the provider once per ticker and keeps each SEC and Yahoo answer it asked for,
-trimmed to what the code reads. SEC_USER_AGENT is read as in record_provider_fixtures.py.
+Runs the provider once per ticker and keeps each SEC answer it asked for, trimmed to
+what the code reads. Prices are invented: scripts/make_price_fixtures.py. SEC_USER_AGENT is read as in record_provider_fixtures.py.
 """
 from __future__ import annotations
 
@@ -21,7 +21,6 @@ import record_provider_fixtures as base  # noqa: E402
 from sharia_screener.datasources import ifrs_statements as ifrs, statement_lines  # noqa: E402
 from sharia_screener.datasources.sec_filing_source import READ_CONCEPTS, REVENUE_CONCEPTS  # noqa: E402
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource  # noqa: E402
-from sharia_screener.datasources.yfinance_source import YFinanceSource  # noqa: E402
 from sharia_screener.providers.unified_provider import UnifiedProvider  # noqa: E402
 
 OUT = base.FIXTURES / "foreign"
@@ -100,35 +99,22 @@ def trim_json(url: str, payload: dict, ticker: str) -> dict:
         rows = [i for i, form in enumerate(recent["form"])
                 if form in ("20-F", "40-F") or form in ("6-K", "6-K/A") and recent["isXBRL"][i]]
         keys = ("accessionNumber", "filingDate", "reportDate", "form", "isXBRL")
-        return {**{k: payload[k] for k in ("cik", "name", "sic", "sicDescription")},
+        return {**{k: payload[k] for k in ("cik", "ein", "name", "sic", "sicDescription")},
                 "filings": {"recent": {k: [recent[k][i] for i in rows[:8]] for k in keys}}}
     names = [item["name"] for item in payload["directory"]["item"]]
     return {"directory": {"item": [{"name": n} for n in names if n.endswith((".xml", ".xsd"))]}}
 
 
 def record(ticker: str, agent: str) -> None:
-    texts, yahoo = {}, {"info": {}, "histories": {}}
-    fetch, info, history = SecXbrlSource._fetch_text, YFinanceSource._info, YFinanceSource.get_price_history
+    texts = {}
+    fetch = SecXbrlSource._fetch_text
 
     def fetch_and_keep(self, url):
         time.sleep(0.5)
         texts[url] = fetch(self, url)
         return texts[url]
 
-    def info_and_keep(self, symbol):
-        found = info(self, symbol)
-        yahoo["info"] = {k: found.get(k) for k in base.YAHOO_INFO_KEYS if k != "longBusinessSummary"}
-        return found
-
-    def history_and_keep(self, symbol, start, end):
-        closes, splits = history(self, symbol, start, end)
-        kept = yahoo["histories"].setdefault(symbol, {"closes": {}, "splits": []})
-        kept["closes"].update({str(d): str(c) for d, c in closes.items()})
-        kept["splits"] = sorted({*map(tuple, kept["splits"]), *((str(s.day), str(s.ratio)) for s in splits)})
-        return closes, splits
-
     SecXbrlSource._fetch_text = fetch_and_keep
-    YFinanceSource._info, YFinanceSource.get_price_history = info_and_keep, history_and_keep
     try:
         provider = UnifiedProvider(sec_user_agent=agent)
         provider.get_company_profile(ticker)
@@ -136,7 +122,6 @@ def record(ticker: str, agent: str) -> None:
         provider.market_cap_for(ticker, "statement_date", financials, SCREENED_ON)
     finally:
         SecXbrlSource._fetch_text = fetch
-        YFinanceSource._info, YFinanceSource.get_price_history = info, history
 
     folder = OUT / ticker.lower()
     folder.mkdir(parents=True, exist_ok=True)
@@ -154,11 +139,6 @@ def record(ticker: str, agent: str) -> None:
         else:
             body = trim_instance(text, lines)
         (folder / name).write_text(body + "\n")
-    # A few closes on each side of the dates used are enough.
-    used = {str(financials.balance_sheet_date)[:7]}
-    for recorded in yahoo["histories"].values():
-        recorded["closes"] = {d: c for d, c in recorded["closes"].items() if d[:7] in used}
-    base.write_json(folder / "yahoo.json", yahoo)
     base.write_json(folder / "manifest.json", manifest)
     print(f"recorded {ticker}: {sum(p.stat().st_size for p in folder.iterdir()) // 1024} KB")
 

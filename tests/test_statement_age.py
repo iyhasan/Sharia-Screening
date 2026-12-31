@@ -26,7 +26,7 @@ def provider(**overrides):
     financials = {**FINANCIALS, "market_cap_date": overrides.get("balance_sheet_date"), **overrides}
     financials = {k: v for k, v in financials.items() if v is not None}
     return LocalJsonProvider({"companies": {"T": {
-        "profile": {"name": "Clean Co", "sector": "Technology", "industry": "Software - Infrastructure"},
+        "profile": {"name": "Clean Co", "sector": "Technology", "industry": "Services-Prepackaged Software"},
         "financials": financials,
     }}})
 

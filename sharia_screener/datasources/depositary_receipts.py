@@ -1,6 +1,6 @@
 """How many of a foreign company's shares one US-listed security stands for.
 
-Yahoo's price is per listed security, and an American depositary share (ADS) may stand
+A price is per listed security, and an American depositary share (ADS) may stand
 for 20 ordinary shares or for half of one, so an ordinary count times that price is wrong
 by the ratio. The ratio is only ever a filed one: the cover page's own fact or wording, or
 a sentence of the annual report cited in data/depositary_receipts.json.

@@ -3,6 +3,38 @@
 Methodology changes are listed with the decision point (`sharia_screener/data/rulings.json`)
 or tracker record they implement. Results carry `methodology_version`.
 
+## 0.4.0 (2026-12-31)
+
+### Changed
+
+- **Yahoo Finance is gone** (owner's decision 2026-12-31). Prices come from the SEC's
+  fails-to-deliver files and Form 13F data sets, exchange rates from the Federal Reserve, and the
+  industry from the SEC. The package has no dependencies. Verdicts change: where neither SEC
+  source has a price for the exact day, the market cap is unknown. There is no price for today, so
+  `market_cap_date=provider_current` and the two averages need a price service passed as
+  `UnifiedProvider(prices=...)`.
+- Shares outstanding are unknown when the SEC filing gives no complete count.
+- Yahoo's industry names ("Software - Infrastructure") are no longer known. A local JSON file that
+  uses them gives `insufficient_data`: use the SEC's name for the industry, or `sic_code`.
+- Of 661 stocks, 37 that only Yahoo's label or sector excluded are no longer excluded for what they
+  do. None became compliant: brokers, fund managers, exchanges, Ambev, Diageo and others are
+  `insufficient_data`; PayPal and a few whose SEC code is permitted are screened on their figures.
+
+### Removed
+
+- The old prototype in `src/` and its scripts. They were never part of the package.
+
+### Added
+
+- `company_reviews` (`screen_ticker`, `screen_many`, `ScreenEngine`, `--company-reviews`): your own
+  readings of single companies where the SEC's industry code is too broad. The package ships none,
+  and such companies are `insufficient_data` without one (`docs/COMPANY-REVIEWS.md`).
+- Labor Department industry codes (Form 5500), matched on the company's US tax number (`ein` in the
+  profile). They can exclude or flag a company, never clear it (`docs/INDUSTRY-SOURCES.md`).
+  Verdicts change: Humana, Las Vegas Sands, MGM, Constellation Brands and Synchrony are
+  `non_compliant`.
+- Aircraft, engine and guidance SIC codes (3720, 3721, 3724, 3728, 3812) carry `weapons_review`.
+
 ## 0.3.0 (2026-12-31)
 
 ### Added

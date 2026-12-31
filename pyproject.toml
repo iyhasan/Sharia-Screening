@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sharia-screener"
-version = "0.3.0"
+version = "0.4.0"
 description = "AAOIFI-based Sharia compliance screening tool"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -19,9 +19,7 @@ classifiers = [
   "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent"
 ]
-dependencies = [
-  "yfinance>=0.2.43"
-]
+dependencies = []
 
 [project.optional-dependencies]
 test = [

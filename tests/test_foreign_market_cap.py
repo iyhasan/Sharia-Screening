@@ -1,4 +1,4 @@
-"""The market cap of a depositary share: ordinary shares over the filed ratio, checked against Yahoo's count."""
+"""The market cap of a depositary share: ordinary shares over the filed ratio, checked against the average behind earnings per share."""
 from datetime import date
 from decimal import Decimal
 from types import SimpleNamespace
@@ -8,24 +8,26 @@ import pytest
 from sharia_screener.datasources.cover_page import Listing
 from sharia_screener.datasources.foreign_filings import ForeignFilings
 from sharia_screener.datasources.sec_filing_source import Fact, Filing
+from sharia_screener.datasources.sec_prices import Close
 from sharia_screener.market_cap_history import Split
 
 DAY, TODAY = date(2026, 3, 31), date(2026, 12, 17)
 
 
-def foreign(title="American Depositary Shares, each representing eight shares", count=8000, implied=1000,
-            balance_sheet=None, splits=(), form="20-F"):
+def foreign(title="American Depositary Shares, each representing eight shares", count=8000, average=8000,
+            balance_sheet=None, splits=(), form="20-F", prices=None):
     fact = Fact("dei:EntityCommonStockSharesOutstanding", Decimal(count), "shares", None, str(DAY), ())
     filing = Filing("1", "acc", form, str(DAY), "", (fact,), (Listing("ABC", title, None),))
     entries = [] if balance_sheet is None else [
         {"end": str(DAY), "val": balance_sheet, "filed": "2026-06-20", "form": "20-F", "accn": "acc"}]
     sec = SimpleNamespace(get_company_facts=lambda t: {"facts": {"us-gaap": {
-        "CommonStockSharesOutstanding": {"units": {"shares": entries}}}}})
+        "CommonStockSharesOutstanding": {"units": {"shares": entries}},
+        "WeightedAverageNumberOfSharesOutstandingBasic": {"units": {"shares": [] if average is None else [
+            {"start": "2025-04-01", "end": str(DAY), "val": average, "filed": "2026-06-20"}]}}}}})
     filings = SimpleNamespace(latest_annual_filing=lambda t: filing, filing_date=lambda t, a: date(2026, 6, 20))
-    yf = SimpleNamespace(
-        get_market_data=lambda t: {"shares_outstanding": None if implied is None else Decimal(implied)},
-        get_price_history=lambda t, start, end: ({DAY: Decimal("50")}, list(splits)))
-    return ForeignFilings(sec, filings, yf)
+    prices = prices or SimpleNamespace(
+        name="test history", get_price_history=lambda t, start, end: ({DAY: Decimal("50")}, list(splits)))
+    return ForeignFilings(sec, filings, prices, None)
 
 
 def cap(source, method="statement_date"):
@@ -43,14 +45,14 @@ def test_a_missing_ratio_leaves_the_market_cap_unknown():
     assert basis["value"] is None and "does not say of how many shares" in basis["unknown_reason"]
 
 
-@pytest.mark.parametrize("implied", [500, 880, 1150, 8000])
-def test_a_count_that_does_not_fit_yahoos_is_refused(implied):
-    basis = cap(foreign(implied=implied))
+@pytest.mark.parametrize("average", [4000, 7000, 9000, 64000])
+def test_a_count_that_does_not_fit_the_average_is_refused(average):
+    basis = cap(foreign(average=average))
     assert basis["value"] is None and "more than 10% apart" in basis["unknown_reason"]
 
 
-def test_without_yahoos_count_nothing_checks_the_ratio():
-    assert cap(foreign(implied=None))["value"] is None
+def test_without_an_average_nothing_checks_the_count():
+    assert cap(foreign(average=None))["value"] is None
 
 
 def test_a_balance_sheet_count_corrects_a_mistyped_cover_count():
@@ -59,7 +61,7 @@ def test_a_balance_sheet_count_corrects_a_mistyped_cover_count():
 
 
 def test_a_later_split_of_the_depositary_share_is_applied_once():
-    basis = cap(foreign(implied=2000, splits=[Split(date(2026, 9, 1), Decimal("2"))]))
+    basis = cap(foreign(splits=[Split(date(2026, 9, 1), Decimal("2"))]))
     assert basis["value"] == Decimal("100000")
 
 
@@ -76,3 +78,21 @@ def test_the_purification_count_is_in_listed_shares():
     total, classes = foreign().share_counts("ABC", foreign().annual("ABC"), notes)
     assert (total, classes.normalized) == (Decimal("1000"), Decimal("1000"))
     assert any("each standing for 8 ordinary" in n for n in notes)
+
+
+def as_traded(later_close):
+    return SimpleNamespace(close_on=lambda t, day: Close(day, Decimal("50"), "SEC"),
+                           closes=lambda t, start, end: {date(2026, 4, 2): Decimal("51"), date(2026, 9, 1): Decimal(later_close)})
+
+
+def test_sec_prices_give_the_market_cap_when_nothing_looks_like_a_split():
+    basis = cap(foreign(prices=as_traded("55")))
+    assert basis["value"] == Decimal("50000") and basis["price"]["source"] == "SEC"
+
+
+def test_a_split_like_move_leaves_todays_listed_count_unknown():
+    # AstraZeneca's receipts of half a share became whole shares: the filed ratio no longer holds.
+    notes = []
+    source = foreign(prices=as_traded("100"))
+    assert source.share_counts("ABC", source.annual("ABC"), notes)[0] is None
+    assert "change of the depositary ratio" in notes[0]

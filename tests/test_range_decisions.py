@@ -33,7 +33,7 @@ class Stub(StatementDatedCap, DataProvider):
             missing_required=[k for k in ranges if k in ("interest_bearing_debt", "tangible_assets")])
 
     def get_company_profile(self, ticker):
-        return CompanyProfile(ticker=ticker, name="Test Co", sector="Technology", industry="Software - Infrastructure")
+        return CompanyProfile(ticker=ticker, name="Test Co", sector="Technology", industry="Services-Prepackaged Software")
 
     def get_financials(self, ticker):
         return self.financials

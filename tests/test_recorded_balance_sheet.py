@@ -4,12 +4,12 @@ from decimal import Decimal
 
 import pytest
 
-from recorded import patch_network
+from recorded import patch_network, with_market_cap
 from sharia_screener import ScreenEngine, UnifiedProvider
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
+from sharia_screener.models import CompanyProfile
 
 M = Decimal("1000000")
-TODAYS_CAP = {"market_cap_date": "provider_current"}  # no price history is recorded for WMT
 
 
 @pytest.fixture
@@ -39,12 +39,11 @@ def test_debt_components(sec, ticker, borrowings, leases, components):
     assert fin["debt_notes"][0].startswith("interest_bearing_debt = " + components)
 
 
-def test_anet_reports_no_debt_and_is_screened_on_zero_not_yahoo(unified):
+def test_anet_reports_no_debt_and_is_screened_on_zero(unified):
     fin = unified.get_financials("ANET")
     assert fin.interest_bearing_debt == 0
     assert fin.debt_components == {"finance_leases": 0}
     assert any(n.startswith("reports no debt: no debt tag, and the liabilities add up") for n in fin.estimation_notes)
-    assert not [n for n in fin.estimation_notes if "interest_bearing_debt taken from Yahoo" in n]
 
 
 def test_aapl_securities_are_held_apart_from_cash(unified):
@@ -70,7 +69,7 @@ def test_msft_securities_are_unknown_beside_mixed_long_term_investments(unified)
 
 
 def test_msft_deposits_pass_even_if_every_long_term_investment_counts(unified):
-    result = ScreenEngine(unified, rulings=TODAYS_CAP).screen("MSFT", fail_on_insufficient_data=False)
+    result = ScreenEngine(with_market_cap(unified, 3000000 * M)).screen("MSFT", fail_on_insufficient_data=False)
     known = result.screens["deposits"]["range"]
     assert result.screens["deposits"]["status"] == "pass"
     assert known["low"] < known["high"] and "LongTermInvestments 37808000000" in known["why"]
@@ -78,8 +77,11 @@ def test_msft_deposits_pass_even_if_every_long_term_investment_counts(unified):
         ("deposits", "total_assets_method"), ("deposits", "market_cap_method")}
 
 
-def test_walmart_finance_leases_are_added_to_its_debt(unified):
-    result = ScreenEngine(unified, rulings=TODAYS_CAP).screen("WMT")
-    without = ScreenEngine(unified, rulings={**TODAYS_CAP, "debt_scope": "borrowings"}).screen("WMT")
+def test_walmart_finance_leases_are_added_to_its_debt(unified, monkeypatch):
+    # SIC 5331 is mixed, so the industry is given: this test is about the leases.
+    monkeypatch.setattr(unified, "get_company_profile", lambda t: CompanyProfile(t, "Walmart Inc.", "", "Services-Prepackaged Software"))
+    with_market_cap(unified, 800000 * M)
+    result = ScreenEngine(unified).screen("WMT")
+    without = ScreenEngine(unified, rulings={"debt_scope": "borrowings"}).screen("WMT")
     assert result.ratios["debt_to_total_assets"] > without.ratios["debt_to_total_assets"]
     assert any(n.startswith("interest_bearing_debt adds finance leases of 6832000000") for n in result.estimation_notes)
