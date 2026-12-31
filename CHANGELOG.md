@@ -3,6 +3,12 @@
 Methodology changes are listed with the decision point (`sharia_screener/data/rulings.json`)
 or tracker record they implement. Results carry `methodology_version`.
 
+## Unreleased
+
+- `sharia_screener.guide.rules_guide()` and `sharia-screener --guide` explain each rule in
+  plain words, say which are this project's own choices rather than a scholar's ruling, and
+  link the sources, including those that rule otherwise. No verdict changes.
+
 ## 0.2.0 (2026-12-24)
 
 In development: versions start with 0 until the methodology is signed off. This replaces

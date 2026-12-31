@@ -10,6 +10,7 @@ from typing import Dict, List
 
 from sharia_screener.api import normalize_holdings, screen_many
 from sharia_screener.exceptions import ConfigurationError, ScreeningError, ValidationError
+from sharia_screener.guide import guide_text
 from sharia_screener.providers.local_json import LocalJsonProvider
 from sharia_screener.providers.unified_provider import UnifiedProvider
 
@@ -115,7 +116,20 @@ def main() -> None:
         help="Replace one decision point's variant, e.g. --ruling headline_basis=market_cap_only; repeatable",
     )
 
+    parser.add_argument(
+        "--guide",
+        action="store_true",
+        help="Explain the rules of the chosen profile, with links to their sources, and exit",
+    )
+
     args = parser.parse_args()
+
+    if args.guide:
+        try:
+            print(guide_text(args.profile, parse_rulings(args.ruling)))
+        except ScreeningError as exc:
+            raise SystemExit(f"Guide failed: {exc}") from exc
+        return
 
     tickers = []
     if args.ticker:
