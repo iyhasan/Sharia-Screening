@@ -18,6 +18,14 @@ updated. Agents do not settle these.
 
 ## Decided
 
+- [x] **Unclear figures** (2026-12-30, rule: Missing data is a hard stop). When a figure is
+  unclear in the filing but provably lies within a range, run the check at both ends. The
+  worst case passes: pass. The best case fails: fail. Anything between: unknown. It covers
+  debt, deposits, non-permissible income and tangible assets (whose worst case is the low
+  end). Both ends must come from filed figures. Coded as `unclear_figures`
+  (docs/ESTIMATES.md section 6); `stay_unknown` keeps the old hard stop. It replaces the
+  2026-12-23 "Interest reported only with other income" where the filing shows the wider
+  line holds all interest income; MSFT's still does not qualify.
 - [x] **Tangible assets minimum** (2026-12-23, rule: Tangible assets composition).
   30% of total assets, SS 21 cl. 3/19. It was 0.3333.
 - [x] **Finance leases** (2026-12-23, rule: Interest-bearing debt ratio). Not debt:

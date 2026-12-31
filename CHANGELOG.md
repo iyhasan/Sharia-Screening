@@ -5,6 +5,24 @@ or tracker record they implement. Results carry `methodology_version`.
 
 ## Unreleased
 
+### Added
+
+- **Checks decided from a range** (owner ruling 2026-12-30, decision point `unclear_figures`,
+  default `decide_from_range`). Debt, deposits, non-permissible income or tangible assets that
+  are unclear in the filing but provably within a range are checked at both ends: the worst
+  passing passes, the best failing fails, anything between stays unknown. Verdicts change from
+  `insufficient_data`. `decided_from_range` gives each range with its source, and purification
+  gets the status `maximum`. `stay_unknown` keeps the old behaviour. The unified provider reads
+  the filing's linkbases for it, up to six more SEC requests for a stock with an unclear figure.
+
+### Fixed
+
+- Debt tags that do not show all of the debt are no longer taken as all of it. VTR's 17m of
+  commercial paper was read as its whole debt beside 12,437m on its balance sheet, which
+  could have made it compliant. `DebtLongtermAndShorttermCombinedAmount` is now read, and an
+  instrument, short-term or lease tag alone is only a low end unless the balance sheet shows
+  there is no other debt (docs/ESTIMATES.md section 4b, rule 8).
+
 ### Changed
 
 - A missing required figure no longer hides the figures that were found. The unified

@@ -78,12 +78,15 @@ not disclose) is **unknown, never 0**. The screens that need it are `unknown`, a
 - the verdict is never `compliant` while a screen it depends on is unknown: it is
   `insufficient_data` (reason `missing_required_data`), unless another screen fails,
   in which case `non_compliant` stands;
-- purification is not given as a number, not even as a lower bound, when its input is unknown.
+- purification is not given as a number, not even as a lower bound, when its input is unknown;
+  with a proven range only the most that can be owed is given, marked `maximum`.
 - one exception fails a screen whose input is unknown: when the known part of
   non-permissible income (prohibited segment revenue) is alone over 5% of total income,
   the `non_permissible_income` screen fails, though its ratio stays `null`.
-- an upper bound on interest income (a tag for interest plus dividends or other income)
-  is named in the reason but never used (docs/ESTIMATES.md §2).
+- a second exception: an unclear figure that provably lies within a range is checked at
+  both ends (`unclear_figures`, docs/ESTIMATES.md §6). If the worst end passes, the check
+  passes; if the best end fails, it fails; otherwise it stays unknown. `decided_from_range`
+  lists every check decided this way.
 
 `non_permissible_income_coverage` says how much of non-permissible income was measured:
 `complete` (interest income and the 10-K's segment revenue, as far as its segments show),
@@ -100,7 +103,9 @@ Fields added alongside the existing ones (nothing was removed or renamed):
 | `headline_basis` | `both_must_pass` (default): how the methods combine into the verdict (see Headline verdict and Choosing rulings). |
 | `methodology_version`, `profile`, `rulings` | The rulebook version, the rulings profile and each decision's variant with its citations (see Choosing rulings). |
 | `data_period` | `balance_sheet_date`, `income_period_end`, `screened_on`, `age_months`, `max_age_months` (18), `stale`. |
-| `purification` | `status`: `computed`, `not_required` (no non-permissible income), `not_applicable` (not compliant) or `unknown`, with a `reason`. |
+| `purification` | `status`: `computed`, `not_required` (no non-permissible income), `not_applicable` (not compliant), `maximum` or `unknown`, with a `reason`. For `maximum` the exact amount is unknown and `maximum` holds the most that can be owed (`non_permissible_income`, `wash_percentage`, `wash_amount_per_share`, `investor_wash_amount`); the top-level `wash_*` fields stay `null`. |
+| `decided_from_range` | One entry per check of a deciding method that a range decided: `check`, `method`, `status`, `threshold`, `input`, `low`, `high`, `low_ratio`, `high_ratio` and `why` (what each end is, from the filing). `high` is `null` when no upper bound was needed. The input stays in `unknown_inputs`, as its exact figure is unknown. |
+| `screens.<name>.range` | Only on a check whose input has a range: the same ends and `decided`, also when they do not decide it. |
 
 `ratios` values are `null` for a ratio whose input is unknown. The text `report` lists
 `UNKNOWN inputs`, each screen's status and the purification status. With
@@ -164,7 +169,7 @@ clause and page, marked "(mirror copy)" when the text was read only in a copy; a
 position that is the owner's own cites only the owner's ruling, with any related clause
 in its description), and
 named **profiles** that choose one variant per decision point. `owner_default` (the
-default) is the owner's rulings of 2026-12-17 and 2026-12-23 and gives the behaviour described above.
+default) is the owner's rulings of 2026-12-17, 2026-12-23 and 2026-12-30 and gives the behaviour described above.
 
 | Decision point | Variants (`owner_default` first) |
 |---|---|
@@ -188,6 +193,7 @@ default) is the owner's rulings of 2026-12-17 and 2026-12-23 and gives the behav
 | `purification_base` | `prohibited_income_per_share`; `dividend_ratio`† |
 | `purification_gains` | `none`; `average_interest_pct`† |
 | `purification_share_basis` | `equal_weight`, `normalized` (the other is always reported beside it) |
+| `unclear_figures` | `decide_from_range`, `stay_unknown` |
 | `unknown_data` | `unknown_is_not_zero` |
 
 † **Unsupported**: the position needs data the providers do not give, or a definition
@@ -199,7 +205,7 @@ cited as "no source cited".
 
 | Profile | What it follows | Main departures from its source (all are stated in each result) |
 |---|---|---|
-| `owner_default` | The owner's rulings of 2026-12-17 and 2026-12-23 | — |
+| `owner_default` | The owner's rulings of 2026-12-17, 2026-12-23 and 2026-12-30 | — |
 | `aaoifi_ss21` | SS 21 as written: market cap decides, 30% tangible minimum (cl. 3/19) | deposits are all cash (either way); revenue as total income (stricter); physical assets at book value |
 | `sp_djim` | S&P Shariah / DJIM: under 30% of market cap, 5% income, no tangible test; cash plus securities | **looser**: sector list (cannabis, gold trading); statement-date market cap, not 36/24-month averages; deposits either way |
 | `msci` | MSCI Islamic: 33.33% of total assets; cash plus securities | **looser**: no 70% liquid-assets cap; sector list (defense, cannabis); deposits either way |

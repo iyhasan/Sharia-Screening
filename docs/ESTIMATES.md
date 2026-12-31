@@ -21,7 +21,7 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 **Rules:**
 - **Note totals are never added to cash.** `AvailableForSaleSecuritiesDebtSecurities` and its maturity breakdowns also hold the securities a filer counts in cash equivalents (NVDA 2026‑10‑25: 36,200m of AFS debt securities against 24,423m on the marketable‑securities line). They are read only when the filer tags no balance‑sheet investment line, with a note that they may overstate.
 - Two current (or non‑current) tags that give different figures, neither the sum of the others, make the securities **unknown** (BA tags `ShortTermInvestments` 11,216m and `OtherShortTermInvestments` 10,660m). So does a cash‑and‑short‑term subtotal that cannot hold the lines tagged.
-- `LongTermInvestments`, `OtherLongTermInvestments`, `Investments` or the undivided `MarketableSecurities`, with no non‑current securities line beside them: the securities are **unknown**. These lines mix equity stakes with debt securities and the filing does not separate them (MSFT's `LongTermInvestments` 37,808m). With a securities line beside them, they are named as not counted.
+- `LongTermInvestments`, `OtherLongTermInvestments`, `Investments` or the undivided `MarketableSecurities`, with no non‑current securities line beside them: the securities are **unknown**, within the range of section 6. These lines mix equity stakes with debt securities and the filing does not separate them (MSFT's `LongTermInvestments` 37,808m). With a securities line beside them, they are named as not counted.
 - No investment tag at the date: securities **counted as none**, with a note (most companies hold none).
 - Marketable securities and short‑term investments can hold equity securities, which earn no interest. They are counted, which can only make the screen stricter; a note says so.
 - Securities are added only to an SEC cash figure of the same date. When cash comes from Yahoo, the securities are unknown for the wider scope, never added across sources.
@@ -47,7 +47,7 @@ The **unified provider** uses SEC filings + yfinance market data. Some required 
 Three cases are kept apart and recorded in `estimation_notes` and the unknown reason:
 - **Reported:** an interest‑only tag for the period. Note: `non_permissible_income includes SEC-reported interest income (<tag>, FY <start> to <end>)`.
 - **Reported zero:** an interest‑only tag of 0, or a strict upper‑bound tag of 0 (interest plus something non‑negative is 0, so interest is 0). Non‑permissible income is then a figure, 0 plus any prohibited segment revenue.
-- **Not reported:** no interest‑only tag for the period. Interest income is **unknown, not 0** (owner ruling 2026‑12‑17), so non‑permissible income is unknown: the 5% screen is `unknown`, the verdict cannot be `compliant` and no purification amount is given. An upper bound, if tagged, is named in the reason (`InvestmentIncomeNet 3301000000 is roughly an upper bound (net of investment expense) only and is not used`) and is **not used**, neither to pass nor to fail: failing on it is an estimate that can only be stricter, which the owner has not ruled on (docs/OWNER-DECISIONS.md, Estimates). A tag of another period is never read.
+- **Not reported:** no interest‑only tag for the period. Interest income is **unknown, not 0** (owner ruling 2026‑12‑17), so non‑permissible income is unknown: the 5% screen is `unknown`, the verdict cannot be `compliant` and no purification amount is given. An upper bound, if tagged, is named in the reason (`InvestmentIncomeNet 3301000000 is roughly an upper bound (net of investment expense) only and is not used`) and is never the figure. It gives a range only when the filing shows it holds all interest income, before losses and expense (section 6). A tag of another period is never read.
 
 As recorded: NVDA, KO, WMT and GHC report `InvestmentIncomeInterest`, GOOGL `InterestIncomeOther`; MSFT reports only `InvestmentIncomeNet` and AAPL no interest tag at all (it stopped tagging `InvestmentIncomeInterestAndDividend` after FY2023), so both stay `insufficient_data` on this screen.
 
@@ -155,6 +155,7 @@ No tangible assets figure from SEC means unknown; Yahoo's is not used (section 5
 | Kind | Concepts (parts held) |
 |---|---|
 | Totals | `DebtAndCapitalLeaseObligations` (all five); `DebtCurrent` (short-term, current long-term, current leases); `LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities` (long-term and leases, both sides); `LongTermDebtAndCapitalLeaseObligations` / `…Current` (one side, with leases); `LongTermDebt` (both sides), `LongTermDebtCurrent`, `LongTermDebtNoncurrent`; `ShortTermBorrowings`; `FinanceLeaseLiability` / `…Current` / `…Noncurrent`, and the pre-ASC 842 `CapitalLeaseObligations*` |
+| All debt in one figure | `DebtLongtermAndShorttermCombinedAmount` (short-term and long-term, both sides; no leases). Read only when no other total holds non-current long-term debt: beside separate lines it can be higher than they are (AVGO, 58,827m against 57,223m) or hold only part of the debt (WMT's leaves out short-term borrowings) |
 | Instruments | short-term: `CommercialPaper`, `OtherShortTermBorrowings`, `LinesOfCreditCurrent`; any term: `LineOfCredit`, `NotesPayable`, `LoansPayable`, `NotesAndLoansPayable` (and their `…Current`); long-term: `LongTermLineOfCredit`, `LongTermNotesPayable`, `LongTermLoansPayable`, `LongTermNotesAndLoans`, `SeniorNotes*`, `ConvertibleNotesPayable*`, `ConvertibleLongTermNotesPayable`, `ConvertibleDebt*`, `OtherLongTermDebt*`, `SecuredDebt`, `UnsecuredDebt`, `LongtermCommercialPaperCurrentAndNoncurrent` |
 
 `BankOverdrafts` is not read: filers use it for book overdrafts held in accounts payable (GHC 10-Q 2026-09-30: "Cash overdrafts of $2.6 million … are included in accounts payable"). Disclosure concepts (`DebtInstrumentCarryingAmount`, fair values, maturities) are never read.
@@ -167,8 +168,9 @@ No tangible assets figure from SEC means unknown; Yahoo's is not used (section 5
 5. **Parts with no tag** (e.g. no short-term borrowings) are counted as none, with a note.
 6. **No debt tag at all is not no debt.** A filer may borrow under a tag of its own, which companyfacts leaves out. Debt is 0 ("reports no debt") only when the liabilities add up without a debt line: some of the non-debt liability lines in the table sum exactly to `LiabilitiesCurrent`, and some to total liabilities less `LiabilitiesCurrent` (`Liabilities`, else `LiabilitiesAndStockholdersEquity` less equity). ANET, ISRG and MPWR pass this check; CPRT, MNST and ZM tag a current line of their own, so their debt is unknown.
 7. Conflicting figures for a tag at the date make debt **unknown**.
+8. **Debt that may not be all of it.** Tags with no total of non-current long-term debt (an instrument such as `CommercialPaper` or `SeniorNotes`, short-term borrowings, or leases alone) do not show that nothing else is owed: VTR tags 17m of commercial paper beside 12,437m of debt. They count as all the debt only when the filed balance sheet shows it: its liabilities are exactly those tags plus lines the taxonomy defines as something else, with nothing left over (AKAM's convertible notes). The combined total counts only as a line of the balance sheet. Otherwise debt is unknown, and what was read is the low end of its range (section 6). A check that fails on another figure still decides the ruling.
 
-When SEC debt is unknown, the result is `insufficient_data` and the reason is in `unknown_inputs` (section 5).
+When SEC debt is unknown and no range settles it (section 6), the result is `insufficient_data` and the reason is in `unknown_inputs` (section 5).
 
 **Limits:**
 - Debt inside a non-debt line is not seen. GHC's 10-Q shows a "vehicle floor plan payable" (inventory financing) of $123.8m inside accounts payable.
@@ -183,6 +185,35 @@ When SEC debt is unknown, the result is `insufficient_data` and the reason is in
 - **Exception, shares outstanding** (owner ruling 2026-12-17): when the latest annual filing gives no complete count (section 4), Yahoo's `impliedSharesOutstanding` (market cap / price, every share class), else `sharesOutstanding`, is used and flagged in `estimation_notes`. It sets the purification amount per share, not a screen, and leaves the normalized count unknown.
 - Yahoo still supplies prices, the current market cap and the industry label.
 - If a figure used has no statement date, the screen is `insufficient_data` (`statement_date_unknown`).
+
+## 6) Ranges for unclear figures
+**Owner ruling (2026-12-30), `unclear_figures=decide_from_range`:** a figure that is unclear but provably within a range is checked at both ends. The worst end passes: pass. The best end fails: fail. Between them, or without the end that matters: unknown. A range is never an estimate. Each end is a filed figure or a sum of filed figures, and `decided_from_range` names them.
+
+**The balance sheet's own structure.** companyfacts does not say which figures are lines of the balance sheet and which are note figures already inside one. The filing's calculation linkbase does (`*_cal.xml`, or the `.xsd` for filers that embed it, e.g. MSFT): the lines under one total never overlap, and a line under the filer's own tag is listed even though companyfacts has no figure for it. Without it, only totals are used.
+
+| Figure | Low end | High end |
+|---|---|---|
+| Debt | The debt lines of the balance sheet, or one debt tag where the balance sheet shows none for that part, or the tags read when they may not be all (section 4b, rule 8); reported finance leases come off a line that may hold them. 0 with no debt tag | Total liabilities less the balance-sheet lines that by definition hold no borrowing (`ranges.not_debt`) |
+| Securities | The current investment line; 0 for long-term investments that are not split | Every investment line and tag added up, even where one may hold another; a line under the filer's own tag gets all of its total that the lines beside it do not explain |
+| Non-permissible income | Prohibited segment revenue | That plus the wider income line, under the conditions below |
+| Tangible assets, only with no property tag | Inventory and operating-lease right-of-use assets | Total assets less the lines that are never physical (`ranges.not_real_assets`) |
+
+**Why the high end of debt holds.** Debt is a liability, so it cannot exceed total liabilities less what is not debt. "Total" is the larger of `Liabilities` and the balance-sheet total less the smallest equity figure. "Other liabilities" and disposal-group lines are never taken off, as they may hold debt. Accrued liabilities are taken off only beside debt lines for all current debt: FedEx puts 2,051m of current debt inside its accrued liabilities. Adding up the known debt tags would not be a bound: Deere's 40,612m of long-term debt is under `de_LongTermDebtAndFinanceLeasesNoncurrent`.
+
+**When a wider income line bounds interest income.** All of these must hold, or it stays unknown:
+- the tag's definition holds all interest income (never `InvestmentIncomeNet`, which is after expense);
+- it is a line of the filed income statement, and no other line there may hold interest income by its name (VTR has `InterestAndDividendIncomeOperating` beside `InterestAndOtherIncome`; JCI has the tag only in a note);
+- none of the filer's captions for it says net, loss, expense or charge (COST: "Interest income and other, net"; FAST: "Interest income");
+- prohibited segment revenue was read in full, and is added.
+
+**Required figures.** Debt, income, assets, tangible assets and the share count are needed for any verdict. A range stands in for one only when it fails a check of a deciding method or passes all of them.
+
+**Purification.** With non-permissible income in a range, `purification.status` is `maximum`: `purification.maximum` holds the most that can be owed, rounded up. The `wash_*` fields stay `null`, as they hold exact amounts only.
+
+**Limits:**
+- Debt inside accounts payable is not seen (section 4b), nor investments inside a line called other assets, nor interest a filer counts inside plain revenue.
+- A total that may hold finance leases, with no lease figure to take off, counts whole at the low end too (owner ruling 2026-12-23).
+- `npi_denominator=revenue_plus_interest` needs the exact interest income, so it stays unknown.
 
 ---
 
