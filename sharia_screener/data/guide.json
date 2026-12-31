@@ -385,6 +385,22 @@
    }
   },
   {
+   "point": "undisclosed_interest",
+   "title": "Interest income the company doesn't report",
+   "variants": {
+    "stay_unknown": {
+     "rule": "Some companies don't say how much interest they earn. That income then counts as unknown, not as zero, so the stock can't pass on it.",
+     "why": "An estimate is not a filed figure, and a wrong pass is the worst mistake.",
+     "choice": true
+    },
+    "high_estimate": {
+     "rule": "When a company doesn't say how much interest it earns, we estimate the most it could be: 10% a year on the most cash and investments it held. If even that is within the limit, it passes. The estimate never fails a stock, and it isn't used for a company that lends.",
+     "why": "The rate is set high on purpose, well above what cash has paid in US dollars, so the real figure should be lower.",
+     "choice": true
+    }
+   }
+  },
+  {
    "point": "income_period",
    "title": "New companies without an annual report",
    "variants": {

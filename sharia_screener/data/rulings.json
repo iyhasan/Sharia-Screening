@@ -565,6 +565,14 @@
             {"key": "KMI", "clause": "brochure §1.1.1 (close: it names no right-of-use assets)"}
           ]
         },
+        "physical_and_named_rights": {
+          "value": "physical_and_named_rights",
+          "description": "Physical assets plus patents, trademarks, brands, licenses, copyrights and software at book value. Goodwill, customer relationships, cash and receivables never count. No source says outright that these rights count toward the minimum.",
+          "citations": [
+            {"key": "OWNER-20261231", "clause": "Lenient rules"},
+            {"key": "AAOIFI-21", "clause": "cl. 3/19, p. 567 (counts 'assets, benefits and rights' and does not define rights)"}
+          ]
+        },
         "assets_benefits_rights": {
           "value": "assets_benefits_rights",
           "description": "All non-monetary assets, intangibles and rights included.",
@@ -705,6 +713,13 @@
             {"key": "RAJHI", "clause": "debt control"}
           ],
           "unsupported": "the source does not define enterprise value, and it is not an input"
+        },
+        "either_may_pass": {
+          "value": "either_may_pass",
+          "description": "Debt and deposits each pass within the limit of either market cap (AAOIFI SS 21 §3/4/2-§3/4/3) or total assets (Albilad rule 505). Each base has its own source; no source lets a stock use whichever suits it.",
+          "citations": [
+            {"key": "OWNER-20261231", "clause": "Lenient rules"}
+          ]
         },
         "larger_of_mcap24_total_assets": {
           "value": "larger_of_mcap24_total_assets",
@@ -919,6 +934,26 @@
         }
       }
     },
+    "undisclosed_interest": {
+      "description": "What is done when a filing gives no interest income (docs/ESTIMATES.md section 9).",
+      "kind": "behaviour",
+      "variants": {
+        "stay_unknown": {
+          "value": "stay_unknown",
+          "description": "Interest income the filing does not give is unknown, so the income check cannot pass on it.",
+          "citations": [
+            {"key": "OWNER", "clause": "Missing data is a hard stop"}
+          ]
+        },
+        "high_estimate": {
+          "value": "high_estimate",
+          "description": "At most 10% a year on the most cash and investments held in the period, a rate set high on purpose. It can pass the income check, never fail it, and the most to give away is worked out from it. Not used for a company that lends or reports in another currency.",
+          "citations": [
+            {"key": "OWNER-20261231", "clause": "Lenient rules"}
+          ]
+        }
+      }
+    },
     "income_period": {
       "description": "Which period income is read for when a company has not filed an annual report yet.",
       "kind": "behaviour",
@@ -984,8 +1019,18 @@
         "purification_gains": "none",
         "purification_share_basis": "equal_weight",
         "unclear_figures": "decide_from_range",
+        "undisclosed_interest": "stay_unknown",
         "income_period": "year_to_date",
         "unknown_data": "unknown_is_not_zero"
+      }
+    },
+    "owner_lenient": {
+      "description": "The project's own looser reading beside owner_default, not a scholar's set: named rights count as real assets, debt and deposits may be measured against market cap or total assets, and interest income a filing does not give is estimated high.",
+      "extends": "owner_default",
+      "rulings": {
+        "tangible_scope": "physical_and_named_rights",
+        "headline_basis": "either_may_pass",
+        "undisclosed_interest": "high_estimate"
       }
     },
     "aaoifi_ss21": {
