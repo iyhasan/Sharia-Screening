@@ -103,7 +103,8 @@ def _debt(sheet: BalanceSheet, roles: dict, amounts: dict) -> dict:
            f"borrowings ({_listed(unclear)})")
     return {"debt_problem": f"cannot tell whether {_listed(unclear)} holds interest-bearing debt", "debt_notes": notes,
             "ranges": {"interest_bearing_debt": (borrowed, high, why),
-                       "borrowings_and_finance_leases": (borrowed + leases, high + leases, why)}}
+                       "borrowings_and_finance_leases": (borrowed + leases, high + leases,
+                                                         f"{why}; plus all lease liabilities {leases}")}}
 
 
 def _deposits(sheet: BalanceSheet, roles: dict) -> dict:

@@ -65,6 +65,13 @@ def test_a_filers_own_liability_tag_is_named_and_bounds_the_debt():
     assert found["ranges"]["interest_bearing_debt"][:2] == (200, 260)
 
 
+def test_the_range_with_leases_says_what_the_leases_add():
+    found = read(owed={"LongtermBorrowings": 200, "NoncurrentLeaseLiabilities": 40, "abc:SpecialNotes": 60,
+                       "TradeAndOtherCurrentPayables": 100})
+    low, high, why = found["ranges"]["borrowings_and_finance_leases"]
+    assert (low, high) == (240, 300) and why.endswith("plus all lease liabilities 40")
+
+
 def test_other_financial_liabilities_are_cleared_only_by_the_filers_own_borrowings_total():
     owed = {"LongtermBorrowings": 200, "OtherNoncurrentFinancialLiabilities": 60, "TradeAndOtherCurrentPayables": 140}
     assert read(owed=owed)["interest_bearing_debt"] is None
