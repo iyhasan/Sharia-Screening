@@ -220,8 +220,8 @@ class SecXbrlSource:
         """Interest income for one annual period: reported, reported zero or not reported.
 
         Not reported stays unknown (owner ruling 2026-12-17). An upper bound is recorded
-        beside it for the caller and is never the value, except that a strict upper
-        bound of 0 shows the interest income is 0.
+        beside it for the caller and is never the value, except that when every strict
+        upper bound is 0 the interest income is 0.
         """
         def period(tag):
             entry = self._select(facts, [tag], lambda e: e.get("start") == start and e["end"] == end)
@@ -240,14 +240,18 @@ class SecXbrlSource:
                                 for t, v in exact.items() if t != tag]
             return detail
         strict = {t: v for t, v in bounds.items() if INTEREST_UPPER_BOUND_TAGS[t]}
-        if strict and min(strict.values()) == 0:
-            tag = min(strict, key=strict.get)
+        if strict and not any(strict.values()):
+            tag = next(iter(strict))
             detail.update(value=Decimal("0"), tag=tag, operating=False, status="reported_zero")
             detail["notes"].append(f"{tag} is 0, and it includes all interest income, so interest income is 0")
             return detail
         if bounds:
-            tag, value = min((strict or bounds).items(), key=lambda kv: kv[1])
-            detail["upper_bound"] = {"tag": tag, "value": value, "strict": tag in strict}
+            # Two lines can be separate income (VTR: interest on loans, and interest and other
+            # income), so only their sum is never below all interest income.
+            chosen = strict or bounds
+            if len(set(chosen.values())) == 1:
+                chosen = dict([next(iter(chosen.items()))])
+            detail["upper_bound"] = {"tag": " + ".join(chosen), "value": sum(chosen.values()), "strict": bool(strict)}
         return detail
 
     def get_financials(self, ticker: str) -> dict:

@@ -124,9 +124,21 @@ def test_reported_zero_is_zero():
 
 def test_interest_and_dividends_is_an_upper_bound_never_the_value():
     # Dividends are outside npi_scope (owner_default), so interest plus dividends is only a ceiling.
-    detail = interest_for(InvestmentIncomeInterestAndDividend=100, InterestAndOtherIncome=150)
+    detail = interest_for(InvestmentIncomeInterestAndDividend=100)
     assert (detail["status"], detail["value"]) == ("not_reported", None)
     assert detail["upper_bound"] == {"tag": "InvestmentIncomeInterestAndDividend", "value": Decimal("100"), "strict": True}
+
+
+def test_two_upper_bound_lines_are_added_since_each_may_hold_other_interest():
+    # VTR 2025: 22,593k on its loans and 21,010k of interest and other income are separate lines.
+    detail = interest_for(InterestAndDividendIncomeOperating=22593, InterestAndOtherIncome=21010)
+    assert detail["upper_bound"]["value"] == Decimal("43603")
+    # One of them at 0 does not show there is no interest.
+    detail = interest_for(InterestAndDividendIncomeOperating=22593, InterestAndOtherIncome=0)
+    assert (detail["status"], detail["upper_bound"]["value"]) == ("not_reported", Decimal("22593"))
+    # The same amount under two tags is one line tagged twice.
+    detail = interest_for(InterestAndDividendIncomeOperating=100, InterestAndOtherIncome=100)
+    assert detail["upper_bound"]["value"] == Decimal("100")
 
 
 def test_strict_upper_bound_of_zero_shows_no_interest():
