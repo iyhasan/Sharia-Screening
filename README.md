@@ -193,7 +193,7 @@ default) is the owner's rulings of 2026-12-17, 2026-12-23, 2026-12-30 and 2026-1
 | `npi_denominator` | `revenue` (what the providers give as `total_income`), `revenue_plus_interest` (revenue plus SEC interest income outside it; unknown when that is); `total_income`† |
 | `npi_scope` | `interest_and_prohibited_revenue`; `include_noncompliant_dividends`† |
 | `tangible_assets_minimum` | `thirty_percent`, `exact_one_third`, `one_third_4dp` (0.3333), `kmi_25pct`, `majority_51pct`, `none_operating_company`, `no_test` |
-| `tangible_scope`, `tangible_value` | `physical_only`, `book`; `assets_benefits_rights`†, `market`† |
+| `tangible_scope`, `tangible_value` | `physical_only`, `physical_and_named_rights`; `book`; `assets_benefits_rights`†, `market`† |
 | `liquid_assets_maximum` | `no_test`; `msci_70pct`†, `yasaar_50pct`†, `fr_ir_67pct`† |
 | `price_vs_liquid_assets` | `no_test`; `kmi`†, `usmani_hanafi`† |
 | `headline_basis` | `both_must_pass`, `market_cap_only`, `total_assets_only`, `either_may_pass`; `enterprise_value`†, `larger_of_mcap24_total_assets`† |
