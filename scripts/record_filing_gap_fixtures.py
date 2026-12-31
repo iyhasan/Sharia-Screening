@@ -16,7 +16,7 @@ from sharia_screener.datasources.sec_xbrl_source import INVENTORY_TAGS, OPERATIN
 
 FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
 INSTANCES = [("GE", "2026-09-30"), ("GEV", "2026-09-30"), ("AEP", "2026-03-31"), ("URI", "2026-09-30"),
-             ("VTR", "2026-09-30"), ("CVX", "2026-09-30"), ("CVX", "2025-12-31"), ("TGT", "2026-10-31"),
+             ("CVX", "2026-09-30"), ("CVX", "2025-12-31"), ("TGT", "2026-10-31"),
              ("CMI", "2025-12-31"), ("MPWR", "2025-12-31"), ("IDXX", "2025-12-31"), ("COST", "2026-08-30")]
 LABELS = [("IDXX", "2025-12-31"), ("FAST", "2025-12-31"), ("COST", "2026-08-30")]
 LABELLED = "us-gaap_InterestAndOtherIncome"

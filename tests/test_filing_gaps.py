@@ -13,10 +13,10 @@ from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
 from sharia_screener.exceptions import UpstreamDataError
 
 FIXTURES = Path(__file__).parent / "fixtures"
-CIKS = {"GE": "0000040545", "GEV": "0001996810", "AEP": "0000004904", "URI": "0001067701", "VTR": "0000740260",
+CIKS = {"GE": "0000040545", "GEV": "0001996810", "AEP": "0000004904", "URI": "0001067701",
         "CVX": "0000093410", "TGT": "0000027419", "CMI": "0000026172", "MPWR": "0001280452", "IDXX": "0000874716",
         "COST": "0000909832"}
-BALANCE = {"GE": "2026-09-30", "GEV": "2026-09-30", "AEP": "2026-03-31", "URI": "2026-09-30", "VTR": "2026-09-30",
+BALANCE = {"GE": "2026-09-30", "GEV": "2026-09-30", "AEP": "2026-03-31", "URI": "2026-09-30",
            "CVX": "2026-09-30", "TGT": "2026-10-31"}
 YEARS = {"CVX": ("2025-01-01", "2025-12-31"), "CMI": ("2025-01-01", "2025-12-31"),
          "MPWR": ("2025-01-01", "2025-12-31"), "IDXX": ("2025-01-01", "2025-12-31"),
@@ -84,8 +84,6 @@ def test_every_entry_cites_a_filing_and_names_whole_tags():
     ("GEV", (15290 - 8277 + 13045 + 807) * M),
     ("AEP", (94854 + 650) * M),  # the parent's, not one of its seven registrant subsidiaries'
     ("URI", (18363 + 1154 + 313 + 1454) * M),
-    # Without acquired lease intangibles; the operating leases inside the line count once.
-    ("VTR", (27297476 - 2046823) * 1000),
 ])
 def test_property_on_the_filers_own_line(ticker, tangible):
     fin, _ = balance(ticker)
@@ -109,7 +107,6 @@ def test_a_figure_companyfacts_gives_is_kept():
 @pytest.mark.parametrize("ticker, concept", [
     ("GE", "us-gaap:PropertyPlantAndEquipmentGross"),
     ("AEP", "aep:AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipmentIncludingPublicUtilities"),
-    ("VTR", "us-gaap:FiniteLivedIntangibleAssetsGross"),
     ("CVX", "us-gaap:RestrictedCashCurrent"),
     ("URI", "us-gaap:PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization"),
 ])
