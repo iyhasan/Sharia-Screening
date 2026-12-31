@@ -192,11 +192,14 @@ def figures(annual, latest, linkbases: list) -> dict:
     unit, day = total_assets_currency(latest), latest.report_date
     names = {f.concept for f in latest.facts}
     amounts = {c: v for c in names if (v := reported(latest.facts, c, None, day, unit)) is not None}
-    lines = {**_summed_over_one_axis(latest, day, unit), **amounts}
     table = tag_table()
     roles = {tag: role for tag, (role, _) in
              {**table["tags"], **table["filer_tags"].get(latest.cik, {}).get("tags", {})}.items()}
-    sheet = balance_sheet(calculation_roles(linkbases), lines, roles.__contains__)
+    tree = calculation_roles(linkbases)
+    # A split that does not fit its total is dropped with the reading that used it.
+    sheet = max((balance_sheet(tree, values, roles.__contains__)
+                 for values in (amounts, {**_summed_over_one_axis(latest, day, unit), **amounts})),
+                key=lambda s: len(s.assets) + len(s.liabilities))
     concept, start, revenue = _fiscal_year(annual, unit)
     end = annual.report_date if start else None
     parts = [_debt(sheet, roles, amounts), _deposits(sheet, roles), _tangible(sheet, roles)]

@@ -127,3 +127,17 @@ def test_rounded_lines_may_miss_a_rounded_total_by_their_rounding_only():
     lines = [Decimal(v) for v in (1_000_000, 2_000_000, 4_000_000)]
     million = Decimal(1_000_000)
     assert adds_up(lines, 8 * million, million) and not adds_up(lines, 10 * million, million)
+
+
+def test_a_line_given_only_by_category_is_used_when_the_total_then_adds_up():
+    def tangible(leased_out):
+        values = {"Assets": 1000, "Equity": 600, "Liabilities": 400, "Inventories": 300, "TradeAndOtherCurrentPayables": 400}
+        facts = [Fact(f"ifrs-full:{c}", Decimal(v), "EUR", None, DAY, ()) for c, v in values.items()]
+        facts += [Fact("ifrs-full:PropertyPlantAndEquipment", Decimal(v), "EUR", None, DAY, (("a:LeaseAxis", member),))
+                  for member, v in (("a:OwnUse", 500), ("a:LeasedOut", leased_out))]
+        filing = Filing("1", "acc", "20-F", DAY, "", tuple(facts))
+        sheet = linkbase(["ifrs-full:Inventories", "ifrs-full:PropertyPlantAndEquipment"], ["ifrs-full:TradeAndOtherCurrentPayables"])
+        return figures(filing, filing, [sheet])["tangible_assets"]
+
+    assert tangible(200) == 1000
+    assert tangible(150) is None
