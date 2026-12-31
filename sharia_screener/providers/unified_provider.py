@@ -237,7 +237,7 @@ class UnifiedProvider(DataProvider):
 
         yf_market = self.yf.get_market_data(ticker)
 
-        estimation_notes = []
+        estimation_notes = list(sec_fin.get("filer_notes", []))
 
         market_cap = yf_market.get("market_cap")
         if sec_fin.get("debt_problem"):

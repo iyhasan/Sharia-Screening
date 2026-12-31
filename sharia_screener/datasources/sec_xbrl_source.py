@@ -10,6 +10,7 @@ from decimal import Decimal
 from typing import Optional
 
 from sharia_screener.datasources import balance_sheet
+from sharia_screener.datasources.predecessors import predecessor_of, with_predecessor
 from sharia_screener.exceptions import ConfigurationError, UpstreamDataError
 
 ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "10-KT/A"}
@@ -103,7 +104,16 @@ class SecXbrlSource:
         cik = self._get_cik(ticker)
         if not cik:
             return None
-        return self._fetch_json(self.FACTS_URL.format(cik=cik))
+        payload = self._fetch_json(self.FACTS_URL.format(cik=cik))
+        link = predecessor_of(cik)
+        if link is None or self._files_annual_reports(payload):
+            return payload
+        return with_predecessor(payload, self._fetch_json(self.FACTS_URL.format(cik=link.cik)), link, ANNUAL_FORMS)
+
+    @staticmethod
+    def _files_annual_reports(payload: dict) -> bool:
+        assets = payload.get("facts", {}).get("us-gaap", {}).get("Assets", {}).get("units", {}).get("USD", [])
+        return any(e.get("form") in ANNUAL_FORMS for e in assets)
 
     def get_profile(self, ticker: str) -> Optional[dict]:
         cik = self._get_cik(ticker)
@@ -313,4 +323,5 @@ class SecXbrlSource:
             "as_of": as_of,
             "balance_sheet_date": balance_date,
             "income_period_end": fy_end,
+            "filer_notes": facts_payload.get("filer_notes", []),
         }

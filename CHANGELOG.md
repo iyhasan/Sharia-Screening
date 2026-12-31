@@ -10,6 +10,9 @@ or tracker record they implement. Results carry `methodology_version`.
 - Annual income was missing (CRWD, VLO) or years old (TJX, DUK) for filers that tag their
   revenue as `RevenueFromContractWithCustomerIncludingAssessedTax` or
   `RegulatedAndUnregulatedOperatingRevenue`; both are now read, after `Revenues`.
+- XOM had no annual income or annual filing after its 2026-07-01 reorganisation: a cited
+  table now links a successor registrant to its predecessor's 10-Ks, used only when both
+  report the same year-end total assets.
 
 ## 0.2.0 (2026-12-24)
 
