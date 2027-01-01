@@ -23,6 +23,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Optional
 
+from sharia_screener.datasources.kept_files import cache_directory
 from sharia_screener.exceptions import UpstreamDataError
 from sharia_screener.market_cap_history import Unknown
 
@@ -43,11 +44,6 @@ class Close:
     day: date
     price: Decimal
     source: str
-
-
-def cache_directory() -> Path:
-    given = os.getenv("SHARIA_SCREENER_CACHE")
-    return Path(given) if given else Path.home() / ".cache" / "sharia-screener"
 
 
 def _nth_monday(year: int, month: int, nth: int) -> date:
@@ -109,7 +105,7 @@ class SecPriceSource:
         part.replace(path)
 
     def _fails_file(self, name: str) -> Optional[dict]:
-        """{"days": settlement days, "rows": {symbol: [(settlement day, CUSIP, price or None)]}}, or None if not published."""
+        """{"days": settlement days, "rows": {symbol: [(settlement day, CUSIP, price as printed)]}}, or None if not published."""
         if name not in self._fails:
             link = next((url for url, half in self._links(FAILS_PAGE, _FAILS_FILE) if half == name), None)
             self._fails[name] = link and self._read_fails(self._file(link), name)
@@ -122,19 +118,26 @@ class SecPriceSource:
             lines = archive.read(archive.namelist()[0]).decode("latin-1").splitlines()
         except (zipfile.BadZipFile, IndexError) as exc:
             raise UpstreamDataError(f"SEC fails-to-deliver file {name} could not be read") from exc
-        days, rows = set(), {}
+        days, rows = {}, {}
         for line in lines:
             cells = line.split("|")
-            if len(cells) < 6 or not re.fullmatch(r"\d{8}", cells[0]):
+            if len(cells) < 6:
                 continue
-            day = datetime.strptime(cells[0], "%Y%m%d").date()
-            days.add(day)
-            try:
-                price = Decimal(cells[-1].strip())
-            except InvalidOperation:
-                price = None  # "." where the SEC has none
-            rows.setdefault(cells[2].strip().upper(), []).append((day, cells[1].strip().upper(), price))
-        return {"days": days, "rows": rows}
+            day = days.get(cells[0])
+            if day is None:
+                if not re.fullmatch(r"\d{8}", cells[0]):
+                    continue
+                day = days[cells[0]] = datetime.strptime(cells[0], "%Y%m%d").date()
+            # A file holds tens of thousands of prices and one stock is asked for, so they stay text here.
+            rows.setdefault(cells[2].strip().upper(), []).append((day, cells[1].strip().upper(), cells[-1]))
+        return {"days": set(days.values()), "rows": rows}
+
+    @staticmethod
+    def _price(printed: str) -> Optional[Decimal]:
+        try:
+            return Decimal(printed.strip())
+        except InvalidOperation:
+            return None  # "." where the SEC has none
 
     def _observed(self, ticker: str, start: date, end: date) -> tuple[dict, set, list]:
         """({trading day: (price, CUSIP)}, every trading day seen, halves not published yet)."""
@@ -147,7 +150,8 @@ class SecPriceSource:
         seen: dict = {}
         for symbol in _symbols(ticker):
             for f in filter(None, files.values()):
-                for day, cusip, price in f["rows"].get(symbol, []):
+                for day, cusip, printed in f["rows"].get(symbol, []):
+                    price = self._price(printed)
                     if price and day in before:
                         seen.setdefault(before[day], set()).add((price, cusip))
         # Two securities under one symbol on one day cannot be told apart.
