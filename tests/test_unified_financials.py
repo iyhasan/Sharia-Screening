@@ -272,6 +272,22 @@ def test_a_minimum_under_the_limit_does_not_pass_the_income_check():
     assert result.screens["non_permissible_income"]["status"] == "unknown"
 
 
+def test_a_line_that_leaves_out_a_prohibited_activity_is_not_counted_as_it():
+    # Snap-on reports "Product And Services Excluding Financial Services" beside "Financial Services".
+    segments = [{"name": "Products Excluding Insurance", "revenue": Decimal("970")},
+                {"name": "Insurance", "revenue": Decimal("30")}]
+    financials = build(FakeSec(sec_financials(Decimal("5")), segments)).get_financials("TEST")
+
+    assert financials.non_permissible_income == Decimal("35")
+
+
+def test_a_minimum_above_all_income_decides_nothing():
+    segments = [{"name": "Casino And Insurance", "revenue": Decimal("1100")}, {"name": "Casino", "revenue": Decimal("100")}]
+    result = ScreenEngine(overlapping(segments)).screen("TEST", fail_on_insufficient_data=False)
+
+    assert result.status == "insufficient_data"
+
+
 def test_reported_interest_income_names_its_tag_and_period():
     financials = build(FakeSec(sec_financials())).get_financials("TEST")
 
