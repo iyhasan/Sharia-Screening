@@ -92,7 +92,17 @@ class MarketCapSource:
         if day is None:
             raise history.Unknown("per-class share counts across the window would need every filing's "
                                   "XBRL instance, which is not read; companyfacts drops per-class counts")
-        return [self._class_equivalent_count(ticker, day)]
+        return [*self._count_a_filing_earlier(ticker, day), self._class_equivalent_count(ticker, day)]
+
+    def _count_a_filing_earlier(self, ticker: str, day: date) -> list:
+        """The count of the period before, as first filed: a split since then shows as a jump between the two."""
+        filing, _ = self.filings.filing_before(ticker, day)
+        if filing is None or not filing.report_date or filing.report_date >= day.isoformat():
+            return []
+        try:
+            return [self._class_equivalent_count(ticker, date.fromisoformat(filing.report_date))]
+        except history.Unknown:
+            return []
 
     def _class_equivalent_count(self, ticker: str, day: date) -> history.ShareCount:
         # Classes valued at the screened class's price scaled by economic weight: the other

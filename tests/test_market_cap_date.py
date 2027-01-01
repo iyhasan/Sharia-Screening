@@ -237,3 +237,24 @@ def test_multi_class_statement_date_count_comes_from_that_period_s_filing(class_
         return
     count = source._class_equivalent_count("GOOGL", date(2026, 9, 30))
     assert (count.day, count.shares, count.filed) == (date(2026, 9, 30), expected, date(2026, 10, 29))
+
+
+def test_a_multi_class_company_s_count_comes_with_the_one_a_filing_earlier():
+    from dataclasses import replace
+    from sharia_screener.datasources.market_cap_source import MarketCapSource
+
+    quarters = {"2026-06-30": "2026-07-30", "2026-09-30": "2026-10-29"}
+
+    class Filings:
+        def filing_for_period(self, ticker, report_date):
+            filing = _googl_period_filing("goog:CapitalClassCMember")
+            facts = tuple(replace(f, end=report_date) for f in filing.facts)
+            return replace(filing, report_date=report_date, facts=facts), quarters[report_date]
+
+        def filing_before(self, ticker, day):
+            return self.filing_for_period(ticker, "2026-06-30")
+
+    detail = type("Detail", (), {"normalized": Decimal("1"), "classes": ("A",), "problem": None})
+    financials = type("Financials", (), {"share_classes": detail})
+    counts = MarketCapSource(None, Filings(), None)._counts("GOOGL", financials, date(2026, 9, 30))
+    assert [c.day for c in counts] == [date(2026, 6, 30), date(2026, 9, 30)]
