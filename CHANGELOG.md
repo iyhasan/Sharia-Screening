@@ -21,6 +21,14 @@ or tracker record they implement. Results carry `methodology_version`.
   subsidiary holds, and classes without dividends, are left out. Unclear wording stays unknown.
 - Share counts are refused when no price from on or before both dates is known, as a split between the
   count and the price would go unseen.
+- More share counts are read. A class with no shares outstanding needs no weight, a balance-sheet total
+  may be rounded, a count repeated on the cover counts once, and one named class that is all the shares
+  on the balance sheet counts as the only class. Yearly averages per class that add up to the one
+  average also show that the classes share the profit.
+- Total assets are read from the other side of the balance sheet (liabilities and equity, the same
+  figure) when a filing gives `Assets` only per segment.
+- In a report filed together with a subsidiary (Cinemark), the listed company's own figures are read
+  when the cover page shows which they are. Otherwise they stay unknown.
 - Debt or deposits of 0 pass against a market cap that is unknown: 0 is 0% of any market cap.
 
 ## 0.5.1 (2026-12-31)
