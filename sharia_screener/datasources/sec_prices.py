@@ -13,7 +13,6 @@ from __future__ import annotations
 import csv
 import io
 import json
-import os
 import re
 import statistics
 import zipfile
@@ -23,6 +22,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Optional
 
+from sharia_screener.datasources.kept_files import KeptFiles
 from sharia_screener.exceptions import UpstreamDataError
 from sharia_screener.market_cap_history import Unknown
 
@@ -43,11 +43,6 @@ class Close:
     day: date
     price: Decimal
     source: str
-
-
-def cache_directory() -> Path:
-    given = os.getenv("SHARIA_SCREENER_CACHE")
-    return Path(given) if given else Path.home() / ".cache" / "sharia-screener"
 
 
 def _nth_monday(year: int, month: int, nth: int) -> date:
@@ -82,7 +77,7 @@ def _symbols(ticker: str) -> set:
 class SecPriceSource:
     def __init__(self, sec, cache: Optional[Path] = None):
         self.sec = sec
-        self.cache = cache or cache_directory()
+        self.kept = KeptFiles(cache) if cache else sec.kept
         self._listed: dict = {}
         self._fails: dict = {}
         self._holdings: dict = {}
@@ -94,22 +89,16 @@ class SecPriceSource:
 
     def _file(self, link: str) -> bytes:
         # A published file does not change, so it is read from the SEC once.
-        path = self.cache / link.rsplit("/", 1)[-1]
-        if path.exists():
-            return path.read_bytes()
-        body = self.sec._fetch_bytes(link if link.startswith("http") else "https://www.sec.gov" + link)
-        self._keep(path, body)
+        name = "prices/" + link.rsplit("/", 1)[-1]
+        body = self.kept.read(name)
+        if body is None:
+            body = self.sec._fetch_bytes(link if link.startswith("http") else "https://www.sec.gov" + link)
+            if zipfile.is_zipfile(io.BytesIO(body)):
+                self.kept.keep(name, body)
         return body
 
-    @staticmethod
-    def _keep(path: Path, body: bytes) -> None:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        part = path.with_name(f"{path.name}.{os.getpid()}.part")
-        part.write_bytes(body)
-        part.replace(path)
-
     def _fails_file(self, name: str) -> Optional[dict]:
-        """{"days": settlement days, "rows": {symbol: [(settlement day, CUSIP, price or None)]}}, or None if not published."""
+        """{"days": settlement days, "rows": {symbol: [(settlement day, CUSIP, price as printed)]}}, or None if not published."""
         if name not in self._fails:
             link = next((url for url, half in self._links(FAILS_PAGE, _FAILS_FILE) if half == name), None)
             self._fails[name] = link and self._read_fails(self._file(link), name)
@@ -122,19 +111,26 @@ class SecPriceSource:
             lines = archive.read(archive.namelist()[0]).decode("latin-1").splitlines()
         except (zipfile.BadZipFile, IndexError) as exc:
             raise UpstreamDataError(f"SEC fails-to-deliver file {name} could not be read") from exc
-        days, rows = set(), {}
+        days, rows = {}, {}
         for line in lines:
             cells = line.split("|")
-            if len(cells) < 6 or not re.fullmatch(r"\d{8}", cells[0]):
+            if len(cells) < 6:
                 continue
-            day = datetime.strptime(cells[0], "%Y%m%d").date()
-            days.add(day)
-            try:
-                price = Decimal(cells[-1].strip())
-            except InvalidOperation:
-                price = None  # "." where the SEC has none
-            rows.setdefault(cells[2].strip().upper(), []).append((day, cells[1].strip().upper(), price))
-        return {"days": days, "rows": rows}
+            day = days.get(cells[0])
+            if day is None:
+                if not re.fullmatch(r"\d{8}", cells[0]):
+                    continue
+                day = days[cells[0]] = datetime.strptime(cells[0], "%Y%m%d").date()
+            # A file holds tens of thousands of prices and one stock is asked for, so they stay text here.
+            rows.setdefault(cells[2].strip().upper(), []).append((day, cells[1].strip().upper(), cells[-1]))
+        return {"days": set(days.values()), "rows": rows}
+
+    @staticmethod
+    def _price(printed: str) -> Optional[Decimal]:
+        try:
+            return Decimal(printed.strip())
+        except InvalidOperation:
+            return None  # "." where the SEC has none
 
     def _observed(self, ticker: str, start: date, end: date) -> tuple[dict, set, list]:
         """({trading day: (price, CUSIP)}, every trading day seen, halves not published yet)."""
@@ -147,7 +143,8 @@ class SecPriceSource:
         seen: dict = {}
         for symbol in _symbols(ticker):
             for f in filter(None, files.values()):
-                for day, cusip, price in f["rows"].get(symbol, []):
+                for day, cusip, printed in f["rows"].get(symbol, []):
+                    price = self._price(printed)
                     if price and day in before:
                         seen.setdefault(before[day], set()).add((price, cusip))
         # Two securities under one symbol on one day cannot be told apart.
@@ -203,14 +200,16 @@ class SecPriceSource:
     def _quarter(self, quarter: date) -> dict:
         """{CUSIP: price} at a quarter's end; the whole set is reduced once and kept."""
         if quarter not in self._holdings:
-            path = self.cache / f"form13f-prices-{quarter}.json"
-            if not path.exists():
+            name = f"prices/form13f-prices-{quarter}.json"
+            kept = self.kept.read(name)
+            if kept is None:
                 link = self._holdings_link(quarter)
                 if link is None:
                     return {}
                 body = self.sec._fetch_bytes("https://www.sec.gov" + link)
-                self._keep(path, json.dumps(_quarter_prices(body, quarter)).encode())
-            self._holdings[quarter] = json.loads(path.read_text())
+                kept = json.dumps(_quarter_prices(body, quarter)).encode()
+                self.kept.keep(name, kept)
+            self._holdings[quarter] = json.loads(kept)
         return self._holdings[quarter]
 
     def _holdings_link(self, quarter: date) -> Optional[str]:

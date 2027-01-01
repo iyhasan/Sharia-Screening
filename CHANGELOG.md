@@ -3,6 +3,23 @@
 Methodology changes are listed with the decision point (`sharia_screener/data/rulings.json`)
 or tracker record they implement. Results carry `methodology_version`.
 
+## 0.5.1 (2026-12-31)
+
+No rule changed: `methodology_version` stays `aaoifi-ss21+owner-2026-12-31.2`.
+
+### Added
+
+- `UnifiedProvider(kept_files=...)` takes a `KeptFiles` of the application's own, so it can keep
+  the SEC files where it likes, such as a database.
+
+### Changed
+
+- SEC files are kept on disk after the first read (`~/.cache/sharia-screener`, or
+  `SHARIA_SCREENER_CACHE`), and price files are read faster:
+  a repeat screening took 1.6 seconds instead of 9.5. Filed documents
+  are kept for good. A company's figures are downloaded again once it files a new or amended report,
+  and daily. The list of filings is always asked of the SEC. No ruling changed in the 24 stocks compared.
+
 ## 0.5.0 (2026-12-31)
 
 `methodology_version` is `aaoifi-ss21+owner-2026-12-31.2`; 0.4.0, released the same day, had no `.2`.

@@ -10,5 +10,10 @@ SCREENING_DATE = date(2026, 12, 17)
 
 
 @pytest.fixture(autouse=True)
+def own_cache(monkeypatch, tmp_path):
+    monkeypatch.setenv("SHARIA_SCREENER_CACHE", str(tmp_path / "sec-cache"))
+
+
+@pytest.fixture(autouse=True)
 def fixed_screening_date(monkeypatch):
     monkeypatch.setattr(screening, "_today", lambda: SCREENING_DATE)
