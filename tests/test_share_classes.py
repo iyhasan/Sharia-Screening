@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 
@@ -81,6 +82,26 @@ def test_classes_are_equal_only_when_one_earnings_per_share_covers_them_all(fili
     assert (found is not None) == equal
     if equal:
         assert set(found.weights.values()) == {1} and "earnings per share" in found.source
+
+
+def _with_averages(filing, **by_class):
+    average = next(f for f in filing.facts if "WeightedAverage" in f.concept)
+    return replace(filing, facts=filing.facts + tuple(
+        replace(average, value=Decimal(v), dimensions=((CLASS_AXIS, {"a": A, "b": B}[m]),)) for m, v in by_class.items()))
+
+
+def test_class_averages_that_add_up_to_the_one_average_show_who_shares_the_profit():
+    unclear = _annual({A: 94, B: 7}, 102)
+    assert equal_classes(unclear, "X") is None
+    assert equal_classes(_with_averages(unclear, a=95, b=7), "X")
+    assert equal_classes(_with_averages(unclear, a=95, b=9), "X") is None
+    assert equal_classes(_with_averages(unclear, a=102), "X") is None  # only class A is in the average
+
+
+def test_a_cover_count_given_twice_is_one_count():
+    filing = _annual({A: 60, B: 40}, 99)
+    assert equal_classes(replace(filing, facts=filing.facts + filing.facts[:2]), "X")
+    assert equal_classes(replace(filing, facts=filing.facts + (replace(filing.facts[0], value=Decimal(61)),)), "X") is None
 
 
 def test_equal_classes_fall_back_to_the_cover_page_before_the_day():

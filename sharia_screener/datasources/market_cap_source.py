@@ -146,7 +146,7 @@ class MarketCapSource:
     def _cover_count_before(self, ticker: str, day: date, equal) -> history.ShareCount:
         """The last cover page before the day, as for a company with one class."""
         filing, filed = self.filings.filing_before(ticker, day)
-        cover = [] if filing is None else [f for f in filing.facts if f.concept == COVER_SHARES and f.start is None]
+        cover = set() if filing is None else {f for f in filing.facts if f.concept == COVER_SHARES and f.start is None}
         counts = {f.dimensions[0][1]: f.value for f in cover if len(f.dimensions) == 1 and f.dimensions[0][0] == CLASS_AXIS}
         dates = {f.end for f in cover}
         if set(counts) != set(equal.weights) or len(cover) != len(counts) or len(dates) != 1 or max(dates) > day.isoformat():

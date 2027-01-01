@@ -78,8 +78,9 @@ def equal_classes(filing, ticker: str) -> Optional[IssuerClasses]:
     all the classes, shows equal rights. One divided by only some of them (an Up-C's class B
     has no right to the profit) does not, and neither does a count that could be either.
     """
-    by_class = [f for f in filing.facts if f.concept == _COVER and f.start is None
-                and len(f.dimensions) == 1 and f.dimensions[0][0] == _CLASS]
+    # A set: some filers repeat the same count on the cover (Madison Square Garden Sports).
+    by_class = {f for f in filing.facts if f.concept == _COVER and f.start is None
+                and len(f.dimensions) == 1 and f.dimensions[0][0] == _CLASS}
     cover = {f.dimensions[0][1]: f.value for f in by_class}
     if len(cover) < 2 or len(by_class) != len(cover) or any("preferred" in m.lower() for m in cover):
         return None
@@ -87,8 +88,18 @@ def equal_classes(filing, ticker: str) -> Optional[IssuerClasses]:
             and 350 <= (date.fromisoformat(f.end) - date.fromisoformat(f.start)).days <= 380
             and all(axis == _CLASS for axis, _ in f.dimensions)]
     earnings = {f.value for f in year if f.concept in _EARNINGS}
-    averages = {f.value for f in year if f.concept in _AVERAGES}
-    if len(earnings) != 1 or len(averages) != 1 or not _shared_by_all(filing, cover, averages.pop()):
+    averages = {f.value for f in year if f.concept in _AVERAGES and not f.dimensions}
+    per_class = {(f.dimensions[0][1], f.value) for f in year if f.concept in _AVERAGES and f.dimensions}
+    averages = averages or {value for _, value in per_class}
+    if len(earnings) != 1 or len(averages) != 1:
+        return None
+    average = averages.pop()
+    # The filing may show the classes its average is made of (Telephone and Data Systems).
+    adds_up = len(per_class) == len(cover) and {m for m, _ in per_class} == set(cover) and (
+        sum(value for _, value in per_class) == average)
+    if per_class and not adds_up and {value for _, value in per_class} != {average}:
+        return None
+    if not adds_up and not _shared_by_all(filing, cover, average):
         return None
     return IssuerClasses(
         cik=filing.cik, weights={m: Decimal("1") for m in cover}, tickers={ticker.upper(): _traded(filing, ticker, cover)},
