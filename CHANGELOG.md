@@ -37,6 +37,8 @@ or tracker record they implement. Results carry `methodology_version`.
 - In a report filed together with a subsidiary (Cinemark), the listed company's own figures are read
   when the cover page shows which they are. Otherwise they stay unknown.
 - Debt or deposits of 0 pass against a market cap that is unknown: 0 is 0% of any market cap.
+- A revenue line named for what it leaves out (Snap-on's "Product And Services Excluding Financial Services") no
+  longer counts as that activity, and a minimum above the company's whole income decides nothing.
 - Prohibited segment revenue that is only partly counted (overlapping segments, or a segment that also holds
   "other" business) makes non-permissible income a range. It passes only if the most it can be is within
   the limit, and purification is a maximum. Before, the minimum was screened as if it were the whole.

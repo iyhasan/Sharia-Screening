@@ -474,6 +474,9 @@ class ScreenEngine:
             problems.append("tangible_assets exceed total_assets")
         if exceeds("non_permissible_income", "total_income"):
             problems.append("non_permissible_income exceeds total_income")
+        income = financials.ranges.get("non_permissible_income")
+        if income and "non_permissible_income" not in amounts and amounts.get("total_income", income.low) < income.low:
+            problems.append("the least non_permissible_income can be exceeds total_income")
         return problems
 
     def _most_owed(self, financials, shares_held) -> dict:

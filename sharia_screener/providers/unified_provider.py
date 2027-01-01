@@ -38,6 +38,11 @@ def _member_words(member: str) -> str:
     return re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", name)
 
 
+def _without_exclusions(name: str) -> str:
+    """'Product And Services Excluding Financial Services' -> 'Product And Services': what is left out is not held."""
+    return re.split(r"\b(?:excluding|excludes|except|without|other than)\b", name, maxsplit=1, flags=re.IGNORECASE)[0]
+
+
 def _missing_reasons(sec_fin: dict) -> dict:
     """Why each required figure is missing, by input name; each reason is about that figure only."""
     if not sec_fin:
@@ -121,7 +126,8 @@ class UnifiedProvider(DataProvider):
         prohibited, allowed = self._segment_rules()
         return [
             seg for seg in segments
-            if not matches_keyword(seg["name"], allowed) and matches_keyword(seg["name"], prohibited)
+            if not matches_keyword(seg["name"], allowed)
+            and matches_keyword(_without_exclusions(seg["name"]), prohibited)
         ]
 
     def _estimate_non_permissible_from_segments(self, segments: list[dict]) -> Decimal:
