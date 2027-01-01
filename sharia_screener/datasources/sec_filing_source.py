@@ -13,6 +13,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Optional
 
 from sharia_screener.datasources.cover_page import listings
+from sharia_screener.datasources.joint_filings import COVER_SHARES, ENTITY_AXIS, own_facts
 from sharia_screener.datasources.predecessors import predecessor_of
 from sharia_screener.datasources.sec_xbrl_source import ANNUAL_FORMS, FOREIGN_ANNUAL_FORMS, SecXbrlSource
 from sharia_screener.exceptions import UpstreamDataError
@@ -241,7 +242,7 @@ class SecFilingSource:
         url = base + name
         try:
             text = self.sec._fetch_text(url)
-            facts = parse_instance(text)
+            facts = own_facts(parse_instance(text), text, cik, report_date)
         except ET.ParseError as exc:
             raise UpstreamDataError(f"SEC XBRL instance could not be parsed: {url}") from exc
         return Filing(cik, accession, form, report_date, url, tuple(facts), listings(text))
@@ -272,11 +273,9 @@ def _has_statements(filing: Filing) -> bool:
 
 
 CLASS_AXIS = "us-gaap:StatementClassOfStockAxis"
-COVER_SHARES = "dei:EntityCommonStockSharesOutstanding"
 AVERAGE_SHARES = "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic"
 AVERAGE_TOLERANCE = Decimal("0.10")
 ROUNDING_LIMIT = Decimal("0.001")
-ENTITY_AXIS = "dei:LegalEntityAxis"
 BALANCE_SHEET_SHARES = "us-gaap:CommonStockSharesOutstanding"
 
 
