@@ -88,12 +88,26 @@ def split_like_moves(closes: dict) -> list:
     return [(a, b) for a, b in zip(days, days[1:]) if not down < closes[b] / closes[a] < up]
 
 
+def _count_held_steady(count: ShareCount, counts: list, price_day: date, moves: list) -> bool:
+    """Whether a count from the price's side of every move is close to this one: a split would have changed it."""
+    if price_day > count.day:
+        after = max(moves[-1][1], price_day)
+        beyond = [c for c in counts if c.day >= after and (c.day - count.day).days <= _PREVIOUS_COUNT_DAYS]
+        other = min(beyond, key=lambda c: c.day, default=None)
+    else:
+        until = min(moves[0][0], price_day)
+        beyond = [c for c in counts if c.day <= until and (count.day - c.day).days <= _PREVIOUS_COUNT_DAYS]
+        other = max(beyond, key=lambda c: c.day, default=None)
+    return other is not None and abs(count.shares / other.shares - 1) <= STEADY_COUNT
+
+
 def check_same_basis(count: ShareCount, counts: list, price_day: date, closes: dict) -> None:
     """Unknown unless the as-traded price and the count are on one split basis.
 
     `closes` are as traded, from before the earlier of the two dates to the count's filing, the price's own included.
     A filing may restate its count for a split made after the balance sheet and before the
     filing, so a split-like move there is harmless only if the count did not move with it.
+    A large move between the two dates is no split if the company's count was steady across it.
     """
     first, last = sorted((count.day, price_day))
     known = max((d for d in closes if d <= first), default=None)
@@ -101,11 +115,11 @@ def check_same_basis(count: ShareCount, counts: list, price_day: date, closes: d
         raise Unknown(f"no price on or before {first} is known, so a share split between the share count of "
                       f"{count.day} and the price of {price_day} cannot be ruled out")
     moves = split_like_moves({d: price for d, price in closes.items() if d >= known})
-    crossed = next(((a, b) for a, b in moves if b > first and a < last), None)
-    if crossed:
-        raise Unknown(f"the price moved between {crossed[0]} and {crossed[1]} as a share split would move it, so the "
+    crossed = [(a, b) for a, b in moves if b > first and a < last]
+    if crossed and not _count_held_steady(count, counts, price_day, crossed):
+        raise Unknown(f"the price moved between {crossed[0][0]} and {crossed[0][1]} as a share split would move it, so the "
                       f"share count of {count.day} may not fit the price of {price_day}")
-    if not moves and max(closes) >= count.filed:
+    if len(moves) == len(crossed) and max(closes) >= count.filed:
         return
     # A count after the price's day may itself follow the split.
     before = [c for c in counts if 0 < (count.day - c.day).days <= _PREVIOUS_COUNT_DAYS and c.day <= price_day]
