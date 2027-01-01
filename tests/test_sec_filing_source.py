@@ -303,3 +303,24 @@ def test_a_subsidiary_on_the_same_cover_is_left_out_when_the_average_shares_agre
         facts.append(Fact("us-gaap:WeightedAverageNumberOfSharesOutstandingBasic", Decimal(average), "shares",
                           "2025-01-01", "2025-12-31", ()))
     assert cover_share_count(_cover_filing(*facts)).total == (total and Decimal(total))
+
+
+@pytest.mark.parametrize("balance, total", [("1000", "1000"), ("1001", "1000"), ("1010", None)])
+def test_one_named_class_that_is_the_whole_balance_sheet_is_a_plain_total(balance, total):
+    # Cinemark names its only class on the cover and no class on the balance sheet.
+    count = cover_share_count(_cover_filing(
+        _shares(COVER_SHARES, "1000", "2026-02-20", (CLASS_AXIS, A)),
+        _shares(BALANCE_SHEET_SHARES, balance, "2025-12-31")))
+    assert (count.total, count.classes) == (total and Decimal(total), ())
+
+
+@pytest.mark.parametrize("average, total", [("1010", "1000"), ("1200", None)])
+def test_a_subsidiary_is_left_out_when_the_companys_own_count_names_its_one_class(average, total):
+    subsidiary = ("dei:LegalEntityAxis", "cnk:CinemarkUSAIncMember")
+    count = cover_share_count(_cover_filing(
+        _shares(COVER_SHARES, "1000", "2026-02-20", (CLASS_AXIS, A)),
+        _shares(COVER_SHARES, "90", "2026-02-20", (CLASS_AXIS, B), subsidiary),
+        _shares(BALANCE_SHEET_SHARES, "1000", "2025-12-31"),
+        Fact("us-gaap:WeightedAverageNumberOfSharesOutstandingBasic", Decimal(average), "shares",
+             "2025-01-01", "2025-12-31", ())))
+    assert count.total == (total and Decimal(total))

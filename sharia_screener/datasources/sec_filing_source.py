@@ -341,15 +341,23 @@ def _without_subsidiaries(filing: Filing, cover: list) -> list:
 
     They are left out only when the average shares behind the company's own earnings per share
     confirm the count that names no company: it must not be a part of a group listed twice.
+    That count may name the company's one share class (Cinemark).
     """
     own = [f for f in cover if not any(axis == ENTITY_AXIS for axis, _ in f.dimensions)]
-    counts = {f.value for f in own if not f.dimensions}
+    counts = {f.value for f in own if not f.dimensions} or {f.value for f in own}
     average = [f.value for f in filing.facts
                if f.concept == AVERAGE_SHARES and not f.dimensions and _is_fiscal_year(f, filing.report_date)]
     if len(counts) != 1 or not average:
         return cover
     count = next(iter(counts))
     return own if all(abs(count - a) <= a * AVERAGE_TOLERANCE for a in average) else cover
+
+
+def _is_whole_balance(filing: Filing, count: Decimal) -> bool:
+    """Whether one class's cover-page count is all the shares on a balance sheet that names no class."""
+    totals = {f.value for f in filing.facts if f.concept == BALANCE_SHEET_SHARES and f.start is None
+              and not f.dimensions and f.end == filing.report_date}
+    return len(totals) == 1 and all(abs(count - total) <= total * ROUNDING_LIMIT for total in totals)
 
 
 def cover_share_count(filing: Filing, not_classes=frozenset(), all_classes=frozenset()) -> ShareCount:
@@ -390,6 +398,8 @@ def cover_share_count(filing: Filing, not_classes=frozenset(), all_classes=froze
     expected, problem = balance_sheet_classes(filing, not_classes)
     if set(counts) == set(all_classes):
         expected, problem = counts, None
+    if len(counts) == 1 and not expected and not problem and _is_whole_balance(filing, total):
+        return ShareCount(total, as_of, ())  # one class is all the shares, so it needs no weight
     if problem or not expected:
         return fail(problem or "no per-class balance-sheet count to check the classes against")
     missing = sorted(set(expected) - set(counts))
