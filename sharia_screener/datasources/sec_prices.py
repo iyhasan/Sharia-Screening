@@ -80,6 +80,10 @@ def _quarter_ends(day: date, oldest: date) -> list:
     return [d for d in days if d.month % 3 == 0 and (d + timedelta(days=1)).day == 1]
 
 
+def _day(digits: str) -> date:
+    return date(int(digits[:4]), int(digits[4:6]), int(digits[6:]))
+
+
 def _symbols(ticker: str) -> set:
     ticker = ticker.upper()
     return {ticker} | {ticker.replace("-", mark) for mark in (".", "/", " ", "")}
@@ -109,7 +113,7 @@ class SecPriceSource:
         return body
 
     def _fails_file(self, name: str) -> Optional[dict]:
-        """{"days": settlement days, "rows": {symbol: [(settlement day, CUSIP, price as printed)]}}, or None if not published."""
+        """{"days": settlement days, "rows": {symbol: text for `_fails_rows`}}, or None if not published."""
         if name not in self._fails:
             link = next((url for url, half in self._links(FAILS_PAGE, _FAILS_FILE) if half == name), None)
             self._fails[name] = link and self._read_fails(self._file(link), name)
@@ -119,22 +123,29 @@ class SecPriceSource:
     def _read_fails(body: bytes, name: str) -> dict:
         try:
             archive = zipfile.ZipFile(io.BytesIO(body))
-            lines = archive.read(archive.namelist()[0]).decode("latin-1").splitlines()
+            days, rows = {}, {}
+            with archive.open(archive.namelist()[0]) as lines:
+                for line in io.TextIOWrapper(lines, "latin-1"):
+                    cells = line.rstrip("\n").split("|")
+                    if len(cells) < 6:
+                        continue
+                    if cells[0] not in days:
+                        if not re.fullmatch(r"\d{8}", cells[0]):
+                            continue
+                        days[cells[0]] = _day(cells[0])
+                    # A file holds tens of thousands of prices and a lookup reads about ten files for one
+                    # stock. One string per symbol takes a fraction of the memory of a tuple per price.
+                    symbol, row = cells[2].strip().upper(), f"{cells[0]}|{cells[1].strip().upper()}|{cells[-1]}"
+                    rows[symbol] = f"{rows[symbol]}\n{row}" if symbol in rows else row
         except (zipfile.BadZipFile, IndexError) as exc:
             raise UpstreamDataError(f"SEC fails-to-deliver file {name} could not be read") from exc
-        days, rows = {}, {}
-        for line in lines:
-            cells = line.split("|")
-            if len(cells) < 6:
-                continue
-            day = days.get(cells[0])
-            if day is None:
-                if not re.fullmatch(r"\d{8}", cells[0]):
-                    continue
-                day = days[cells[0]] = datetime.strptime(cells[0], "%Y%m%d").date()
-            # A file holds tens of thousands of prices and one stock is asked for, so they stay text here.
-            rows.setdefault(cells[2].strip().upper(), []).append((day, cells[1].strip().upper(), cells[-1]))
         return {"days": set(days.values()), "rows": rows}
+
+    @staticmethod
+    def _fails_rows(text: str) -> list:
+        """[(settlement day, CUSIP, price as printed)] of one symbol in one file."""
+        cells = (row.split("|") for row in text.split("\n") if row)
+        return [(_day(day), cusip, printed) for day, cusip, printed in cells]
 
     @staticmethod
     def _price(printed: str) -> Optional[Decimal]:
@@ -154,7 +165,7 @@ class SecPriceSource:
         seen: dict = {}
         for symbol in _symbols(ticker):
             for f in filter(None, files.values()):
-                for day, cusip, printed in f["rows"].get(symbol, []):
+                for day, cusip, printed in self._fails_rows(f["rows"].get(symbol, "")):
                     price = self._price(printed)
                     if price and day in before:
                         seen.setdefault(before[day], set()).add((price, cusip))
