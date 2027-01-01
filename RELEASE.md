@@ -36,11 +36,12 @@ python -m twine upload dist/*
 - Tag the release: `git tag vX.Y.Z`.
 
 ## Release checklist
-- [ ] Update version in `pyproject.toml`
+GitHub comes first, PyPI last (owner decision 2026-12-31).
+- [ ] Update version in `pyproject.toml` and date the heading in `CHANGELOG.md`
 - [ ] Update README if behavior or CLI changes
-- [ ] Run tests (`pytest`)
-- [ ] Build sdist/wheel (`python -m build`)
-- [ ] Verify artifacts in `dist/`
-- [ ] Upload to TestPyPI
-- [ ] Smoke-test install from TestPyPI
-- [ ] Upload to PyPI
+- [ ] Run tests (`pytest`), push the branch and wait for the GitHub checks
+- [ ] Merge into `main` and push
+- [ ] Tag the release commit (`git tag -a vX.Y.Z`) and push the tag
+- [ ] Build sdist/wheel from the tag (`python -m build`) and run `twine check`
+- [ ] The owner uploads to PyPI
+- [ ] Compare the files on PyPI with the ones built
