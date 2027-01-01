@@ -787,7 +787,7 @@ class ScreenEngine:
                 f"Industry of {ticker} is unknown ({unknown}); the sector screen cannot pass",
                 missing_inputs=["industry"],
             )
-        screens = self._screens_without_the_business(result)
+        screens = self._without_the_business(result.screens) if result else {}
         shown = ", ".join(f"{name} {s['status']}" for name, s in screens.items())
         blocked = self._insufficient_data_result(
             ticker,
@@ -801,13 +801,16 @@ class ScreenEngine:
         if screens:
             blocked.screens, blocked.headline_basis = screens, result.headline_basis
             blocked.data_period, blocked.market_cap_basis = result.data_period, result.market_cap_basis
+            blocked.methodologies = {
+                name: self._method_without_the_business(m) for name, m in result.methodologies.items()
+            }
         return blocked
 
     @staticmethod
-    def _screens_without_the_business(result: Optional[ScreeningResult]) -> dict:
+    def _without_the_business(screens: dict) -> dict:
         """What the figures show when the business is unknown. The income check counts interest and
         similar income, not what the business itself sells, so it cannot pass here."""
-        screens = dict(result.screens) if result else {}
+        screens = dict(screens)
         income = screens.get("non_permissible_income")
         if income and income["status"] == "pass":
             screens["non_permissible_income"] = {
@@ -815,6 +818,16 @@ class ScreenEngine:
                 "reason": "only interest and similar income was counted; what the business sells is not known",
             }
         return screens
+
+    def _method_without_the_business(self, method: dict) -> dict:
+        """One method's figures, which cannot make it compliant while the business is unknown."""
+        screens = self._without_the_business(method["screens"])
+        shown = {**method, "screens": screens}
+        if screens.get("non_permissible_income", {}).get("ratio") is None:
+            shown["ratios"] = {**method["ratios"], "non_permissible_income_pct": None}
+        if method["status"] == "compliant":
+            shown.update(compliant=False, status="insufficient_data", reason_codes=["industry_unknown"])
+        return shown
 
     @staticmethod
     def _industry_note(industry_matches: list) -> str:

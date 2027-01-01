@@ -8,7 +8,7 @@ or tracker record they implement. Results carry `methodology_version`.
 ### Changed
 
 - A company whose business is not confirmed (`industry_unknown`) now carries the debt, deposits and
-  tangible-asset checks in `screens`. It is still `insufficient_data`, and its income check is
+  tangible-asset checks in `screens`, and both measures in `methodologies`. It is still `insufficient_data`, and its income check is
   `unknown`: interest was counted, what the business sells was not.
 - A company with several share classes gets a market cap where its annual report shows that they share
   the profit equally: one earnings per share for the year, over the shares of all of them (ASC
