@@ -5,6 +5,11 @@ or tracker record they implement. Results carry `methodology_version`.
 
 ## Unreleased (0.6.0)
 
+### Added
+
+- A mixed company review may cite the share of sales a filing states ("alcoholic beverages accounted
+  for 8.8% of restaurant sales") with the sales it is a share of. See `docs/COMPANY-REVIEWS.md`.
+
 ### Changed
 
 - A company whose business is not confirmed (`industry_unknown`) now carries the debt, deposits and
