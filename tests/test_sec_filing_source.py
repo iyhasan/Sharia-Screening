@@ -6,6 +6,7 @@ import pytest
 
 from recorded import patch_network
 from sharia_screener.datasources.sec_filing_source import (
+    balance_sheet_classes,
     BALANCE_SHEET_SHARES,
     CLASS_AXIS,
     COVER_SHARES,
@@ -264,6 +265,22 @@ def test_balance_sheet_classes_that_miss_its_total_give_no_sum():
     ))
     assert count.total is None
     assert count.problem == "the balance-sheet classes do not add up to its total on 2025-12-31"
+
+
+@pytest.mark.parametrize("classes, total, expected", [
+    ({A: "0"}, "207057271", {}),  # BorgWarner lists a non-voting class with no shares out
+    ({A: "1000", B: "0"}, "1000", {A: Decimal("1000")}),
+    ({A: "627043000"}, "627000000", {A: Decimal("627043000")}),  # International Paper rounds its total
+    ({A: "626000000"}, "627000000", None),
+    ({A: "1400000000"}, "1000000000", None),  # rounds to it, but leaves room for a class
+    ({A: "600043000", B: "27000000"}, "627000000", None),
+])
+def test_balance_sheet_classes_without_shares_and_rounded_totals(classes, total, expected):
+    counts, problem = balance_sheet_classes(_cover_filing(
+        _shares(BALANCE_SHEET_SHARES, total, "2025-12-31"),
+        *(_shares(BALANCE_SHEET_SHARES, v, "2025-12-31", (CLASS_AXIS, m)) for m, v in classes.items())))
+    assert counts == (expected or {})
+    assert (problem is None) == (expected is not None)
 
 
 def test_a_member_named_as_a_total_is_not_a_class():

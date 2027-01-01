@@ -275,6 +275,7 @@ CLASS_AXIS = "us-gaap:StatementClassOfStockAxis"
 COVER_SHARES = "dei:EntityCommonStockSharesOutstanding"
 AVERAGE_SHARES = "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic"
 AVERAGE_TOLERANCE = Decimal("0.10")
+ROUNDING_LIMIT = Decimal("0.001")
 ENTITY_AXIS = "dei:LegalEntityAxis"
 BALANCE_SHEET_SHARES = "us-gaap:CommonStockSharesOutstanding"
 
@@ -298,6 +299,13 @@ def _per_class(facts: list) -> tuple[dict, Optional[str]]:
     return counts, None
 
 
+def _is_rounded(a: Decimal, b: Decimal) -> bool:
+    """Whether one count is the other rounded, and close enough that no share class fits in between."""
+    exact, rounded = sorted((a, b), key=lambda v: v.normalize().as_tuple().exponent)
+    unit = Decimal(1).scaleb(rounded.normalize().as_tuple().exponent)
+    return abs(exact - rounded) <= min(unit / 2, rounded * ROUNDING_LIMIT)
+
+
 def _class_only(facts: list) -> list:
     return [f for f in facts if len(f.dimensions) == 1 and f.dimensions[0][0] == CLASS_AXIS]
 
@@ -307,8 +315,9 @@ def balance_sheet_classes(filing: Filing, not_classes=frozenset()) -> tuple[dict
 
     Facts on other axes (the equity statement's StatementEquityComponentsAxis) are not
     class counts. `not_classes` names members that are totals, such as Berkshire's
-    equivalent Class A shares. Where the balance sheet also gives an undimensioned total,
-    the classes must add up to it, so a class it leaves out is caught.
+    equivalent Class A shares, and a class with no shares out is left out. Where the balance
+    sheet also gives an undimensioned total, the classes must add up to it, so a class it
+    leaves out is caught. A single class may be that total rounded (International Paper).
     """
     balance = [f for f in filing.facts if f.concept == BALANCE_SHEET_SHARES and f.start is None]
     per_class = [f for f in _class_only(balance) if f.dimensions[0][1] not in not_classes]
@@ -316,8 +325,14 @@ def balance_sheet_classes(filing: Filing, not_classes=frozenset()) -> tuple[dict
     counts, problem = _per_class([f for f in per_class if f.end == latest])
     if problem:
         return {}, problem
+    counts = {member: value for member, value in counts.items() if value}
+    if not counts:
+        return {}, None
     totals = {f.value for f in balance if not f.dimensions and f.end == latest}
-    if totals and totals != {sum(counts.values(), Decimal("0"))}:
+    total = sum(counts.values(), Decimal("0"))
+    if len(counts) == 1 and len(totals) == 1 and _is_rounded(total, *totals):
+        return counts, None
+    if totals and totals != {total}:
         return {}, f"the balance-sheet classes do not add up to its total on {latest}"
     return counts, None
 
