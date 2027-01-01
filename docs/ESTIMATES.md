@@ -66,6 +66,7 @@ As recorded: NVDA, KO, WMT and GHC report `InvestmentIncomeInterest`, GOOGL `Int
 - **Facts read:** revenue (`Revenues`, `SalesRevenueNet`, `RevenueFromContractWithCustomerExcludingAssessedTax`, `...IncludingAssessedTax`) for that fiscal year whose one dimension is a business segment axis (`StatementBusinessSegmentsAxis`) or a product axis (`srt:`/`us-gaap:ProductOrServiceAxis`), optionally beside `ConsolidationItemsAxis = OperatingSegmentsMember` (a segment total before eliminations). A fact with any other dimension (country, product within segment, customer) is not read, so a split is never added to another. A member reported under several revenue tags, or before and after eliminations, keeps the largest. All amounts are `Decimal`.
 - **Matching:** each member name is split into words (`brka:BerkshireHathawayInsuranceGroupMember` → "Berkshire Hathaway Insurance Group") and matched, whole words only, against the prohibited keywords (`segment_rules`, else the screening list); an allowed phrase exempts the member. A member that names a prohibited activity together with "other" (Berkshire's "Insurance And Other", which also holds manufacturing and retail) is **not counted**: it cannot be split, and counting it whole would overstate.
 - **Per axis:** if the axis's members add up exactly to a total revenue figure, the prohibited members are summed; otherwise members may nest (Apple's `ProductMember` holds `IPhoneMember`), so only the largest prohibited member counts.
+- **What is left out:** a member not counted for either reason is still in the **most** the prohibited revenue can be: on the axis where it is largest, the sum of every matched member, bundled ones included. With interest income reported, non-permissible income is then a range (interest plus the counted part, to interest plus the most). The check passes only if the top is within the limit, and purification is stated as a maximum.
 - **Across axes:** never added. Each axis splits the same revenue, so the largest prohibited amount found on one axis stands. A business‑segment axis can be geographic (Apple's and Coca‑Cola's segments are regions); that is harmless, as no region matches a keyword and it is never added to the product axis.
 - **Notes:** which filing and axes were read and the prohibited members found (`segment revenue read from SEC 10-K <accession> (<axes>); prohibited: none`), or why none was read (no filing for the income period, no segment revenue, filing unreadable).
 
@@ -75,10 +76,10 @@ With interest income unknown, prohibited segment revenue is the **known part** (
 
 `non_permissible_income_coverage` on `Financials` and on the result says how much was measured:
 - `complete`: interest income reported (or 0) and segment revenue read, every prohibited member counted. This is complete **only as far as the filing's segments show**: a prohibited line inside a wider segment (alcohol in a grocer's grocery sales) is never seen.
-- `lower_bound`: interest income reported, but no segment revenue was read, or a prohibited member was bundled ("and other") or left out of a nesting axis.
+- `lower_bound`: interest income reported, but no segment revenue was read, or a prohibited member was bundled ("and other") or left out of a nesting axis (then the figure is a range, see What is left out).
 - `unknown`: interest income not reported.
 
-Whether a `lower_bound` (or `complete` in the sense above) may support a compliant verdict and a purification amount is an open owner question (docs/OWNER-DECISIONS.md, Non‑permissible income); today both do.
+Whether a `lower_bound` (or `complete` in the sense above) may support a compliant verdict and a purification amount is an open owner question (docs/OWNER-DECISIONS.md, Non‑permissible income); today a `complete` figure does, a `lower_bound` with no segment revenue read does, and one with prohibited members left out does only through its range.
 
 ### Income denominator (`npi_denominator`)
 

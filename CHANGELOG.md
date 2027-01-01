@@ -37,6 +37,9 @@ or tracker record they implement. Results carry `methodology_version`.
 - In a report filed together with a subsidiary (Cinemark), the listed company's own figures are read
   when the cover page shows which they are. Otherwise they stay unknown.
 - Debt or deposits of 0 pass against a market cap that is unknown: 0 is 0% of any market cap.
+- Prohibited segment revenue that is only partly counted (overlapping segments, or a segment that also holds
+  "other" business) makes non-permissible income a range. It passes only if the most it can be is within
+  the limit, and purification is a maximum. Before, the minimum was screened as if it were the whole.
 - Price files take less memory: reading a year of closing prices peaks at 132 MiB instead of 468, with the
   same prices.
 
