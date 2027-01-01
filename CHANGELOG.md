@@ -14,7 +14,8 @@ or tracker record they implement. Results carry `methodology_version`.
 
 - A company whose business is not confirmed (`industry_unknown`) now carries the debt, deposits and
   tangible-asset checks in `screens`, and both measures in `methodologies`. It is still `insufficient_data`, and its income check is
-  `unknown`: interest was counted, what the business sells was not.
+  `unknown`: interest was counted, what the business sells was not. That holds for the income
+  check of a company another check already fails, too.
 - A company with several share classes gets a market cap where its annual report shows that they share
   the profit equally: one earnings per share for the year, over the shares of all of them (ASC
   260-10-45-60). Otherwise its weights still have to be on file, or the market cap is unknown.

@@ -781,6 +781,12 @@ class ScreenEngine:
         if result is not None and result.status == "non_compliant":
             result.review_flags = [*result.review_flags, "industry_unknown"]
             result.report += f" Industry unknown: {unknown}; the failed check decides without it."
+            result.screens = self._without_the_business(result.screens)
+            result.methodologies = {
+                name: self._method_without_the_business(m) for name, m in result.methodologies.items()
+            }
+            if result.screens.get("non_permissible_income", {}).get("status") == "unknown":
+                result.ratios = {**result.ratios, "non_permissible_income_pct": None}
             return result
         if fail_on_insufficient_data:
             raise UpstreamDataError(

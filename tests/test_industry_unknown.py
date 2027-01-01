@@ -45,6 +45,9 @@ def test_a_failed_check_decides_without_the_industry(strict):
     assert (result.status, result.reason_codes) == ("non_compliant", ["debt_ratio_exceeded"])
     assert result.review_flags == ["industry_needs_revenue_check", "industry_unknown"]
     assert "the failed check decides without it" in result.report
+    assert result.screens["non_permissible_income"]["status"] == "unknown"
+    assert result.ratios["debt_to_market_cap"] is not None and result.ratios["non_permissible_income_pct"] is None
+    assert {m["screens"]["non_permissible_income"]["status"] for m in result.methodologies.values()} == {"unknown"}
 
 
 def test_the_figures_are_shown_but_give_no_verdict():
