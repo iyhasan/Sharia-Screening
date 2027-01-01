@@ -114,6 +114,7 @@ def test_the_owner_is_labelled_as_the_owner_not_as_a_fiqh_source():
 
 # Positions docs/RULINGS.md attributes to the owner alone: no external source sets them.
 OWNER_ONLY = {
+    ("undisclosed_interest", "stay_unknown"),
     ("statement_age", "max_18_months"), ("headline_basis", "both_must_pass"),
     ("tangible_assets_minimum", "one_third_4dp"), ("market_cap_date", "provider_current"),
     ("sector_list", "owner"), ("purification_share_basis", "normalized"),

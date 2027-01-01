@@ -259,8 +259,8 @@ Y = excluded as a business; 5% = counted in a 5% revenue tolerance; Y or 5% = ei
 6. SPSH's base list omits defense. Its "Industry Exclusions" variant removes
    Aerospace & Defense. The outdated SPFAQ called weapons permissible.
 7. Owner ruling 2026-12-17: weapons are not prohibited in themselves; only
-   companies on the cited list in `docs/EXCLUDED-COMPANIES-REVIEW.md` are
-   excluded, others carry `weapons_review`. No fiqh source or methodology read
+   companies the caller's own cited reviews exclude (docs/COMPANY-REVIEWS.md) are
+   excluded, others carry `weapons_review`. The package ships no list since 0.5.0. No fiqh source or methodology read
    uses this criterion; its sources are UN and human-rights reports.
 
 ### Insurers, middlemen, landlords and shops
@@ -306,7 +306,7 @@ project's reading.
 
 | Variant id | What it does in the screen | Sources | Owner default |
 |---|---|---|---|
-| `sector_list.owner` | The owner's table and keywords (`industry_classification.json`, `excluded_companies.json`) | Owner rulings 2026-12-17 | **Yes** |
+| `sector_list.owner` | The owner's table and keywords (`industry_classification.json`) | Owner rulings 2026-12-17 | **Yes** |
 | `sector_list.aaoifi_named` | Excludes only what SS 21 names (liquor, swine, riba-based business); the rest is left to the 5% income test | AAOIFI-21 2/1, 3/4/1 | No |
 | `sector_list.sp_shariah` / `.djim` / `.msci` / `.ftse_yasaar` / `.ftse_idealratings` / `.fr_idealratings` / `.sc_malaysia` / `.ojk` / `.kmi` / `.al_rajhi` | That source's list, as in the table above | as named | No |
 | `sector_tolerance.core_business` | A listed activity excludes when it is the company's business | AAOIFI-21 2/1, 3/4/1; SPSH; DJIM; MSCI §2.1; KMI; RAJHI; OJK | **Yes** |
@@ -315,7 +315,7 @@ project's reading.
 | `defense.non_defense_weapons_only` | Only weapons for other than defense (or impermissible use) are excluded | DJIM; KMI | No |
 | `defense.not_excluded` | Defense screens on ratios like any company | SPSH (base); SC-MY; AAOIFI-21 (not named) | No |
 | `defense.listed_companies_only` | Only companies on the owner's cited list are excluded; others flagged `weapons_review` | Owner ruling 2026-12-17 (no fiqh source) | **Yes** |
-| `card_networks.excluded` | Card networks and payment processors are excluded | Owner ruling; SPSH Industry Exclusions variant; MSCI and FTSE-IR list "credit cards" | **Yes** |
+| `card_networks.excluded` | Card networks and payment processors are excluded, by the caller's company reviews since 0.5.0 (the package ships no company list) | Owner ruling; SPSH Industry Exclusions variant; MSCI and FTSE-IR list "credit cards" | **Yes** |
 | `card_networks.screen_by_ratios` | Screened like any company | SPSH base; DJIM; FTSE-YAS | No |
 | `islamic_fi.exempt_if_certified` | A certified Islamic bank or takaful insurer skips the business and ratio screens | MSCI App. 3; FTSE-IR; SPSH; DJIM | Ruled 2026-12-23, not coded |
 | `islamic_fi.no_exemption` | Islamic institutions are screened like anyone else | None; what the code does | Until the certified list exists |
@@ -794,6 +794,9 @@ comparators, as above, rather than one global setting.
 | `estimates.stricter_only` | An estimate may be used only where it can only make the verdict stricter | ALBILAD p. 156 (presumption against bank facilities etc.) and ALBILAD 538 lean this way; not stated as such | No (owner ruling 2026-12-23: stay unknown) |
 | `unclear_figures.decide_from_range` | A figure that provably lies within a range is checked at both ends: the worst passing passes, the best failing fails, anything between is unknown | Owner ruling 2026-12-30; no external source | **Yes** |
 | `unclear_figures.stay_unknown` | An unclear figure leaves its check unknown, whatever its range | Owner ruling 2026-12-23 (the default until 2026-12-30) | No |
+| `undisclosed_interest.stay_unknown` | Interest income a filing does not give is unknown, not 0 | Owner ruling 2026-12-17; no external source | No (the default until 2026-12-31) |
+| `undisclosed_interest.fed_rates` | Estimated from its balance sheets and the Federal Reserve's monthly rates; can pass, never fail | Owner ruling 2026-12-31; no external source | No (`owner_lenient`) |
+| `undisclosed_interest.fed_rates_doubled` | The same, doubled as a margin | Owner ruling 2026-12-31; no external source | **Yes** |
 | `income_period.year_to_date` | With no annual report yet, income is the actual year to date of the latest 10-Q, at least six months, never scaled up | Owner ruling 2026-12-31; RAJHI, SPSH and MSCI read the latest statements of any period | **Yes** |
 | `income_period.annual_only` | Income is unknown until the first annual report | The behaviour until 2026-12-31; SC-MY, ALBILAD and OSAIMI read annual statements only | No |
 | `statements.latest_any_period` | Latest statements of any period, audited or not | RAJHI; SPSH; MSCI | No |

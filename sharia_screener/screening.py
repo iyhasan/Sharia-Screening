@@ -9,9 +9,9 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, ROUND_UP
 from typing import Optional
 
 from sharia_screener.exceptions import UpstreamDataError, ValidationError
-from sharia_screener import market_cap_history
+from sharia_screener import cited_sales, market_cap_history
 from sharia_screener.industry import (
-    check_company_reviews, classify_industry, company_review, describe, employer_code, excluded_company,
+    check_company_reviews, classify_industry, company_review, describe, employer_code,
     industry_unknown, needs_revenue_check,
 )
 from sharia_screener.models import FigureRange, ScreeningResult
@@ -44,11 +44,13 @@ DECIDING_METHODS = {
     "both_must_pass": ("total_assets_method", "market_cap_method"),
     "market_cap_only": ("market_cap_method",),
     "total_assets_only": ("total_assets_method",),
+    "either_may_pass": ("total_assets_method", "market_cap_method"),
 }
 HEADLINE_WORDING = {
     "both_must_pass": "both must pass",
     "market_cap_only": "market_cap_method decides",
     "total_assets_only": "total_assets_method decides",
+    "either_may_pass": "debt and deposits each pass under either",
 }
 
 FINANCIAL_INPUTS = (
@@ -87,6 +89,10 @@ LIMIT_POINTS = {
 TOTAL_ASSETS_CITATION = f"{load_rulebook()['sources']['ALBILAD']['name']} rule 505, p. 154 (total assets)"
 
 # The scope variants that add a part to the provider's figure, by the part they add.
+# What the estimate of unreported interest is multiplied by (undisclosed_interest). An amount to give
+# away always takes the larger one: too little is the worse mistake.
+ESTIMATE_MARGINS = {"fed_rates": 1, "fed_rates_doubled": 2}
+GIVEN_AWAY_MARGIN = 2
 SCOPE_PARTS = {
     "borrowings_and_finance_leases": "finance_leases",
     "cash_plus_interest_bearing_securities": "interest_bearing_securities",
@@ -359,8 +365,8 @@ class ScreenEngine:
             base, extra = getattr(financials, field), (components or {}).get(part)
             ranges = financials.ranges
             if field == "interest_bearing_debt":
-                combined = ranges.get("borrowings_and_finance_leases") if base is None else None
-                if base is not None and extra is None and base.is_finite() and base >= 0:
+                combined = ranges.get("borrowings_and_finance_leases") if base is None or extra is None else None
+                if combined is None and base is not None and extra is None and base.is_finite() and base >= 0:
                     # Unknown leases can only add to the borrowings, which may fail the limit alone.
                     combined = FigureRange(base, None, f"at least borrowings of {base}; finance leases unknown")
             else:
@@ -379,6 +385,53 @@ class ScreenEngine:
         if not changes:
             return financials
         return dataclasses.replace(financials, **changes, unknown_reasons=reasons, estimation_notes=notes)
+
+    def _undisclosed_interest(self, financials):
+        """The provider's estimate as the range of an income the filing leaves unknown, times the ruling's margin.
+
+        `estimates` then holds the amount to give away, always at the larger margin."""
+        estimate = financials.estimates.get("non_permissible_income")
+        margin = ESTIMATE_MARGINS.get(self.rulings.value("undisclosed_interest"))
+        if margin is None or estimate is None or financials.non_permissible_income is not None:
+            return replace(financials, estimates={}) if financials.estimates else financials
+
+        proved = financials.ranges.get("non_permissible_income")
+        if proved is not None and proved.low > estimate.low:
+            estimate = replace(estimate, low=proved.low, high=max(proved.low, estimate.high))
+
+        def times(n):
+            why = estimate.why + (f"; the estimated part is multiplied by {n} as a margin" if n != 1 else "")
+            return FigureRange(estimate.low, estimate.low + n * (estimate.high - estimate.low), why)
+
+        used, give = times(margin), times(GIVEN_AWAY_MARGIN)
+        if proved is not None and proved.high is not None:
+            if proved.high <= used.high:
+                return replace(financials, estimates={})
+            give = min(give, proved, key=lambda r: r.high)
+        return replace(financials, ranges={**financials.ranges, "non_permissible_income": used}, estimates={"given_away": give},
+                       estimation_notes=[*financials.estimation_notes, f"non_permissible_income: {used.why}"])
+
+    def _named_rights(self, ticker: str, financials):
+        """tangible_assets with patents, brands, licenses and software, where the ruling counts them."""
+        if self.rulings.value("tangible_scope") != "physical_and_named_rights":
+            return financials
+        physical = financials.tangible_assets
+        known = financials.ranges.get("tangible_assets") if physical is None else FigureRange(
+            physical, physical, f"physical assets {physical}")
+        if known is None:
+            return financials
+        lookup = getattr(self.provider, "named_rights", None)
+        rights = lookup(ticker, financials) if lookup else FigureRange(
+            Decimal(0), None, "the data source gives no intangible assets")
+        total = known + rights
+        exact = total.low if total.low == total.high else None
+        ranges = {k: r for k, r in financials.ranges.items() if k != "tangible_assets"}
+        reasons = dict(financials.unknown_reasons)
+        if exact is None:
+            ranges["tangible_assets"] = total
+            reasons["tangible_assets"] = rights.why
+        return replace(financials, tangible_assets=exact, ranges=ranges, unknown_reasons=reasons,
+                       estimation_notes=[*financials.estimation_notes, f"tangible_assets adds named rights: {rights.why}"])
 
     def _income_denominator(self, financials):
         """total_income as the npi_denominator ruling defines it; the providers give revenue.
@@ -425,15 +478,19 @@ class ScreenEngine:
 
     def _most_owed(self, financials, shares_held) -> dict:
         """Purification of a stock whose non-permissible income is known only to be at most a figure."""
-        most = financials.ranges["non_permissible_income"].high
+        estimated = financials.estimates.get("given_away")
+        most = (estimated or financials.ranges["non_permissible_income"]).high
         methods = share_count_methods(
             replace(financials, non_permissible_income=most), financials.outstanding_shares is not None, shares_held)
         basis = methods[self.rulings.value("purification_share_basis")]
         percentage = (most / financials.total_income * 100).quantize(Decimal("0.01"), rounding=ROUND_UP)
         return {
             "status": "maximum",
-            "reason": f"the exact amount is unknown; at most {percentage}% of income and "
-                      f"{basis['wash_amount_per_share'] or 'an unknown amount'} per share is to be given away",
+            "reason": ("the company does not report its interest income; estimated on the high side at "
+                       if estimated else "the exact amount is unknown; at most ")
+                      + f"{percentage}% of income and {basis['wash_amount_per_share'] or 'an unknown amount'} per share"
+                      + ("" if estimated else " is to be given away"),
+            "estimated": bool(estimated),
             "maximum": {
                 "non_permissible_income": most,
                 "wash_percentage": percentage,
@@ -505,8 +562,10 @@ class ScreenEngine:
                 for name, m in result.methodologies.items()
                 if m.get("status") == "non_compliant" and name in DECIDING_METHODS[result.headline_basis]
             ]
-            if failed:
+            if failed and not (result.compliant and result.headline_basis == "either_may_pass"):
                 lines.append("Failed by: " + "; ".join(failed) + ".")
+        if result.estimated_inputs:
+            lines.append("ESTIMATED, not reported by the company: " + ", ".join(result.estimated_inputs) + ".")
         for d in result.decided_from_range:
             lines.append(
                 f"Decided from a range: {d['check']} ({d['method']}) {d['status']}, {d['input']} between {d['low']} and "
@@ -665,7 +724,7 @@ class ScreenEngine:
         # While the table's entries are only proposed it may make the screen stricter,
         # never looser: a prohibited entry excludes, but nothing in it lifts a keyword hit.
         industry_matches = (
-            classify_industry(profile) + employer_code(profile) + excluded_company(profile)
+            classify_industry(profile) + employer_code(profile)
             + company_review(profile, self.company_reviews)
         )
         table_hits = [m for m in industry_matches if m["classification"] == "prohibited"]
@@ -681,7 +740,7 @@ class ScreenEngine:
         for m in industry_matches:
             if m["classification"] == "review" and m["flag"] not in review_flags:
                 review_flags.append(m["flag"])
-        industry_note = " Industry table: " + "; ".join(describe(m) for m in industry_matches) + "."
+        industry_note = self._industry_note(industry_matches)
 
         if declared or table_hits or matches_keyword(profile_text, PROHIBITED_KEYWORDS):
             result = ScreeningResult(
@@ -709,23 +768,44 @@ class ScreenEngine:
             return result
 
         industry = {"industry_matches": industry_matches, "review_flags": review_flags}
+        cited = next((m["prohibited_sales"] for m in industry_matches if m.get("prohibited_sales")), None)
         # Owner ruling 2026-12-17: without an industry the sector screen cannot pass.
         unknown = industry_unknown(industry_matches)
-        if unknown:
-            if fail_on_insufficient_data:
-                raise UpstreamDataError(
-                    f"Industry of {ticker} is unknown ({unknown}); the sector screen cannot pass",
-                    missing_inputs=["industry"],
-                )
-            return self._insufficient_data_result(
-                ticker,
-                "industry_unknown",
+        if not unknown:
+            return self._screen_figures(ticker, shares_held, cited, industry, fail_on_insufficient_data)
+        # Owner ruling 2026-12-31: one failed check decides. No finding about the business undoes it.
+        try:
+            result = self._screen_figures(ticker, shares_held, cited, industry, False)
+        except (UpstreamDataError, ValidationError):
+            result = None
+        if result is not None and result.status == "non_compliant":
+            result.review_flags = [*result.review_flags, "industry_unknown"]
+            result.report += f" Industry unknown: {unknown}; the failed check decides without it."
+            return result
+        if fail_on_insufficient_data:
+            raise UpstreamDataError(
+                f"Industry of {ticker} is unknown ({unknown}); the sector screen cannot pass",
                 missing_inputs=["industry"],
-                detail=f"Industry unknown: {unknown}; the sector screen cannot pass.",
-                citation=AAOIFI_CITATIONS["sector_exclusion"],
-                **industry,
             )
+        return self._insufficient_data_result(
+            ticker,
+            "industry_unknown",
+            missing_inputs=["industry"],
+            detail=f"Industry unknown: {unknown}; the sector screen cannot pass.",
+            citation=AAOIFI_CITATIONS["sector_exclusion"],
+            **industry,
+        )
 
+    @staticmethod
+    def _industry_note(industry_matches: list) -> str:
+        return " Industry table: " + "; ".join(describe(m) for m in industry_matches) + "."
+
+    def _screen_figures(
+        self, ticker: str, shares_held: Optional[Decimal], cited: Optional[dict], industry: dict,
+        fail_on_insufficient_data: bool,
+    ) -> ScreeningResult:
+        """The ratio screens, for a business the sector screen does not exclude."""
+        industry_matches, review_flags = industry["industry_matches"], industry["review_flags"]
         try:
             financials = self.provider.get_financials(ticker)
         except (UpstreamDataError, ValidationError) as exc:
@@ -736,10 +816,14 @@ class ScreenEngine:
             return self._insufficient_data_result(ticker, "missing_required_data", **industry)
 
         financials, market_cap_basis = self._market_cap(ticker, financials)
+        if cited:
+            financials = cited_sales.apply(financials, cited)
         if self.rulings.value("unclear_figures") != "decide_from_range":
             financials = replace(financials, ranges={})
+        financials = self._undisclosed_interest(financials)
         financials = self._annual_income_only(financials)
         financials = self._apply_scopes(financials)
+        financials = self._named_rights(ticker, financials)
         financials = self._income_denominator(financials)
         unknown = [name for name in FINANCIAL_INPUTS if getattr(financials, name) is None]
         given = getattr(financials, "unknown_reasons", {}) or {}
@@ -968,11 +1052,13 @@ class ScreenEngine:
 
         def settled(name):
             # A range stands in for a missing required figure once it passes all of its checks.
-            return any(d["input"] == name for d in decided_from_range) and all(
+            every = any if self.headline_basis == "either_may_pass" else all
+            return any(d["input"] == name for d in decided_from_range) and every(
                 by_method[method][screen]["status"] == "pass"
                 for method in deciding for screen, numerator, *_ in SCREENS if numerator == name)
 
-        if not all(settled(name) for name in missing_required):
+        figures_found = all(settled(name) for name in missing_required)
+        if not figures_found:
             # Owner ruling 2026-12-31: no missing figure can undo a failed check, so a failure stands.
             book_status, market_status = (
                 s if s == "non_compliant" else "insufficient_data" for s in (book_status, market_status))
@@ -1020,28 +1106,27 @@ class ScreenEngine:
         }
 
         # The headline_basis ruling picks the methods that decide; the others are reported only.
-        statuses = {name: methodologies[name]["status"] for name in deciding}
-        failed = [name for name, s in statuses.items() if s == "non_compliant"]
-        if failed:
-            status = "non_compliant"
-        elif "insufficient_data" in statuses.values():
-            status = "insufficient_data"
-        else:
-            status = "compliant"
-        compliant = status == "compliant"
-        if failed:
-            reason_codes = list(dict.fromkeys(c for name in failed for c in methodologies[name]["reason_codes"]))
-        else:
-            reason_codes = ["missing_required_data"] if status == "insufficient_data" else []
-        # Each headline screen is the worse of the two methods' (fail, then unknown); book on a tie.
+        # Each headline screen is the worse of the two methods' (fail, then unknown), or the better
+        # one where either may pass; book on a tie.
         rank = {"fail": 2, "unknown": 1, "pass": 0}
+        either = self.headline_basis == "either_may_pass"
         screens = {
-            name: max(
+            name: (min if either else max)(
                 ({**methodologies[method]["screens"][name], "method": method} for method in deciding),
                 key=lambda s: rank[s["status"]],
             )
             for name in book_screens
         }
+        if either:
+            failing = [code for name, _, _, _, code in SCREENS if screens[name]["status"] == "fail"]
+            undecided = not figures_found or any(s["status"] == "unknown" for s in screens.values())
+        else:
+            failing = [c for name in deciding if methodologies[name]["status"] == "non_compliant"
+                       for c in methodologies[name]["reason_codes"]]
+            undecided = any(methodologies[name]["status"] == "insufficient_data" for name in deciding)
+        status = "non_compliant" if failing else "insufficient_data" if undecided else "compliant"
+        compliant = status == "compliant"
+        reason_codes = list(dict.fromkeys(failing)) or (["missing_required_data"] if undecided else [])
 
         if status == "insufficient_data" and fail_on_insufficient_data:
             raise UpstreamDataError(
@@ -1122,7 +1207,8 @@ class ScreenEngine:
             non_permissible_income_coverage=getattr(financials, "non_permissible_income_coverage", ""),
             market_cap_basis=market_cap_basis,
             decided_from_range=decided_from_range,
+            estimated_inputs=["non_permissible_income"] if compliant and financials.estimates else [],
         )
         market_note = " " + market_cap_history.describe(market_cap_basis)
-        result.report = self._report(result) + period_note + market_note + industry_note
+        result.report = self._report(result) + period_note + market_note + self._industry_note(industry_matches)
         return result

@@ -160,6 +160,8 @@ No tangible assets figure from SEC means unknown (section 5).
 
 **Rationale:** Taking each tag's latest value independently mixed quarters with years and added overlapping totals (e.g. `LongTermDebt` + `LongTermDebtCurrent`). When a figure can't be determined consistently, the SEC source returns `None` rather than a guess.
 
+**Reports the feed lacks.** For some companies companyfacts runs one or two quarters behind. When SEC's list of filings has a 10-K or 10-Q for a later period than the feed's last total assets, each such report's own XBRL is read and added, and `estimation_notes` names it. Only figures for the whole company are added.
+
 ## 4a) Share-count methods: equal weight and normalized
 **Goal:** Purification per share that is right for each class of a multi-class issuer (owner ruling 2026-12-17: support both methods).
 
@@ -174,6 +176,8 @@ No tangible assets figure from SEC means unknown (section 5).
 
 **Open (owner):** which method is the headline `wash_amount_per_share`; whether liquidation rights must be stated (GHC's 10-K states equal dividends only).
 
+**Subsidiaries on the same cover.** A report filed jointly with subsidiaries counts each one's shares too (`dei:LegalEntityAxis`). They are left out when the company's own count is within 10% of the weighted average shares behind its yearly earnings per share; otherwise the count is unknown.
+
 ## 4b) Interest-bearing debt: the tag table
 **Goal:** Count every interest-bearing debt line once, and say so when the tags cannot show that.
 
@@ -183,7 +187,7 @@ No tangible assets figure from SEC means unknown (section 5).
 |---|---|
 | Totals | `DebtAndCapitalLeaseObligations` (all five); `DebtCurrent` (short-term, current long-term, current leases); `LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities` (long-term and leases, both sides); `LongTermDebtAndCapitalLeaseObligations` / `…Current` (one side, with leases); `LongTermDebt` (both sides), `LongTermDebtCurrent`, `LongTermDebtNoncurrent`; `ShortTermBorrowings`; `FinanceLeaseLiability` / `…Current` / `…Noncurrent`, and the pre-ASC 842 `CapitalLeaseObligations*` |
 | All debt in one figure | `DebtLongtermAndShorttermCombinedAmount` (short-term and long-term, both sides; no leases). Read only when no other total holds non-current long-term debt: beside separate lines it can be higher than they are (AVGO, 58,827m against 57,223m) or hold only part of the debt (WMT's leaves out short-term borrowings) |
-| Instruments | short-term: `CommercialPaper`, `OtherShortTermBorrowings`, `LinesOfCreditCurrent`; any term: `LineOfCredit`, `NotesPayable`, `LoansPayable`, `NotesAndLoansPayable` (and their `…Current`); long-term: `LongTermLineOfCredit`, `LongTermNotesPayable`, `LongTermLoansPayable`, `LongTermNotesAndLoans`, `SeniorNotes*`, `ConvertibleNotesPayable*`, `ConvertibleLongTermNotesPayable`, `ConvertibleDebt*`, `OtherLongTermDebt*`, `SecuredDebt`, `UnsecuredDebt`, `LongtermCommercialPaperCurrentAndNoncurrent` |
+| Instruments | short-term: `CommercialPaper`, `OtherShortTermBorrowings`, `LinesOfCreditCurrent`; any term: `LineOfCredit`, `NotesPayable`, `LoansPayable`, `NotesAndLoansPayable` (and their `…Current`); long-term: `LongTermLineOfCredit`, `LongTermNotesPayable`, `LongTermLoansPayable`, `LongTermNotesAndLoans`, `SeniorNotes*`, `ConvertibleNotesPayable*`, `ConvertibleLongTermNotesPayable`, `ConvertibleDebt*`, `OtherLongTermDebt*`, `SecuredDebt`, `UnsecuredDebt`, `LongtermCommercialPaperCurrentAndNoncurrent`; and 55 more found by going through every liability tag of the us-gaap 2025 taxonomy (bank loans, warehouse, subordinated, medium-term, related-party and FHLB borrowings, repurchase agreements). A new `…Current` instrument may be short-term or current long-term debt, so beside a long-term total it is unclear, not assumed to be inside it |
 
 `BankOverdrafts` is not read: filers use it for book overdrafts held in accounts payable (GHC 10-Q 2026-09-30: "Cash overdrafts of $2.6 million … are included in accounts payable"). Disclosure concepts (`DebtInstrumentCarryingAmount`, fair values, maturities) are never read.
 
@@ -226,7 +230,7 @@ When SEC debt is unknown and no range settles it (section 6), the result is `ins
 | Non-permissible income | Prohibited segment revenue | That plus the wider income line, under the conditions below |
 | Tangible assets, with no property figure or only parts of the inventory | The property, inventory and operating-lease right-of-use assets that are reported | Total assets less the lines that are never physical (`ranges.not_real_assets`) |
 
-**Why the high end of debt holds.** Debt is a liability, so it cannot exceed total liabilities less what is not debt. "Total" is the larger of `Liabilities` and the balance-sheet total less the smallest equity figure. "Other liabilities" and disposal-group lines are never taken off, as they may hold debt. Accrued liabilities are taken off only beside debt lines for all current debt: FedEx puts 2,051m of current debt inside its accrued liabilities. Adding up the known debt tags would not be a bound: Deere's 40,612m of long-term debt is under `de_LongTermDebtAndFinanceLeasesNoncurrent`.
+**Why the high end of debt holds.** Debt is a liability, so it cannot exceed total liabilities less what is not debt. "Total" is the larger of `Liabilities` and the balance-sheet total less the smallest equity figure. It is `Liabilities` alone when the filed balance sheet shows only equity lines beside it and they add up exactly, so minority interests do not count as owed. "Other liabilities" and disposal-group lines are never taken off, as they may hold debt. Accrued liabilities are taken off only beside debt lines for all current debt: FedEx puts 2,051m of current debt inside its accrued liabilities. Adding up the known debt tags would not be a bound: Deere's 40,612m of long-term debt is under `de_LongTermDebtAndFinanceLeasesNoncurrent`.
 
 **When a wider income line bounds interest income.** All of these must hold, or it stays unknown:
 - the tag's definition holds all interest income (never `InvestmentIncomeNet`, which is after expense);
@@ -256,7 +260,7 @@ Code: `foreign_filings.py`, `ifrs_statements.py`, `statement_lines.py`, `currenc
 - The asset and liability lines must add up to the filed totals, within rounding. If they do not, debt, securities and tangible assets are unknown.
 - **Debt** is the sum of the borrowings lines. It is known only when every other liability line is known to hold no debt. A line that may hold debt, or a tag not in the table, makes it unknown, and the reason names the line. This is how an incomplete total is caught.
 - "Other financial liabilities", hedging and fair-value lines are cleared only when the filer's own `ifrs-full:Borrowings` total equals the borrowings lines read. Liabilities held for sale are never cleared.
-- **Leases:** IFRS 16 has one kind of lease, so all lease liabilities are treated as finance leases are (`debt_scope`). Leases inside a borrowings line with no filed split count as debt, which is stricter.
+- **Leases:** IFRS 16 has one kind of lease, so all lease liabilities are treated as finance leases are (`debt_scope`). Leases inside a borrowings line with no filed split count as debt, which is stricter. Lease liabilities that the notes give and no balance-sheet line shows may sit in "other liabilities" (RELX, Novo Nordisk), so debt with leases is a range: the lines read, up to those plus the leases in the notes. A company with right-of-use assets and no lease liability in the data (Ferrari) has no high end: it can fail the debt check, not pass it.
 - **Securities** follow the same rule: an unsplit "other financial assets" line makes them unknown. **Restricted cash** on its own line counts as cash.
 - **Tangible assets** are property, ships, investment property, right-of-use assets and inventory. Royalty and stream interests, exploration assets and concession assets are left unclear.
 - **Interest income** is `RevenueFromInterest` or another interest-only tag. It is unknown when interest-only figures disagree, or when cash interest received is over 1.25 times it. `FinanceIncome` may hold dividends and gains, so it is only named as a rough upper bound.
@@ -273,6 +277,52 @@ Code: `foreign_filings.py`, `ifrs_statements.py`, `statement_lines.py`, `currenc
 - Only `market_cap_date=statement_date` is computed; the averaged methods are unknown for these companies.
 
 **Open (owner):** whether royalty and stream interests, exploration assets and concession assets are tangible; whether metal-stream obligations (BHP's other financial liabilities, 5,923m) are debt; whether `FinanceIncome` may stand as an upper bound; whether the 120-day limit suits half-yearly filers.
+
+## 8) Newly listed companies: the IPO prospectus
+
+Until a company files its first 10-K, 10-Q, 20-F or 40-F, SEC's data feed has no figures of it. Its newest prospectus (424B1, 424B3 or 424B4) that prints a balance sheet is read instead; one filed report ends this.
+
+- **Balance sheet:** the latest one printed. Each line is sorted by its label (`sharia_screener/data/printed_labels.json`). The lines must add up to the printed total assets and total liabilities, and the two sides must be equal; else every figure is unknown. A line that may or may not be debt, a security or a real asset gives a range (section 6).
+- **Income:** the latest full year, as for other companies, never the part-year columns. Interest income counts only when one line names interest income alone.
+- **Whose statements:** the first balance sheet, and those that repeat one of its totals for the same date. Statements of a business the company bought (Vimeo in Bending Spoons' prospectus) are not used.
+- Pro forma and "as adjusted" columns, and translations into US dollars for convenience, are never read. A currency the statement does not name is unknown.
+- **Market cap is unknown:** the shares did not trade on the balance-sheet date. Checks against market cap stay open, so such a company can fail but rarely pass.
+
+**Open (owner):** whether debt and deposits may be measured against the market cap at the first trading price; whether convertible notes that became shares at the listing still count as debt (they do now, as the balance sheet shows them).
+
+## 9) The lenient rules (`owner_lenient`)
+
+A second set beside the default, for the owner to compare. It is the project's own, not a scholar's, and never the default. Everything else follows `owner_default`.
+
+**Named rights (`tangible_scope=physical_and_named_rights`).** Patents, trademarks, brands, licenses, copyrights and software count as real assets, at book value. The filing's note splits intangible assets by kind (`FiniteLivedIntangibleAssetsByMajorClassAxis` and its indefinite twin), and the words that decide are in `sharia_screener/data/named_rights.json`.
+- Goodwill and customer relationships never count.
+- A kind in doubt ("other", "marketing-related", research in progress, a contract), or no split at all, raises only the highest possible figure (section 6).
+- Kinds that add up to more than their total are not used. Only US 10-K and 10-Q filings are read.
+
+**Either base (`headline_basis=either_may_pass`).** Debt and deposits each pass within 30% of market cap or of total assets. An unknown base never fails a stock, and one known pass is enough.
+
+**Open (owner):** whether kinds in doubt should count.
+
+## 10) Interest income a filing does not give (`undisclosed_interest`)
+
+Default `fed_rates_doubled` (owner ruling 2026-12-31); `owner_lenient` uses `fed_rates`; `stay_unknown` turns the estimate off.
+
+**The estimate.** For each month of the income period: all cash and investments, at the larger of the two balance sheets around it, times the highest rate of that month in the Federal Reserve's H.15 release (Treasury yields, federal funds, commercial paper), divided by 12. Every investment line is added even where one may hold another. `fed_rates_doubled` multiplies the total by two. The rates ship in `data/fed_monthly_rates.json`; a later month is read from the Federal Reserve.
+
+**What it can do.** It can pass the income check, never fail it. A filed figure, or a filed upper bound that is lower, is always used instead. A result that rests on it lists `non_permissible_income` in `estimated_inputs`, and the report says ESTIMATED. The amount to give away always uses the doubled figure, with `purification.estimated` true: it is an estimate, not a guaranteed maximum.
+
+**When there is none.** The income stays unknown when the company also lends (a notes, loans or financing receivable is reported); its statements are not in US dollars; it reports no cash or investments; or what it holds, or its prohibited segment revenue, is not fully known.
+
+**The check behind the margin (2026-12-31).** 999 yearly reports from about 180 companies, 2019 to 2026, that do give their interest income, without lenders and excluded businesses. In 33 of them interest was over 5% of revenue.
+
+| Times | Passed though really over 5% | Real interest above the estimate |
+|---|---|---|
+| 1 | 1 of 33 (Zscaler 2024, at the limit) | 15.0% |
+| 1.5 | 0 | 8.4% |
+| 2 | 0 | 5.3% |
+| 3 | 0 | 2.4% |
+
+The middle company earned about 0.6 of the estimate. Real interest is above it mostly where a company earns on something else, such as customers' money. Limits of the check: 33 is a small group, and a company that leaves its interest out may differ from one that reports it. No standard read describes such an estimate; it is this project's own.
 
 ---
 

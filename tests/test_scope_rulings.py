@@ -3,6 +3,7 @@ from decimal import Decimal
 
 import pytest
 
+from sharia_screener.models import FigureRange
 from sharia_screener.rulings import load_rulebook, resolve
 from test_ruling_variants import Stub, screen
 
@@ -66,9 +67,16 @@ def test_a_provider_with_no_parts_cannot_be_screened_under_a_wider_scope():
 def test_only_the_profiles_that_count_finance_leases_follow_the_default():
     counting = {name for name in load_rulebook()["profiles"]
                 if resolve(name).value("debt_scope") == "borrowings_and_finance_leases"}
-    assert counting == {"owner_default", "kmi", "pure_no_riba"}
+    assert counting == {"owner_default", "owner_lenient", "kmi", "pure_no_riba"}
 
 
 def test_the_index_profiles_count_securities():
     for profile in ("sp_djim", "msci", "ftse_yasaar", "fr_idealratings"):
         assert screen(profile=profile).rulings["deposits_scope"]["variant"] == "cash_plus_interest_bearing_securities"
+
+
+@pytest.mark.parametrize("high, status", [("150", "compliant"), ("350", "insufficient_data"), (None, "insufficient_data")])
+def test_known_borrowings_pass_only_when_the_most_the_leases_can_add_passes(high, status):
+    leases = FigureRange(Decimal("100"), high and Decimal(high), "leases in the notes only")
+    result = screen(Stub(debt_components={"finance_leases": None}, ranges={"borrowings_and_finance_leases": leases}))
+    assert result.status == status

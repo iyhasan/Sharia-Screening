@@ -276,3 +276,13 @@ def test_a_member_named_as_a_total_is_not_a_class():
     )
     assert cover_share_count(_cover_filing(*facts)).problem == f"no cover-page count for {equivalent}"
     assert cover_share_count(_cover_filing(*facts), frozenset({equivalent})).total == Decimal("1000")
+
+
+@pytest.mark.parametrize("average, total", [("1010", "1000"), ("1200", None), (None, None)])
+def test_a_subsidiary_on_the_same_cover_is_left_out_when_the_average_shares_agree(average, total):
+    subsidiary = ("dei:LegalEntityAxis", "duk:DukeEnergyOhioMember")
+    facts = [_shares(COVER_SHARES, "1000", "2026-01-31"), _shares(COVER_SHARES, "90", "2026-01-31", subsidiary)]
+    if average:
+        facts.append(Fact("us-gaap:WeightedAverageNumberOfSharesOutstandingBasic", Decimal(average), "shares",
+                          "2025-01-01", "2025-12-31", ()))
+    assert cover_share_count(_cover_filing(*facts)).total == (total and Decimal(total))

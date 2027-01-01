@@ -9,7 +9,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Optional
 
-from sharia_screener.datasources import balance_sheet, currency
+from sharia_screener.datasources import balance_sheet, currency, interest_estimate
 from sharia_screener.datasources.predecessors import predecessor_of, with_predecessor
 from sharia_screener.exceptions import ConfigurationError, UpstreamDataError
 
@@ -91,6 +91,7 @@ class SecXbrlSource:
             )
         self.user_agent = user_agent
         self._ticker_map = None
+        self._company_facts = None
 
     def _fetch_bytes(self, url: str) -> bytes:
         req = urllib.request.Request(url, headers={"User-Agent": self.user_agent})
@@ -128,7 +129,15 @@ class SecXbrlSource:
         cik = self._get_cik(ticker)
         if not cik:
             return None
-        payload = self._fetch_json(self.FACTS_URL.format(cik=cik))
+        # Kept for one company at a time: a screening asks several times, and a large filer's facts are megabytes.
+        if self._company_facts is None or self._company_facts[0] != cik:
+            self._company_facts = cik, self._load_company_facts(cik)
+        return self._company_facts[1]
+
+    def _load_company_facts(self, cik: str) -> dict:
+        from sharia_screener.datasources.newest_reports import with_newest_reports  # it reads filings through this class
+
+        payload = with_newest_reports(self._fetch_json(self.FACTS_URL.format(cik=cik)), self, cik)
         link = predecessor_of(cik)
         if link is None or self._files_annual_reports(payload):
             return payload
@@ -397,6 +406,8 @@ class SecXbrlSource:
             "balance_figures": {t: v for t in facts if (v := self._instant(facts, [t], balance_date)) is not None},
             "shares_outstanding": shares_outstanding,
             "interest_income_detail": interest,
+            "held": interest_estimate.held(
+                facts, fy_start, balance_date, lambda tag, on: self._instant(facts, [tag], on)),
             "as_of": as_of,
             "balance_sheet_date": balance_date,
             "income_period_start": fy_start,

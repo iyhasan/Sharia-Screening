@@ -61,9 +61,9 @@ def test_nvda_non_permissible_income_is_interest_with_no_prohibited_segment(unif
     assert fin.non_permissible_income_coverage == "complete"
 
 
-def test_msft_unknown_interest_income_is_insufficient_data_not_compliant(unified):
+def test_msft_passes_only_on_the_marked_estimate_of_its_interest_income(unified):
     with_market_cap(unified, 3000000 * M)
-    result = ScreenEngine(unified, rulings={"unclear_figures": "stay_unknown"}).screen(
+    result = ScreenEngine(unified, rulings={"unclear_figures": "stay_unknown", "undisclosed_interest": "stay_unknown"}).screen(
         "MSFT", fail_on_insufficient_data=False)
     assert result.status == "insufficient_data"
     assert {k: s["status"] for k, s in result.screens.items()} == {
@@ -73,16 +73,19 @@ def test_msft_unknown_interest_income_is_insufficient_data_not_compliant(unified
     assert set(result.missing_inputs) == {"non_permissible_income", "interest_bearing_deposits"}
 
     # Its deposits pass by range, but InvestmentIncomeNet bounds no interest income.
-    default = ScreenEngine(unified).screen("MSFT", fail_on_insufficient_data=False)
-    assert default.status == "insufficient_data"
-    assert {k for k, s in default.screens.items() if s["status"] == "unknown"} == {"non_permissible_income"}
+    without = ScreenEngine(unified, rulings={"undisclosed_interest": "stay_unknown"}).screen("MSFT", fail_on_insufficient_data=False)
+    assert (without.status, without.estimated_inputs) == ("insufficient_data", [])
+    assert {k for k, s in without.screens.items() if s["status"] == "unknown"} == {"non_permissible_income"}
+    default = ScreenEngine(unified).screen("MSFT")
+    assert (default.status, default.estimated_inputs) == ("compliant", ["non_permissible_income"])
+    assert default.purification["status"] == "maximum" and default.purification["estimated"]
 
 
 def test_aapl_fails_deposits_and_tangible_assets_whatever_its_interest_income(unified):
     result = ScreenEngine(unified).screen("AAPL")
     assert result.status == "non_compliant"
     assert result.reason_codes == ["deposit_ratio_exceeded", "tangible_assets_below_threshold"]
-    assert result.screens["non_permissible_income"]["status"] == "unknown"
+    assert result.estimated_inputs == []  # nothing it failed rests on the estimate
 
 
 def test_nvda_financials(unified):

@@ -42,6 +42,9 @@ MARKET_CAP = Decimal("50000")
 
 
 class FakeSec:
+    def _get_cik(self, ticker):
+        return None  # not registered, so there is no prospectus to read either
+
     def __init__(self, financials, segments=()):
         self.financials = financials
         self.segments = list(segments)
@@ -197,6 +200,7 @@ def test_prohibited_segments_on_one_axis(names, expected):
     financials = build(FakeSec(sec_financials(interest_income=None), segments)).get_financials("TEST")
 
     assert financials.non_permissible_income_floor == expected
+    assert financials.prohibited_revenue_found == (expected or 0)
 
 
 def test_axes_are_never_added_together():

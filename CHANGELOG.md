@@ -3,6 +3,57 @@
 Methodology changes are listed with the decision point (`sharia_screener/data/rulings.json`)
 or tracker record they implement. Results carry `methodology_version`.
 
+## 0.5.0 (2026-12-31)
+
+`methodology_version` is `aaoifi-ss21+owner-2026-12-31.2`; 0.4.0, released the same day, had no `.2`.
+
+### Added
+
+- A company fresh from its IPO is screened on the statements in its prospectus until its first
+  report (docs/ESTIMATES.md section 8). Anthropic (ANT) is `non_compliant` instead of
+  `insufficient_data`: interest income was 9.4% of 2025 revenue.
+- `prohibited_sales` in a `mixed` company review: the prohibited sales, or a wider line that holds
+  them, as the company's own filing publishes them. They count toward the 5% income check as an
+  exact figure or a range, for the cited period only. A proposed entry can only fail a stock.
+  An approved `mixed` entry without them no longer clears a stock (docs/COMPANY-REVIEWS.md).
+- Profile `owner_lenient`, the project's own looser set beside the default: patents, brands,
+  licenses and software count as real assets (`tangible_scope=physical_and_named_rights`), debt and
+  deposits may pass against market cap or total assets (`headline_basis=either_may_pass`), and
+  the interest estimate below has no added margin (`undisclosed_interest=fed_rates`).
+  Defaults do not change (docs/ESTIMATES.md section 9).
+- `screen_fund` and `--fund` list what an ETF holds, from its latest SEC Form N-PORT, with each
+  stock's ruling and the weight that is compliant, non-compliant, unknown or not a stock. No verdict
+  is given on the fund. `--max-stocks` and `known` limit how many stocks are screened (docs/ETFS.md).
+
+### Changed
+
+- Interest income a filing does not give is estimated instead of ending in `insufficient_data`: all
+  its cash and investments at the Federal Reserve's highest rate of each month, doubled
+  (`undisclosed_interest=fed_rates_doubled`). It can pass the income check, never fail it. The result
+  lists it in the new `estimated_inputs`, and the amount to give away is marked `estimated`.
+  `stay_unknown` restores the old behaviour (docs/ESTIMATES.md section 10).
+- A failed check decides even while the business is unknown: `non_compliant` instead of
+  `insufficient_data`, with the review flag `industry_unknown`.
+- No company is excluded by name any more. The seven that were (Visa, Mastercard, American Express,
+  Lockheed Martin, Elbit, Boeing, Caterpillar) are screened like any other unless your company
+  reviews exclude them (docs/COMPANY-REVIEWS.md). `excluded_companies.json` is gone.
+- A foreign filer's leases that no balance-sheet line shows are no longer counted as none: debt with
+  leases is a range up to the lease liabilities in the notes, or has no high end when the data gives
+  none (docs/ESTIMATES.md section 7). No ruling changed in the 661 stocks compared.
+
+### Fixed
+
+- Reports missing from SEC's data feed are read from the filings. Of 22 stocks that were one or two
+  quarters behind (Duke, NextEra, Ross), all now use the latest quarter; no verdict changed.
+- A 10-K that covers a company and its subsidiaries (Duke, Southern) gives the company's own share
+  count, once the average shares behind its earnings per share confirm it. Sixteen utilities are
+  `non_compliant` under AAOIFI instead of `insufficient_data`: debt is 74% or more of market cap.
+- 55 standard debt tags that were ignored now count, such as `ShortTermBankLoansAndNotesPayable`.
+  Colgate's debt is 46.1% of assets, not 42.9%, so it is `non_compliant` instead of `compliant` under
+  `ojk`. Nordson and Block become `insufficient_data` under some profiles. No stock became compliant.
+- Minority interests no longer raise the upper bound of unclear debt where the balance sheet proves
+  total liabilities.
+
 ## 0.4.0 (2026-12-31)
 
 ### Changed

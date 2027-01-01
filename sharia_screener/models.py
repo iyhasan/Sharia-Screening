@@ -54,6 +54,10 @@ class FigureRange:
         if self.low < 0 or (self.high is not None and self.high < self.low):
             raise ValueError(f"not a range: {self.low} to {self.high}")
 
+    def __add__(self, other: "FigureRange") -> "FigureRange":
+        high = None if None in (self.high, other.high) else self.high + other.high
+        return FigureRange(self.low + other.low, high, f"{self.why}; {other.why}")
+
     def plus(self, amount: Decimal, why: str = "") -> "FigureRange":
         high = None if self.high is None else self.high + amount
         return FigureRange(self.low + amount, high, self.why + (f"; {why}" if why else ""))
@@ -78,6 +82,9 @@ class Financials:
     # The known part of a non_permissible_income that is unknown (e.g. prohibited segment
     # revenue when interest income is not reported): enough to fail the screen, never to pass it.
     non_permissible_income_floor: Optional[Decimal] = None
+    # The prohibited segment revenue already inside non_permissible_income, its floor or its
+    # range; None when unknown, so that sales cited by a company review are not counted twice.
+    prohibited_revenue_found: Optional[Decimal] = None
     # "complete" (interest income and the filing's segment revenue both measured),
     # "lower_bound" (some of it may be left out), "unknown", or "" when the provider does not say.
     non_permissible_income_coverage: str = ""
@@ -106,6 +113,9 @@ class Financials:
     # "borrowings_and_finance_leases" for the debt_scope that counts leases. A None input
     # without one has no provable range.
     ranges: Dict[str, FigureRange] = field(default_factory=dict)
+    # An estimate of a None input on an assumption the provider states, by input name: low is what is
+    # known, high adds the estimated part. Used only by a ruling that allows it (undisclosed_interest).
+    estimates: Dict[str, FigureRange] = field(default_factory=dict)
 
 
 @dataclass
@@ -150,3 +160,5 @@ class ScreeningResult:
     # One entry per check of a deciding method that passed or failed on a range instead of an
     # exact figure: check, method, status, input, low, high, low_ratio, high_ratio, threshold, why.
     decided_from_range: List[dict] = field(default_factory=list)
+    # The inputs a compliant result rests on that are estimates, not filed figures. Show it beside the result.
+    estimated_inputs: List[str] = field(default_factory=list)

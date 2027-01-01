@@ -6,11 +6,11 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
+from sharia_screener import cited_sales
 from sharia_screener.exceptions import ValidationError
 from sharia_screener.models import CompanyProfile
 
 TABLE_PATH = Path(__file__).parent / "data" / "industry_classification.json"
-EXCLUSIONS_PATH = Path(__file__).parent / "data" / "excluded_companies.json"
 EMPLOYERS_PATH = Path(__file__).parent / "data" / "employer_codes.json"
 _REVIEW_FIELDS = ("name", "tickers", "classification", "category", "reason", "sources", "status")
 _REVIEW_VALUES = {
@@ -103,36 +103,6 @@ def classify_industry(profile: CompanyProfile, table: dict | None = None) -> lis
 
 
 @lru_cache(maxsize=None)
-def load_exclusions(path: Path = EXCLUSIONS_PATH) -> dict:
-    with open(path, encoding="utf-8") as fh:
-        return json.load(fh)["companies"]
-
-
-def excluded_company(profile: CompanyProfile, companies: dict | None = None) -> list[dict]:
-    """A prohibited match for each listed company the profile is, by CIK or ticker.
-    Either is enough: a ticker reused by another company is excluded wrongly, which
-    is safer than missing a listed company whose source gave no CIK."""
-    companies = load_exclusions() if companies is None else companies
-    cik = (profile.cik or "").strip().lstrip("0")
-    matches = []
-    for key, entry in companies.items():
-        by = []
-        if cik and cik == key.lstrip("0"):
-            by.append(f"CIK {cik}")
-        if profile.ticker.upper() in entry["tickers"]:
-            by.append(f"ticker {profile.ticker.upper()}")
-        if by:
-            matches.append({
-                "source": "company_list", "key": key, "title": entry["name"],
-                "classification": "prohibited", "category": entry["category"],
-                "clause": entry["clause"], "reason": entry["reason"],
-                "status": entry["status"], "sources": entry["sources"],
-                "from": "excluded_companies.json by " + " and ".join(by),
-            })
-    return matches
-
-
-@lru_cache(maxsize=None)
 def load_employer_codes(path: Path = EMPLOYERS_PATH) -> dict:
     with open(path, encoding="utf-8") as fh:
         return json.load(fh)
@@ -194,13 +164,18 @@ def check_company_reviews(reviews: dict | None) -> dict:
         ):
             raise ValidationError(f"Company review {key}: each source needs a title and a url or ref")
         checked[cik] = {**entry, "tickers": [str(t).upper() for t in entry["tickers"]]}
+        if "prohibited_sales" in entry:
+            if entry["classification"] != "mixed":
+                raise ValidationError(f"Company review {key}: only a mixed entry takes prohibited_sales")
+            checked[cik]["prohibited_sales"] = cited_sales.check(key, entry["prohibited_sales"])
     return checked
 
 
 def company_review(profile: CompanyProfile, companies: dict) -> list[dict]:
     """What the caller's checked reviews say the company does.
 
-    A prohibited entry matches by CIK or ticker, like the exclusion list. Any other
+    A prohibited entry matches by CIK or ticker: excluding a namesake is
+    safer than missing the company when the source gives no CIK. Any other
     entry needs the CIK: a reused ticker must not hand one company another's clearance."""
     cik = (profile.cik or "").strip().lstrip("0")
     for key, entry in companies.items():
@@ -236,6 +211,10 @@ def industry_unknown(matches: list[dict]) -> str:
     review = [m for m in matches if m["source"] == "company_review"]
     if review:
         if review[0]["status"] == "approved":
+            # This project's precaution, not a scholar's ruling: "part of it is prohibited" clears nothing
+            # until the part is known.
+            if review[0]["classification"] == "mixed" and not review[0].get("prohibited_sales"):
+                return "its review says part of the business is prohibited and cites no sales figures for it"
             return ""
         return "it has a company review that is not approved yet"
     known = [m for m in matches if m["classification"] != "unmapped"]
@@ -254,8 +233,6 @@ def describe(match: dict) -> str:
         label = f"SIC {match['key']} {label}".strip()
     elif match["source"] == "employer_code":
         label = f"Labor Department code {match['key']} {label}"
-    elif match["source"] == "company_list":
-        label = f"Excluded company {label} (CIK {match['key'].lstrip('0')}): {match['reason']}"
     elif match["source"] == "company_review":
         label = f"Company review of {label} (CIK {match['key']}): {match['reason']}"
     text = f"{label} -> {match['classification']}"

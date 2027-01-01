@@ -53,6 +53,18 @@ def test_an_unclear_structure_is_unknown(tags, problem):
     assert d.total is None and d.borrowings is None and problem in d.problem
 
 
+def test_short_term_bank_loans_are_debt():
+    # CL 2026-09-30 in $m: leaving the bank loans out gave 42.9% of assets instead of 46.1%.
+    d = debt(LongTermDebtNoncurrent=7184, ShortTermBankLoansAndNotesPayable=532)
+    assert d.borrowings == 7716
+
+
+def test_current_secured_debt_beside_a_long_term_total_is_not_assumed_to_be_inside_it():
+    # XYZ: its warehouse facilities are a line of their own beside long-term debt.
+    d = debt(LongTermDebt=5723, SecuredDebtCurrent=447)
+    assert d.total is None and "cannot tell whether SecuredDebtCurrent" in d.problem
+
+
 def test_conflicting_figures_at_the_date_are_unknown():
     d = interest_bearing_debt(lambda t: None, lambda t: t == "LongTermDebt")
     assert d.total is None and "conflicting" in d.problem

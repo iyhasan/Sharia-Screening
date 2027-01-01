@@ -21,8 +21,8 @@ AAOIFI-based Sharia compliance screening tool. Provides a CLI and a Python libra
 
 ## Features
 - Sector/activity exclusions: an industry table keyed by SEC SIC code
-  (`sharia_screener/data/industry_classification.json`), keywords,
-  and a cited list of companies excluded by name (`sharia_screener/data/excluded_companies.json`)
+  (`sharia_screener/data/industry_classification.json`) and keywords. No company is excluded by
+  name: card networks such as Visa are excluded only by your own company reviews (below)
 - Labor Department industry codes, which can exclude or flag a company but never clear it
   ([docs/INDUSTRY-SOURCES.md](https://github.com/iyhasan/Sharia-Screening/blob/main/docs/INDUSTRY-SOURCES.md))
 - Your own readings of single companies where the SEC's code is too broad
@@ -75,6 +75,12 @@ The CLI prints one JSON result per ticker. A ticker whose data is missing or who
 data source fails gets `"status": "insufficient_data"`, never a verdict, with a reason
 code (`missing_required_data`, `data_source_error` or `invalid_source_data`) and the
 names of any missing inputs in `missing_inputs`.
+
+### Funds and ETFs
+```bash
+sharia-screener --provider unified --fund SPUS --max-stocks 25
+```
+Lists what the fund held in its latest report to the SEC (Form N-PORT), the ruling of each stock, and the weight that is compliant, non-compliant, unknown or not a stock. It gives no verdict on the fund. `--max-stocks` screens only the largest; the rest are counted as unknown. In Python: `screen_fund("SPUS", UnifiedProvider(), max_stocks=25)`. See `docs/ETFS.md`.
 
 ### Unknown inputs
 
@@ -193,10 +199,10 @@ default) is the owner's rulings of 2026-12-17, 2026-12-23, 2026-12-30 and 2026-1
 | `npi_denominator` | `revenue` (what the providers give as `total_income`), `revenue_plus_interest` (revenue plus SEC interest income outside it; unknown when that is); `total_income`† |
 | `npi_scope` | `interest_and_prohibited_revenue`; `include_noncompliant_dividends`† |
 | `tangible_assets_minimum` | `thirty_percent`, `exact_one_third`, `one_third_4dp` (0.3333), `kmi_25pct`, `majority_51pct`, `none_operating_company`, `no_test` |
-| `tangible_scope`, `tangible_value` | `physical_only`, `book`; `assets_benefits_rights`†, `market`† |
+| `tangible_scope`, `tangible_value` | `physical_only`, `physical_and_named_rights`; `book`; `assets_benefits_rights`†, `market`† |
 | `liquid_assets_maximum` | `no_test`; `msci_70pct`†, `yasaar_50pct`†, `fr_ir_67pct`† |
 | `price_vs_liquid_assets` | `no_test`; `kmi`†, `usmani_hanafi`† |
-| `headline_basis` | `both_must_pass`, `market_cap_only`, `total_assets_only`; `enterprise_value`†, `larger_of_mcap24_total_assets`† |
+| `headline_basis` | `both_must_pass`, `market_cap_only`, `total_assets_only`, `either_may_pass`; `enterprise_value`†, `larger_of_mcap24_total_assets`† |
 | `market_cap_date` | `statement_date`, `provider_current`, `average_24m_daily` (FTSE IdealRatings), `average_36m_month_end` (MSCI M-Series); `average_12m`†, `average_24m`†, `average_36m`† |
 | `limit_comparison` | `inclusive`, `exclusive`, `exclusive_maximums` (KMI), `exclusive_debt_deposits` (FTSE Yasaar). A zero limit always fails any amount. |
 | `statement_age` | `max_18_months` |
@@ -205,6 +211,7 @@ default) is the owner's rulings of 2026-12-17, 2026-12-23, 2026-12-30 and 2026-1
 | `purification_gains` | `none`; `average_interest_pct`† |
 | `purification_share_basis` | `equal_weight`, `normalized` (the other is always reported beside it) |
 | `unclear_figures` | `decide_from_range`, `stay_unknown` |
+| `undisclosed_interest` | `fed_rates_doubled`, `fed_rates`, `stay_unknown` |
 | `unknown_data` | `unknown_is_not_zero` |
 
 † **Unsupported**: the position needs data the providers do not give, or a definition
@@ -217,6 +224,7 @@ cited as "no source cited".
 | Profile | What it follows | Main departures from its source (all are stated in each result) |
 |---|---|---|
 | `owner_default` | The owner's rulings of 2026-12-17, 2026-12-23, 2026-12-30 and 2026-12-31 | — |
+| `owner_lenient` | The project's own looser set, not a scholar's: named rights count, either base may pass, unreported interest is estimated (docs/ESTIMATES.md §9) | — |
 | `aaoifi_ss21` | SS 21 as written: market cap decides, 30% tangible minimum (cl. 3/19) | deposits are all cash (either way); revenue as total income (stricter); physical assets at book value |
 | `sp_djim` | S&P Shariah / DJIM: under 30% of market cap, 5% income, no tangible test; cash plus securities | **looser**: sector list (cannabis, gold trading); statement-date market cap, not 36/24-month averages; deposits either way |
 | `msci` | MSCI Islamic: 33.33% of total assets; cash plus securities | **looser**: no 70% liquid-assets cap; sector list (defense, cannabis); deposits either way |
@@ -289,7 +297,7 @@ rather than the equal-weight amount.
 
 Edit `data/segment_rules.json` to tune the prohibited/allowed keywords used on revenue segment names.
 
-`review_flags` in the JSON (and "Review flags:" in the report) name things a person should check that do not change the verdict: `weapons_review` (weapons or defense maker), `industry_needs_revenue_check` (mixed industry; with no other industry match the stock is `insufficient_data`, `industry_unknown`) and `industry_unmapped`.
+`review_flags` in the JSON (and "Review flags:" in the report) name things a person should check that do not change the verdict: `weapons_review` (weapons or defense maker), `industry_needs_revenue_check` (mixed industry; with no other industry match the stock is `insufficient_data`, `industry_unknown`), `industry_unknown` (the business is unknown, but a failed check already decides) and `industry_unmapped`.
 
 ## Library usage
 ```python

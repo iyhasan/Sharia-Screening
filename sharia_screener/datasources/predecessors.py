@@ -56,7 +56,7 @@ def with_predecessor(payload: dict, earlier: dict, link: Predecessor, annual_for
     same = last is not None and len(year_ends[last]) == 1 and _assets(payload).get(last) == year_ends[last]
     who = f"{link.name} (CIK {int(link.cik)})"
     if not same:
-        return {**payload, "filer_notes": [
+        return {**payload, "filer_notes": payload.get("filer_notes", []) + [
             f"annual reports of the predecessor {who} are not used: this registrant's filings do not "
             f"repeat its total assets of {last}"
         ]}
@@ -67,7 +67,7 @@ def with_predecessor(payload: dict, earlier: dict, link: Predecessor, annual_for
             for unit, entries in body["units"].items():
                 units[unit] = units.get(unit, []) + [e for e in entries if e.get("filed", "") < link.effective]
             facts[taxonomy][tag] = {**body, "units": units}
-    return {**payload, "facts": facts, "filer_notes": [
+    return {**payload, "facts": facts, "filer_notes": payload.get("filer_notes", []) + [
         f"annual figures are from the 10-K of the predecessor registrant {who}; the successor's filing "
         f"{link.accession} names it under Rule 12g-3, and both report total assets of "
         f"{next(iter(year_ends[last]))} on {last}"
