@@ -54,6 +54,8 @@ def complete(name: str, body: bytes) -> bool:
 
 
 class KeptFiles:
+    """The disk. An application with its own storage passes a subclass as UnifiedProvider(kept_files=...)."""
+
     def __init__(self, directory: Optional[Path] = None):
         self.directory = directory or cache_directory()
 

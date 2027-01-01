@@ -87,7 +87,7 @@ class SecXbrlSource:
     # covers IncompleteRead and RemoteDisconnected, which read() and urlopen() raise unwrapped.
     _NETWORK_ERRORS = (OSError, http.client.HTTPException)
 
-    def __init__(self, user_agent: Optional[str] = None):
+    def __init__(self, user_agent: Optional[str] = None, kept: Optional[KeptFiles] = None):
         user_agent = user_agent or os.getenv("SEC_USER_AGENT")
         if not user_agent:
             raise ConfigurationError(
@@ -96,7 +96,7 @@ class SecXbrlSource:
         self.user_agent = user_agent
         self._ticker_map = None
         self._company_facts = None
-        self._kept = KeptFiles()
+        self.kept = kept or KeptFiles()
         self._list = None
 
     def _fetch_bytes(self, url: str) -> bytes:
@@ -106,12 +106,12 @@ class SecXbrlSource:
                 self._list = url, time.monotonic(), self._download(url)
             return self._list[2]
         name, max_age = place(url)
-        kept = self._kept.read(name, max_age) if name else None
+        kept = self.kept.read(name, max_age) if name else None
         if kept is not None:
             return kept
         body = self._download(url)
         if name and complete(name, body):
-            self._kept.keep(name, body)
+            self.kept.keep(name, body)
         return body
 
     def _download(self, url: str) -> bytes:
@@ -168,13 +168,13 @@ class SecXbrlSource:
         """The SEC's figures for a company, downloaded again once it files anything new, and daily."""
         newest = self._newest_filing(cik)
         name = f"companyfacts/{cik}-{newest}.json"
-        kept = self._kept.read(name, self.FACTS_MAX_AGE) if newest else None
+        kept = self.kept.read(name, self.FACTS_MAX_AGE) if newest else None
         if kept is not None:
             return json.loads(kept)
         facts = self._fetch_json(self.FACTS_URL.format(cik=cik))
         if newest:
-            self._kept.keep(name, json.dumps(facts).encode())
-            self._kept.drop_others(name, f"{cik}-")
+            self.kept.keep(name, json.dumps(facts).encode())
+            self.kept.drop_others(name, f"{cik}-")
         return facts
 
     def _newest_filing(self, cik: str) -> Optional[str]:

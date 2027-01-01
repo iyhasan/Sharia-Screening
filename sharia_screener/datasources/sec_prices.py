@@ -13,7 +13,6 @@ from __future__ import annotations
 import csv
 import io
 import json
-import os
 import re
 import statistics
 import zipfile
@@ -23,7 +22,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Optional
 
-from sharia_screener.datasources.kept_files import cache_directory
+from sharia_screener.datasources.kept_files import KeptFiles
 from sharia_screener.exceptions import UpstreamDataError
 from sharia_screener.market_cap_history import Unknown
 
@@ -78,7 +77,7 @@ def _symbols(ticker: str) -> set:
 class SecPriceSource:
     def __init__(self, sec, cache: Optional[Path] = None):
         self.sec = sec
-        self.cache = cache or cache_directory()
+        self.kept = KeptFiles(cache) if cache else sec.kept
         self._listed: dict = {}
         self._fails: dict = {}
         self._holdings: dict = {}
@@ -90,19 +89,13 @@ class SecPriceSource:
 
     def _file(self, link: str) -> bytes:
         # A published file does not change, so it is read from the SEC once.
-        path = self.cache / link.rsplit("/", 1)[-1]
-        if path.exists():
-            return path.read_bytes()
-        body = self.sec._fetch_bytes(link if link.startswith("http") else "https://www.sec.gov" + link)
-        self._keep(path, body)
+        name = "prices/" + link.rsplit("/", 1)[-1]
+        body = self.kept.read(name)
+        if body is None:
+            body = self.sec._fetch_bytes(link if link.startswith("http") else "https://www.sec.gov" + link)
+            if zipfile.is_zipfile(io.BytesIO(body)):
+                self.kept.keep(name, body)
         return body
-
-    @staticmethod
-    def _keep(path: Path, body: bytes) -> None:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        part = path.with_name(f"{path.name}.{os.getpid()}.part")
-        part.write_bytes(body)
-        part.replace(path)
 
     def _fails_file(self, name: str) -> Optional[dict]:
         """{"days": settlement days, "rows": {symbol: [(settlement day, CUSIP, price as printed)]}}, or None if not published."""
@@ -207,14 +200,16 @@ class SecPriceSource:
     def _quarter(self, quarter: date) -> dict:
         """{CUSIP: price} at a quarter's end; the whole set is reduced once and kept."""
         if quarter not in self._holdings:
-            path = self.cache / f"form13f-prices-{quarter}.json"
-            if not path.exists():
+            name = f"prices/form13f-prices-{quarter}.json"
+            kept = self.kept.read(name)
+            if kept is None:
                 link = self._holdings_link(quarter)
                 if link is None:
                     return {}
                 body = self.sec._fetch_bytes("https://www.sec.gov" + link)
-                self._keep(path, json.dumps(_quarter_prices(body, quarter)).encode())
-            self._holdings[quarter] = json.loads(path.read_text())
+                kept = json.dumps(_quarter_prices(body, quarter)).encode()
+                self.kept.keep(name, kept)
+            self._holdings[quarter] = json.loads(kept)
         return self._holdings[quarter]
 
     def _holdings_link(self, quarter: date) -> Optional[str]:

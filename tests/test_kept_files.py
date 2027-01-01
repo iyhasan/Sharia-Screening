@@ -63,7 +63,7 @@ def test_a_damaged_copy_is_downloaded_again(sec):
     sec.served[FOLDER + "a.xml"] = b"<a/>"
     source = sec()
     source._fetch_bytes(FOLDER + "a.xml")
-    kept = next(source._kept.directory.rglob("a.xml.gz"))
+    kept = next(source.kept.directory.rglob("a.xml.gz"))
     kept.write_bytes(kept.read_bytes()[:-9])
     assert source._fetch_bytes(FOLDER + "a.xml") == b"<a/>" and len(sec.asked) == 2
 
@@ -78,14 +78,14 @@ def test_figures_are_read_again_as_soon_as_the_company_files_new_ones(sec):
     sec.served[LIST] = filings(("10-K-A", 1), ("form-4", 0), ("10-K", 1))
     source = sec()
     assert source._facts_of(CIK) == {"facts": {"v": 2}}
-    assert len(list(source._kept.directory.rglob(f"{CIK}-*"))) == 1
+    assert len(list(source.kept.directory.rglob(f"{CIK}-*"))) == 1
 
 
 def test_figures_are_read_again_daily(sec):
     sec.served.update({LIST: filings(("10-K", 1)), FACTS: b'{"facts": 1}'})
     source = sec()
     source._facts_of(CIK)
-    kept = next(source._kept.directory.rglob(f"{CIK}-*"))
+    kept = next(source.kept.directory.rglob(f"{CIK}-*"))
     os.utime(kept, (kept.stat().st_mtime - 25 * HOUR,) * 2)
     sec()._facts_of(CIK)
     assert sec.asked == [LIST, FACTS]
@@ -118,3 +118,22 @@ def test_a_disk_that_cannot_be_written_stops_no_screening(sec, monkeypatch, tmp_
     sec.served[FOLDER + "a.xml"] = b"<a/>"
     assert sec()._fetch_bytes(FOLDER + "a.xml") == b"<a/>"
     assert KeptFiles().read("filings/1/x/a.xml") is None
+
+
+def test_an_application_can_keep_the_files_itself(monkeypatch):
+    from sharia_screener.providers.unified_provider import UnifiedProvider
+
+    class Mine:
+        held = {}
+
+        def read(self, name, max_age=None):
+            return self.held.get(name)
+
+        def keep(self, name, body):
+            self.held[name] = body
+
+    provider = UnifiedProvider(sec_user_agent="test", kept_files=Mine())
+    monkeypatch.setattr(SecXbrlSource, "_download", lambda self, url: b"<a/>")
+    provider.sec._fetch_bytes(FOLDER + "a.xml")
+    assert Mine.held == {"filings/1/000000000126000001/a.xml": b"<a/>"}
+    assert provider.prices.kept is provider.sec.kept

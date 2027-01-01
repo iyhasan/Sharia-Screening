@@ -47,7 +47,7 @@ Copy `.env.example` to `.env` and set your defaults. The CLI reads these environ
 - `SHARIA_DATA_PATH`
 - `SHARIA_SEGMENT_RULES_PATH`
 - `SEC_USER_AGENT`
-- `SHARIA_SCREENER_CACHE` (optional): where SEC files are kept after the first read, `~/.cache/sharia-screener` by default. Safe to delete.
+- `SHARIA_SCREENER_CACHE` (optional): where SEC files are kept after the first read, `~/.cache/sharia-screener` by default. Safe to delete. In code, pass your own storage as `UnifiedProvider(kept_files=...)`.
 
 > The SEC requires a descriptive User-Agent for API calls. You **must** set `SEC_USER_AGENT` (or pass `--sec-user-agent`) when using the unified provider.
 

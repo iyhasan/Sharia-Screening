@@ -70,8 +70,8 @@ class UnifiedProvider(DataProvider):
     """
 
     def __init__(self, sec_user_agent: Optional[str] = None, segment_rules: Optional[dict] = None,
-                 prices=None):
-        self.sec = SecXbrlSource(user_agent=sec_user_agent)
+                 prices=None, kept_files=None):
+        self.sec = SecXbrlSource(user_agent=sec_user_agent, kept=kept_files)
         self.filings = SecFilingSource(self.sec)
         self.linkbases = FilingLinkbases(self.sec)
         self.prices = prices or SecPriceSource(self.sec)
