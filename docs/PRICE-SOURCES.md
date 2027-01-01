@@ -32,3 +32,7 @@ one stock (IFF) across the 30% line.
 
 Not available from either: today's price, and every month's or day's close over years, which
 the MSCI (36 month-ends) and FTSE IdealRatings (24 months daily) market-cap averages need.
+
+## Companies that listed after their balance sheet
+
+There is no price on or before the balance-sheet date, so the IPO price is used with the shares outstanding when the IPO closed, both from the company's own SEC filings. See `docs/ESTIMATES.md`, section 8.

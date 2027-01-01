@@ -286,9 +286,11 @@ Until a company files its first 10-K, 10-Q, 20-F or 40-F, SEC's data feed has no
 - **Income:** the latest full year, as for other companies, never the part-year columns. Interest income counts only when one line names interest income alone.
 - **Whose statements:** the first balance sheet, and those that repeat one of its totals for the same date. Statements of a business the company bought (Vimeo in Bending Spoons' prospectus) are not used.
 - Pro forma and "as adjusted" columns, and translations into US dollars for convenience, are never read. A currency the statement does not name is unknown.
-- **Market cap is unknown:** the shares did not trade on the balance-sheet date. Checks against market cap stay open, so such a company can fail but rarely pass.
+- **Market cap:** there was no market price on the balance-sheet date, so it is the IPO price times the shares outstanding when the IPO closed (`datasources/new_listing.py`, owner ruling 2026-12-31). The prospectus (424B4 or 424B1, filed within 120 days after the balance sheet) gives the price and the counts with and without the underwriters' option. The 8-K or 6-K on the closing gives the day and says which count was true. An option taken up after the closing is not counted.
+  - Classes without dividends are left out, as are shares a wholly owned subsidiary holds. Classes are added up only where the prospectus says their rights are identical except for votes and conversion.
+  - Depositary shares, a partly used option, two different counts or prices, or numbers that do not match between the two filings: unknown.
 
-**Open (owner):** whether debt and deposits may be measured against the market cap at the first trading price; whether convertible notes that became shares at the listing still count as debt (they do now, as the balance sheet shows them).
+**Open (owner):** whether convertible notes that became shares at the listing still count as debt (they do now, as the balance sheet shows them).
 
 ## 9) The lenient rules (`owner_lenient`)
 

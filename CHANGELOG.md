@@ -16,6 +16,9 @@ or tracker record they implement. Results carry `methodology_version`.
 - Where the SEC has no closing price for the balance-sheet date, the newest price of the 120 days before
   it is used, with its own date: a close, or the price insiders traded at (Form 4) when that is newer.
   Before, the market cap was unknown. See `docs/PRICE-SOURCES.md`.
+- A company that listed after its balance sheet gets a market cap: the IPO price times the shares
+  outstanding when the IPO closed, as its prospectus and its report on the closing state them. Shares a
+  subsidiary holds, and classes without dividends, are left out. Unclear wording stays unknown.
 - Share counts are refused when no price from on or before both dates is known, as a split between the
   count and the price would go unseen.
 - Debt or deposits of 0 pass against a market cap that is unknown: 0 is 0% of any market cap.
