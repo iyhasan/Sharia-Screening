@@ -181,6 +181,25 @@ def test_a_split_between_the_count_and_the_price_is_refused():
         history.check_same_basis(OLD, [OLD], D, _closes((6, 30, 50), (8, 1, 25), (9, 30, 26)))
 
 
+def test_an_older_price_with_a_split_before_the_count_is_refused():
+    with pytest.raises(history.Unknown, match="as a share split would"):
+        history.check_same_basis(_count(1000), [OLD, _count(1000)], date(2026, 8, 1),
+                                 _closes((8, 1, 50), (9, 1, 5), (10, 28, 5)))
+
+
+def test_an_older_price_needs_a_steady_count_from_before_it():
+    old_price, after = date(2026, 8, 1), history.ShareCount(date(2026, 8, 20), Decimal(1000), FILED, "x")
+    history.check_same_basis(_count(101), [OLD, _count(101)], old_price, _closes((8, 1, 50)))
+    with pytest.raises(history.Unknown, match="cannot be ruled out"):
+        history.check_same_basis(_count(1000), [OLD, after, _count(1000)], old_price, _closes((8, 1, 50)))
+
+
+def test_a_split_before_the_first_known_price_cannot_be_ruled_out():
+    with pytest.raises(history.Unknown, match="no price on or before 2026-06-30"):
+        history.check_same_basis(OLD, [OLD], D, _closes((9, 30, 25)))
+    history.check_same_basis(OLD, [OLD], D, _closes((6, 1, 24), (9, 30, 25)))
+
+
 def test_the_owner_default_takes_the_statement_date():
     assert load_rulebook()["profiles"]["owner_default"]["rulings"]["market_cap_date"] == "statement_date"
 

@@ -33,15 +33,17 @@ def has_closes_as_traded(prices) -> bool:
 
 
 def on_statement_date(prices, ticker: str, day: date, counts: list, today: date, since: date = None) -> dict:
-    """Market cap from an as-traded close and a count on its basis. `since`: an earlier date from
+    """Market cap from the newest as-traded price and a count on its basis. `since`: an earlier date from
     which no split may have happened either, such as that of a depositary-share ratio."""
     price = prices.close_on(ticker, day)
     count = history.count_on_or_before(counts, day)
     start = min(count.day, since or count.day)
-    seen = prices.closes(ticker, start, min(max(count.filed, day) + timedelta(days=14), today))
+    earliest = min(start, price.day) - timedelta(days=history.PRICE_MAX_AGE_DAYS)
+    seen = prices.closes(ticker, earliest, min(max(count.filed, day) + timedelta(days=14), today))
     history.check_same_basis(count if since is None else replace(count, day=start),
                              counts, price.day, {**seen, price.day: price.price})
-    return history.on_date(day, {price.day: price.price}, counts, [], price.source)
+    return history.on_date(day, {price.day: price.price}, counts, [], price.source,
+                           history.PRICE_MAX_AGE_DAYS)
 
 
 class MarketCapSource:

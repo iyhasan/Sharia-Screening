@@ -17,6 +17,8 @@ from decimal import Decimal, ROUND_HALF_UP
 # "Near" a date: the last close on or before it, at most this many days earlier
 # (a weekend plus a holiday, or a longer market closure).
 PRICE_LOOKBACK_DAYS = 7
+# As-traded prices exist only for some days, so the newest before a date is used, at most this old.
+PRICE_MAX_AGE_DAYS = 120
 # The latest share count on or before a date, at most this old: filers report one each quarter.
 SHARE_COUNT_MAX_AGE_DAYS = 120
 # Between two closes in a row, a move this large may be a split (5-for-4 and more, or reverse).
@@ -61,12 +63,12 @@ def unambiguous_counts(counts: list, splits: list) -> list:
     return [c for c in counts if not any(c.day < s.day <= c.filed for s in splits)]
 
 
-def close_on_or_before(closes: dict, day: date) -> tuple:
-    for back in range(PRICE_LOOKBACK_DAYS + 1):
+def close_on_or_before(closes: dict, day: date, lookback: int = PRICE_LOOKBACK_DAYS) -> tuple:
+    for back in range(lookback + 1):
         on = day - timedelta(days=back)
         if on in closes:
             return on, closes[on]
-    raise Unknown(f"no close on {day} or in the {PRICE_LOOKBACK_DAYS} days before")
+    raise Unknown(f"no close on {day} or in the {lookback} days before")
 
 
 def count_on_or_before(counts: list, day: date) -> ShareCount:
@@ -89,18 +91,24 @@ def split_like_moves(closes: dict) -> list:
 def check_same_basis(count: ShareCount, counts: list, price_day: date, closes: dict) -> None:
     """Unknown unless the as-traded price and the count are on one split basis.
 
-    `closes` are as traded, from the count's date to its filing, the price's own included.
+    `closes` are as traded, from before the earlier of the two dates to the count's filing, the price's own included.
     A filing may restate its count for a split made after the balance sheet and before the
     filing, so a split-like move there is harmless only if the count did not move with it.
     """
-    moves = split_like_moves(closes)
-    crossed = next(((a, b) for a, b in moves if b > count.day and a < price_day), None)
+    first, last = sorted((count.day, price_day))
+    known = max((d for d in closes if d <= first), default=None)
+    if known is None:
+        raise Unknown(f"no price on or before {first} is known, so a share split between the share count of "
+                      f"{count.day} and the price of {price_day} cannot be ruled out")
+    moves = split_like_moves({d: price for d, price in closes.items() if d >= known})
+    crossed = next(((a, b) for a, b in moves if b > first and a < last), None)
     if crossed:
         raise Unknown(f"the price moved between {crossed[0]} and {crossed[1]} as a share split would move it, so the "
                       f"share count of {count.day} may not fit the price of {price_day}")
     if not moves and max(closes) >= count.filed:
         return
-    before = [c for c in counts if 0 < (count.day - c.day).days <= _PREVIOUS_COUNT_DAYS]
+    # A count after the price's day may itself follow the split.
+    before = [c for c in counts if 0 < (count.day - c.day).days <= _PREVIOUS_COUNT_DAYS and c.day <= price_day]
     previous = max(before, key=lambda c: c.day, default=None)
     if previous is None or abs(count.shares / previous.shares - 1) > STEADY_COUNT:
         raise Unknown(f"a share split between {count.day} and the filing of its share count cannot be ruled out")
@@ -119,8 +127,9 @@ def _count_detail(count: ShareCount, splits: list) -> dict:
             "split_factor_to_today": split_factor_after(splits, count.day)}
 
 
-def on_date(day: date, closes: dict, counts: list, splits: list, source: str) -> dict:
-    price_day, close = close_on_or_before(closes, day)
+def on_date(day: date, closes: dict, counts: list, splits: list, source: str,
+            lookback: int = PRICE_LOOKBACK_DAYS) -> dict:
+    price_day, close = close_on_or_before(closes, day, lookback)
     count = count_on_or_before(counts, day)
     return {
         "value": _whole_dollars(_cap(close, count, splits)),
@@ -230,6 +239,6 @@ def describe(basis: dict) -> str:
             text += "; splits " + ", ".join(f"{s['ratio']}-for-1 on {s['ex_date']}" for s in basis["splits"])
         return text + "."
     price, shares = basis["price"], basis["shares"]
-    return (f"Market cap ({method}): {basis['value']} on {basis['date']} = close {price['close']} on {price['date']} "
+    return (f"Market cap ({method}): {basis['value']} on {basis['date']} = price {price['close']} on {price['date']} ({price['source']}) "
             f"x {shares['shares']} shares as of {shares['as_of']} ({shares['source']}) "
             f"x split factor {shares['split_factor_to_today']}.")

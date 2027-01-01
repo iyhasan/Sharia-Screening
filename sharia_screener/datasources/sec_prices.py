@@ -1,12 +1,13 @@
 """Closing prices from the SEC's own published data. docs/PRICE-SOURCES.md.
 
-Two datasets carry them. The fails-to-deliver files list, for each settlement day, every
+Two datasets carry closes. The fails-to-deliver files list, for each settlement day, every
 security with an undelivered trade and its closing price on the previous trading day. The
 Form 13F data sets hold what each large investor held at a quarter's end, as a value and
 a number of shares, and one divided by the other is that day's close.
 
 Prices are as traded: nothing restates them for a later split, unlike a price vendor's
-history. A day neither dataset covers has no price here; a nearby day's is never used.
+history. When neither dataset covers a day, the newest price before it is used and keeps its
+own date: a close, or the price insiders traded at (Form 4) when that is newer.
 """
 from __future__ import annotations
 
@@ -22,9 +23,10 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Optional
 
+from sharia_screener.datasources.insider_trades import newest_trade
 from sharia_screener.datasources.kept_files import KeptFiles
 from sharia_screener.exceptions import UpstreamDataError
-from sharia_screener.market_cap_history import Unknown
+from sharia_screener.market_cap_history import PRICE_MAX_AGE_DAYS, SPLIT_LIKE_MOVE, Unknown
 
 FAILS_PAGE = "https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data"
 HOLDINGS_PAGE = "https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets"
@@ -36,6 +38,9 @@ MIN_REPORTS = 5
 AGREEMENT = 0.001
 # Values are whole dollars, so a small holding gives a coarse price.
 _MIN_SHARES = 1000
+
+_FAILS_SOURCE = "SEC fails-to-deliver data (closing price on the previous day)"
+_HOLDINGS_SOURCE = "SEC Form 13F data set (investors' reported value over shares at the quarter's end)"
 
 
 @dataclass(frozen=True)
@@ -67,6 +72,12 @@ def _halves(start: date, end: date) -> list:
             names.append(name)
         day += timedelta(days=1)
     return names
+
+
+def _quarter_ends(day: date, oldest: date) -> list:
+    """The quarter ends from `day` back to `oldest`, newest first."""
+    days = (day - timedelta(days=n) for n in range((day - oldest).days + 1))
+    return [d for d in days if d.month % 3 == 0 and (d + timedelta(days=1)).day == 1]
 
 
 def _symbols(ticker: str) -> set:
@@ -132,8 +143,8 @@ class SecPriceSource:
         except InvalidOperation:
             return None  # "." where the SEC has none
 
-    def _observed(self, ticker: str, start: date, end: date) -> tuple[dict, set, list]:
-        """({trading day: (price, CUSIP)}, every trading day seen, halves not published yet)."""
+    def _observed(self, ticker: str, start: date, end: date) -> tuple[dict, set, set]:
+        """({trading day: (price, CUSIP)}, every trading day seen, days with two securities under the symbol)."""
         names = _halves(start - timedelta(days=7), end + timedelta(days=7))
         files = {n: self._fails_file(n) for n in names}
         days = set().union(*(f["days"] for f in files.values() if f))
@@ -149,7 +160,7 @@ class SecPriceSource:
                         seen.setdefault(before[day], set()).add((price, cusip))
         # Two securities under one symbol on one day cannot be told apart.
         return ({d: next(iter(v)) for d, v in seen.items() if len(v) == 1}, set(trading),
-                [n for n in names if files[n] is None])
+                {d for d, v in seen.items() if len(v) > 1})
 
     def closes(self, ticker: str, start: date, end: date) -> dict:
         """{day: close} on the days the fails-to-deliver files cover, as traded."""
@@ -164,36 +175,57 @@ class SecPriceSource:
             raise Unknown(f"{ticker.upper()} and {joined} are different securities the SEC's price files may not tell apart")
 
     def close_on(self, ticker: str, day: date) -> Close:
-        """The close on `day`, or on the last trading day before it when the market was closed."""
+        """The newest price on or before `day`, at most PRICE_MAX_AGE_DAYS old, with its own date."""
         self._check_symbol(ticker)
-        seen, trading, unpublished = self._observed(ticker, day - timedelta(days=7), day + timedelta(days=7))
-        on = max((d for d in trading if d <= day), default=None)
-        last = max(trading, default=None)
-        if on is None or (last is not None and last <= day and unpublished):
-            raise Unknown(f"the SEC has not published prices for {day} yet; they follow by about a month")
-        cusips = {cusip for _, cusip in seen.values()}
-        if len(cusips) > 1:
+        seen, trading, mixed = self._observed(ticker, day - timedelta(days=7), day + timedelta(days=7))
+        last_open = max((d for d in trading if d <= day), default=None)
+        # Without a later trading day on file, the newest one known may not be the last before `day`.
+        if last_open in seen and max(trading) > day:
+            best = Close(last_open, seen[last_open][0], _FAILS_SOURCE)
+        else:
+            seen, trading, mixed = self._observed(ticker, day - timedelta(days=PRICE_MAX_AGE_DAYS), day + timedelta(days=45))
+            best = self._newest(ticker, day, seen, trading)
+        until = day + timedelta(days=7)
+        cusips = {cusip for d, (_, cusip) in seen.items() if best.day <= d <= until}
+        if len(cusips) > 1 or any(best.day <= d <= until for d in mixed):
             raise Unknown(f"{ticker.upper()} stands for more than one security in the SEC's price files around {day}")
-        if on in seen:
-            return Close(on, seen[on][0], "SEC fails-to-deliver data (closing price on the previous day)")
-        if (day.month, day.day) in ((3, 31), (6, 30), (9, 30), (12, 31)) or self._quarter_end_between(on, day):
-            price = self._holdings_price(ticker, day, cusips)
+        return best
+
+    def _newest(self, ticker: str, day: date, seen: dict, trading: set) -> Close:
+        oldest = day - timedelta(days=PRICE_MAX_AGE_DAYS)
+        on = max((d for d in seen if oldest <= d <= day), default=None)
+        best = Close(on, seen[on][0], _FAILS_SOURCE) if on else None
+        for quarter in _quarter_ends(day, oldest):
+            closed = max((d for d in trading if quarter - timedelta(days=7) <= d <= quarter), default=quarter)
+            if best and closed <= best.day:
+                break
+            price = self._holdings_price(quarter, {cusip for _, cusip in seen.values()})
             if price is not None:
-                return Close(on, price, "SEC Form 13F data set (investors' reported value over shares at the quarter's end)")
-        raise Unknown(f"the SEC's published data has no closing price for {ticker.upper()} on {on}")
+                best = Close(closed, price, _HOLDINGS_SOURCE)
+                break
+        last_open = max((d for d in trading if d <= day), default=day)
+        if best is None or best.day < last_open or max(trading, default=day) <= day:
+            traded = newest_trade(self.sec, ticker, _symbols(ticker), best.day if best else oldest, day)
+            if traded and self._near_a_close(traded, seen, best):
+                best = Close(traded.day, traded.price, f"SEC Form 4 {traded.accession} (price of insiders' own trades)")
+        if best is None:
+            raise Unknown(f"the SEC's published data has no price for {ticker.upper()} on {day} "
+                          f"or in the {PRICE_MAX_AGE_DAYS} days before")
+        return best
 
     @staticmethod
-    def _quarter_end_between(on: date, day: date) -> bool:
-        return any((on + timedelta(days=n)).month % 3 == 0 and (on + timedelta(days=n + 1)).day == 1
-                   for n in range((day - on).days + 1))
+    def _near_a_close(traded, seen: dict, best: Optional[Close]) -> bool:
+        """A private sale, another class or a depositary-share ratio would put the price far from the market's."""
+        closes = {**{d: price for d, (price, _) in seen.items()}, **({best.day: best.price} if best else {})}
+        if not closes:
+            return False
+        nearest = min(closes, key=lambda d: abs(d - traded.day))
+        down, up = SPLIT_LIKE_MOVE
+        return down < traded.price / closes[nearest] < up
 
-    def _holdings_price(self, ticker: str, day: date, cusips: set) -> Optional[Decimal]:
-        if not cusips:
-            seen, _, _ = self._observed(ticker, day - timedelta(days=45), day + timedelta(days=45))
-            cusips = {cusip for _, cusip in seen.values()}
+    def _holdings_price(self, quarter: date, cusips: set) -> Optional[Decimal]:
         if len(cusips) != 1:
             return None
-        quarter = day if (day + timedelta(days=1)).day == 1 else day.replace(day=1) - timedelta(days=1)
         found = self._quarter(quarter).get(next(iter(cusips)))
         return Decimal(found) if found else None
 
