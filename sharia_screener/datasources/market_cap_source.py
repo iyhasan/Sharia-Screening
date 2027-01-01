@@ -10,6 +10,7 @@ from dataclasses import replace
 from datetime import date, timedelta
 
 from sharia_screener import market_cap_history as history
+from sharia_screener.datasources import new_listing
 from sharia_screener.datasources.sec_filing_source import (
     CLASS_AXIS, COVER_SHARES, SecFilingSource, balance_sheet_classes,
 )
@@ -63,7 +64,13 @@ class MarketCapSource:
             if day is None:
                 raise history.Unknown("the balance-sheet date is unknown")
             if has_closes_as_traded(self.prices):
-                return on_statement_date(self.prices, ticker, day, self._counts(ticker, financials, day), today)
+                try:
+                    return on_statement_date(self.prices, ticker, day, self._counts(ticker, financials, day), today)
+                except history.Unknown:
+                    listing = new_listing.latest(self.sec, ticker, day)
+                    if listing is None:
+                        raise
+                    return history.on_date(listing.day, {listing.day: listing.price}, [listing.count], [], listing.source)
             closes, splits = self.prices.get_price_history(ticker, day - _HISTORY_MARGIN, today)
             counts = history.unambiguous_counts(self._counts(ticker, financials, day), splits)
             return history.on_date(day, closes, counts, splits, self.prices.name)
