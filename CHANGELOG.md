@@ -13,6 +13,11 @@ or tracker record they implement. Results carry `methodology_version`.
 - A company with several share classes gets a market cap where its annual report shows that they share
   the profit equally: one earnings per share for the year, over the shares of all of them (ASC
   260-10-45-60). Otherwise its weights still have to be on file, or the market cap is unknown.
+- Where the SEC has no closing price for the balance-sheet date, the newest price of the 120 days before
+  it is used, with its own date: a close, or the price insiders traded at (Form 4) when that is newer.
+  Before, the market cap was unknown. See `docs/PRICE-SOURCES.md`.
+- Share counts are refused when no price from on or before both dates is known, as a split between the
+  count and the price would go unseen.
 - Debt or deposits of 0 pass against a market cap that is unknown: 0 is 0% of any market cap.
 
 ## 0.5.1 (2026-12-31)
