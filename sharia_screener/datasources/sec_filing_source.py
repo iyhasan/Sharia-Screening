@@ -209,6 +209,18 @@ class SecFilingSource:
                 return filing, filed
         return None, None
 
+    def filing_before(self, ticker: str, day: date) -> tuple[Optional[Filing], Optional[str]]:
+        """The last original 10-K or 10-Q filed on or before a day, and its filing date."""
+        cik = self.sec._get_cik(ticker)
+        recent = (
+            self.sec._fetch_json(SecXbrlSource.SUBMISSIONS_URL.format(cik=cik))
+            .get("filings", {}).get("recent", {})
+        )
+        rows = zip(recent.get("filingDate", []), recent.get("form", []),
+                   recent.get("accessionNumber", []), recent.get("reportDate", []))
+        last = max((r for r in rows if r[1] in PERIOD_FORMS and r[0] <= day.isoformat()), default=None)
+        return (None, None) if last is None else (self._load(cik, *last[1:]), last[0])
+
     def _filing_of(self, cik: str, report_date: str) -> tuple[Optional[Filing], Optional[str]]:
         recent = (
             self.sec._fetch_json(SecXbrlSource.SUBMISSIONS_URL.format(cik=cik))
@@ -326,13 +338,14 @@ def _without_subsidiaries(filing: Filing, cover: list) -> list:
     return own if all(abs(count - a) <= a * AVERAGE_TOLERANCE for a in average) else cover
 
 
-def cover_share_count(filing: Filing, not_classes=frozenset()) -> ShareCount:
+def cover_share_count(filing: Filing, not_classes=frozenset(), all_classes=frozenset()) -> ShareCount:
     """All classes' cover-page shares outstanding, or no total with the reason.
 
     Per-class counts are used only when every class the balance sheet reports shares
     outstanding for also has a cover-page count, so a sum is never partial. An
     undimensioned count beside per-class counts is accepted only as their sum: a filer
-    may tag one class without a dimension and the others with one.
+    may tag one class without a dimension and the others with one. `all_classes` names the
+    classes where the filing's earnings per share already show the cover page lists them all.
     """
     def fail(problem):
         return ShareCount(None, None, (), problem)
@@ -361,6 +374,8 @@ def cover_share_count(filing: Filing, not_classes=frozenset()) -> ShareCount:
         return fail(f"the undimensioned cover-page count {totals.pop()} is not the sum of the per-class counts {total}")
 
     expected, problem = balance_sheet_classes(filing, not_classes)
+    if set(counts) == set(all_classes):
+        expected, problem = counts, None
     if problem or not expected:
         return fail(problem or "no per-class balance-sheet count to check the classes against")
     missing = sorted(set(expected) - set(counts))

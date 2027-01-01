@@ -10,9 +10,11 @@ from dataclasses import replace
 from datetime import date, timedelta
 
 from sharia_screener import market_cap_history as history
-from sharia_screener.datasources.sec_filing_source import SecFilingSource, balance_sheet_classes
+from sharia_screener.datasources.sec_filing_source import (
+    CLASS_AXIS, COVER_SHARES, SecFilingSource, balance_sheet_classes,
+)
 from sharia_screener.datasources.sec_xbrl_source import SecXbrlSource
-from sharia_screener.datasources.share_classes import issuer_classes, with_listed_classes
+from sharia_screener.datasources.share_classes import equal_classes, issuer_classes, with_listed_classes
 from sharia_screener.exceptions import UpstreamDataError
 from sharia_screener.models import Financials
 
@@ -97,11 +99,18 @@ class MarketCapSource:
         if filing is None:
             raise history.Unknown(f"no SEC 10-K or 10-Q XBRL instance for the period ending {day}")
         issuer = issuer_classes(filing.cik)
+        equal = None
+        if issuer is None:
+            annual = self.filings.latest_annual_filing(ticker)
+            issuer = equal = equal_classes(annual, ticker) if annual else None
         if issuer is None or ticker.upper() not in issuer.tickers:
             raise history.Unknown("the class weights are not on file (sharia_screener/data/share_classes.json)")
         filing = with_listed_classes(filing, issuer)
         at_day = replace(filing, facts=tuple(f for f in filing.facts if f.end == day.isoformat()))
         counts, problem = balance_sheet_classes(at_day, issuer.not_classes)
+        counts = {m: v for m, v in counts.items() if v}  # a class with no shares out needs no weight
+        if equal and (problem or not set(equal.weights) <= set(counts)):
+            return self._cover_count_before(ticker, day, equal)
         if problem or not counts:
             raise history.Unknown(f"no per-class balance-sheet share count on {day} in SEC {filing.form} "
                                   f"{filing.accession}" + (f" ({problem})" if problem else ""))
@@ -114,3 +123,14 @@ class MarketCapSource:
         return history.ShareCount(day, shares, date.fromisoformat(filed),
                                   f"SEC {filing.form} {filing.accession} balance sheet, {len(counts)} classes "
                                   f"in {screened} equivalents by economic weight")
+
+    def _cover_count_before(self, ticker: str, day: date, equal) -> history.ShareCount:
+        """The last cover page before the day, as for a company with one class."""
+        filing, filed = self.filings.filing_before(ticker, day)
+        cover = [] if filing is None else [f for f in filing.facts if f.concept == COVER_SHARES and f.start is None]
+        counts = {f.dimensions[0][1]: f.value for f in cover if len(f.dimensions) == 1 and f.dimensions[0][0] == CLASS_AXIS}
+        dates = {f.end for f in cover}
+        if set(counts) != set(equal.weights) or len(cover) != len(counts) or len(dates) != 1 or max(dates) > day.isoformat():
+            raise history.Unknown(f"no share count for every class on or before {day}, on the balance sheet or a cover page")
+        return history.ShareCount(date.fromisoformat(dates.pop()), sum(counts.values()), date.fromisoformat(filed),
+                                  f"SEC {filing.form} {filing.accession} cover page, {len(counts)} classes with equal rights")

@@ -807,6 +807,12 @@ comparators, as above, rather than one global setting.
 
 ## 10. Share classes with unequal rights
 
+**Coded for 0.6.0, awaiting the owner's sign-off:** classes count as equal without a hand-checked
+weight when the annual report gives one earnings per share over the shares of all of them
+(`equal_classes`; ASC 260-10-45-60 asks for one per class when their rights to profit differ).
+Open question: an Up-C's class B has votes but no right to the profit, yet its owners hold the rest
+of the business. Whether the market cap should include them is not settled, so it stays unknown.
+
 - **AAOIFI-21 2/6 (p. 561), cross-referring to SS 12 item 4/1/2/14:** not
   permissible to issue preference shares with financial priority "at the time
   of liquidation or the distribution of profits". Extra procedural or
