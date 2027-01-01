@@ -3,6 +3,15 @@
 Methodology changes are listed with the decision point (`sharia_screener/data/rulings.json`)
 or tracker record they implement. Results carry `methodology_version`.
 
+## Unreleased (0.6.0)
+
+### Changed
+
+- A company whose business is not confirmed (`industry_unknown`) now carries the debt, deposits and
+  tangible-asset checks in `screens`. It is still `insufficient_data`, and its income check is
+  `unknown`: interest was counted, what the business sells was not.
+- Debt or deposits of 0 pass against a market cap that is unknown: 0 is 0% of any market cap.
+
 ## 0.5.1 (2026-12-31)
 
 No rule changed: `methodology_version` stays `aaoifi-ss21+owner-2026-12-31.2`.

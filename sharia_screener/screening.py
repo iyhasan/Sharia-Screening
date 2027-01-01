@@ -1001,6 +1001,11 @@ class ScreenEngine:
                               f"({detail['low_ratio']}) and {top}, limit {threshold}")
                     if ranged == "fail":
                         codes.append(fail_code)
+                elif (missing == ["market_cap"] and getattr(financials, numerator) == 0
+                      and not self._breaches(Decimal(0), threshold, is_minimum, screen)):
+                    # A company's market cap is above zero, so none of it is a share of 0 whatever it is.
+                    status, ratio = "pass", Decimal(0)
+                    reason = f"{numerator} is 0, so its share of any market cap is 0"
                 elif missing:
                     status = "unknown"
                     reason = "; ".join(f"{n} unknown: {reasons[n]}" for n in missing)
