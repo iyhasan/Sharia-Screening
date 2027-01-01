@@ -26,7 +26,8 @@ or tracker record they implement. Results carry `methodology_version`.
   outstanding when the IPO closed, as its prospectus and its report on the closing state them. Shares a
   subsidiary holds, and classes without dividends, are left out. Unclear wording stays unknown.
 - Share counts are refused when no price from on or before both dates is known, as a split between the
-  count and the price would go unseen.
+  count and the price would go unseen. A price move as large as a split's between them is accepted only
+  when the company's own share counts on both sides of it are within 15% of each other.
 - More share counts are read. A class with no shares outstanding needs no weight, a balance-sheet total
   may be rounded, a count repeated on the cover counts once, and one named class that is all the shares
   on the balance sheet counts as the only class. Yearly averages per class that add up to the one

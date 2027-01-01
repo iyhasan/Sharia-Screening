@@ -181,6 +181,40 @@ def test_a_split_between_the_count_and_the_price_is_refused():
         history.check_same_basis(OLD, [OLD], D, _closes((6, 30, 50), (8, 1, 25), (9, 30, 26)))
 
 
+MOVED = _closes((6, 30, 50), (8, 1, 35), (9, 30, 36))
+
+
+def _later(shares, day=date(2026, 11, 2)):
+    return history.ShareCount(day, Decimal(shares), day, "x")
+
+
+def test_a_large_move_with_a_steady_count_after_it_is_no_split():
+    history.check_same_basis(OLD, [OLD, _later(98)], D, MOVED)
+
+
+@pytest.mark.parametrize("later", [
+    _later(125),  # five for four
+    _later(80),  # four for five, reverse
+    _later(100, date(2026, 9, 1)),  # before the price's day
+    _later(100, date(2027, 3, 1)),  # too long after to say
+])
+def test_a_large_move_without_a_steady_count_after_it_is_refused(later):
+    with pytest.raises(history.Unknown, match="as a share split would"):
+        history.check_same_basis(OLD, [OLD, later], D, MOVED)
+
+
+def test_the_first_count_after_the_price_decides():
+    with pytest.raises(history.Unknown, match="as a share split would"):
+        history.check_same_basis(OLD, [OLD, _later(200), _later(100, date(2026, 12, 1))], D, MOVED)
+
+
+def test_a_price_before_the_move_needs_a_steady_count_from_before_it():
+    closes = _closes((8, 1, 50), (9, 15, 35), (10, 28, 36))
+    history.check_same_basis(_count(101), [OLD, _count(101)], date(2026, 8, 1), closes)
+    with pytest.raises(history.Unknown, match="as a share split would"):  # a later count says nothing of it
+        history.check_same_basis(_count(140), [OLD, _count(140), _later(140)], date(2026, 8, 1), closes)
+
+
 def test_an_older_price_with_a_split_before_the_count_is_refused():
     with pytest.raises(history.Unknown, match="as a share split would"):
         history.check_same_basis(_count(1000), [OLD, _count(1000)], date(2026, 8, 1),

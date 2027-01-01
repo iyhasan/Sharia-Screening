@@ -26,6 +26,7 @@ price is never used.
   has one ticker, and when it is within a split-like move (0.81 to 1.24 times) of the nearest known
   close. The same codes cover private sales, and the form names one symbol whichever class was traded.
 - If a split between the price and the share count cannot be ruled out, the market cap is unknown.
+  A move of that size between the two is no split when the SEC share counts on both sides of it are within 15%.
 
 An older price can put a company near a limit on the other side of it: a nearby day's price moved
 one stock (IFF) across the 30% line.
