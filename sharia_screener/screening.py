@@ -787,14 +787,34 @@ class ScreenEngine:
                 f"Industry of {ticker} is unknown ({unknown}); the sector screen cannot pass",
                 missing_inputs=["industry"],
             )
-        return self._insufficient_data_result(
+        screens = self._screens_without_the_business(result)
+        shown = ", ".join(f"{name} {s['status']}" for name, s in screens.items())
+        blocked = self._insufficient_data_result(
             ticker,
             "industry_unknown",
             missing_inputs=["industry"],
-            detail=f"Industry unknown: {unknown}; the sector screen cannot pass.",
+            detail=f"Industry unknown: {unknown}; the sector screen cannot pass."
+                   + (f" Screens of the figures alone, not a verdict: {shown}." if shown else ""),
             citation=AAOIFI_CITATIONS["sector_exclusion"],
             **industry,
         )
+        if screens:
+            blocked.screens, blocked.headline_basis = screens, result.headline_basis
+            blocked.data_period, blocked.market_cap_basis = result.data_period, result.market_cap_basis
+        return blocked
+
+    @staticmethod
+    def _screens_without_the_business(result: Optional[ScreeningResult]) -> dict:
+        """What the figures show when the business is unknown. The income check counts interest and
+        similar income, not what the business itself sells, so it cannot pass here."""
+        screens = dict(result.screens) if result else {}
+        income = screens.get("non_permissible_income")
+        if income and income["status"] == "pass":
+            screens["non_permissible_income"] = {
+                **income, "status": "unknown", "ratio": None,
+                "reason": "only interest and similar income was counted; what the business sells is not known",
+            }
+        return screens
 
     @staticmethod
     def _industry_note(industry_matches: list) -> str:

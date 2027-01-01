@@ -47,6 +47,17 @@ def test_a_failed_check_decides_without_the_industry(strict):
     assert "the failed check decides without it" in result.report
 
 
+def test_the_figures_are_shown_but_give_no_verdict():
+    result = screen(MIXED)
+    assert {k: s["status"] for k, s in result.screens.items()} == {
+        "debt": "pass", "deposits": "pass", "non_permissible_income": "unknown", "tangible_assets": "pass"}
+    assert "sells is not known" in result.screens["non_permissible_income"]["reason"]
+    assert not result.compliant and result.methodologies == {} and set(result.ratios.values()) == {None}
+    assert result.purification["status"] == "unknown" and result.wash_percentage is None
+    assert "not a verdict: debt pass" in result.report
+    assert screen(MIXED, None).screens == {}
+
+
 def test_unknown_figures_leave_the_industry_as_the_reason():
     assert screen(MIXED, None).reason_codes == ["industry_unknown"]
 
