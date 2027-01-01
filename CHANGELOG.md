@@ -3,7 +3,14 @@
 Methodology changes are listed with the decision point (`sharia_screener/data/rulings.json`)
 or tracker record they implement. Results carry `methodology_version`.
 
-## Unreleased
+## 0.5.1 (2026-12-31)
+
+No rule changed: `methodology_version` stays `aaoifi-ss21+owner-2026-12-31.2`.
+
+### Added
+
+- `UnifiedProvider(kept_files=...)` takes a `KeptFiles` of the application's own, so it can keep
+  the SEC files where it likes, such as a database.
 
 ### Changed
 
