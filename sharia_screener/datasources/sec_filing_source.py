@@ -13,6 +13,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Optional
 
 from sharia_screener.datasources.cover_page import listings
+from sharia_screener.datasources.joint_filings import COVER_SHARES, ENTITY_AXIS, own_facts
 from sharia_screener.datasources.predecessors import predecessor_of
 from sharia_screener.datasources.sec_xbrl_source import ANNUAL_FORMS, FOREIGN_ANNUAL_FORMS, SecXbrlSource
 from sharia_screener.exceptions import UpstreamDataError
@@ -209,6 +210,18 @@ class SecFilingSource:
                 return filing, filed
         return None, None
 
+    def filing_before(self, ticker: str, day: date) -> tuple[Optional[Filing], Optional[str]]:
+        """The last original 10-K or 10-Q filed on or before a day, and its filing date."""
+        cik = self.sec._get_cik(ticker)
+        recent = (
+            self.sec._fetch_json(SecXbrlSource.SUBMISSIONS_URL.format(cik=cik))
+            .get("filings", {}).get("recent", {})
+        )
+        rows = zip(recent.get("filingDate", []), recent.get("form", []),
+                   recent.get("accessionNumber", []), recent.get("reportDate", []))
+        last = max((r for r in rows if r[1] in PERIOD_FORMS and r[0] <= day.isoformat()), default=None)
+        return (None, None) if last is None else (self._load(cik, *last[1:]), last[0])
+
     def _filing_of(self, cik: str, report_date: str) -> tuple[Optional[Filing], Optional[str]]:
         recent = (
             self.sec._fetch_json(SecXbrlSource.SUBMISSIONS_URL.format(cik=cik))
@@ -229,7 +242,7 @@ class SecFilingSource:
         url = base + name
         try:
             text = self.sec._fetch_text(url)
-            facts = parse_instance(text)
+            facts = own_facts(parse_instance(text), text, cik, report_date)
         except ET.ParseError as exc:
             raise UpstreamDataError(f"SEC XBRL instance could not be parsed: {url}") from exc
         return Filing(cik, accession, form, report_date, url, tuple(facts), listings(text))
@@ -260,10 +273,9 @@ def _has_statements(filing: Filing) -> bool:
 
 
 CLASS_AXIS = "us-gaap:StatementClassOfStockAxis"
-COVER_SHARES = "dei:EntityCommonStockSharesOutstanding"
 AVERAGE_SHARES = "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic"
 AVERAGE_TOLERANCE = Decimal("0.10")
-ENTITY_AXIS = "dei:LegalEntityAxis"
+ROUNDING_LIMIT = Decimal("0.001")
 BALANCE_SHEET_SHARES = "us-gaap:CommonStockSharesOutstanding"
 
 
@@ -286,6 +298,13 @@ def _per_class(facts: list) -> tuple[dict, Optional[str]]:
     return counts, None
 
 
+def _is_rounded(a: Decimal, b: Decimal) -> bool:
+    """Whether one count is the other rounded, and close enough that no share class fits in between."""
+    exact, rounded = sorted((a, b), key=lambda v: v.normalize().as_tuple().exponent)
+    unit = Decimal(1).scaleb(rounded.normalize().as_tuple().exponent)
+    return abs(exact - rounded) <= min(unit / 2, rounded * ROUNDING_LIMIT)
+
+
 def _class_only(facts: list) -> list:
     return [f for f in facts if len(f.dimensions) == 1 and f.dimensions[0][0] == CLASS_AXIS]
 
@@ -295,8 +314,9 @@ def balance_sheet_classes(filing: Filing, not_classes=frozenset()) -> tuple[dict
 
     Facts on other axes (the equity statement's StatementEquityComponentsAxis) are not
     class counts. `not_classes` names members that are totals, such as Berkshire's
-    equivalent Class A shares. Where the balance sheet also gives an undimensioned total,
-    the classes must add up to it, so a class it leaves out is caught.
+    equivalent Class A shares, and a class with no shares out is left out. Where the balance
+    sheet also gives an undimensioned total, the classes must add up to it, so a class it
+    leaves out is caught. A single class may be that total rounded (International Paper).
     """
     balance = [f for f in filing.facts if f.concept == BALANCE_SHEET_SHARES and f.start is None]
     per_class = [f for f in _class_only(balance) if f.dimensions[0][1] not in not_classes]
@@ -304,8 +324,14 @@ def balance_sheet_classes(filing: Filing, not_classes=frozenset()) -> tuple[dict
     counts, problem = _per_class([f for f in per_class if f.end == latest])
     if problem:
         return {}, problem
+    counts = {member: value for member, value in counts.items() if value}
+    if not counts:
+        return {}, None
     totals = {f.value for f in balance if not f.dimensions and f.end == latest}
-    if totals and totals != {sum(counts.values(), Decimal("0"))}:
+    total = sum(counts.values(), Decimal("0"))
+    if len(counts) == 1 and len(totals) == 1 and _is_rounded(total, *totals):
+        return counts, None
+    if totals and totals != {total}:
         return {}, f"the balance-sheet classes do not add up to its total on {latest}"
     return counts, None
 
@@ -315,9 +341,10 @@ def _without_subsidiaries(filing: Filing, cover: list) -> list:
 
     They are left out only when the average shares behind the company's own earnings per share
     confirm the count that names no company: it must not be a part of a group listed twice.
+    That count may name the company's one share class (Cinemark).
     """
     own = [f for f in cover if not any(axis == ENTITY_AXIS for axis, _ in f.dimensions)]
-    counts = {f.value for f in own if not f.dimensions}
+    counts = {f.value for f in own if not f.dimensions} or {f.value for f in own}
     average = [f.value for f in filing.facts
                if f.concept == AVERAGE_SHARES and not f.dimensions and _is_fiscal_year(f, filing.report_date)]
     if len(counts) != 1 or not average:
@@ -326,13 +353,21 @@ def _without_subsidiaries(filing: Filing, cover: list) -> list:
     return own if all(abs(count - a) <= a * AVERAGE_TOLERANCE for a in average) else cover
 
 
-def cover_share_count(filing: Filing, not_classes=frozenset()) -> ShareCount:
+def _is_whole_balance(filing: Filing, count: Decimal) -> bool:
+    """Whether one class's cover-page count is all the shares on a balance sheet that names no class."""
+    totals = {f.value for f in filing.facts if f.concept == BALANCE_SHEET_SHARES and f.start is None
+              and not f.dimensions and f.end == filing.report_date}
+    return len(totals) == 1 and all(abs(count - total) <= total * ROUNDING_LIMIT for total in totals)
+
+
+def cover_share_count(filing: Filing, not_classes=frozenset(), all_classes=frozenset()) -> ShareCount:
     """All classes' cover-page shares outstanding, or no total with the reason.
 
     Per-class counts are used only when every class the balance sheet reports shares
     outstanding for also has a cover-page count, so a sum is never partial. An
     undimensioned count beside per-class counts is accepted only as their sum: a filer
-    may tag one class without a dimension and the others with one.
+    may tag one class without a dimension and the others with one. `all_classes` names the
+    classes where the filing's earnings per share already show the cover page lists them all.
     """
     def fail(problem):
         return ShareCount(None, None, (), problem)
@@ -361,6 +396,10 @@ def cover_share_count(filing: Filing, not_classes=frozenset()) -> ShareCount:
         return fail(f"the undimensioned cover-page count {totals.pop()} is not the sum of the per-class counts {total}")
 
     expected, problem = balance_sheet_classes(filing, not_classes)
+    if set(counts) == set(all_classes):
+        expected, problem = counts, None
+    if len(counts) == 1 and not expected and not problem and _is_whole_balance(filing, total):
+        return ShareCount(total, as_of, ())  # one class is all the shares, so it needs no weight
     if problem or not expected:
         return fail(problem or "no per-class balance-sheet count to check the classes against")
     missing = sorted(set(expected) - set(counts))

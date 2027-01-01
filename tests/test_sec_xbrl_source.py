@@ -38,6 +38,20 @@ def test_balance_sheet_items_share_one_date():
     assert fin["cash_equivalents"] is None
 
 
+def test_total_assets_from_the_other_side_of_the_balance_sheet():
+    # SEI Investments tags Assets only with a consolidation label, which companyfacts leaves out.
+    payload = gaap_payload(LiabilitiesAndStockholdersEquity=[instant("2026-09-30", 3200)])
+    payload["facts"]["us-gaap"]["Assets"]["units"]["USD"] = [instant("2025-06-30", 2500)]
+    fin = financials_for(payload)
+    assert fin["total_assets"] == Decimal("3200")
+    assert "balance sheet 2026-09-30" in fin["as_of"]
+
+
+def test_assets_are_preferred_on_the_same_date():
+    payload = gaap_payload(LiabilitiesAndStockholdersEquity=[instant("2026-06-30", 9999)])
+    assert financials_for(payload)["total_assets"] == Decimal("10000")
+
+
 def instant(end, val):
     return {"end": end, "val": val, "form": "10-K", "fp": "FY", "filed": "2026-08-01"}
 

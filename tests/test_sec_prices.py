@@ -24,7 +24,7 @@ class FakeSec:
     def __init__(self, fails, holdings=None, tickers=()):
         self.pages = {
             sec_prices.FAILS_PAGE: "".join(f'<a href="/files/cnsfails{h}.zip">' for h in fails).encode(),
-            sec_prices.HOLDINGS_PAGE: b'<a href="/files/01sep2026-30nov2026_form13f.zip">',
+            sec_prices.HOLDINGS_PAGE: b'<a href="/files/01sep2026-30nov2026_form13f.zip">' if holdings else b"",
         }
         for half, rows in fails.items():
             lines = ["SETTLEMENT DATE|CUSIP|SYMBOL|QUANTITY (FAILS)|DESCRIPTION|PRICE"]
@@ -65,10 +65,23 @@ def test_a_price_belongs_to_the_trading_day_before_the_settlement_day(tmp_path):
     assert (close.day, close.price) == (date(2026, 9, 30), Decimal("12.50"))
 
 
-def test_a_nearby_days_price_is_never_used(tmp_path):
+def test_a_later_price_is_never_used(tmp_path):
     source = _source(tmp_path, _fails(("20260930", "X", "ACME", "12.50")))
-    with pytest.raises(Unknown, match="no closing price for ACME on 2026-09-28"):
+    with pytest.raises(Unknown, match="no price for ACME on 2026-09-28"):
         source.close_on("ACME", date(2026, 9, 28))
+
+
+def test_the_newest_earlier_price_is_used_with_its_own_date(tmp_path):
+    source = _source(tmp_path, _fails(("20260929", "X", "ACME", "12"), ("20260930", "X", "ACME", "12.50")))
+    close = source.close_on("ACME", date(2026, 9, 30))
+    assert (close.day, close.price) == (date(2026, 9, 29), Decimal("12.50"))
+
+
+def test_a_price_older_than_the_limit_is_not_used(tmp_path):
+    source = _source(tmp_path, _fails(("20260929", "X", "ACME", "12")))
+    assert source.close_on("ACME", date(2027, 1, 26)).day == date(2026, 9, 28)
+    with pytest.raises(Unknown, match="120 days"):
+        source.close_on("ACME", date(2027, 1, 27))
 
 
 def test_a_closed_market_takes_the_last_trading_day(tmp_path):
@@ -90,15 +103,14 @@ def test_a_missing_price_stays_missing(tmp_path):
 
 
 def test_two_securities_under_one_symbol_are_unknown(tmp_path):
-    source = _source(tmp_path, _fails(("20260929", "X", "ACME", "5"), ("20261001", "Y", "ACME", "50")))
+    source = _source(tmp_path, _fails(("20260930", "X", "ACME", "5"), ("20261002", "Y", "ACME", "50")))
     with pytest.raises(Unknown, match="more than one security"):
         source.close_on("ACME", date(2026, 9, 30))
 
 
-def test_an_unpublished_file_is_said_to_be_so(tmp_path):
+def test_a_day_not_published_yet_takes_the_newest_published_price(tmp_path):
     source = _source(tmp_path, _fails(("20261001", "X", "ACME", "5")))
-    with pytest.raises(Unknown, match="has not published prices"):
-        source.close_on("ACME", date(2026, 10, 30))
+    assert source.close_on("ACME", date(2026, 10, 30)).day == date(2026, 9, 30)
 
 
 def test_a_class_ticker_is_refused_when_its_joined_form_is_another_company(tmp_path):
@@ -123,10 +135,10 @@ def test_investors_reports_give_the_quarter_end_close(tmp_path):
 
 
 @pytest.mark.parametrize("held", [_held(20, 4), _held(20, 3) + _held(25, 2) + _held(30, 3)])
-def test_too_few_or_disagreeing_reports_give_no_price(tmp_path, held):
+def test_too_few_or_disagreeing_reports_leave_the_earlier_close(tmp_path, held):
     source = _source(tmp_path, _fails(("20260930", CUSIP, "ACME", "19")), held)
-    with pytest.raises(Unknown):
-        source.close_on("ACME", date(2026, 9, 30))
+    close = source.close_on("ACME", date(2026, 9, 30))
+    assert (close.day, close.price) == (date(2026, 9, 29), 19)
 
 
 def test_a_published_file_is_downloaded_once(tmp_path):

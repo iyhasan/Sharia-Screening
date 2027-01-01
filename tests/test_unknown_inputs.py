@@ -170,3 +170,10 @@ def test_json_output_carries_screens_unknown_inputs_and_purification():
     assert payload["screens"]["debt"]["ratio"] == "0.1000"
     assert payload["unknown_inputs"][0]["input"] == "non_permissible_income"
     assert payload["purification"]["status"] == "unknown"
+
+
+def test_no_debt_passes_whatever_the_unknown_market_cap_is():
+    result = screen(Stub(market_cap=None, interest_bearing_debt=Decimal("0")))
+    debt, deposits = (result.methodologies["market_cap_method"]["screens"][k] for k in ("debt", "deposits"))
+    assert (debt["status"], debt["ratio"]) == ("pass", 0) and "any market cap" in debt["reason"]
+    assert deposits["status"] == "unknown" and result.status == "insufficient_data"

@@ -474,6 +474,9 @@ class ScreenEngine:
             problems.append("tangible_assets exceed total_assets")
         if exceeds("non_permissible_income", "total_income"):
             problems.append("non_permissible_income exceeds total_income")
+        income = financials.ranges.get("non_permissible_income")
+        if income and "non_permissible_income" not in amounts and amounts.get("total_income", income.low) < income.low:
+            problems.append("the least non_permissible_income can be exceeds total_income")
         return problems
 
     def _most_owed(self, financials, shares_held) -> dict:
@@ -781,20 +784,59 @@ class ScreenEngine:
         if result is not None and result.status == "non_compliant":
             result.review_flags = [*result.review_flags, "industry_unknown"]
             result.report += f" Industry unknown: {unknown}; the failed check decides without it."
+            result.screens = self._without_the_business(result.screens)
+            result.methodologies = {
+                name: self._method_without_the_business(m) for name, m in result.methodologies.items()
+            }
+            if result.screens.get("non_permissible_income", {}).get("status") == "unknown":
+                result.ratios = {**result.ratios, "non_permissible_income_pct": None}
             return result
         if fail_on_insufficient_data:
             raise UpstreamDataError(
                 f"Industry of {ticker} is unknown ({unknown}); the sector screen cannot pass",
                 missing_inputs=["industry"],
             )
-        return self._insufficient_data_result(
+        screens = self._without_the_business(result.screens) if result else {}
+        shown = ", ".join(f"{name} {s['status']}" for name, s in screens.items())
+        blocked = self._insufficient_data_result(
             ticker,
             "industry_unknown",
             missing_inputs=["industry"],
-            detail=f"Industry unknown: {unknown}; the sector screen cannot pass.",
+            detail=f"Industry unknown: {unknown}; the sector screen cannot pass."
+                   + (f" Screens of the figures alone, not a verdict: {shown}." if shown else ""),
             citation=AAOIFI_CITATIONS["sector_exclusion"],
             **industry,
         )
+        if screens:
+            blocked.screens, blocked.headline_basis = screens, result.headline_basis
+            blocked.data_period, blocked.market_cap_basis = result.data_period, result.market_cap_basis
+            blocked.methodologies = {
+                name: self._method_without_the_business(m) for name, m in result.methodologies.items()
+            }
+        return blocked
+
+    @staticmethod
+    def _without_the_business(screens: dict) -> dict:
+        """What the figures show when the business is unknown. The income check counts interest and
+        similar income, not what the business itself sells, so it cannot pass here."""
+        screens = dict(screens)
+        income = screens.get("non_permissible_income")
+        if income and income["status"] == "pass":
+            screens["non_permissible_income"] = {
+                **income, "status": "unknown", "ratio": None,
+                "reason": "only interest and similar income was counted; what the business sells is not known",
+            }
+        return screens
+
+    def _method_without_the_business(self, method: dict) -> dict:
+        """One method's figures, which cannot make it compliant while the business is unknown."""
+        screens = self._without_the_business(method["screens"])
+        shown = {**method, "screens": screens}
+        if screens.get("non_permissible_income", {}).get("ratio") is None:
+            shown["ratios"] = {**method["ratios"], "non_permissible_income_pct": None}
+        if method["status"] == "compliant":
+            shown.update(compliant=False, status="insufficient_data", reason_codes=["industry_unknown"])
+        return shown
 
     @staticmethod
     def _industry_note(industry_matches: list) -> str:
@@ -981,6 +1023,11 @@ class ScreenEngine:
                               f"({detail['low_ratio']}) and {top}, limit {threshold}")
                     if ranged == "fail":
                         codes.append(fail_code)
+                elif (missing == ["market_cap"] and getattr(financials, numerator) == 0
+                      and not self._breaches(Decimal(0), threshold, is_minimum, screen)):
+                    # A company's market cap is above zero, so none of it is a share of 0 whatever it is.
+                    status, ratio = "pass", Decimal(0)
+                    reason = f"{numerator} is 0, so its share of any market cap is 0"
                 elif missing:
                     status = "unknown"
                     reason = "; ".join(f"{n} unknown: {reasons[n]}" for n in missing)

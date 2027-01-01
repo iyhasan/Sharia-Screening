@@ -2,15 +2,21 @@
 
 [![CI](https://github.com/iyhasan/Sharia-Screening/actions/workflows/ci.yml/badge.svg)](https://github.com/iyhasan/Sharia-Screening/actions/workflows/ci.yml)
 
-AAOIFI-based Sharia compliance screening tool. Provides a CLI and a Python library for evaluating tickers against AAOIFI Shari’ah Standard No. 21 criteria.
+Checks whether a US-listed stock is Sharia compliant under AAOIFI Shari’ah Standard No. 21, from the
+company's own SEC filings. A Python library and a command-line tool, free and open source.
+
+**Just want to look up a stock? Use [TickerSafi](https://tickersafi.com).** It is a free website built on
+this package: type a ticker and see the ruling and the figures behind it, with nothing to install. It
+adds its own readings of single companies, so a result there can differ from the package's.
 
 > **In development (0.x).** Rules, verdicts and the output format can change between
 > versions. This is a screening aid, not a fatwa and not financial advice. Check a
 > result with a qualified scholar before you rely on it.
 
 ## Known limitations
-- Meant for companies that file 10-Ks, 20-Fs or 40-Fs with the SEC. Many tickers end in
-  `insufficient_data`, including Alphabet and Exxon, and most foreign companies.
+- Meant for companies that file 10-Ks, 20-Fs or 40-Fs with the SEC. Where the filings leave a needed
+  figure unclear, the result is `insufficient_data`, not a guess. That was about 1 in 7 of 1,781
+  US-listed companies checked with 0.6.0 and TickerSafi's company readings, Alphabet and Exxon among them.
 - Sales inside a wider segment are not seen: a supermarket's alcohol and tobacco sales are
   not counted as non-permissible income, even when its coverage is `complete`. Such
   companies may carry the review flag `industry_needs_revenue_check`.
@@ -39,6 +45,21 @@ AAOIFI-based Sharia compliance screening tool. Provides a CLI and a Python libra
 ## Install
 ```bash
 pip install sharia-screener
+```
+Needs Python 3.9 or newer, and no other packages.
+
+## Quick start
+The SEC asks every program for a name and a contact email, so put in your own:
+```bash
+export SEC_USER_AGENT="Your Name you@example.com"
+sharia-screener --ticker MSFT --provider unified
+```
+```python
+from sharia_screener import UnifiedProvider, screen_ticker
+
+result = screen_ticker("MSFT", UnifiedProvider())
+print(result.status)   # compliant, non_compliant or insufficient_data
+print(result.report)   # each check, its figures and the rules used
 ```
 
 ## Environment configuration (CLI)
@@ -142,8 +163,10 @@ Template files live in `config/`:
 ### Unified provider (official sources)
 The unified provider reads only the bodies that publish the figures: the SEC for statements,
 share counts, industry codes and closing prices, and the Federal Reserve for exchange rates.
-There is no price for today, and some past days have none; the market cap is then unknown.
-See `docs/PRICE-SOURCES.md` and `docs/ESTIMATES.md`. A paid price service can be passed as
+There is no price for today. Where the balance-sheet date has none, the newest price of the 120 days
+before it is used, with its own date; without one, the market cap is unknown.
+See [docs/PRICE-SOURCES.md](https://github.com/iyhasan/Sharia-Screening/blob/main/docs/PRICE-SOURCES.md)
+and [docs/ESTIMATES.md](https://github.com/iyhasan/Sharia-Screening/blob/main/docs/ESTIMATES.md). A paid price service can be passed as
 `UnifiedProvider(prices=...)`; it needs `name` and `get_price_history`.
 
 Output includes `methodologies.total_assets_method` (ratios vs total assets; named `aaoifi_book_method` before 2026-12-18, see `CHANGELOG.md`) and `methodologies.market_cap_method` (ratios vs market cap). Tangible assets always use **total assets** in both methodologies.

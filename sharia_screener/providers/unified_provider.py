@@ -23,7 +23,7 @@ from sharia_screener.datasources.sec_filing_source import (
     cover_share_count,
     revenue_by_axis,
 )
-from sharia_screener.datasources.share_classes import issuer_classes, with_listed_classes
+from sharia_screener.datasources.share_classes import equal_classes, issuer_classes, with_listed_classes
 
 
 def _decimal_or_none(value) -> Optional[Decimal]:
@@ -36,6 +36,11 @@ def _member_words(member: str) -> str:
     name = member.split(":")[-1]
     name = name[: -len("Member")] if name.endswith("Member") else name
     return re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", name)
+
+
+def _without_exclusions(name: str) -> str:
+    """'Product And Services Excluding Financial Services' -> 'Product And Services': what is left out is not held."""
+    return re.split(r"\b(?:excluding|excludes|except|without|other than)\b", name, maxsplit=1, flags=re.IGNORECASE)[0]
 
 
 def _missing_reasons(sec_fin: dict) -> dict:
@@ -121,54 +126,56 @@ class UnifiedProvider(DataProvider):
         prohibited, allowed = self._segment_rules()
         return [
             seg for seg in segments
-            if not matches_keyword(seg["name"], allowed) and matches_keyword(seg["name"], prohibited)
+            if not matches_keyword(seg["name"], allowed)
+            and matches_keyword(_without_exclusions(seg["name"]), prohibited)
         ]
 
     def _estimate_non_permissible_from_segments(self, segments: list[dict]) -> Decimal:
         return sum((Decimal(str(seg["revenue"])) for seg in self._prohibited_segments(segments)), Decimal("0"))
 
     def _segment_revenue(self, ticker: str, period_end: Optional[str], notes: list[str],
-                         unit: Optional[str] = None, start: Optional[str] = None) -> tuple[Optional[Decimal], bool]:
+                         unit: Optional[str] = None, start: Optional[str] = None) -> tuple[Optional[Decimal], Optional[Decimal]]:
         """Prohibited revenue in the latest annual report's (or first year's 10-Q's) segment and product axes (None when none were
-        read), and whether some of it may be left out.
+        read), and the most it can be (None when that is not known).
 
         Axes are never added together: each is a split of the same revenue, so the largest
         prohibited amount found on one axis stands. Within an axis whose members do not add
-        up to total revenue (members may nest), only the largest prohibited member counts.
+        up to total revenue (members may nest), only the largest prohibited member counts. What
+        is left out that way, or because its name also covers other business, is in the most.
         """
         try:
             filing = self.filings.latest_filing(ticker)
         except UpstreamDataError as exc:
             notes.append(f"segment revenue: SEC annual filing could not be read ({exc})")
-            return None, True
+            return None, None
         if filing is None or filing.report_date != period_end:
             notes.append("segment revenue: no SEC annual filing for the income period, so none was read")
-            return None, True
+            return None, None
         if unit:
             filing = currency.filing_in_one_currency(filing, unit)
         source = f"SEC {filing.form} {filing.accession}"
         totals, axes = revenue_by_axis(filing, start)
         if not axes:
             notes.append(f"segment revenue: {source} reports no revenue by business segment or product")
-            return None, True
-        best, found, bundled, nested = Decimal("0"), [], set(), False
+            return None, None
+        best, most, found, bundled = Decimal("0"), Decimal("0"), [], set()
         for axis, members in axes.items():
             matched = self._prohibited_segments([{"name": _member_words(m), "revenue": v} for m, v in members.items()])
             # "Insurance And Other" (Berkshire) also holds unnamed businesses, so none of it is counted.
+            most = max(most, sum((seg["revenue"] for seg in matched), Decimal("0")))
             bundled.update(seg["name"] for seg in matched if matches_keyword(seg["name"], ["other"]))
             matched = [seg for seg in matched if seg["name"] not in bundled]
             values = [seg["revenue"] for seg in matched]
             partition = sum(members.values()) in totals
             amount = sum(values, Decimal("0")) if partition else max(values, default=Decimal("0"))
             if amount > best:
-                nested = len(values) > 1 and not partition
                 best, found = amount, [f"{axis}: " + ", ".join(f"{seg['name']} {seg['revenue']}" for seg in matched)]
         notes.append(f"segment revenue read from {source} ({', '.join(sorted(axes))}); prohibited: "
                      + ("; ".join(found) if found else "none"))
         if bundled:
             notes.append(f"segment revenue: {', '.join(sorted(bundled))}: each names a prohibited activity together "
                          "with others, so none of it is counted")
-        return best, bool(bundled) or nested
+        return best, max(best, most)
 
     def _share_counts(self, ticker: str, companyfacts: Optional[Decimal], notes: list[str]):
         """The equal-weight count (None when no filing gives it) and the per-class detail.
@@ -190,10 +197,12 @@ class UnifiedProvider(DataProvider):
             return None, unknown("no SEC annual filing with an XBRL instance")
         if self.foreign.annual(ticker):
             return self.foreign.share_counts(ticker, filing, notes)
-        issuer = issuer_classes(filing.cik)
+        listed = issuer_classes(filing.cik)
+        equal = None if listed else equal_classes(filing, ticker)
+        issuer = listed or equal
         not_classes = issuer.not_classes if issuer else frozenset()
         filing = with_listed_classes(filing, issuer)
-        count = cover_share_count(filing, not_classes)
+        count = cover_share_count(filing, not_classes, frozenset(equal.weights) if equal else frozenset())
         source = f"SEC {filing.form} {filing.accession}"
         if count.total is None:
             notes.append(f"shares_outstanding: no complete share count in {source} ({count.problem})")
@@ -406,12 +415,14 @@ class UnifiedProvider(DataProvider):
         interest_income = interest.get("value")
         estimation_notes.extend(f"interest_income: {n}" for n in interest["notes"])
 
-        segment_estimate, segments_partial = self._segment_revenue(
+        segment_estimate, segment_most = self._segment_revenue(
             ticker, sec_fin.get("income_period_end"), estimation_notes, sec_fin.get("statement_currency"),
             sec_fin.get("income_period_start")
         )
         if rate is not None and not no_rate:
             segment_estimate = currency.to_usd(segment_estimate, rate)
+            segment_most = currency.to_usd(segment_most, rate)
+        segments_partial = segment_most is None or segment_most > segment_estimate
 
         ranges, debt_complete = self._balance_ranges(ticker, as_filed, estimation_notes)
         ranges.update({name: FigureRange(*r) for name, r in (as_filed.get("ranges") or {}).items()})
@@ -466,6 +477,13 @@ class UnifiedProvider(DataProvider):
             estimation_notes.append(f"non_permissible_income coverage: {coverage}" + (
                 "" if coverage == "complete" else " (prohibited segment revenue not fully measured)"
             ))
+            if segment_most is not None and segments_partial:
+                # A minimum must not pass the check as if it were the whole amount.
+                low, non_permissible_income = non_permissible_income, None
+                why = (f"interest income {interest_income} plus prohibited segment revenue of at least {segment_estimate} "
+                       f"and at most {segment_most}: the filing's segments overlap or also hold other business")
+                ranges["non_permissible_income"] = FigureRange(low, interest_income + segment_most, why)
+                unknown_reasons["non_permissible_income"] = why
 
         # For npi_denominator=revenue_plus_interest: interest income that revenue does not already hold.
         interest_outside_revenue = None

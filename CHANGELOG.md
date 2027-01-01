@@ -3,6 +3,50 @@
 Methodology changes are listed with the decision point (`sharia_screener/data/rulings.json`)
 or tracker record they implement. Results carry `methodology_version`.
 
+## 0.6.0 (2027-01-01)
+
+`methodology_version` is `aaoifi-ss21+owner-2027-01-01`.
+
+### Added
+
+- A mixed company review may cite the share of sales a filing states ("alcoholic beverages accounted
+  for 8.8% of restaurant sales") with the sales it is a share of. See `docs/COMPANY-REVIEWS.md`.
+
+### Changed
+
+- A company whose business is not confirmed (`industry_unknown`) now carries the debt, deposits and
+  tangible-asset checks in `screens`, and both measures in `methodologies`. It is still `insufficient_data`, and its income check is
+  `unknown`: interest was counted, what the business sells was not. That holds for the income
+  check of a company another check already fails, too.
+- A company with several share classes gets a market cap where its annual report shows that they share
+  the profit equally: one earnings per share for the year, over the shares of all of them (ASC
+  260-10-45-60). Otherwise its weights still have to be on file, or the market cap is unknown.
+- Where the SEC has no closing price for the balance-sheet date, the newest price of the 120 days before
+  it is used, with its own date: a close, or the price insiders traded at (Form 4) when that is newer.
+  Before, the market cap was unknown. See `docs/PRICE-SOURCES.md`.
+- A company that listed after its balance sheet gets a market cap: the IPO price times the shares
+  outstanding when the IPO closed, as its prospectus and its report on the closing state them. Shares a
+  subsidiary holds, and classes without dividends, are left out. Unclear wording stays unknown.
+- Share counts are refused when no price from on or before both dates is known, as a split between the
+  count and the price would go unseen. A price move as large as a split's between them is accepted only
+  when the company's own share counts on both sides of it are within 15% of each other.
+- More share counts are read. A class with no shares outstanding needs no weight, a balance-sheet total
+  may be rounded, a count repeated on the cover counts once, and one named class that is all the shares
+  on the balance sheet counts as the only class. Yearly averages per class that add up to the one
+  average also show that the classes share the profit.
+- Total assets are read from the other side of the balance sheet (liabilities and equity, the same
+  figure) when a filing gives `Assets` only per segment.
+- In a report filed together with a subsidiary (Cinemark), the listed company's own figures are read
+  when the cover page shows which they are. Otherwise they stay unknown.
+- Debt or deposits of 0 pass against a market cap that is unknown: 0 is 0% of any market cap.
+- A revenue line named for what it leaves out (Snap-on's "Product And Services Excluding Financial Services") no
+  longer counts as that activity, and a minimum above the company's whole income decides nothing.
+- Prohibited segment revenue that is only partly counted (overlapping segments, or a segment that also holds
+  "other" business) makes non-permissible income a range. It passes only if the most it can be is within
+  the limit, and purification is a maximum. Before, the minimum was screened as if it were the whole.
+- Price files take less memory: reading a year of closing prices peaks at 132 MiB instead of 468, with the
+  same prices.
+
 ## 0.5.1 (2026-12-31)
 
 No rule changed: `methodology_version` stays `aaoifi-ss21+owner-2026-12-31.2`.

@@ -387,10 +387,11 @@ class SecXbrlSource:
         fy_end = revenue["end"] if revenue else None
 
         # Every balance-sheet figure is read at one date: the latest Assets instant,
-        # which may not precede the annual income period.
+        # which may not precede the annual income period. Some filers tag the total only on
+        # the other side of the balance sheet, where it is the same figure (SEI Investments).
         assets = self._select(
             facts,
-            ["Assets"],
+            ["Assets", "LiabilitiesAndStockholdersEquity"],
             lambda e: not e.get("start") and (fy_end is None or e["end"] >= fy_end),
         )
         balance_date = assets["end"] if assets else None

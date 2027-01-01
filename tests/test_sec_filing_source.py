@@ -6,6 +6,7 @@ import pytest
 
 from recorded import patch_network
 from sharia_screener.datasources.sec_filing_source import (
+    balance_sheet_classes,
     BALANCE_SHEET_SHARES,
     CLASS_AXIS,
     COVER_SHARES,
@@ -266,6 +267,22 @@ def test_balance_sheet_classes_that_miss_its_total_give_no_sum():
     assert count.problem == "the balance-sheet classes do not add up to its total on 2025-12-31"
 
 
+@pytest.mark.parametrize("classes, total, expected", [
+    ({A: "0"}, "207057271", {}),  # BorgWarner lists a non-voting class with no shares out
+    ({A: "1000", B: "0"}, "1000", {A: Decimal("1000")}),
+    ({A: "627043000"}, "627000000", {A: Decimal("627043000")}),  # International Paper rounds its total
+    ({A: "626000000"}, "627000000", None),
+    ({A: "1400000000"}, "1000000000", None),  # rounds to it, but leaves room for a class
+    ({A: "600043000", B: "27000000"}, "627000000", None),
+])
+def test_balance_sheet_classes_without_shares_and_rounded_totals(classes, total, expected):
+    counts, problem = balance_sheet_classes(_cover_filing(
+        _shares(BALANCE_SHEET_SHARES, total, "2025-12-31"),
+        *(_shares(BALANCE_SHEET_SHARES, v, "2025-12-31", (CLASS_AXIS, m)) for m, v in classes.items())))
+    assert counts == (expected or {})
+    assert (problem is None) == (expected is not None)
+
+
 def test_a_member_named_as_a_total_is_not_a_class():
     equivalent = "brka:EquivalentClassAMember"
     facts = (
@@ -286,3 +303,24 @@ def test_a_subsidiary_on_the_same_cover_is_left_out_when_the_average_shares_agre
         facts.append(Fact("us-gaap:WeightedAverageNumberOfSharesOutstandingBasic", Decimal(average), "shares",
                           "2025-01-01", "2025-12-31", ()))
     assert cover_share_count(_cover_filing(*facts)).total == (total and Decimal(total))
+
+
+@pytest.mark.parametrize("balance, total", [("1000", "1000"), ("1001", "1000"), ("1010", None)])
+def test_one_named_class_that_is_the_whole_balance_sheet_is_a_plain_total(balance, total):
+    # Cinemark names its only class on the cover and no class on the balance sheet.
+    count = cover_share_count(_cover_filing(
+        _shares(COVER_SHARES, "1000", "2026-02-20", (CLASS_AXIS, A)),
+        _shares(BALANCE_SHEET_SHARES, balance, "2025-12-31")))
+    assert (count.total, count.classes) == (total and Decimal(total), ())
+
+
+@pytest.mark.parametrize("average, total", [("1010", "1000"), ("1200", None)])
+def test_a_subsidiary_is_left_out_when_the_companys_own_count_names_its_one_class(average, total):
+    subsidiary = ("dei:LegalEntityAxis", "cnk:CinemarkUSAIncMember")
+    count = cover_share_count(_cover_filing(
+        _shares(COVER_SHARES, "1000", "2026-02-20", (CLASS_AXIS, A)),
+        _shares(COVER_SHARES, "90", "2026-02-20", (CLASS_AXIS, B), subsidiary),
+        _shares(BALANCE_SHEET_SHARES, "1000", "2025-12-31"),
+        Fact("us-gaap:WeightedAverageNumberOfSharesOutstandingBasic", Decimal(average), "shares",
+             "2025-01-01", "2025-12-31", ())))
+    assert count.total == (total and Decimal(total))

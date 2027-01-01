@@ -78,7 +78,7 @@ class SecurityIds:
             by_cusip, by_symbol = {}, {}
             for name in names[:_HALVES_READ]:
                 for symbol, rows in self.prices._fails_file(name)["rows"].items():
-                    for day, cusip, _ in rows:
+                    for day, cusip, _ in self.prices._fails_rows(rows):
                         _note(by_cusip, cusip, day, symbol)
                         _note(by_symbol, symbol, day, cusip)
             self._seen = by_cusip, by_symbol

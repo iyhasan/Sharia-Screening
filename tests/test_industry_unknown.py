@@ -45,6 +45,40 @@ def test_a_failed_check_decides_without_the_industry(strict):
     assert (result.status, result.reason_codes) == ("non_compliant", ["debt_ratio_exceeded"])
     assert result.review_flags == ["industry_needs_revenue_check", "industry_unknown"]
     assert "the failed check decides without it" in result.report
+    assert result.screens["non_permissible_income"]["status"] == "unknown"
+    assert result.ratios["debt_to_market_cap"] is not None and result.ratios["non_permissible_income_pct"] is None
+    assert {m["screens"]["non_permissible_income"]["status"] for m in result.methodologies.values()} == {"unknown"}
+
+
+def test_the_figures_are_shown_but_give_no_verdict():
+    result = screen(MIXED)
+    assert {k: s["status"] for k, s in result.screens.items()} == {
+        "debt": "pass", "deposits": "pass", "non_permissible_income": "unknown", "tangible_assets": "pass"}
+    assert "sells is not known" in result.screens["non_permissible_income"]["reason"]
+    assert not result.compliant and set(result.ratios.values()) == {None}
+    assert result.purification["status"] == "unknown" and result.wash_percentage is None
+    assert "not a verdict: debt pass" in result.report
+    assert screen(MIXED, None).screens == {} and screen(MIXED, None).methodologies == {}
+
+
+def test_both_measures_are_shown_and_neither_reads_compliant():
+    result = screen(MIXED)
+    assert set(result.methodologies) == {"total_assets_method", "market_cap_method"}
+    for method in result.methodologies.values():
+        assert (method["compliant"], method["status"]) == (False, "insufficient_data")
+        assert method["reason_codes"] == ["industry_unknown"]
+        assert method["screens"]["debt"]["status"] == "pass" and method["screens"]["debt"]["ratio"] is not None
+        assert method["screens"]["non_permissible_income"]["status"] == "unknown"
+        assert method["ratios"]["non_permissible_income_pct"] is None
+
+
+def test_a_measure_that_does_not_decide_keeps_its_own_failure():
+    owing = {**FINANCIALS, "interest_bearing_debt": FINANCIALS["total_assets"], "market_cap": "1000000000000000"}
+    result = ScreenEngine(local(MIXED, owing), rulings={"headline_basis": "market_cap_only"}).screen(
+        "TEST", fail_on_insufficient_data=False)
+    assert result.status == "insufficient_data"
+    assert result.methodologies["total_assets_method"]["status"] == "non_compliant"
+    assert result.methodologies["market_cap_method"]["status"] == "insufficient_data"
 
 
 def test_unknown_figures_leave_the_industry_as_the_reason():

@@ -64,15 +64,16 @@ class NoFilings:
 
 
 class SegmentFiling:
-    """A 10-K for the income period whose business segments are FakeSec's segments and add up to revenue."""
+    """A 10-K for the income period whose business segments are FakeSec's segments and add up to revenue, or to `total`
+    when sales between them are taken out of it."""
 
-    def __init__(self, segments):
+    def __init__(self, segments, total=None):
         def revenue(value, *dims):
             return Fact("us-gaap:Revenues", value, "USD", "2025-10-01", "2026-09-30", dims)
 
         axis = "us-gaap:StatementBusinessSegmentsAxis"
         facts = [revenue(s["revenue"], (axis, f"x:{s['name'].replace(' ', '')}Member")) for s in segments]
-        facts.append(revenue(sum((s["revenue"] for s in segments), Decimal("0"))))
+        facts.append(revenue(total or sum((s["revenue"] for s in segments), Decimal("0"))))
         self.filing = Filing("1", "0000000001-26-000001", "10-K", "2026-09-30", "", tuple(facts))
 
     def latest_annual_filing(self, ticker):
@@ -237,6 +238,54 @@ def test_result_states_whether_non_permissible_income_is_complete(interest, segm
     result = ScreenEngine(unified).screen("TEST", fail_on_insufficient_data=False)
 
     assert result.non_permissible_income_coverage == coverage
+
+
+INSURER_AND_CASINO = [{"name": "Life Insurance", "revenue": Decimal("30")}, {"name": "Casino", "revenue": Decimal("20")},
+                      {"name": "Moving", "revenue": Decimal("955")}]
+
+
+def overlapping(segments):
+    """Segments that add up to more than the revenue of 1000, so some may hold others."""
+    unified = build(FakeSec(sec_financials(Decimal("5")), segments))
+    unified.filings = SegmentFiling(segments, Decimal("1000"))
+    return unified
+
+
+@pytest.mark.parametrize("segments, low, high", [
+    (INSURER_AND_CASINO, "35", "55"),
+    # "Other" may be anything, so none to all of it is prohibited.
+    ([{"name": "Casino And Other", "revenue": Decimal("40")}, {"name": "Moving", "revenue": Decimal("960")}], "5", "45"),
+])
+def test_prohibited_revenue_that_is_not_fully_counted_is_a_range(segments, low, high):
+    financials = overlapping(segments).get_financials("TEST")
+
+    assert financials.non_permissible_income is None
+    found = financials.ranges["non_permissible_income"]
+    assert (found.low, found.high) == (Decimal(low), Decimal(high))
+    assert financials.unknown_reasons["non_permissible_income"] == found.why
+
+
+def test_a_minimum_under_the_limit_does_not_pass_the_income_check():
+    # The larger line and the interest are 3.5% of income. With the other line it may be 5.5%.
+    result = ScreenEngine(overlapping(INSURER_AND_CASINO)).screen("TEST", fail_on_insufficient_data=False)
+
+    assert result.screens["non_permissible_income"]["status"] == "unknown"
+
+
+def test_a_line_that_leaves_out_a_prohibited_activity_is_not_counted_as_it():
+    # Snap-on reports "Product And Services Excluding Financial Services" beside "Financial Services".
+    segments = [{"name": "Products Excluding Insurance", "revenue": Decimal("970")},
+                {"name": "Insurance", "revenue": Decimal("30")}]
+    financials = build(FakeSec(sec_financials(Decimal("5")), segments)).get_financials("TEST")
+
+    assert financials.non_permissible_income == Decimal("35")
+
+
+def test_a_minimum_above_all_income_decides_nothing():
+    segments = [{"name": "Casino And Insurance", "revenue": Decimal("1100")}, {"name": "Casino", "revenue": Decimal("100")}]
+    result = ScreenEngine(overlapping(segments)).screen("TEST", fail_on_insufficient_data=False)
+
+    assert result.status == "insufficient_data"
 
 
 def test_reported_interest_income_names_its_tag_and_period():

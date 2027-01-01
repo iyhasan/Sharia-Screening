@@ -133,6 +133,37 @@ def test_a_quote_may_print_the_amount_in_millions():
         line("31387000000", quote="Commercial | 31,387 | 34,416"), line(7407700000, name="Food", quote="Food $ 7,407.7")))})
 
 
+def share(percent="4.0", of=1000, field="percent", **changes):
+    return {"line": "Alcohol", field: percent, "of_amount": of, "holds": "only",
+            "quote": f"Alcohol was {percent}% of sales.", "of_quote": f"Sales $ {of:,}",
+            "url": "https://www.sec.gov/x.htm", **changes}
+
+
+def test_a_stated_share_counts_from_the_low_end_of_its_rounding():
+    """4.0% of 1,000 is 39.5 to 40.5; with interest of 10 the limit of 50 lies inside."""
+    result = screen(sales(share("4.0"), **ALL))
+    known = result.screens["non_permissible_income"]["range"]
+    assert (known["low"], known["high"]) == (Decimal("49.5"), Decimal("50.5"))
+    assert income(result) == ("insufficient_data", "unknown") and "4.0% of sales of 1000" in result.report
+    assert income(screen(sales(share("4.1")))) == ("non_compliant", "fail")
+    assert income(screen(sales(share("4")))) == ("insufficient_data", "unknown")
+    assert income(screen(sales(share("3.8"), **ALL))) == ("compliant", "pass")
+
+
+def test_the_share_may_be_what_the_filing_leaves_over():
+    assert income(screen(sales(share("91.1", field="percent_allowed")))) == ("non_compliant", "fail")
+    assert income(screen(sales(share("96.2", field="percent_allowed"), **ALL))) == ("compliant", "pass")
+    assert "all but 91.1% of sales" in screen(sales(share("91.1", field="percent_allowed"))).report
+
+
+def test_shares_of_several_brands_and_amounts_add_up():
+    brands = share("11", 300), share("23", 100, line="Alcohol, second brand")
+    assert income(screen(sales(*brands))) == ("non_compliant", "fail")
+    assert income(screen(sales(share("11", 300)))) == ("insufficient_data", "unknown")
+    assert income(screen(sales(share("11", 300), line(10)))) == ("non_compliant", "fail")
+    assert income(screen(sales(share("8.8")), "proposed")) == ("non_compliant", "fail")
+
+
 def changed(**changes):
     return {**copy.deepcopy(sales()), **changes}
 
@@ -144,6 +175,9 @@ def changed(**changes):
     sales(line(quote="Premiums | 130 | 30,000 | 30.5")), sales(line(quote="")),
     sales(line(url="https://news.example.com/x")), sales(line(url="http://www.sec.gov/x")),
     sales(line(), line()), sales({**line(), "note": "x"}),
+    sales(share(4.0)), sales(share("101")), sales(share("-4")), sales(share(quote="Alcohol was 14.0% of sales.")),
+    sales(share(quote="Alcohol was 4.0 of sales.")), sales(share(of_quote="Sales $ 900")), sales(share(of_quote=None)),
+    sales(share(amount=40)), sales(share(percent_allowed="96.0")), sales({**line(), "percent": "4"}),
 ])
 def test_unclear_figures_stop_before_any_screen(cited):
     with pytest.raises(ValidationError):

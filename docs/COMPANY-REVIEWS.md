@@ -67,6 +67,23 @@ publishes:
 }
 ```
 
+Where the filing states a share of sales, a line gives that instead of `amount`, with the sales it is
+a share of:
+
+```python
+{
+    "line": "Alcohol, Chili's",
+    "percent_allowed": "91.1",         # text, as printed; or "percent" for the prohibited share
+    "quote": "Food and non-alcoholic beverage sales accounted for 91.1% of ... sales",
+    "of_amount": 5297000000,
+    "of_quote": "Company sales $ 5,297.0",
+    "holds": "only",
+    "url": "https://www.sec.gov/...",
+}
+```
+
+- A printed share is rounded: 8.8% counts as 8.75% at least and 8.85% at most. Keep its zeros,
+  because "10.0" is closer than "10".
 - **Least:** the sum of the `only` lines. **Most:** the sum of all lines, and only with `covers_all`;
   without it there is no upper bound and the entry cannot help a stock pass.
 - Both are added to interest income. The 5% check passes or fails only if both ends agree;
@@ -74,5 +91,5 @@ publishes:
 - The figures count only for the exact income period they cite. In another year an approved entry
   gives `insufficient_data` until they are read again.
 - A `proposed` entry can fail a stock on its `only` lines. It never helps one pass.
-- Cite lines that do not overlap. The quote must show the amount, and the address must be a `.gov`
+- Cite lines that do not overlap. The quotes must show the figures, and the address must be a `.gov`
   site. Anything else raises `ValidationError`.

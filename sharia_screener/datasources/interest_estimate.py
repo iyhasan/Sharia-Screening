@@ -34,7 +34,8 @@ def held(facts: dict, start: Optional[str], balance_date: Optional[str], instant
     if not start or not balance_date:
         return None, "the period is not known"
     first = (date.fromisoformat(start) - timedelta(days=10)).isoformat()
-    dates = {e["end"] for entries in facts.get("Assets", {}).get("units", {}).values() for e in entries
+    dates = {e["end"] for tag in ("Assets", "LiabilitiesAndStockholdersEquity")
+             for entries in facts.get(tag, {}).get("units", {}).values() for e in entries
              if not e.get("start") and first <= e.get("end", "") <= balance_date}
     if balance_date not in dates or not any(d <= (date.fromisoformat(start) + timedelta(days=10)).isoformat() for d in dates):
         return None, "no balance sheet at the start of the period was found"
