@@ -18,6 +18,8 @@ from sharia_screener.models import FigureRange
 
 _FIELDS = {"period_start", "period_end", "lines", "covers_all"}
 _LINE_FIELDS = {"line", "amount", "holds", "quote", "url"}
+# A filing may state a share of sales instead: the prohibited share, or the allowed one it says the rest is not.
+_SHARES = ("percent", "percent_allowed")
 ZERO = Decimal("0")
 
 
@@ -41,6 +43,33 @@ def _quotes(amount: Decimal, quote: str) -> bool:
     return False
 
 
+def _number(value) -> bool:
+    return not isinstance(value, bool) and isinstance(value, (int, str, Decimal)) and bool(
+        re.fullmatch(r"\d+(\.\d+)?", str(value)))
+
+
+def _bounds(line: dict) -> tuple:
+    """Least and most sales the line holds. A share printed as 8.8% may be anything from 8.75% to 8.85%."""
+    share = next((f for f in _SHARES if f in line), None)
+    if share is None:
+        return Decimal(line["amount"]), Decimal(line["amount"])
+    percent = Decimal(line[share])
+    half = Decimal(5).scaleb(percent.as_tuple().exponent - 1)
+    if share == "percent_allowed":
+        percent = 100 - percent
+    sales = Decimal(line["of_amount"])
+    return max(percent - half, ZERO) * sales / 100, min(percent + half, Decimal(100)) * sales / 100
+
+
+def _stated(line: dict) -> str:
+    """The figure as the filing gives it."""
+    if "amount" in line:
+        return line["amount"]
+    if "percent" in line:
+        return f"{line['percent']}% of sales of {line['of_amount']}"
+    return f"all but {line['percent_allowed']}% of sales of {line['of_amount']}"
+
+
 def check(key: str, cited) -> dict:
     """The entry's prohibited_sales with amounts as text; ValidationError on anything unclear."""
     def fail(why):
@@ -57,20 +86,30 @@ def check(key: str, cited) -> dict:
         fail("needs a list of lines")
     lines = []
     for line in cited["lines"]:
-        if not isinstance(line, dict) or set(line) != _LINE_FIELDS:
-            fail(f"lines each need exactly {', '.join(sorted(_LINE_FIELDS))}")
+        share = next((f for f in _SHARES if f in line), None) if isinstance(line, dict) else None
+        fields = _LINE_FIELDS if share is None else _LINE_FIELDS - {"amount"} | {share, "of_amount", "of_quote"}
+        if not isinstance(line, dict) or set(line) != fields:
+            fail(f"lines each need exactly {', '.join(sorted(fields))}")
         if not all(_text(line[f]) for f in ("line", "quote", "url")) or line["holds"] not in ("only", "some"):
             fail("lines need text, and holds must be only or some")
         address = urlsplit(line["url"])
         if address.scheme != "https" or not (address.hostname or "").endswith(".gov"):
             fail(f"line {line['line']!r} needs an https address of a government site, such as sec.gov")
-        amount = line["amount"]
-        if isinstance(amount, bool) or not isinstance(amount, (int, str, Decimal)) or not re.fullmatch(
-                r"\d+(\.\d+)?", str(amount)):
-            fail(f"line {line['line']!r} needs an amount in US dollars, as whole digits or text, not a float")
-        if not _quotes(Decimal(str(amount)), line["quote"]):
-            fail(f"line {line['line']!r}: the quote does not show the amount {amount}")
-        lines.append({**line, "amount": str(amount)})
+        figure, quote = ("amount", "quote") if share is None else ("of_amount", "of_quote")
+        amount = line[figure]
+        if not _number(amount):
+            fail(f"line {line['line']!r} needs an {figure} in US dollars, as whole digits or text, not a float")
+        if not _text(line[quote]) or not _quotes(Decimal(str(amount)), line[quote]):
+            fail(f"line {line['line']!r}: the {quote} does not show the amount {amount}")
+        checked = {**line, figure: str(amount)}
+        if share is not None:
+            percent = line[share]
+            if not _number(percent) or Decimal(str(percent)) > 100:
+                fail(f"line {line['line']!r} needs a {share} from 0 to 100, as the filing prints it, not a float")
+            if not re.search(rf"(?<![\d.,]){re.escape(str(percent))} ?(?:%|percent\b)", line["quote"]):
+                fail(f"line {line['line']!r}: the quote does not show {percent}%")
+            checked[share] = str(percent)
+        lines.append(checked)
     if len({line["line"] for line in lines}) != len(lines):
         fail("names a line twice")
     return {**cited, "lines": lines}
@@ -95,9 +134,9 @@ def apply(financials, cited: dict):
     What the provider found stays in. Its own prohibited revenue may be the same sales, so the
     low end never counts both, and the high end always does.
     """
-    amounts = [(Decimal(line["amount"]), line["holds"]) for line in cited["lines"]]
-    least = sum((a for a, holds in amounts if holds == "only"), ZERO)
-    most = sum((a for a, _ in amounts), ZERO) if "covers_all" in cited else None
+    amounts = [(*_bounds(line), line["holds"]) for line in cited["lines"]]
+    least = sum((low for low, _, holds in amounts if holds == "only"), ZERO)
+    most = sum((high for _, high, _ in amounts), ZERO) if "covers_all" in cited else None
     problem = _problem(cited, financials, least)
     if problem:
         # The caller tied the clearance to figures, so without them it is not a clearance.
@@ -115,7 +154,7 @@ def apply(financials, cited: dict):
     high = None if high is None or most is None else high + most
 
     why = problem or "; ".join(
-        f"{line['line']} {line['amount']} ({'only' if line['holds'] == 'only' else 'also holds'} "
+        f"{line['line']} {_stated(line)} ({'only' if line['holds'] == 'only' else 'also holds'} "
         f"{'prohibited' if line['holds'] == 'only' else 'allowed'} sales, {line['url']})" for line in cited["lines"])
     if not problem:
         why = f"prohibited sales cited by the company review: {why}; " + (
